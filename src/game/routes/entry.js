@@ -17,11 +17,11 @@ export function tidied(input,after) {
   })
 }
 
-export const unreachable = 'Couldn’t reach the leaderboard. Try again'
+export const unreachable = 'O placar está fora do ar. Tente de novo'
 // What to say when the board did not take a name (board.js rename): its
 // reason for refusing it, a short wait, or that it is out of reach.
 export const refusal = reply=>reply.error === 'name' ? reasons[reply.reason] || reasons.blocked :
-  reply.error === 'busy' ? 'Just a moment. Try again in a few seconds.' : unreachable+'.'
+  reply.error === 'busy' ? 'Um instante. Tente de novo em alguns segundos.' : unreachable+'.'
 
 // What the letter wheel on a gamepad turns through. The last is "no letter".
 export const wheel = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 _-'

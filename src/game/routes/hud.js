@@ -275,7 +275,7 @@ const markup = `<style>${style}</style>
     <span class="split" hidden></span>
     <span class="note" role="status"></span>
   </div>
-  <div class="hint" role="status" hidden><span class="city"></span><span class="line">Hit every checkpoint</span></div>
+  <div class="hint" role="status" hidden><span class="city"></span><span class="line">Passe por todas as argolas</span></div>
   <div class="tip" aria-hidden="true">
     <svg class="arrow pulse" viewBox="0 0 32 28">
       <path fill="#47d8c7" stroke="#161328" stroke-width="3" stroke-linejoin="round" d="M2 2L31 14L2 26L9 14Z"/>
@@ -315,9 +315,9 @@ export const mapped = ({state}) => state!=='done'
 
 function note(run) {
   const {state,mark,elapsed,best}=run
-  if (state==='left') return 'Free roam'
-  if (state==='run' && run.t-run.missed < 2.5 && run.missed > run.passed) return 'Missed: turn back'
-  if (state==='run' && mark<=1 && elapsed<4) return best ? 'Best  '+time(best.at(-1)) : 'Hit the checkpoints'
+  if (state==='left') return 'Passeio'
+  if (state==='run' && run.t-run.missed < 2.5 && run.missed > run.passed) return 'Passou direto: volte'
+  if (state==='run' && mark<=1 && elapsed<4) return best ? 'Melhor  '+time(best.at(-1)) : 'Passe pelas argolas'
   return ''
 }
 
@@ -325,7 +325,7 @@ export function hud(blocks,water,north) {
   const root = document.createElement('aside')
   let controls = null
   root.className='ink-route'
-  root.setAttribute('aria-label','Race')
+  root.setAttribute('aria-label','Corrida')
   root.innerHTML=markup
   const get = s=>root.querySelector(s)
   const watch=get('.watch'),leg=get('.leg'),total=get('.total'),timer=get('time'),caption=get('.note')
@@ -463,7 +463,7 @@ export function hud(blocks,water,north) {
     if (shows) map.draw(run,camera,t,!run.roaming && (state==='ready' || state==='run'),others)
     if (!racing) { guide(camera,state==='ready' ? course[mark] : null,run.motor,state==='ready'); return }
     const done=state==='done'
-    text(leg,done ? (run.record?'New best':'Finish') : (legs.find(l=>l.end>=mark)||legs.at(-1)).name)
+    text(leg,done ? (run.record?'Recorde':'Chegada') : (legs.find(l=>l.end>=mark)||legs.at(-1)).name)
     text(total,mark+' / '+course.length)
     const clock=done ? splits.at(-1) : Math.round(elapsed*100)
     timer.classList.toggle('long',clock>=60000)

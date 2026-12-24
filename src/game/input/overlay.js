@@ -31,17 +31,17 @@ function markup(options) {
           <span>${key('RB')} Especial</span>
           <span>${key('A')} Jump</span>
           <span>${key('RT')} Hold to swing</span>
-          <span class="menu-key">${key('Menu')} <i>for</i> Restart</span>
+          <span class="menu-key">${key('Menu')} <i>pra</i> Recomeçar</span>
         </div>
       </div>
       <div class="pad">
         <div class="stick" aria-hidden="true">${ring}<i></i></div>
-        ${touch('jump','Jump')}${touch('dive','Dive')}${touch('grip','Hold and drag to swing')}
+        ${touch('jump','Pular')}${touch('dive','Mergulhar')}${touch('grip','Segure e arraste pra balançar')}
       </div>
       <output></output>
     </div>
-    <div class="corner" role="group" aria-label="Game">
-      <button class="pause" type="button" data-nopad data-do="togglePause" aria-label="Pause" title="Pause (Esc)"
+    <div class="corner" role="group" aria-label="Jogo">
+      <button class="pause" type="button" data-nopad data-do="togglePause" aria-label="Pausar" title="Pausar (Esc)"
               aria-keyshortcuts="P Escape" aria-haspopup="dialog">${ring}${icon('pause')}</button>
     </div>
     <dialog class="card" aria-labelledby="pause-title">
@@ -85,7 +85,7 @@ export function overlay(on, state, invoke, canPulse=false) {
   let mode = initial
   let lastSound = state.sound, lastMusic = state.music, hidden = state.hide, fade, summit = false, shown = false
   const notice = () => {
-    output.textContent = state.boundary ? 'City limit · Turn back' : ''
+    output.textContent = state.boundary ? 'Fim da cidade · Volte' : ''
   }
   root.classList.add(mode)
   document.body.append(root)
@@ -266,7 +266,7 @@ export function overlay(on, state, invoke, canPulse=false) {
     }
     if (!fade) notice()
     if (lastSound !== sound || score !== lastMusic) {
-      const said = lastSound !== sound ? 'Sound '+(sound ? 'on' : 'off') : 'Music '+(lastMusic ? 'on' : 'off')
+      const said = lastSound !== sound ? 'Som '+(sound ? 'ligado' : 'desligado') : 'Música '+(lastMusic ? 'ligada' : 'desligada')
       lastSound = sound
       say(said)
     }

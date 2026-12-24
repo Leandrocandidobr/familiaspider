@@ -17,12 +17,12 @@ export const shown = ['all']
 // than it shows, else how many it holds, "12 players", and nothing when the
 // server does not say.
 export const counted = (total,rows)=>!Number.isSafeInteger(total) || total < 1 ? '' :
-  total > rows ? 'Top '+rows : total.toLocaleString('en-US')+(total === 1 ? ' player' : ' players')
+  total > rows ? 'Os '+rows : total.toLocaleString('pt-BR')+(total === 1 ? ' jogador' : ' jogadores')
 // The line at the top of the leaderboard, over its course: "17,573 total
 // players", every browser that has played, in either city, when the server
 // says (`players`, one count for the whole game).
 export const everyone = players=>!Number.isSafeInteger(players) || players < 1 ? '' :
-  players.toLocaleString('en-US')+(players === 1 ? ' total player' : ' total players')
+  players.toLocaleString('pt-BR')+(players === 1 ? ' jogador no total' : ' jogadores no total')
 // While the board is out of reach, look again this often; sooner while a
 // run the player has asked to send is waiting for it. Each look that finds
 // it still out of reach doubles the wait, up to the longest, and every wait

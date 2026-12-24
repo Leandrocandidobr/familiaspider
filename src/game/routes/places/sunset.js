@@ -10,30 +10,30 @@
 export const places = [
   // The summit tower, where the race starts (course.js, uptown/summit.js),
   // and the bridge, the race's last leg (bridge/crossing.js, its middle).
-  ['The Summit',94,294,'sight',1],
-  ['The Bridge',101,-354,'sight',1],
+  ['O Topo',94,294,'sight',1],
+  ['A Ponte',101,-354,'sight',1],
   // The tallest towers, the race's Downtown leg, round the summit.
   ['Downtown',150,150,'area',1],
   // Inland: the row houses and the mills (heights.js, mills.js).
-  ['The Heights',-275,1441,'area',1],
-  ['The Mills',-726,1441,'area',1],
+  ['O Alto',-275,1441,'area',1],
+  ['As Fábricas',-726,1441,'area',1],
   // The race's West Side leg, up the avenue at x 463 (course.js).
   ['West Side',463,220,'area',2],
   ['Waterfront',-350,-88,'area',2],
   // The bank the bridge comes down on, and the river (river.js, the README).
-  ['The Far Bank',12,-979,'area',1],
-  ['The River',-640,-420,'water',1],
+  ['A Outra Margem',12,-979,'area',1],
+  ['O Rio',-640,-420,'water',1],
   // The air tram's cable over the river, and the masts past it (tram/route.js, masts.js).
   ['Air Tram',315,-425,'sight',2],
   ['Mooring Masts',413,-262,'sight',3],
   // The raised park among the inland towers (downtown/park.js).
-  ['Raised Park',422,1441,'park',2],
+  ['Parque Suspenso',422,1441,'park',2],
   // The clock over the printing office (landmark.js, its painted signs).
   ['Clock Tower',-67,70,'sight',2],
   ['Lark Building',12,-2,'sight',3],
   // The elevated lines, the waterfront's and the inland one (rail.js, el/plan.js),
   // their stations and the rail yard, as their signs name them.
-  ['The El',-250,-42,'line',3],
+  ['O Elevado',-250,-42,'line',3],
   ['Inland El',0,1589,'line',3],
   ['Bell Slip',-726,-42,'sight',3],
   ['Kiln Gardens',750,-42,'sight',3],

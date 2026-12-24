@@ -69,18 +69,18 @@ export function check(raw,most = longest) {
 }
 
 export const reasons = {
-  short:'Use at least '+shortest+' characters.',
-  long:'Use at most '+longest+' characters.',
-  letters:'Use letters, digits, spaces, _ and - only.',
-  link:'No links or handles. Try another name.',
-  blocked:'Pick another name.'
+  short:'Use pelo menos '+shortest+' letras.',
+  long:'Use no máximo '+longest+' letras.',
+  letters:'Use só letras, números, espaço, _ e -.',
+  link:'Sem links. Tente outro nome.',
+  blocked:'Escolha outro nome.'
 }
 
 // A name to accept as it stands, for a player who would rather not type.
-export const first = ['Swift','Bold','Lucky','Neon','Amber','Jade','Inky','Dusk','Brisk','Zippy','Sunny','Rapid',
-  'Brave','Vivid','Witty','Nimble','Gusty','Rusty','Misty','Jolly','Keen','Lofty','Mellow','Plucky']
-export const second = ['Heron','Rook','Wren','Kite','Finch','Comet','Spark','Brush','Sling','Glider','Swing','Robin',
-  'Otter','Fox','Lynx','Moth','Raven','Pilot','Dash','Flare','Gull','Hawk','Lark','Owl']
+export const first = ['Super','Mega','Turbo','Neon','Veloz','Valente','Feliz','Esperto','Rapido','Forte','Alegre','Gigante',
+  'Bravo','Ligeiro','Ousado','Arteiro','Sapeca','Danado','Invencivel','Maluco','Radical','Elegante','Dourado','Azulado']
+export const second = ['Tucano','Tatu','Lobo','Cometa','Raio','Piloto','Falcao','Gaviao','Tamandua','Jaguar','Saci','Sabia',
+  'Tigre','Pequi','Foguete','Trovao','Boto','Mico','Quati','Condor','Calango','Buriti','Astro','Ipe']
 export function suggest(random=Math.random) {
   for (;;) {
     const name = first[Math.floor(random()*first.length)]+second[Math.floor(random()*second.length)]

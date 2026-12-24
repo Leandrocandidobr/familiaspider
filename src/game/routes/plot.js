@@ -138,15 +138,15 @@ export const mapKey = MAP_KEY.replace(/^Key/,'')
 
 // The words on the map's button for going to the spot picked: during a
 // run, that going ends it.
-export const goWords = ending => ending ? 'End run & go here' : 'Go here'
+export const goWords = ending => ending ? 'Parar a corrida e ir' : 'Ir pra cá'
 
 // The line under the map on how to use it, for the device played with,
 // and whether a pick goes anywhere (`roam`) and ends a run (`ending`).
 export function howWords(roam,ending,kind) {
-  if (!roam) return 'View only'
-  const pick = ending ? 'a spot to end the run and go there' : 'a spot to go there'
-  return kind === 'touch' ? 'Tap '+pick+' · drag · pinch to zoom' :
-    kind === 'gamepad' ? 'B to close' : 'Click '+pick+' · drag · scroll to zoom'
+  if (!roam) return 'Só pra olhar'
+  const pick = ending ? 'um lugar pra parar a corrida e ir' : 'um lugar pra ir até lá'
+  return kind === 'touch' ? 'Toque em '+pick+' · arraste · dois dedos aproximam' :
+    kind === 'gamepad' ? 'B fecha' : 'Clique em '+pick+' · arraste · a roda aproxima'
 }
 
 // What the map's key, a click or tap on the corner map, Y on a gamepad, or

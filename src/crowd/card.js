@@ -29,7 +29,7 @@ const players = n=>count(n)+(n === 1 ? ' player' : ' players')
 // share a link (else it copies one).
 export function card(f) {
   const label = name=>f.cities.find(c=>c.name === name)?.label ?? name
-  const top = head('crowd-title','Multiplayer',f.from === 'play')
+  const top = head('crowd-title','Online',f.from === 'play')
   const say = '<p class="say" role="status">'+escape(f.say || '')+'</p>'
   const solo = '<button type="button" class="solo" data-act="solo">Single player</button>'
   if (!f.on) return top+'<section class="off"><p>You’re playing single player: no one else is shown in the city, '+
@@ -43,40 +43,40 @@ function online(f,answer,label) {
   const sum = answer ? totals(answer) : null
   const parts = sum ? f.cities.map(c=>label(c.name)+' '+count(sum.cities[c.name] ?? 0)).join(' · ') : ''
   const big = Number.isSafeInteger(f.live) ? f.live : sum?.total ?? null
-  return '<section class="online"><h3>Online now</h3>'+
-    '<p class="big">'+(big === null ? '…' : '<b>'+count(big)+'</b> playing')+'</p>'+
-    (parts ? '<p class="cities">In multiplayer: '+escape(parts)+'</p>' : '')+'</section>'
+  return '<section class="online"><h3>Jogando agora</h3>'+
+    '<p class="big">'+(big === null ? '…' : '<b>'+count(big)+'</b> jogando')+'</p>'+
+    (parts ? '<p class="cities">Online: '+escape(parts)+'</p>' : '')+'</section>'
 }
 
 function room(f,label) {
   const here = f.here
-  if (!here) return '<section class="room"><h3>Your room</h3><p>'+(f.joining !== null && f.joining !== undefined
-    ? 'Joining room '+(f.joining+1)+'…' : 'Joining…')+'</p></section>'
-  const names = [...(here.me ? ['<li class="me">'+escape(here.me)+' <i>you</i></li>'] : []),
+  if (!here) return '<section class="room"><h3>Sua sala</h3><p>'+(f.joining !== null && f.joining !== undefined
+    ? 'Entrando na sala '+(f.joining+1)+'…' : 'Entrando…')+'</p></section>'
+  const names = [...(here.me ? ['<li class="me">'+escape(here.me)+' <i>você</i></li>'] : []),
     ...here.names.slice().sort((a,b)=>a.localeCompare(b)).map(n=>'<li>'+escape(n)+'</li>')]
   const unnamed = here.people-names.length
-  return '<section class="room"><h3>Your room</h3>'+
-    '<p class="where"><b>'+escape(label(here.city))+' · Room '+(here.index+1)+'</b> '+players(here.people)+'</p>'+
+  return '<section class="room"><h3>Sua sala</h3>'+
+    '<p class="where"><b>'+escape(label(here.city))+' · Sala '+(here.index+1)+'</b> '+players(here.people)+'</p>'+
     (names.length ? '<ul class="names">'+names.join('')+'</ul>' : '')+
-    (unnamed > 0 ? '<p class="quiet">'+(names.length ? '+ ' : '')+players(unnamed)+' with no name shown</p>' : '')+
+    (unnamed > 0 ? '<p class="quiet">'+(names.length ? '+ ' : '')+players(unnamed)+' sem nome</p>' : '')+
     '</section>'
 }
 
 function list(f,label) {
   const rows = roomsOf(f.answer,f.city,f.here,f.cap)
   if (!rows.length) return ''
-  return '<section class="rooms"><h3>Rooms in '+escape(label(f.city))+'</h3><ul>'+rows.map(r=>
-    '<li'+(r.here ? ' class="here"' : r.full ? ' class="full"' : '')+'><span class="name">Room '+(r.index+1)+'</span>'+
+  return '<section class="rooms"><h3>Salas em '+escape(label(f.city))+'</h3><ul>'+rows.map(r=>
+    '<li'+(r.here ? ' class="here"' : r.full ? ' class="full"' : '')+'><span class="name">Sala '+(r.index+1)+'</span>'+
     '<span class="n">'+count(r.people)+(f.cap ? '<small>/'+count(f.cap)+'</small>' : '')+'</span>'+
-    (r.here ? '<span class="tag">You’re here</span>'
-      : r.full ? '<span class="tag">Full</span>'
-      : f.joining === r.index ? '<span class="tag">Joining…</span>'
-      : '<button type="button" data-act="join" data-room="'+r.index+'" aria-label="Join room '+(r.index+1)+'">'+
-        marks.join+'<span>Join</span></button>')+'</li>').join('')+'</ul></section>'
+    (r.here ? '<span class="tag">Você está aqui</span>'
+      : r.full ? '<span class="tag">Cheia</span>'
+      : f.joining === r.index ? '<span class="tag">Entrando…</span>'
+      : '<button type="button" data-act="join" data-room="'+r.index+'" aria-label="Entrar na sala '+(r.index+1)+'">'+
+        marks.join+'<span>Entrar</span></button>')+'</li>').join('')+'</ul></section>'
 }
 
 function invite(f) {
   if (!f.here) return ''
   return '<section class="invite"><button type="button" class="go" data-act="invite">'+marks.share+
-    '<span>'+(f.share ? 'Invite a friend' : 'Copy invite link')+'</span></button></section>'
+    '<span>'+(f.share ? 'Chamar um amigo' : 'Copiar convite')+'</span></button></section>'
 }

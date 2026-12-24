@@ -116,10 +116,59 @@ export function sign(b,i,x,y,z,yaw,w,deep=0,h=w/4){
   b.pop()
 }
 export const plates=k=>SHOPS.length+k
+const tone=c=>parseInt(c.slice(1),16)
+
+// The front a shop paints round its door: posts, a panel over it, and now
+// and then a striped awning. (x, z) is the middle of its strip of wall.
+export function front(b,i,x,Y,z,yaw,w,out,awning){
+  const [,,ground,,second]=SHOPS[i],own={color:tone(ground),kind:'paint'},other={color:tone(second)===0xffffff?0xe9e4d8:tone(second),kind:'paint'}
+  b.push(x,Y,z,yaw)
+  for(const s of [-1,1])b.box(s*(w/2-.16),1.45,out/2,.3,2.9,out,own)
+  b.box(0,3.05+w*.119,out/2-.02,w-.04,w*.25+.34,out,own).box(0,2.82,out/2+.03,w-.04,.12,out+.1,other)
+  if(awning){
+    const n=Math.round(w/.62),step=(w-.5)/n,white={color:0xf4f0e6,kind:'cloth'},dyed={color:tone(ground)>0xe8e8e0?tone(second):tone(ground),kind:'cloth'}
+    for(let k=0;k<n;k++){const x0=-w/2+.25+k*step,x1=x0+step,c=k%2?white:dyed;b.quad([x0,2.36,out+1.45],[x1,2.36,out+1.45],[x1,2.84,out],[x0,2.84,out],c).quad([x0,2.14,out+1.46],[x1,2.14,out+1.46],[x1,2.36,out+1.46],[x0,2.36,out+1.46],c)}
+  }
+  b.pop()
+}
+// What a shop puts out on the pavement.
+export function wares(b,kind,x,Y,z,yaw,r){
+  b.push(x,Y,z,yaw)
+  if(kind===0){
+    // Fruit, in crates on a stepped stand.
+    const wood={color:0xa8783f,kind:'wood'},fruit=[0xe8791c,0xd8321f,0xf2c21f,0x5f9a2f,0x8a2f5a,0xf0a03a]
+    for(let k=0;k<4;k++)for(let j=0;j<2;j++){const X=-1.2+.8*k,Z=.25+.55*j,H=.85-.3*j;b.box(X,H/2,Z,.76,H,.5,wood);const c={color:fruit[Math.floor(r()*6)],kind:'plain'};for(let n=0;n<6;n++)b.sphere(X-.24+.24*(n%3),H+.07,Z-.1+.2*Math.floor(n/3),.11,.1,.11,c,7,5)}
+  }else if(kind===1){
+    // Two plastic tables, as every bar has them.
+    const c={color:[0xf2c21f,0xd8302a,0xf4f1e8][Math.floor(r()*3)],kind:'paint'}
+    for(const X of [-1.3,1.3]){b.rod([X,0,.9],[X,.7,.9],.05,c,6).box(X,.72,.9,.74,.05,.74,c);for(const d of [-.66,.66])b.box(X+d,.42,.9,.4,.05,.4,c).box(X+d*1.28,.7,.9,.05,.5,.4,c).box(X+d,.2,.9,.32,.4,.32,c)}
+  }else if(kind===2){
+    // Box and palm in round pots.
+    for(const X of [-1.6,1.6]){b.rod([X,0,.45],[X,.55,.45],.3,{color:0xd9d2c3,kind:'stone'},10,.4).sphere(X,.95,.45,.48,.46,.48,{color:0x4f7f35,kind:'leaf'},9,7)}
+  }else{
+    // Clothes on a rail.
+    const steel={color:0x9aa0a4,kind:'zinc'};for(const X of [-1.1,1.1])b.rod([X,0,.6],[X,1.55,.6],.03,steel,5);b.rod([-1.1,1.55,.6],[1.1,1.55,.6],.03,steel,5)
+    for(let k=0;k<11;k++)b.box(-1+.2*k,1.1,.6,.07,.8,.42,{color:[0xe23a7a,0x1f6fc4,0xf2c21f,0x2f8f55,0xf4f1e8,0xe2571c,0x6a3f8a][Math.floor(r()*7)],kind:'cloth'})
+  }
+  b.pop()
+}
+// A shelter at a bus stop, its back to the shops.
+export function shelter(ctx,b,signs,i,x,Y,z,yaw){
+  const steel={color:0x3f6f4a,kind:'iron'},glass={color:0xa9c4c6,kind:'zinc'}
+  b.push(x,Y,z,yaw)
+  for(const s of [-1,1])for(const Z of [-.6,.5])b.rod([s*2.1,0,Z],[s*2.1,2.5,Z],.05,steel,6)
+  b.box(0,2.58,.1,4.8,.12,1.9,steel).box(-.7,1.35,-.62,2.7,1.5,.04,glass).box(-.6,.48,-.3,2.6,.07,.42,{color:0xb88a56,kind:'wood'});for(const X of [-1.6,.4])b.box(X,.23,-.3,.08,.46,.36,steel)
+  b.box(1.5,1.3,-.62,1.3,1.9,.12,{color:0x2b2d31,kind:'iron'})
+  b.pop()
+  const c=Math.cos(yaw),s=Math.sin(yaw),at=(X,Z)=>[x+X*c+Z*s,z-X*s+Z*c]
+  const [ax,az]=at(1.5,-.55);sign(signs,i,ax,Y+1.75,az,yaw,1.2,0,.42);const [bx,bz]=at(1.5,-.55);sign(signs,(i*7+3)%53,bx,Y+1.05,bz,yaw,1.2,0,.42)
+  const [tx,tz]=at(0,1.06);sign(signs,(i*5+11)%53,tx,Y+2.58,tz,yaw,1.6,0,.3)
+  ctx.solid(...[x-s*.6,Y+1.3,z-c*.6],4.4,2.6,.2,{yaw,tag:'prop',grip:false});ctx.solid(x,Y+2.6,z,4.8,.14,1.9,{yaw,tag:'prop',grip:false})
+}
 
 // The posts of one side of every avenue, and the wires between them.
 export function wires(ctx,b,{Y,gap,r}){
-  const wood={color:0xa7a299,kind:'stone'},arm={color:0x7d776c,kind:'wood'},wire={color:0x24252a,kind:'iron'},steel={color:0x9aa0a4,kind:'zinc'}
+  const wood={color:0xa7a299,kind:'stone'},arm={color:0x7d776c,kind:'wood'},wire={color:0x24252a,kind:'iron'},lit=[],steel={color:0x9aa0a4,kind:'zinc'}
   AVENUES.forEach((a,k)=>{
     const [,x0,z0,x1,z1,w]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,s=k%2?1:-1
     const ix=uz*s,iz=-ux*s,yaw=Math.atan2(ux,uz)
@@ -134,6 +183,7 @@ export function wires(ctx,b,{Y,gap,r}){
       // The lamp, reaching out over the road.
       let p=[x,Y+7.2,z];for(let i=1;i<=4;i++){const u=i/4,q=[x+lx*2.7*u,Y+7.2+1.25*Math.sin(u*1.5),z+lz*2.7*u];b.rod(p,q,.045,steel,5);p=q}
       b.beam([p[0]-lx*.1,p[1]-.02,p[2]-lz*.1],[p[0]+lx*.6,p[1]+.02,p[2]+lz*.6],.26,.11,steel).beam([p[0],p[1]-.09,p[2]],[p[0]+lx*.5,p[1]-.05,p[2]+lz*.5],.2,.04,{color:0xfff2cf,kind:'paint',glow:.8})
+      lit.push([p[0]+lx*.2,p[1]-.1,p[2]+lz*.2])
       if(n%4===2)b.rod([x-lx*.42,Y+6.9,z-lz*.42],[x-lx*.42,Y+7.9,z-lz*.42],.33,{color:0x8d9296,kind:'zinc'},10)
       ctx.solid(x,Y+4.8,z,.34,9.6,.34,{r:.17,tag:'prop',grip:false,roof:false,camera:false})
       const here=[[-1.05,9.5,.012],[-.45,9.5,.012],[.45,9.5,.012],[1.05,9.5,.012],[.12,7.35,.035],[.12,7.0,.045],[-.1,6.75,.028]].map(([o,y,R])=>[x+lx*o,Y+y,z+lz*o,R])
@@ -144,9 +194,19 @@ export function wires(ctx,b,{Y,gap,r}){
       last={t,here};n++
     }
   })
+  return lit
+}
+// After dark each lamp lights the road under it, and has a halo.
+export function lamplight(ctx,lit,Y){
+  const g=new T.PlaneGeometry(2,2),mat=new T.ShaderMaterial({name:'Luz dos postes',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{night:ctx.u.night},
+    vertexShader:'attribute float halo;uniform float night;varying vec2 q;varying float h;void main(){q=position.xy;h=halo;vec3 c=vec3(instanceMatrix[3]);vec4 p;if(halo>.5){p=viewMatrix*vec4(c,1.);p.xy+=q*1.5;}else p=viewMatrix*vec4(c+vec3(q.x*11.,0.,-q.y*11.),1.);gl_Position=night<.02?vec4(2.,2.,2.,1.):projectionMatrix*p;}',
+    fragmentShader:'uniform float night;varying vec2 q;varying float h;void main(){float r=dot(q,q);if(r>1.)discard;float a=h>.5?pow(1.-sqrt(r),3.)*.8:(1.-r)*(1.-r)*.34;gl_FragColor=vec4(vec3(1.,.72,.38)*a*night,1.);}'})
+  const mesh=new T.InstancedMesh(g,mat,2*lit.length),halo=new Float32Array(2*lit.length),m=new T.Matrix4()
+  lit.forEach(([x,y,z],i)=>{mesh.setMatrixAt(2*i,m.makeTranslation(x,Y+.12,z));mesh.setMatrixAt(2*i+1,m.makeTranslation(x,y,z));halo[2*i+1]=1})
+  g.setAttribute('halo',new T.InstancedBufferAttribute(halo,1));mesh.name='Luz dos postes';mesh.frustumCulled=false;mesh.castShadow=false;mesh.renderOrder=3;ctx.scene.add(mesh)
 }
 // The plates at the corners, on posts of their own: each avenue's name along it.
-export function corners(ctx,b,signs,{Y,parks}){
+export function corners(ctx,b,signs,{Y,parks,ground}){
   const iron={color:0x5d6468,kind:'iron'}
   AVENUES.forEach((a,i)=>AVENUES.forEach((c,j)=>{
     if(j<=i)return
@@ -155,6 +215,15 @@ export function corners(ctx,b,signs,{Y,parks}){
     const s=((X0-x0)*vz-(Z0-z0)*vx)/k,q=((X0-x0)*uz-(Z0-z0)*ux)/k
     if(s<-2||s>l+2||q<-2||q>L+2)return
     const px=x0+ux*s,pz=z0+uz*s
+    // Where people cross: white bars over each arm, and the line cars stop at.
+    for(const [X,Z,dx,dz,half,mid,far,len,at] of [[px,pz,ux,uz,w,a[6],W,l,s],[px,pz,vx,vz,W,c[6],w,L,q]])for(const f of [-1,1]){
+      const d=(far/Math.abs(k)+3.1)*f,pos=at+d;if(pos<6||pos>len-6)continue
+      const cx=X+dx*d,cz=Z+dz*d;if(parks.some(([X2,Z2,R])=>Math.hypot(cx-X2,cz-Z2)<R+3))continue
+      ground.push(cx,Y,cz,Math.atan2(dx,dz))
+      const bar=(x0,x1,z0,z1)=>ground.quad([x0,.022,z1],[x1,.022,z1],[x1,.022,z0],[x0,.022,z0],{color:0xe9e6dc,kind:'paint'})
+      for(let o=-half+.5;o<half-.6;o+=1.05)if(!mid||Math.abs(o+.25)>mid+.2)bar(o,o+.52,-1.5,1.5)
+      ground.pop()
+    }
     for(const [m,n] of [[1,1],[-1,-1]]){
       // The corner where the two kerbs meet, on the pavement.
       const A=(w+1.5)/Math.abs(k),B=(W+1.5)/Math.abs(k),x=px+vx*A*n+ux*B*m,z=pz+vz*A*n+uz*B*m

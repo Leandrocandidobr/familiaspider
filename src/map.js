@@ -11,7 +11,7 @@ import { invited } from './crowd/rooms.js'
 const key = 'swing-map'
 export const cities = [
   {name:'manhattan',label:'Manhattan'},
-  {name:'sunset',label:'Sunset City'}
+  {name:'sunset',label:'Cidade do Pôr do Sol'}
 ]
 // Smaller places reached through a portal or over the city's edge. A visit
 // lasts as long as the tab: the city played last is still the one kept.

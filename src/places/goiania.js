@@ -9,7 +9,9 @@ import {STREET} from './index.js'
 import {cars} from './cars.js'
 import {travelTo} from '../map.js'
 import {AVENUES} from './avenidas.js'
-import {sheet,sign,wires,corners,pitdog,orelhao,PIT,NEWS} from './letreiros.js'
+import {sidewalk} from '../world/sidewalk.js'
+import {trocar} from '../letras.js'
+import {sheet,sign,wires,corners,pitdog,orelhao,front,wares,shelter,lamplight,PIT,NEWS} from './letreiros.js'
 
 const Y=STREET
 const CIVIC=[0,124,72],BURITIS=[-250,62,84],VACA=[318,330,96],SEBBA=[-161,335,34]
@@ -34,6 +36,7 @@ export async function build(ctx,progress){
   const r=rng(1933),pick=a=>a[Math.floor(r()*a.length)]
   const cells=new Map(),cell=(x,z)=>{const k=Math.floor(x/180)+','+Math.floor(z/180);if(!cells.has(k))cells.set(k,{walls:new Batch(),trim:new Batch(),signs:new Batch(),face:[]});return cells.get(k)}
   const land=new Batch(),low=ctx.low,lettering=sheet(ctx)
+  trocar({BROOKLYN:'GOIÂNIA','NEW YORK':'GOIÁS',NYC:'GYN','N Y C':'G Y N',NY:'GO'})
 
   // --- The ground -----------------------------------------------------------
   land.quad([-3000,Y-.14,3000],[3000,Y-.14,3000],[3000,Y-.14,-3000],[-3000,Y-.14,-3000],{color:0x7d8a63,kind:'plain'})
@@ -62,10 +65,11 @@ export async function build(ctx,progress){
         land.push(ox+ux*(from+len/2)-uz*s*1.9,Y,oz+uz*(from+len/2)+ux*s*1.9,Math.atan2(ux,uz))
         land.box(0,-.02,0,9.2,.13,len+2,{color:0xb3aa9f,kind:'stone'}).box(0,-.03,0,9.6,.13,len+2.4,{color:0xf7f5ef,kind:'paint'})
         // The joints, and a red band by the wall.
-        const slab={color:0x857b70,kind:'stone'},L2=(len+2)/2
+        const guide={color:0xc49a4a,kind:'stone'},slab={color:0x857b70,kind:'stone'},L2=(len+2)/2
         const line=(x0,x1,z0,z1,c)=>land.quad([x0,.052,z1],[x1,.052,z1],[x1,.052,z0],[x0,.052,z0],c)
         for(let z=-L2;z<L2;z+=low?3:1.8)line(-4.6,4.6,z,z+.045,slab)
         for(const x of low?[-1.5,1.5]:[-2.8,-.95,.95,2.8])line(x-.022,x+.022,-L2,L2,slab)
+        line(s>0?1.6:-1.82,s>0?1.82:-1.6,-L2,L2,guide)
         land.pop()
       }from=null}
     }
@@ -77,12 +81,12 @@ export async function build(ctx,progress){
   const trees=[[],[],[],[]],tree=(kind,x,z,s=1)=>{trees[kind].push([x,Y+.1,z,s*(.85+.4*r()),r()*6.28]);if(kind<3)ctx.solid(x,Y+1.4,z,.5*s,2.8,.5*s,{r:.28*s,tag:'prop',grip:false,roof:false,camera:false})}
   for(const a of AVENUES){
     const [,x0,z0,x1,z1,w,mid]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l
-    for(let t=18;t<l-14;t+=mid?11:17){
+    for(let t=18;t<l-14;t+=mid?(low?9.5:7.6):low?13:9.6){
       const x=x0+ux*t,z=z0+uz*t
       const other=AVENUES.some(b=>b!==a&&along(x,z,b)<b[5]+3)||PARKS.some(([px,pz,R])=>Math.hypot(x-px,z-pz)<R+1)
       if(other)continue
-      if(mid)tree(r()<.34?1:r()<.5?2:0,x,z,1.05)
-      else for(const s of [-1,1])if(r()<.7)tree(r()<.24?1:r()<.3?2:0,x-uz*s*(w+1.7),z+ux*s*(w+1.7),.8)
+      if(mid){if(Math.round(t/7.6)%4===2)tree(3,x,z,.95);else tree(r()<.34?1:r()<.5?2:0,x+(r()-.5)*mid,z,.9+.3*r());if(!low||r()<.5){const [fx,fz]=[x+ux*3.4,z+uz*3.4];land.box(fx,Y+.34,fz,1.3,.34,1.3,{color:[0xe0567f,0xf2b81f,0xe2571c,0xf4f1e8,0x9a4fb0][Math.floor(r()*5)],kind:'leaf'},r()*3)}}
+      else for(const s of [-1,1])if(r()<.78)tree(r()<.24?1:r()<.3?2:0,x-uz*s*(w+1.7),z+ux*s*(w+1.7),.8)
     }
   }
 
@@ -161,14 +165,19 @@ export async function build(ctx,progress){
     const w=h>30?14+3*r():17+4*r(),d=h>30?13+3*r():17+4*r()
     if(!lake&&!centre&&r()<.07){for(let k=0;k<3;k++)tree(r()<.4?1:0,x-6+6*k,z+(r()-.5)*10);continue}
     const kind=h>30&&style===1?0:style,foot=block(x,z,w,d,h,kind);n++
+    // Trees along the side streets too.
+    for(const [fx,fz] of [[a,0],[0,b]])if(q2()<(low?.22:.5)){const o=(q2()-.5)*15,X=x+fx*(LOT/2+1.1)+(fx?0:o),Z=z+fz*(LOT/2+1.1)+(fx?o:0);if(gap(X,Z)>2.5)tree(q2()<.2?1:q2()<.2?2:0,X,Z,.55+.25*q2())}
     // The shops of its two street sides, each under its own painted front.
     for(const [fx,fz] of [[a,0],[0,b]]){
       const len=fx?foot[1]:foot[0],out=(fx?foot[0]:foot[1])/2+(kind===1?.52:.2),X=x+fx*out,Z=z+fz*out,road=gap(X+fx*5,Z+fz*5)<10
       const units=Math.max(2,Math.round(len/6.3)),W=len/units
       for(let k=0;k<units;k++){
         if(q2()>(road?.9:low?.3:.5))continue
-        const o=(k-(units-1)/2)*W,wide=Math.min(W*.95,6.2)*(kind===1?.9:1)
-        sign(cell(x,z).signs,shop(),X+(fx?0:o),Y+3.05+wide*.125,Z+(fx?o:0),Math.atan2(fx,fz),wide,road&&!low?.18:0)
+        const o=(k-(units-1)/2)*W,wide=Math.min(W*.95,6.2)*(kind===1?.9:1),id=shop()
+        const wx=x+fx*(fx?foot[0]:foot[1])/2+(fx?0:o),wz=z+fz*(fx?foot[0]:foot[1])/2+(fx?o:0),face=Math.atan2(fx,fz),deep=out-(fx?foot[0]:foot[1])/2
+        if(road||!low&&q2()<.55)front(cell(x,z).trim,id,wx,Y+.13,wz,face,wide,deep-.02,q2()<(road?.42:.25))
+        if(road&&q2()<(low?.22:.4))wares(cell(x,z).trim,Math.floor(q2()*4),wx+fx*(deep+.7),Y+.13,wz+fz*(deep+.7),face,q2)
+        sign(cell(x,z).signs,id,X+(fx?0:o),Y+3.05+wide*.125,Z+(fx?o:0),Math.atan2(fx,fz),wide,road&&!low?.18:0)
       }
     }
   }
@@ -242,15 +251,20 @@ export async function build(ctx,progress){
 
   // --- The street's own things: posts and wires, plates, pit dogs ------------------------
   const street=new Batch(),plaques=new Batch()
-  wires(ctx,street,{Y,gap,r:q2});corners(ctx,street,plaques,{Y,parks:PARKS.map(([x,z,R])=>[x,z,R-4])})
+  lamplight(ctx,wires(ctx,street,{Y,gap,r:q2}),Y);corners(ctx,street,plaques,{Y,parks:PARKS.map(([x,z,R])=>[x,z,R-4]),ground:land})
   for(const [a,id,colour] of [[-2.5,PIT,0xd8302a],[-.62,PIT,0xe8a01f],[-2.02,NEWS,0x1f6f4a],[-1.12,NEWS,0x2a5fa8]]){const x=cx+57*Math.cos(a),z=cz+57*Math.sin(a);pitdog(ctx,street,plaques,x,Y+.06,z,Math.atan2(-Math.cos(a),-Math.sin(a)),id,colour)}
   pitdog(ctx,street,plaques,-34,Y+.08,-436,.5);pitdog(ctx,street,plaques,34,Y+.08,-436,-.5,PIT,0x2f8f55)
+  let stop=0
+  for(const [x,z,ux,uz,l,s] of ctx.pavements.lines)if(l>70){const t=l*(.3+.3*q2()),X=x+ux*t+uz*s*1.1,Z=z+uz*t-ux*s*1.1;shelter(ctx,street,plaques,stop++*9%53,X,Y+.1,Z,Math.atan2(uz*s,-ux*s))}
   for(const [x,z,ux,uz,l,s] of ctx.pavements.lines)if(l>60&&q2()<.6){const t=12+q2()*(l-24);orelhao(ctx,street,x+ux*t+uz*s*1.7,Y+.1,z+uz*t-ux*s*1.7,Math.atan2(-uz*s,ux*s))}
   show(ctx,street,'Posts and wires',{side:T.DoubleSide})
 
   // --- Everything to the scene -------------------------------------------------------------
   const facing=facades(ctx)
   const paper=ctx.material({name:'Letreiros',map:await lettering,side:T.FrontSide,alphaTest:0})
+  // Lit from inside after dark.
+  if(!paper.fragmentShader.includes('float glow=vSurface.y;'))throw Error('The wash changed: glow')
+  paper.fragmentShader=paper.fragmentShader.replace('float glow=vSurface.y;','float glow=vSurface.y*(1.+3.6*night);')
   const signed=batch=>{if(!batch.indexCount)return;const g=batch.geometry(true);g.computeBoundingSphere();const m=new T.Mesh(g,paper);m.name='Letreiros';m.castShadow=false;ctx.scene.add(m)}
   signed(plaques)
   for(const c of cells.values()){
@@ -266,6 +280,9 @@ export async function build(ctx,progress){
   spray(ctx,jets)
   await progress?.(.75)
   cars(ctx,AVENUES,PARKS,r)
+  // Those who walk are walkers.js's, in the clothes of the other city's.
+  ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[5,14,30]:[8,26,64]
+  sidewalk(ctx)
   return {bounds:[-540,-520,540,580],near:[-150,-60,150,240],top:150,sun:[38],
     start:{position:[21.5,Y+.05,38],yaw:.42,look:.42},
     portal:{at:[22,Y,cz-14],yaw:.5,tone:[.45,1.5,.3],beam:140,label:'Portal para MANHATTAN',near:18},
@@ -312,6 +329,14 @@ float band(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)*(1.-smo
 // Four trees, planted by the hundred: mango green, ipê-rosa, ipê-amarelo, buriti.
 function plant(ctx,lists,low){
   const crowns=[[0x4f7f35,0x5f9140,0x3f6c2e],[0xe07fae,0xf09cc2,0xc9608f],[0xf2c22e,0xffd84f,0xdca51c],null]
+  const groves=[],reach=(low?75:135)**2
+  // The same tree in a few flat facets.
+  const plain=([A,B,C],bark)=>{
+    const b=new Batch(),r=rng(9);b.rod([0,-.1,0],[.1,3.6,0],.19,bark,4,.11)
+    for(let i=0;i<5;i++){const a=i*1.257,q=i?1.25:0,g=new T.IcosahedronGeometry(1.45+.3*r(),0);g.scale(1,.82,1);b.mesh(g,{color:[A,B,C][i%3],kind:'leaf'},new T.Matrix4().makeTranslation(.1+q*Math.cos(a),i?4.5+.5*r():5.5,q*Math.sin(a)))}
+    return b.geometry(true)
+  }
+  ctx.tick(()=>{const e=ctx.camera?.position;if(e)for(const [[near,far],[x,z]] of groves){const close=(x-e.x)**2+(z-e.z)**2+(e.y-STREET)**2<reach;if(near.visible!==close){near.visible=close;far.visible=!close}}})
   lists.forEach((list,k)=>{
     if(!list.length)return
     const b=new Batch(),r=rng(71+k),bark={color:0x6b5443,kind:'wood'}
@@ -328,9 +353,17 @@ function plant(ctx,lists,low){
       b.rod([0,-.1,0],[0,9.5,0],.24,{color:0x8a7660,kind:'wood'},8,.17)
       for(let i=0;i<15;i++){const a=i*2.4,up=.9-.11*i,c=Math.cos(a),s=Math.sin(a);let p=[0,9.4,0];for(let j=1;j<=4;j++){const q=j*.72,y=9.4+up*q-.20*q*q,n=[c*q,y,s*q],w=[.34,.42,.32,.05][j-1];b.quad([p[0]-s*w,p[1],p[2]+c*w],[p[0]+s*w,p[1],p[2]-c*w],[n[0]+s*w*.8,n[1],n[2]-c*w*.8],[n[0]-s*w*.8,n[1],n[2]+c*w*.8],{color:i%2?0x5c8a3a:0x6f9d44,kind:'leaf'});p=n}}
     }
-    const g=deepen(b.geometry(true),1.5,1),mesh=new T.InstancedMesh(g,ctx.material({name:'Trees',side:k===3?T.DoubleSide:T.FrontSide}),list.length),m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0)
-    list.forEach(([x,y,z,s,a],i)=>mesh.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,a),new T.Vector3(s,s,s))))
-    mesh.name='Trees';mesh.castShadow=true;mesh.computeBoundingSphere();ctx.scene.add(mesh)
+    // By the block: full crowns near, plainer ones past them.
+    const g=deepen(b.geometry(true),1.5,1),far=k<3?deepen(plain(crowns[k],bark),1.5,1):g,mat=ctx.material({name:'Trees',side:k===3?T.DoubleSide:T.FrontSide}),m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),plots=new Map()
+    for(const o of list){const key=Math.floor(o[0]/110)+','+Math.floor(o[2]/110);if(!plots.has(key))plots.set(key,[]);plots.get(key).push(o)}
+    for(const plot of plots.values()){
+      const pair=[g,far].slice(0,k<3?2:1).map(shape=>{
+        const mesh=new T.InstancedMesh(shape,mat,plot.length)
+        plot.forEach(([x,y,z,s,a],i)=>mesh.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,a),new T.Vector3(s,s,s))))
+        mesh.name='Trees';mesh.castShadow=true;mesh.computeBoundingSphere();ctx.scene.add(mesh);return mesh
+      })
+      if(pair.length>1){pair[0].visible=false;groves.push([pair,plot.reduce((c,o)=>[c[0]+o[0]/plot.length,c[1]+o[2]/plot.length],[0,0])])}
+    }
   })
 }
 

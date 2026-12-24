@@ -21,7 +21,7 @@ export const hold = 4000
 
 export const worth = n => Number.isSafeInteger(n) && n >= floor
 // What a screen reader hears: the count where the pill shows it.
-export const spoken = n => worth(n) ? n.toLocaleString('en')+' playing now, open multiplayer' : 'Open multiplayer'
+export const spoken = n => worth(n) ? n.toLocaleString('pt-BR')+' jogando agora, abrir online' : 'Abrir online'
 
 // The count, or null when it cannot be had: no database, an error, a slow
 // answer or no network. It goes with the site's own cookies, of which the
@@ -325,7 +325,7 @@ export function courseButton({open, current = mapName} = {}) {
   const here = cities.find(c=>c.name === current) ?? cities[0]
   const root = document.createElement('nav')
   root.className = 'ink-city'
-  root.setAttribute('aria-label','Course')
+  root.setAttribute('aria-label','Percurso')
   root.innerHTML = `<button type="button" class="toggle" aria-haspopup="dialog">`+
     `<span class="chip">${mapMark}<span class="name"></span></span></button>`
   const toggle = root.querySelector('.toggle'), label = toggle.querySelector('.name')
@@ -339,7 +339,7 @@ export function courseButton({open, current = mapName} = {}) {
     if (text === titled) return
     titled = text
     label.textContent = text
-    toggle.setAttribute('aria-label','Course: '+text+'. Open the map and the courses')
+    toggle.setAttribute('aria-label','Percurso: '+text+'. Abrir o mapa')
   }
   toggle.addEventListener('click',e=>{
     e.preventDefault()
@@ -373,13 +373,13 @@ export function mapPanel({courses, look, resume, current = mapName, choose = cho
   node.setAttribute('role','group')
   node.setAttribute('aria-labelledby','map-title')
   const body = `<div class="go">`+
-    `<button type="button" class="view" data-act="view" aria-keyshortcuts="N">${icon('map')}<span>View map</span><kbd>N</kbd></button>`+
-    `<button type="button" class="build" data-act="make">${icon('brick')}<span>Course Builder</span></button></div>`+
-    `<div class="courses" role="menu" aria-label="Courses"><h3>Main courses</h3>${cities.map(c=>
+    `<button type="button" class="view" data-act="view" aria-keyshortcuts="N">${icon('map')}<span>Ver o mapa</span><kbd>N</kbd></button>`+
+    `<button type="button" class="build" data-act="make">${icon('brick')}<span>Montar percurso</span></button></div>`+
+    `<div class="courses" role="menu" aria-label="Percursos"><h3>Percursos</h3>${cities.map(c=>
       `<button type="button" class="row" role="menuitemradio" data-city="${c.name}" aria-checked="false">`+
-      `<span class="rank">★</span><span class="what"><span class="name"></span><span class="by">Default</span></span>`+
-      `<span class="done"></span></button>`).join('')}<div class="community"><h3>Community courses</h3><p class="note">Loading…</p></div></div>`
-  node.innerHTML = head('map-title','Map')+body
+      `<span class="rank">★</span><span class="what"><span class="name"></span><span class="by">Do jogo</span></span>`+
+      `<span class="done"></span></button>`).join('')}<div class="community"><h3>De outros jogadores</h3><p class="note">Carregando…</p></div></div>`
+  node.innerHTML = head('map-title','Mapa')+body
   for (const c of cities) node.querySelector(`[data-city="${c.name}"] .name`).textContent = c.label
   const list = node.querySelector('.courses'), community = node.querySelector('.community')
   let back = () => {}, close = () => {}, picker = null
@@ -388,7 +388,7 @@ export function mapPanel({courses, look, resume, current = mapName, choose = cho
     back = done
     close = shut
     // The head again, with an X where it was opened straight from play.
-    node.querySelector('header').outerHTML = head('map-title','Map',from === 'play')
+    node.querySelector('header').outerHTML = head('map-title','Mapa',from === 'play')
     const now = courses?.host.current() ?? null
     for (const row of list.querySelectorAll('[data-city]')) row.setAttribute('aria-checked',String(!now && row.dataset.city === here.name))
     panel.append(node)
@@ -414,5 +414,5 @@ export function mapPanel({courses, look, resume, current = mapName, choose = cho
     else courses?.host.main()
     resume?.()
   })
-  return {node, open, label:'Map'}
+  return {node, open, label:'Mapa'}
 }

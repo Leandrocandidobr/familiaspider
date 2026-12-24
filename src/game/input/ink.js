@@ -52,7 +52,7 @@ export const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24">'+marks
 // calls the menu's way back on [data-act="back"] and its way out on
 // [data-act="close"] (overlay.js).
 export const head = (id, title, direct = false) => `<header><h2 id="${id}">${title}</h2><div class="ways">`+
-  (direct ? `<button type="button" class="close" data-act="close" aria-label="Close, back to the game">${icon('close')}</button>`
+  (direct ? `<button type="button" class="close" data-act="close" aria-label="Fechar e voltar pro jogo">${icon('close')}</button>`
     : `<button type="button" class="back" data-act="back">${icon('back')}<span>Back</span></button>`)+
   '</div></header>'
 

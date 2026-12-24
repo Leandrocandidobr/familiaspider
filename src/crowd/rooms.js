@@ -94,8 +94,8 @@ export function totals(answer){
 export function note(asked,got,why){
   if(asked===null||asked===got)return ''
   const n=asked+1
-  if(why==='full')return got===null?'Room '+n+' is full':'Room '+n+' is full · You’re in room '+(got+1)
-  return 'Room '+n+' has emptied · You’re in room '+(got+1)
+  if(why==='full')return got===null?'Sala '+n+' está cheia':'Sala '+n+' está cheia · Você está na sala '+(got+1)
+  return 'Sala '+n+' esvaziou · Você está na sala '+(got+1)
 }
 
 // Which room a page asks for as it joins its city, and what the player is

@@ -2,6 +2,7 @@
 // go round its corners, look up at a hero and hurry off from a fight.
 import * as T from 'three'
 import {puppets,rest,stride} from './puppets.js'
+import {cast,palette} from '../../world/sidewalk/wardrobe.js'
 
 const skins=[0xf0c4a2,0xe3ac84,0xc98d62,0x9a6440,0x6e452c,0xf6d3b8]
 const hairs=[0x1d1512,0x33211a,0x5a3a25,0x8a5f3a,0xb98a4e,0x6b6763,0xc9c3ba]
@@ -11,7 +12,18 @@ const shoes=[0x2b2320,0xd8d2c6,0x4a382b]
 const up=new T.Vector3(0,1,0)
 
 export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough?10:ctx.low?18:44){
-  const crowd=puppets(ctx,'person',most),people=[]
+  // Where the city draws its own tailored figures (world/sidewalk), these
+  // people wear them too, handed over as its guests.
+  const guests=ctx.sidewalkGuests,crowd=guests?null:puppets(ctx,'person',most),people=[]
+  // Not the ones who only stand: the watchers, players and singers.
+  const looks=cast.map((d,i)=>i).filter(i=>i!==21&&cast[i].prop!=='guitar'&&cast[i].prop!=='ticket')
+  let turn=0
+  function dress(o){
+    const design=looks[(turn=(turn+7)%looks.length)]
+    o.actor={design,role:'walk',x:o.p.x,y:o.p.y,z:o.p.z,yaw:0,scale:cast[design].height*(.96+.06*Math.random()),side:Math.random()<.5?1:-1,
+      stride:1.27,phase:Math.random(),seed:Math.random()*16,dyes:palette(design,Math.floor(Math.random()*4)),yield:0,aside:0,glance:0,distance:0,
+      notice:0,lookSide:0,lookHeight:0,minZ:-1e5,maxZ:1e5}
+  }
   const from=new T.Vector3(),to=new T.Vector3(),near=[]
   const pick=list=>list[Math.floor(Math.random()*list.length)]
   let wait=0
@@ -41,10 +53,12 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
     if(!under||under.s?.dynamic||!motor.clear(p[0],under.y+.02,p[1]))return
     arrive({...o,p:new T.Vector3(p[0],under.y,p[1]),side:[-o.dir[1],o.dir[0]],turn:1,keep:0})
   }
-  function arrive(o){
-    people.push({yaw:0,first:true,speed:1.05+.55*Math.random(),phase:Math.random(),
+  function arrive(given){
+    const o={yaw:0,first:true,speed:1.05+.55*Math.random(),phase:Math.random(),
       size:.9+.16*Math.random(),pose:rest(),turnq:new T.Quaternion(),look:0,think:Math.random()*.3,flee:0,wave:0,
-      colours:{skin:new T.Color(pick(skins)),hair:new T.Color(pick(hairs)),top:new T.Color(pick(tops)),legs:new T.Color(pick(legs)),shoes:new T.Color(pick(shoes))},...o})
+      colours:{skin:new T.Color(pick(skins)),hair:new T.Color(pick(hairs)),top:new T.Color(pick(tops)),legs:new T.Color(pick(legs)),shoes:new T.Color(pick(shoes))},...given}
+    if(guests)dress(o)
+    people.push(o)
   }
   function join(q){
     if(ways)return strollIn(q)
@@ -127,6 +141,18 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
         s.armR[0]=s.armR[0]*(1-w)+.25*w;s.armR[1]=.1+2.35*w;s.armR[2]=.25+(.55+.35*Math.sin(o.phase*9+motor.clock*9))*w
       }
       o.turnq.setFromAxisAngle(up,o.yaw)
+      const a=o.actor
+      if(a){
+        const fast=o.flee>0,still=o.wave>.6
+        a.x=o.p.x;a.y=o.p.y;a.z=o.p.z;a.yaw=o.yaw
+        a.role=fast?'jog':still?'wait':'walk'
+        a.phase+=dt*pace/((fast?2.05:1.27)*a.scale)
+        // Up at the hero, whoever is near.
+        const hx=q.x-a.x,hz=q.z-a.z,hd=Math.hypot(hx,hz),see=!fast&&hd<13&&Math.abs(q.y-a.y)<14?1:0
+        const s=Math.sin(a.yaw),c=Math.cos(a.yaw),ahead=hx*s+hz*c
+        if(see){a.lookSide+=(Math.max(-.9,Math.min(.9,Math.atan2(hx*c-hz*s,Math.max(.9,ahead))))-a.lookSide)*Math.min(1,8*dt);a.lookHeight+=(Math.min(.68,.74*Math.atan2(q.y-a.y-.4,Math.max(.6,hd)))-a.lookHeight)*Math.min(1,8*dt)}
+        a.notice+=((see&&ahead>-1?1:0)-a.notice)*Math.min(1,5*dt)
+      }
     }
   }
   // Nobody stands between the lens and the hero.
@@ -138,10 +164,12 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
     return Math.hypot(eye.x+x*k-p.x,eye.z+z*k-p.z)<(t<.35?1.5:.75)
   }
   function draw(camera){
+    if(guests)return
     crowd.begin()
     for(const o of people)if(!camera||!inTheWay(o.p,camera.position))crowd.set({p:o.p,turn:o.turnq,size:o.size,pose:o.pose,colours:o.colours})
     crowd.end()
   }
   function clear(){people.length=0}
+  if(guests)guests.push((t,dt,camera,player,out)=>{for(const o of people)if(!inTheWay(o.p,camera.position))out.push(o.actor)})
   return {step,draw,clear,people}
 }

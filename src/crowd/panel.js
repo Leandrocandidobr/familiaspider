@@ -80,7 +80,7 @@ export function multiplayerPanel({online,toggle,people,live = ()=>null,city,citi
     const label = cities.find(c=>c.name === here.city)?.label ?? here.city
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({title:'Família Spider',text:'Swing with me in '+label+', room '+(here.index+1),url})
+        await navigator.share({title:'Família Spider',text:'Vem balançar comigo em '+label+', sala '+(here.index+1),url})
         return
       } catch (e) {
         if (e?.name === 'AbortError') return
@@ -88,7 +88,7 @@ export function multiplayerPanel({online,toggle,people,live = ()=>null,city,citi
     }
     try {
       await navigator.clipboard.writeText(url)
-      tell('Link copied · Anyone who opens it joins your room if there is space')
+      tell('Link copiado · Quem abrir entra na sua sala, se tiver lugar')
     } catch {
       tell(url,20000)
     }
@@ -123,7 +123,7 @@ export function multiplayerPanel({online,toggle,people,live = ()=>null,city,citi
     }
   })
 
-  return {node,label:'Multiplayer',
+  return {node,label:'Online',
     // Into the menu's panel. `origin` is where it was opened from: 'play'
     // when straight from the game, with an X back to it (`shut`).
     open(panel,done,origin = 'menu',shut = done) {

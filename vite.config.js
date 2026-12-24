@@ -13,7 +13,7 @@ import { headersFile, uploadable } from './worker/files.js'
 const site={
   origin:'https://swingverse.app',
   title:'Família Spider',
-  description:'Swing between towers through a painted city at sunset. Free in your browser: explore, or race the clock.',
+  description:'José, Bruna e Leandro protegem a cidade. O jogo da nossa família.',
   image:'share/card.jpg',
   imageAlt:'Rook swings on a line over a painted city at sunset, the sun low above the river and its bridge.',
   // share/icon-16.png, -32.png, -48.png and -512.jpg
@@ -113,12 +113,12 @@ function installable(out){
     .replace('</head>','<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>')
     .replace('</body>',"<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script></body>")
   writeFileSync(out+'/index.html',page)
-  writeFileSync(out+'/manifest.webmanifest',JSON.stringify({name:'Pulso',short_name:'Pulso',start_url:'./',scope:'./',
+  writeFileSync(out+'/manifest.webmanifest',JSON.stringify({name:'Família Spider',short_name:'Família Spider',start_url:'./',scope:'./',
     display:'fullscreen',orientation:'any',background_color:site.color,theme_color:site.color,
     icons:[192,512].map(n=>({src:`./icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png',purpose:'any'}))},null,2))
   writeFileSync(out+'/.nojekyll','')
   writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /\n')
-  writeFileSync(out+'/sw.js',`const name='pulso-${hash(Buffer.from(page)).slice(0,10)}'
+  writeFileSync(out+'/sw.js',`const name='familia-${hash(Buffer.from(page)).slice(0,10)}'
 addEventListener('install',()=>skipWaiting())
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())))
 addEventListener('fetch',e=>{

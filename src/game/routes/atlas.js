@@ -64,14 +64,14 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
     host.innerHTML = `
       <header>
         <h2 id="atlas-title"></h2>
-        <button type="button" class="close" data-do="map" aria-label="Close the map" aria-keyshortcuts="${mapKey}">${marks.close}<span>Close</span><kbd>${mapKey}</kbd></button>
+        <button type="button" class="close" data-do="map" aria-label="Fechar o mapa" aria-keyshortcuts="${mapKey}">${marks.close}<span>Fechar</span><kbd>${mapKey}</kbd></button>
       </header>
-      <div class="sheet" tabindex="0" role="application" aria-roledescription="map" aria-labelledby="atlas-title">
+      <div class="sheet" tabindex="0" role="application" aria-roledescription="mapa" aria-labelledby="atlas-title">
         <canvas aria-hidden="true"></canvas>
         <div class="zoom">
-          <button type="button" data-zoom="in" aria-label="Zoom in" aria-keyshortcuts="+">${marks.plus}</button>
-          <button type="button" data-zoom="out" aria-label="Zoom out" aria-keyshortcuts="-">${marks.minus}</button>
-          <button type="button" data-zoom="me" aria-label="Back to you" aria-keyshortcuts="0">${marks.me}</button>
+          <button type="button" data-zoom="in" aria-label="Aproximar" aria-keyshortcuts="+">${marks.plus}</button>
+          <button type="button" data-zoom="out" aria-label="Afastar" aria-keyshortcuts="-">${marks.minus}</button>
+          <button type="button" data-zoom="me" aria-label="Voltar pra você" aria-keyshortcuts="0">${marks.me}</button>
         </div>
         <div class="go" hidden>
           <button type="button" data-go="yes" aria-keyshortcuts="Enter">${marks.me}<span>${goWords(false)}</span></button>
@@ -718,7 +718,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
       try { await preparing }
       catch (error) {
         console.error('Map:',error)
-        how.textContent = 'The map could not be drawn.'
+        how.textContent = 'Não deu pra desenhar o mapa.'
         return
       } finally { sheet.classList.remove('waiting') }
       if (host.hidden) return

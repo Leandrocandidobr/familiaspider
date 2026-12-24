@@ -94,11 +94,11 @@ export function markup({signup=false, state={}, device={}, mode='keys'}={}) {
           ${button('reset','Recomeçar','reset','R')}
         </div>
         <div class="actions make">
-          <button data-do="maker" type="button" hidden>${icon('brick')}<span>Back to builder</span></button>
-          <button data-do="leaveCourse" type="button" hidden>${icon('exit')}<span>Leave course</span></button>
-          <button data-do="ownCourse" type="button" hidden>${icon('course')}<span>Your course</span></button>
+          <button data-do="maker" type="button" hidden>${icon('brick')}<span>Voltar a montar</span></button>
+          <button data-do="leaveCourse" type="button" hidden>${icon('exit')}<span>Sair do percurso</span></button>
+          <button data-do="ownCourse" type="button" hidden>${icon('course')}<span>Seu percurso</span></button>
         </div>
-        <div class="settings" role="group" aria-label="Settings">
+        <div class="settings" role="group" aria-label="Ajustes">
           ${SETTINGS.map(entry=>setting(entry,state,device,mode)).join('\n          ')}
         </div>
         </div>

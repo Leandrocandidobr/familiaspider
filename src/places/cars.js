@@ -5,8 +5,11 @@
 import * as T from 'three'
 import {Batch} from '../world/batch.js'
 import {deepen} from './goiania.js'
+import {motor,motorPaint,motorBend,motorShapes} from '../world/street/motors.js'
+import {haul,haulPaint,haulBend,haulColors} from '../world/street/haul.js'
+import {vehicleMaterial} from '../world/street/fleet.js'
 
-const STREET=-19.2,SIZES={car:[1.8,1.45,4.3],bus:[2.55,3.1,17],moto:[.85,1.75,2.1]}
+const STREET=-19.2,SIZES={car:[1.88,1.5,4.6],bus:[2.55,3.1,17],moto:[.85,1.75,2.1],truck:[2.2,3.04,6.55],rig:[2.5,3.7,15.5]}
 const cycle=13
 // Lights: the avenues that run north and south, then those across them.
 const green=(group,t)=>{const at=t%(2*cycle);return group?at>=cycle&&at<2*cycle-2.2:at<cycle-2.2}
@@ -36,13 +39,16 @@ export function cars(ctx,avenues,parks,r){
         list.push(...line)
       }
       for(const k of eixo?[.44,.70]:[.25,.66])row('car',mid+wide*k,ctx.low?46:32,8,paints)
+      // Lorries, plenty of them: the small ones everywhere, the long ones on the wide avenues.
+      row('truck',mid+wide*(eixo?.70:.66),ctx.low?150:105,7,haulColors)
+      if(w>=13)row('rig',mid+wide*(eixo?.70:.66),l/(ctx.low?1.2:2.2),6.5,[0xb3261e,0x1f4f9a,0xe9e7e0,0x1f7a4a,0xe8a01f])
       row('moto',mid+wide*(eixo?.57:.455),ctx.low?64:42,11.5,boxes)
       if(eixo)row('bus',2.6,l/3,9,[0xb7302a])
       // Parked at the kerb.
       if(!mid)for(let t=20;t<l-20;t+=9+22*r())if(r()<.42){
         const x=x0+ux*t-uz*side*(w-1.2),z=z0+uz*t+ux*side*(w-1.2)
         if(avenues.some(b=>b!==a&&Math.abs((x-b[1])*(b[4]-b[2])-(z-b[2])*(b[3]-b[1]))/Math.hypot(b[3]-b[1],b[4]-b[2])<b[5]+4)||parks.some(([px,pz,R])=>Math.hypot(x-px,z-pz)<R+3))continue
-        list.push({type:'car',still:true,x,z,yaw:Math.atan2(ux*side,uz*side),paint:paints[Math.floor(r()*paints.length)]})
+        list.push({type:r()<.13?'truck':'car',still:true,x,z,yaw:Math.atan2(ux*side,uz*side),paint:paints[Math.floor(r()*paints.length)]})
       }
     }
   }
@@ -50,7 +56,7 @@ export function cars(ctx,avenues,parks,r){
   const moving=list.filter(c=>!c.still).length
   // Where each is now. They turn round at the end of their avenue.
   list.forEach((c,i)=>{c.id=i})
-  for(const c of list)if(c.still)ctx.solid(c.x,STREET+.72,c.z,1.8,1.44,4.3,{yaw:c.yaw,tag:'parked',grip:false})
+  for(const c of list)if(c.still)ctx.solid(c.x,STREET+SIZES[c.type][1]/2,c.z,...SIZES[c.type],{yaw:c.yaw,tag:'parked',grip:false})
   function place(c){
     if(c.still)return c
     const s=c.side>0?c.s:c.l-c.s
@@ -59,19 +65,6 @@ export function cars(ctx,avenues,parks,r){
     return c
   }
   for(const c of list)place(c)
-  // The body, nose to +z here and turned below.
-  const sedan=()=>{
-    const b=new Batch(),body={color:0xffffff,kind:'paint'},dark={color:0x15181d,kind:'glass'},tyre={color:0x1b1b1e,kind:'cloth'},hub={color:0xb9bdc2,kind:'zinc'}
-    b.box(0,.56,0,1.78,.52,4.25,body).box(0,.84,.1,1.72,.12,3.9,body)
-    // The cabin leans in at both ends.
-    const q=(z0,z1,y0,y1,w0,w1,st)=>{const p=[[-w0,y0,z0],[w0,y0,z0],[w1,y1,z1],[-w1,y1,z1]];b.quad(...p,st)}
-    q(.95,.35,.88,1.38,.80,.66,dark);q(-1.65,-1.2,.88,1.38,.80,.66,dark)
-    for(const s of [-1,1])b.quad([s*.82,.88,-1.62],[s*.82,.88,.92],[s*.67,1.38,.35],[s*.67,1.38,-1.18],dark)
-    b.box(0,1.41,-.42,1.36,.07,1.6,body)
-    for(const s of [-1,1]){b.box(s*.60,.68,2.13,.40,.16,.04,{color:0xfff4d8,kind:'light',glow:.7}).box(s*.62,.72,-2.13,.36,.15,.04,{color:0xd4281e,kind:'light',glow:.55}).box(s*.95,.95,.72,.16,.11,.1,body);for(const z of [1.32,-1.32])b.rod([s*.70,.33,z],[s*.91,.33,z],.33,tyre,14).rod([s*.90,.33,z],[s*.93,.33,z],.19,hub,10)}
-    b.box(0,.40,2.12,1.3,.2,.06,{color:0x24272c})
-    return b.geometry(true)
-  }
   const bus=()=>{
     const b=new Batch(),body={color:0xffffff,kind:'paint'},dark={color:0x141a20,kind:'glass'},tyre={color:0x1b1b1e,kind:'cloth'}
     for(const [z,l] of [[3.8,8.8],[-4.6,7.2]]){b.box(0,1.62,z,2.5,2.4,l,body).box(0,1.98,z,2.54,.95,l-.5,dark).box(0,2.86,z,2.4,.16,l-.2,{color:0xe8e4da,kind:'paint'})}
@@ -80,8 +73,6 @@ export function cars(ctx,avenues,parks,r){
     return b.geometry(true)
   }
   const mats=ctx.material({name:'Cars',side:T.DoubleSide,dynamic:true}),meshes={}
-  // From afar a car is two boxes.
-  const small=()=>new Batch().box(0,.62,0,1.78,.62,4.2,{color:0xffffff,kind:'paint'}).box(0,1.13,-.35,1.5,.5,2.1,{color:0x1a1f26,kind:'glass'}).geometry(true)
   // A courier: the bike, the rider bent to it, a box on their back.
   const moto=()=>{
     const b=new Batch(),own={color:0xffffff,kind:'paint'},dark={color:0x17181c,kind:'iron'},tyre={color:0x1b1b1e,kind:'cloth'},metal={color:0x9aa0a6,kind:'zinc'},jeans={color:0x2c3850,kind:'cloth'},coat={color:0x26282e,kind:'cloth'},skin={color:0x9a6440,kind:'plain'}
@@ -95,9 +86,43 @@ export function cars(ctx,avenues,parks,r){
     b.box(0,1.20,-.52,.46,.46,.42,own).box(0,1.44,-.52,.48,.03,.44,dark).box(0,1.22,-.735,.30,.05,.01,{color:0xf2efe6,kind:'paint'})
     return b.geometry(true)
   }
-  const COUNT=type=>list.filter(c=>type==='far'?c.type==='car':c.type===type).length
-  for(const [type,geo] of [['car',sedan()],['far',small()],['bus',bus()],['moto',moto()]]){
+  // A long rig: the red or blue tractor and its cattle trailer, slatted, as
+  // they come in from the farms.
+  const rig=()=>{
+    const b=new Batch(),own={color:0xffffff,kind:'paint'},dark={color:0x141a20,kind:'glass'},tyre={color:0x1b1b1e,kind:'cloth'},steel={color:0x9aa0a6,kind:'zinc'},wood={color:0xb88a56,kind:'wood'},black={color:0x1c1d21,kind:'iron'}
+    b.box(0,1.95,6.55,2.44,2.5,2.1,own).box(0,.72,6.4,2.3,.5,2.4,black).box(0,2.42,7.62,2.2,.95,.05,dark).box(0,1.35,7.62,2.0,.7,.05,black).box(0,3.3,6.3,2.2,.35,1.5,own)
+    for(const x of [-1.22,1.22])b.box(x,2.35,6.9,.05,.8,1.0,dark).box(x*1.12,2.4,7.5,.1,.6,.18,black)
+    for(const x of [-.85,.85])b.box(x,.95,7.62,.4,.24,.06,{color:0xfff4d8,kind:'light',glow:.8}).box(x,1.0,-7.68,.34,.2,.05,{color:0xd4281e,kind:'light',glow:.6}).rod([x*1.25,1.2,5.2],[x*1.25,3.7,5.2],.07,steel,8)
+    b.box(0,1.05,-1.3,1.0,.24,12.6,black).box(0,1.28,-1.45,2.46,.14,12.5,wood)
+    for(let k=0;k<6;k++)for(const x of [-1.2,1.2])b.box(x,1.55+.36*k,-1.45,.06,.2,12.4,wood)
+    for(let z=-7.6;z<=4.8;z+=1.55)for(const x of [-1.24,1.24])b.box(x,2.45,z,.08,2.4,.12,own)
+    for(let k=0;k<6;k++)b.box(0,1.55+.36*k,-7.66,2.4,.2,.06,wood).box(0,1.55+.36*k,4.78,2.4,.2,.06,wood)
+    // The load looks out.
+    for(let z=-6.6;z<4.2;z+=1.7)b.box(z%3>0?.3:-.3,2.0,z,.75,.95,1.35,{color:0xefe9dc,kind:'cloth'}).box(z%3>0?.3:-.3,2.72,z+.75,.34,.36,.5,{color:0xe3dac8,kind:'cloth'})
+    b.box(0,.62,-7.55,2.3,.16,.08,{color:0xe9e7e0,kind:'paint'});for(let x=-1;x<=1;x+=.5)b.box(x,.62,-7.6,.22,.16,.02,{color:0xc4302b,kind:'paint'})
+    for(const x of [-1,1])for(const z of [6.6,4.4,3.3,-4.2,-5.3,-6.4])b.rod([x*.82,.5,z],[x*1.2,.5,z],.5,tyre,14).rod([x*1.2,.5,z],[x*1.23,.5,z],.24,steel,10)
+    return b.geometry(true)
+  }
+  // The other city's own cars and vans, near to far in four drawings each.
+  const finer={},enamel=vehicleMaterial(ctx,motorPaint(true),motorBend),livery=vehicleMaterial(ctx,haulPaint(),haulBend)
+  const looks=['sedan','wagon','sedan','wagon','wagon','sedan','van']
+  list.forEach((c,i)=>{c.look=c.type==='truck'?'truck':c.type==='car'?looks[i%looks.length]:null})
+  for(const look of ['sedan','wagon','van','truck']){
+    const n=list.filter(c=>c.look===look).length;if(!n)continue
+    finer[look]=[0,1,2,3].map(lod=>{
+      const b=new Batch();if(look==='truck')haul(b,lod);else motor(b,look,0xffffff,lod,false,{sedan:1,wagon:2,van:2}[look])
+      const room=Math.min(n,[24,70,160,400][lod]),mesh=new T.InstancedMesh(b.geometry(),look==='truck'?livery:enamel,room),g=mesh.geometry
+      if(look!=='truck')motorShapes(g,look,lod)
+      for(const [name,size] of [['coat',4],['travel',1],['movement',3]])g.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(size*room),size).setUsage(T.DynamicDrawUsage))
+      mesh.name=look+' · '+lod;mesh.frustumCulled=false;mesh.count=0;mesh.castShadow=false;mesh.userData.dynamic=true;ctx.scene.add(mesh)
+      return mesh
+    })
+  }
+  const all=Object.values(finer).flat()
+  const COUNT=type=>list.filter(c=>c.type===type).length
+  for(const [type,make] of [['bus',bus],['moto',moto],['rig',rig]]){
     const n=COUNT(type);if(!n)continue
+    const geo=make()
     const mesh=new T.InstancedMesh(deepen(geo,1.6,1),mats,n);mesh.setColorAt(0,new T.Color(1,1,1));mesh.name='Cars · '+type;mesh.frustumCulled=false;mesh.castShadow=false;mesh.userData.dynamic=true;ctx.scene.add(mesh);meshes[type]=mesh
   }
   const junk=new Map(),m=new T.Matrix4(),q=new T.Quaternion(),turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI),up=new T.Vector3(0,1,0),one=new T.Vector3(1,1,1),p=new T.Vector3(),ink=new T.Color(),half=new T.Matrix4().makeRotationY(Math.PI)
@@ -144,10 +169,13 @@ export function cars(ctx,avenues,parks,r){
     posts.forEach((o,i)=>{const s=now[o.group];lamps.setMatrixAt(i,m.compose(p.set(o.x,STREET+5.2+(s==='r'?.36:s==='y'?0:-.36),o.z),q.setFromAxisAngle(up,o.yaw),one));lamps.setColorAt(i,ink.set(s==='r'?0xff2a1c:s==='y'?0xffb21c:0x2fe06a))})
     lamps.instanceMatrix.needsUpdate=lamps.instanceColor.needsUpdate=true
   }
+  const view=new T.Matrix4(),cone=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),4)
   let last=0
   ctx.tick(t=>{
     const dt=Math.min(.1,Math.max(0,(t??ctx.u.time.value)-last));last=t??ctx.u.time.value
-    const hero=ctx.actor?.root?.position,k={car:0,far:0,bus:0,moto:0},eye=ctx.camera?.position??hero,clear=(ctx.low?80:170)**2
+    const hero=ctx.actor?.root?.position,k={bus:0,moto:0,rig:0},eye=ctx.camera?.position??hero,[near0,near1,near2]=(ctx.low?[15,42,95]:[30,72,150]).map(v=>v*v)
+    for(const mesh of all)mesh.count=0
+    if(eye&&ctx.camera){view.multiplyMatrices(ctx.camera.projectionMatrix,ctx.camera.matrixWorldInverse);cone.setFromProjectionMatrix(view)}
     for(let i=0;i<list.length;i++){
       const c=list[i]
       if(!c.still&&!junk.has(i)){
@@ -164,11 +192,28 @@ export function cars(ctx,avenues,parks,r){
         if(!green(c.group,last))for(const at of c.stops){const g=at-c.s-long;if(g>-1.2&&g<26)want=Math.min(want,Math.max(0,g*.9))}
         c.now=(c.now??c.v)+(want-(c.now??c.v))*Math.min(1,3*dt);c.s=(c.s+c.now*dt)%c.l;place(c)
       }
-      const o=junk.get(i),type=c.type==='car'&&!o&&eye&&(c.x-eye.x)**2+(STREET-eye.y)**2+(c.z-eye.z)**2>clear?'far':c.type,mesh=meshes[type]
+      const o=junk.get(i),type=c.type
+      if(c.look){
+        if(o&&!o.matrix)continue
+        const away=eye?(c.x-eye.x)**2+(STREET-eye.y)**2+(c.z-eye.z)**2:0
+        if(!o&&eye){ball.center.set(c.x,STREET+1.2,c.z);if(away>420**2||!cone.intersectsSphere(ball))continue}
+        const set=finer[c.look];let lod=o||away<near0?0:away<near1?1:away<near2?2:3
+        while(lod<3&&set[lod].count>=set[lod].instanceMatrix.count)lod++
+        const mesh=set[lod];if(mesh.count>=mesh.instanceMatrix.count)continue
+        const n=mesh.count++,ink_=o?.paint??c.paint,g=mesh.geometry.attributes
+        if(!c.still&&!o)c.rolled=(c.rolled??0)+c.now*dt
+        if(o)m.copy(o.matrix).multiply(half);else m.compose(p.set(c.x,STREET,c.z),q.setFromAxisAngle(up,c.yaw),one)
+        mesh.setMatrixAt(n,m)
+        g.travel.setX(n,c.rolled??0);g.movement.setXYZ(n,!c.still&&c.now<1?1:0,0,i)
+        g.coat.setXYZW(n,(ink_>>16)/255,((ink_>>8)&255)/255,(ink_&255)/255,c.still||o?.13:1)
+        continue
+      }
+      const mesh=meshes[type]
       if(o){if(!o.matrix)continue;m.copy(o.matrix).multiply(half)}
       else m.compose(p.set(c.x,STREET,c.z),q.setFromAxisAngle(up,c.yaw),one)
       mesh.setMatrixAt(k[type],m);mesh.setColorAt(k[type]++,ink.set(o?.paint??c.paint).multiplyScalar(1.05))
     }
+    for(const mesh of all){mesh.visible=mesh.count>0;if(!mesh.visible)continue;mesh.instanceMatrix.needsUpdate=true;for(const name of ['coat','travel','movement'])mesh.geometry.attributes[name].needsUpdate=true}
     signals(last)
     for(const type in meshes){meshes[type].count=k[type];meshes[type].instanceMatrix.needsUpdate=true;meshes[type].instanceColor.needsUpdate=true}
   })

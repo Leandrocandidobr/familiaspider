@@ -13,14 +13,14 @@ const glyph = path=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>'
 const tick = glyph('<path d="m2.6 12.6 2.3-2.2 4.6 4.5L19.4 4l2.2 2.3L9.6 19.8z"/>')
 const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
-export const markup = ()=>'<h3 id="username-head">Username</h3>'+
-  '<p id="username-about">Shown above you in the city, and beside your times on the leaderboard.</p>'+
-  `<form novalidate><input name="name" ${typing} aria-label="Username" aria-describedby="username-about">`+
-  `<button type="submit" class="keep">${tick}<span>Save</span></button></form>`+
+export const markup = ()=>'<h3 id="username-head">Seu nome</h3>'+
+  '<p id="username-about">Aparece em cima de você na cidade e no placar.</p>'+
+  `<form novalidate><input name="name" ${typing} aria-label="Seu nome" aria-describedby="username-about">`+
+  `<button type="submit" class="keep">${tick}<span>Guardar</span></button></form>`+
   '<div class="say" role="status"></div>'
 
 // What the panel says of the board's answer to a name (board.js rename).
-export const said = reply=>reply.error ? refusal(reply) : 'Saved. You are '+reply.name+'.'
+export const said = reply=>reply.error ? refusal(reply) : 'Guardado. Você é '+reply.name+'.'
 
 // `board`: the leaderboard, for the name it holds (`name`) and to change
 // it (`rename`). `wait`: ms before asking again when the board asks for a

@@ -1,3 +1,4 @@
+import './letras.js'
 import './senha.js'
 import {carregando,pronto,fechar} from './abertura.js'
 import {names as climate} from './game/weather.js'
@@ -166,20 +167,20 @@ function gone(e){
   again=gfx.lost({playing:started,...ended})
   // Where every context was lost at birth (render/open.js), nothing the page
   // can ask for helps: the browser must start afresh.
-  const button=()=>failed(lived?'The graphics connection was lost. Try again.':
-    'The browser’s graphics have stopped. Close the browser completely, then open it again.')
+  const button=()=>failed(lived?'A imagem parou. Tente de novo.':
+    'A imagem parou. Feche tudo e abra de novo.')
   // A page that shows an error already keeps its button.
   if(!again||!lived||screen.classList.contains('error'))return button()
   screen.classList.remove('ready')
   percent.textContent=''
   stageLine.textContent=''
-  message.textContent='Restarting the graphics.'+over(ended)
+  message.textContent='Voltando a imagem…'+over(ended)
   // The browser most often gives the context back within a second or two.
   inSight(()=>setTimeout(button,returns.wait))
 }
 // Reload by itself, counted (graphics.js, returns.most).
 const anew=()=>{if(gfx.reload())location.reload()}
-const over=({run})=>run?' Your run has ended.':''
+const over=({run})=>run?' A corrida acabou.':''
 // Now, or when the player comes back to a page out of sight.
 function inSight(then){
   if(!document.hidden)return then()
@@ -595,7 +596,7 @@ function realtime(ctx,game,wardrobe){
     const e=ctx.camera.matrixWorld.elements,fx=-e[8],fz=-e[10]
     trip={x,z,y:120,yaw:fx||fz?Math.atan2(-fx,-fz):0,t:0,calm:0,note:null}
     resume()
-    if(ctx.island)trip.note=ui.say('On the way…',(TRIP+1)*1000)
+    if(ctx.island)trip.note=ui.say('A caminho…',(TRIP+1)*1000)
   }
   // A frame of the way there: the city drawn from over the spot while it
   // arrives, then the player put down in it.
@@ -615,7 +616,7 @@ function realtime(ctx,game,wardrobe){
     // Asked again as the city stands now: still free to go, and a place to stand.
     const spot=free({holds:!!courses?.holds})&&landing(w.x,w.z,city())
     if(!spot){
-      ui.say('Nowhere to stand there',2200)
+      ui.say('Ali não dá pra ficar em pé',2200)
       refresh=true
       return
     }
@@ -918,7 +919,7 @@ function realtime(ctx,game,wardrobe){
   // Play multiplayer joins the room.
   function playSolo(){
     if(online.on)return
-    ui.say('Play multiplayer to join the room',3200)
+    ui.say('Entre no modo online pra jogar na sala',3200)
     if(ui.menu.viewing!=='panel')page('crowd')
   }
   if(online.on&&!shy&&!gfx.returned)together(3000)
@@ -949,9 +950,9 @@ const sound=createSound({act:name=>report?.act(name)})
 
 async function start(){
   progress(.018)
-  stage('Downloading city…')
+  stage('Baixando a cidade…')
   if(gfx.returned){
-    message.textContent='Graphics restarted.'+over(gfx.returned)
+    message.textContent='A imagem voltou.'+over(gfx.returned)
     report?.returned()
   }
   // Materials can compile while their paintings and the actor download.
@@ -1084,7 +1085,7 @@ async function start(){
   await build(ctx,async n=>{
     built=.06+n*.60
     progress(built+downloaded)
-    stage(n===1?'Baking sunset…':'Building skyline…')
+    stage(n===1?'Pintando o céu…':'Montando os prédios…')
     // The last checkpoint precedes source release and the shadow bake.
     if(n===1){
       const was=report?.phase('download')
@@ -1099,7 +1100,7 @@ async function start(){
   report?.phase('download')
   const {asset}=await loading
   report?.phase('rest')
-  stage('Warming up…')
+  stage('Aquecendo…')
   progress(.87);await later()
   mark=perf.now()
   const first=await joining
@@ -1207,12 +1208,12 @@ start().catch(error=>{
     if(refused==='blocked'){
       const again=gfx.spare
       if(again)setTimeout(()=>inSight(anew),gfx.pause)
-      return failed('The browser has paused the graphics for two minutes. '+
-        (again?'The game starts again by itself.':'Try again after that.'),error)
+      return failed('O navegador pausou a imagem por dois minutos. '+
+        (again?'O jogo volta sozinho.':'Depois disso, tente de novo.'),error)
     }
   }
   failed(String(error).includes('WebGL')?
-    'This scene needs a browser with WebGL 2 enabled.':'The scene could not load.',error)
+    'Este navegador não consegue abrir o jogo. Tente o Chrome.':'Não deu pra carregar o jogo.',error)
 })
 
 // The cue for a checkpoint: a bright bell, a step up a five-note scale each time,

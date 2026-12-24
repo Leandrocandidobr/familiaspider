@@ -8,12 +8,12 @@ import { SLOWEST, FASTEST, STEP } from './sense.js'
 
 // [what it does, ...keys]. A key is a <kbd>; words (a gesture) are plain.
 export const GUIDE = {
-  keyboard: {name:'Keyboard', rows:[
-    ['Move', 'W', 'A', 'S', 'D'],
-    ['Sprint', 'Shift'],
-    ['Walk (hold)', 'C'],
-    ['Swing (hold)', 'E'],
-    ['Jump', 'Space'],
+  keyboard: {name:'Teclado', rows:[
+    ['Andar', 'W', 'A', 'S', 'D'],
+    ['Correr', 'Shift'],
+    ['Andar devagar (segure)', 'C'],
+    ['Balançar (segure)', 'E'],
+    ['Pular', 'Espaço'],
     ['Golpe (combo)', 'J', 'X', '~Botão esquerdo'],
     ['Especial: Corda, Pegar e jogar, ou Giro', 'K', 'Z', '~Botão direito'],
     ['Trocar de poder', 'Y', '1', '2', '3', '4'],
@@ -22,55 +22,55 @@ export const GUIDE = {
     ['Céu', 'L'],
     ['Chuva', 'I'],
     ['Robôs liga/desliga', 'B'],
-    ['Dive', 'Q', 'Ctrl'],
-    ['Look', 'Mouse', '← → ↑ ↓'],
-    ['Zoom', 'Mouse wheel'],
-    ['Face the checkpoint', 'F', 'T'],
-    ['Big map', 'N'],
-    ['Leaderboard', 'Tab'],
-    ['Restart', 'R', 'V'],
-    ['Radio on or off', 'M'],
-    ['Radio tuner', 'U'],
-    ['Dance, and change it', 'G', '← →'],
-    ['Hide the HUD', 'H'],
-    ['Pause', 'Esc', 'P']
-  ], note:'Click the game to steer the view with the mouse; Esc lets the mouse go.'},
-  touch: {name:'Touch', rows:[
-    ['Move', '~Drag low on the left'],
-    ['Run', '~Push the stick far'],
-    ['Look', '~Drag anywhere else'],
-    ['Zoom', '~Pinch'],
-    ['Swing (hold)', '~Swing button'],
-    ['Aim the swing', '~Drag on Swing'],
-    ['Take a corner', '~Throw Swing sideways'],
-    ['Jump', '~Jump button'],
+    ['Mergulhar', 'Q', 'Ctrl'],
+    ['Olhar', 'Mouse', '← → ↑ ↓'],
+    ['Zoom', 'Roda do mouse'],
+    ['Olhar pra argola', 'F', 'T'],
+    ['Mapa grande', 'N'],
+    ['Placar', 'Tab'],
+    ['Recomeçar', 'R', 'V'],
+    ['Música liga/desliga', 'M'],
+    ['Estação', 'U'],
+    ['Dançar e trocar a dança', 'G', '← →'],
+    ['Esconder a tela', 'H'],
+    ['Pausar', 'Esc', 'P']
+  ], note:'Clique no jogo pra olhar com o mouse. Esc solta o mouse.'},
+  touch: {name:'Toque', rows:[
+    ['Andar', '~Arraste embaixo, à esquerda'],
+    ['Correr', '~Empurre até a borda'],
+    ['Olhar', '~Arraste no resto da tela'],
+    ['Zoom', '~Aproxime dois dedos'],
+    ['Balançar (segure)', '~Botão grande de cima'],
+    ['Mirar o balanço', '~Arraste no botão'],
+    ['Virar na esquina', '~Jogue o botão pro lado'],
+    ['Pular', '~Seta pra cima'],
     ['Golpe (combo)', '~Botão Golpe'],
     ['Especial: Corda, Pegar ou Giro', '~Botão ao lado do Golpe'],
     ['Trocar de poder', '~Botões à esquerda'],
     ['José, Bruna ou Leandro', '~Os rostos à esquerda'],
-    ['Dive', '~Dive button'],
-    ['Face the checkpoint', '~Tap the arrow'],
-    ['Big map', '~Tap the map'],
-    ['Pause', '~Pause, top right']
-  ], note:'Slide between Swing, Jump and Dive without lifting your thumb.'},
-  gamepad: {name:'Gamepad', rows:[
-    ['Move', 'Left stick'],
-    ['Look', 'Right stick'],
+    ['Mergulhar', '~Seta pra baixo'],
+    ['Olhar pra argola', '~Toque na seta'],
+    ['Mapa grande', '~Toque no mapa'],
+    ['Pausar', '~Três pontinhos, no alto']
+  ], note:'Dá pra passar de um botão pro outro sem tirar o dedo.'},
+  gamepad: {name:'Controle', rows:[
+    ['Andar', 'Analógico esquerdo'],
+    ['Olhar', 'Analógico direito'],
     ['Zoom', '~D-pad pra cima e pra baixo'],
     ['Golpe (combo)', 'X'],
     ['Especial: Corda, Pegar e jogar, ou Giro', 'LB', 'RB'],
     ['Trocar de poder', '~Direcional esquerda e direita'],
     ['José, Bruna ou Leandro', '~Clique no analógico esquerdo'],
     ['2 jogadores', '~A no segundo controle'],
-    ['Sprint', 'LT'],
-    ['Swing (hold)', 'RT'],
-    ['Jump', 'A'],
-    ['Dive', 'B'],
-    ['Face the checkpoint', '~Click the right stick'],
-    ['Big map', 'Y'],
-    ['Restart', 'View'],
-    ['Pause', 'Menu']
-  ], note:'In the menu: the D-pad moves, A chooses and B goes back.'}
+    ['Correr', 'LT'],
+    ['Balançar (segure)', 'RT'],
+    ['Pular', 'A'],
+    ['Mergulhar', 'B'],
+    ['Olhar pra argola', '~Clique no analógico direito'],
+    ['Mapa grande', 'Y'],
+    ['Recomeçar', 'View'],
+    ['Pausar', 'Menu']
+  ], note:'No menu: o direcional anda, A escolhe e B volta.'}
 }
 export const DEVICES = ['keyboard','touch','gamepad']
 
@@ -91,18 +91,18 @@ export const times = speed => `${+speed.toFixed(2)}×`
 // The camera's settings under the lists (sense.js), the same on every tab:
 // the vertical look the other way round, and how fast every look turns.
 export const camera = ({invert = false, speed = 1} = {}) =>
-  `<section class="camera" aria-labelledby="camera-title"><h3 id="camera-title">Camera</h3>`+
-  `<div class="row"><span id="invert-label">Invert vertical look</span>`+
-  `<button type="button" class="flip" data-act="invert" aria-pressed="${invert}" aria-labelledby="invert-label">${invert ? 'On' : 'Off'}</button></div>`+
-  `<div class="row speed"><label for="look-speed">Look speed</label>`+
+  `<section class="camera" aria-labelledby="camera-title"><h3 id="camera-title">Câmera</h3>`+
+  `<div class="row"><span id="invert-label">Inverter pra cima e pra baixo</span>`+
+  `<button type="button" class="flip" data-act="invert" aria-pressed="${invert}" aria-labelledby="invert-label">${invert ? 'Sim' : 'Não'}</button></div>`+
+  `<div class="row speed"><label for="look-speed">Velocidade de olhar</label>`+
   `<input type="range" id="look-speed" data-act="speed" min="${SLOWEST}" max="${FASTEST}" step="${STEP}" value="${speed}" aria-valuetext="${times(speed)}">`+
   `<output for="look-speed">${times(speed)}</output></div>`+
-  `<p class="note">For the mouse, touch, the arrow keys and a gamepad's stick. 1× is the game's own.</p></section>`
+  `<p class="note">Vale pro mouse, pro toque, pras setas e pro controle. 1× é o normal.</p></section>`
 
 // The page, on `device` ('keyboard', 'touch' or 'gamepad'). `direct`: opened
 // straight from play, with an X back to the game. `sense`: the camera's
 // settings, shown under the list when given.
-export const markup = (device, direct = false, sense = null) => head('controls-title','Controls',direct)+
+export const markup = (device, direct = false, sense = null) => head('controls-title','Controles',direct)+
   `<div class="tabs" role="tablist" aria-label="Device">${DEVICES.map(d=>
     `<button type="button" role="tab" id="controls-${d}" data-device="${d}" aria-selected="${d === device}" aria-controls="controls-list">${GUIDE[d].name}</button>`).join('')}</div>`+
   `<div class="list" id="controls-list" role="tabpanel" tabindex="0" aria-labelledby="controls-${device}">${list(device)}</div>`+
@@ -136,7 +136,7 @@ export function controlsPanel({device, sense = null}) {
     if (hit.dataset.act === 'invert' && sense) {
       sense.setInvert(!sense.invert)
       hit.setAttribute('aria-pressed',String(sense.invert))
-      hit.textContent = sense.invert ? 'On' : 'Off'
+      hit.textContent = sense.invert ? 'Sim' : 'Não'
       return
     }
     if (hit.dataset.device && hit.dataset.device !== shown) {
@@ -145,7 +145,7 @@ export function controlsPanel({device, sense = null}) {
       node.querySelector(`[data-device="${shown}"]`).focus({preventScroll:true})
     }
   })
-  return {node, label:'Controls',
+  return {node, label:'Controles',
     open(panel, done, from = 'menu', shut = done) {
       back = done
       close = shut
