@@ -11,6 +11,7 @@ import * as T from 'three'
 import {puppets,rest,stride,shieldShape} from './puppets.js'
 import {wreckage} from './cars.js'
 import {bed} from './bed.js'
+import {arena as arenaOf} from './arena.js'
 import {walkers} from './walkers.js'
 import {sounds} from './sounds.js'
 
@@ -41,7 +42,7 @@ const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function brawl(ctx,motor,options={}){
-  const crews={sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4)}, street=walkers(ctx,motor), foes=[]
+  const crews={sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{chefe:puppets(ctx,'king',1)}}, street=walkers(ctx,motor), foes=[]
   const state={score:0,combo:0,best:0,enabled:options.enabled!==false}
   let blow=null,queued=0,chain=0,chainAge=9,last='',calm=5,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
   let hitWas=false,cordWas=false,t=0,wave=0,told=0
@@ -108,6 +109,9 @@ export function brawl(ctx,motor,options={}){
     combo.classList.remove('bump');void combo.offsetWidth;combo.classList.add('bump')
   }
 
+  // The arena, in a place that is one (arena.js).
+  const arena=ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),tell,flash:(...x)=>flash(...x),pop,
+harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}):null
   // --- Ropes, coils and flashes -----------------------------------------
   const white=(g,hex,glow=.12)=>{
     g=g.index?g.toNonIndexed():g
@@ -220,6 +224,17 @@ export function brawl(ctx,motor,options={}){
   function score(n){state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
   function strike(f,kind,dir){
     const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
+    if(f.boss){
+      if(!alive(f))return
+      f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));middle(f,a);a.addScaledVector(c.subVectors(motor.position,f.p).setY(0).normalize(),.55*f.size);a.y=Math.min(a.y,motor.position.y+1.6)
+      flash(a,heavy?.95:.6);if(heavy||Math.random()<.4)pop(a,words[Math.floor(Math.random()*words.length)])
+      play(heavy?'heavy':'hit',1);play('clang');options.feel?.(heavy);stop=heavy?.085:.045;score(1)
+      f.daze+=k.hurt
+      if(f.hp<=0)return finish(f)
+      if(f.daze>9){f.daze=0;f.mode='reel';f.age=0;f.wait=1.7;pop(a,'TONTO!');play('scrap')}
+      arena?.wounded(f)
+      return
+    }
     // The shield takes light blows until it is knocked out of its hands.
     if(f.guard>0&&!f.wraps){
       f.guard-=heavy?3:1;middle(f,a);flash(a,.45);pop(a,f.guard>0?'TOIN!':'QUEBROU!');play('clang');stop=.05;score(1)
@@ -245,9 +260,6 @@ export function brawl(ctx,motor,options={}){
   }
   function finish(f){
     if(f.mode==='gone')return
-    // Up again once it has shaken off the fall.
-    if(f.fell&&(f.mode==='stand')&&!f.wraps){f.fell=false;f.fly=true;f.v.set(0,5,0);play('alert')}
-    if(f.fly){hover(f,dt);return}
     f.mode='gone';scatter(f);if(f.kind!=='sucata'){middle(f,a);play('boom',.5);suit.ring(a,2.6,.3,[2.2,1.2,.4],false,V(0,0,1))};play('scrap');state.score+=f.big?300:100
     middle(f,a);flash(a,.95)
   }
@@ -417,6 +429,7 @@ export function brawl(ctx,motor,options={}){
 
   // --- The rope -----------------------------------------------------------
   function wrap(f){
+    if(f.boss){casting=.22;play('rope');play('wrap');f.daze+=2.5;f.slow=2.2;middle(f,a);pop(a,'ZUP!');return}
     casting=.22;f.wraps++;f.free=6;f.age=0;play('rope');play('wrap');score(1)
     f.v.multiplyScalar(.2)
     // The line hauls a flier down to the feet of whoever threw it.
@@ -426,7 +439,7 @@ export function brawl(ctx,motor,options={}){
     if(f.wraps>=3){f.mode='tied';f.age=0;state.score+=150;pop(a,'PRESO!');play('cheer')}
     else {f.mode='bound';pop(a,'ZUP!')}
   }
-  function grab(f){f.fly=false;f.fell=f.kind==='voador';f.guard=0;held=f;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
+  function grab(f){if(f.boss)return wrap(f);f.fly=false;f.fell=f.kind==='voador';f.guard=0;held=f;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
   function letGo(){
     const f=held
     held=null
@@ -449,7 +462,8 @@ export function brawl(ctx,motor,options={}){
       cordAge=0
       const f=target(5.2)
       const car=!f&&cars.near(motor.position,4.8)
-      if(f){grab(f);f.wraps=0;f.carried=true}
+      if(f?.boss){strike(f,'swat',d.subVectors(f.p,motor.position).setY(0).normalize().clone())}
+      else if(f){grab(f);f.wraps=0;f.carried=true}
       else if(car){stone={car:cars.lift(car),held:true};shout()}
       else if(motor.action.mode==='ground'||motor.action.mode==='land'){
         stone={p:motor.position.clone().addScaledVector(aim,.9),v:V(),q:new T.Quaternion().random(),size:.52,kind:Math.floor(Math.random()*3),age:0,held:true,hits:new Set()}
@@ -561,8 +575,12 @@ export function brawl(ctx,motor,options={}){
   }
   function mind(f,dt,striker){
     const q=motor.position
+    if(f.boss){if(f.mode==='gone')f.age+=dt;else arena.rule(f,dt);return}
     f.age+=dt;f.fresh-=dt
     if(f.mode==='gone')return
+    // Up again once it has shaken off the fall.
+    if(f.fell&&(f.mode==='stand')&&!f.wraps){f.fell=false;f.fly=true;f.v.set(0,5,0);play('alert')}
+    if(f.fly){hover(f,dt);return}
     if(f.mode==='held'&&f.carried){tether(f,dt);f.p.addScaledVector(f.v,dt);f.air=true;return}
     if(f.mode==='held'){tether(f,dt);slide(f,dt);if(f.p.distanceTo(q)>32)letGo();return}
     if(f.mode==='thrown'){
@@ -669,6 +687,9 @@ export function brawl(ctx,motor,options={}){
       lean(.05,-.5,0,0,0,-.1)
       if(f.mode==='wind'){ease(s.armR,2.9,1.3,.9);lean(0,-.3,-.7)}
       if(f.mode==='punch'){ease(s.armR,1.7,1.5,.1);lean(0,-.2,.6)}
+    }else if(f.boss&&(f.mode==='wind'||f.mode==='punch')){
+      if(f.mode==='wind'){ease(s.armL,2.7,.35,.5);ease(s.armR,2.7,.35,.5);ease(s.legL,.3,.3,.4);ease(s.legR,.1,.3,.3);lean(-.28,-.2)}
+      else{for(const e of [s.armL,s.armR]){e[0]+=(.75-e[0])*Math.min(1,30*dt);e[2]+=(.1-e[2])*Math.min(1,30*dt)};ease(s.legL,.7,.3,1.1);ease(s.legR,.4,.3,.9);lean(.55,-.2,0,0,0,-.12)}
     }else if(f.kind==='voador'){
       // Rotors out to the sides; lying on its back once it is down.
       const w=f.fly?0:Math.sin(t*15+f.phase*5)*(f.mode==='reel'?.25:.08)
@@ -784,7 +805,7 @@ export function brawl(ctx,motor,options={}){
         else if(step.mark&&alive(step.mark)&&cordAge<=.24)wrap(step.mark)
         step.mark=null
       }
-      const ready=foes.filter(f=>!f.fly&&f.kind!=='voador').filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
+      const ready=foes.filter(f=>!f.fly&&!f.boss&&f.kind!=='voador').filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
       const busy=ready.find(f=>f.mode==='wind'||f.mode==='punch')
       const striker=busy??ready.reduce((m,f)=>!m||f.wait+.2*f.p.distanceTo(motor.position)<m.wait+.2*m.p.distanceTo(motor.position)?f:m,null)
       for(const f of foes)mind(f,dt,striker)
@@ -795,12 +816,13 @@ export function brawl(ctx,motor,options={}){
     for(const f of foes)carry(f,dt)
     for(let i=foes.length-1;i>=0;i--){
       const f=foes[i]
-      if(f.mode==='gone'||f.p.distanceToSquared(motor.position)>95*95){if(f===held)held=null;foes.splice(i,1)}
+      if(f.mode==='gone'||!f.boss&&f.p.distanceToSquared(motor.position)>95*95){if(f===held)held=null;foes.splice(i,1)}
     }
     // More turn up once the hero has stood or hung somewhere a while.
     const settled=action.mode==='ground'||!!action.wall
     still=settled?still+dt:0
-    if(!foes.some(alive)){
+    if(arena)arena.step(dt)
+    else if(!foes.some(alive)){
       if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=9;tell('Tudo limpo!',1.8);play('cheer')}
       calm-=dt
       if(state.enabled&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
@@ -924,8 +946,8 @@ export function brawl(ctx,motor,options={}){
       }
     }
   }
-  function reset(){stone=null;cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
+  function reset(){stone=null;arena?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
-  return {step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,get busy(){return !!blow||!!held||!!stone}}
+  return {step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get busy(){return !!blow||!!held||!!stone}}
 }

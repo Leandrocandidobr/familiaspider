@@ -24,3 +24,7 @@
 .brawl.touchy .combo{top:16%;right:calc(20px + env(safe-area-inset-right))}
 .brawl.touchy .suits{top:44%;gap:4px}
 .brawl.touchy .suits button{height:38px;min-width:70px;padding:0 10px;font-size:12px}
+.brawl .boss{position:absolute;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,46vw);text-align:center;color:#fff3dc;font:800 17px/1 inherit;letter-spacing:.06em;text-shadow:0 2px 0 #1d1730}
+.brawl .boss[hidden]{display:none}
+.brawl .boss span{display:block;height:16px;margin-top:7px;border:3px solid #1d1730;border-radius:6px;background:#1d1730c0;overflow:hidden}
+.brawl .boss i{display:block;height:100%;width:100%;background:linear-gradient(#ffb44a,#e2502c);transition:width .18s}

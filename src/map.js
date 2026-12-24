@@ -13,6 +13,14 @@ export const cities = [
   {name:'manhattan',label:'Manhattan'},
   {name:'sunset',label:'Sunset City'}
 ]
+// Smaller places reached through a portal or over the city's edge. A visit
+// lasts as long as the tab: the city played last is still the one kept.
+export const places = [
+  {name:'bistro',label:'Arena do Bistrô'},
+  {name:'goiania',label:'Goiânia'}
+]
+const visit = 'swing-visit', from = 'swing-from'
+const visiting = () => { try { return sessionStorage.getItem(visit) } catch { return null } }
 const names = cities.map(c=>c.name)
 const capture = () => typeof __CAPTURE__ !== 'undefined' && !!__CAPTURE__
 const here = () => typeof location === 'undefined' ? '' : location.search
@@ -26,6 +34,7 @@ export function chosenMap(search=here(),hash=fragment()) {
     const asked = capture() ? new URLSearchParams(search) : null
     if (names.includes(asked?.get('map'))) return asked.get('map')
     if (linkedMap(hash)) return linkedMap(hash)
+    if (places.some(p=>p.name === visiting())) return visiting()
     const room = invited(hash,names)
     if (room) return room.city
     const stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(key)
@@ -38,6 +47,7 @@ export function chosenMap(search=here(),hash=fragment()) {
 
 // Keep the city the page was opened in as the player's last.
 export function remember(name=mapName) {
+  if (!names.includes(name)) return
   try { localStorage.setItem(key,name) } catch {}
 }
 
@@ -54,12 +64,35 @@ export function cityAddress(name,href=location.href) {
 
 export function chooseMap(name) {
   if (!names.includes(name) || name === mapName) return
+  try { sessionStorage.removeItem(visit) } catch {}
   remember(name)
   const next = cityAddress(name)
   if (next === location.href) location.reload()
   else location.replace(next)
 }
 
+// To a place or back, by a reload like any change of city. `back`: where the
+// player comes out on return, {position,yaw}.
+export function travelTo(name,back = null) {
+  try {
+    if (places.some(p=>p.name === name)) sessionStorage.setItem(visit,name)
+    else { sessionStorage.removeItem(visit); if (names.includes(name)) remember(name) }
+    if (back) sessionStorage.setItem(from,JSON.stringify(back))
+  } catch {}
+  const next = new URL(cityAddress(names.includes(name) ? name : 'manhattan'))
+  if (next.href === location.href) location.reload()
+  else location.replace(next.href)
+}
+// Where the last trip left from, once.
+export function arrival() {
+  try {
+    const at = JSON.parse(sessionStorage.getItem(from) ?? 'null')
+    if (!places.some(p=>p.name === mapName)) sessionStorage.removeItem(from)
+    return at
+  } catch { return null }
+}
+
 export const mapName = chosenMap()
+export const place = places.some(p=>p.name === mapName)
 export const island = mapName === 'manhattan'
-export const cityName = (name=mapName)=>cities.find(c=>c.name === name)?.label ?? ''
+export const cityName = (name=mapName)=>[...cities,...places].find(c=>c.name === name)?.label ?? ''

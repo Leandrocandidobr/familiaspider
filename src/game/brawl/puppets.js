@@ -85,9 +85,21 @@ const tank=()=>({
   upper:tint(limb(.068,.060,SIZE.upper),0x5a6067),fore:tint(block(.15,.27,.15,0,-.13,0),white),hand:tint(block(.17,.15,.17,0,-.07,0),0x43494f),
   thigh:tint(limb(.085,.075,SIZE.thigh),0x5a6067),shin:tint(block(.17,.40,.18,0,-.21,0),white),shoe:tint(block(.20,.09,.32,0,-.005,.05),0x34383d)
 })
+// `chefe`: Rei Sucata, the junk king: a furnace on legs, crowned with pipes.
+const king=()=>({
+  head:all([tint(block(.26,.20,.24,0,.10,.02),white),tint(block(.23,.06,.04,0,.055,.145),0x14171b),...[-3,-2,-1,0,1,2,3].map(i=>tint(new T.ConeGeometry(.013,.045,5).translate(i*.031,.065,.168),0xe9e2d0)),
+    ...[-1,1].map(s=>tint(ball(.036,.028,.03,s*.065,.145,.14),0xffb03a,1.1)),...[-1,1].map(s=>tint(block(.09,.022,.05,s*.065,.18,.145),0x2b3036)),tint(new T.CylinderGeometry(.06,.07,.06,10).translate(0,-.01,0),0x34383d)]),
+  hair:all([0,1,2,3,4].map(i=>{const a=(i-2)*.52,h=i===2?.20:i%2?.15:.10;return tint(new T.CylinderGeometry(.020,.026,h,8).translate(Math.sin(a)*.115,.20+h/2,-.02+Math.cos(a)*.03),0xd9a441)})),
+  torso:all([tint(block(.54,.42,.38,0,.27,0),white),tint(new T.TorusGeometry(.105,.022,8,20).translate(0,.28,.195),0xd9a441),tint(new T.CylinderGeometry(.098,.098,.03,18).rotateX(Math.PI/2).translate(0,.28,.19),0xff6a22,1.2),
+    ...[-1,0,1].map(i=>tint(block(.18,.012,.02,0,.28+i*.045,.212),0x2b3036)),...[-1,1].map(s=>tint(new T.TorusGeometry(.12,.055,8,16).rotateY(Math.PI/2).translate(s*.33,.42,0),0x23262a)),...[-1,1].map(s=>tint(new T.CylinderGeometry(.075,.075,.06,12).rotateZ(Math.PI/2).translate(s*.34,.42,0),0xc9ced2)),
+    ...[-1,1].map(s=>tint(new T.CylinderGeometry(.045,.055,.36,10).translate(s*.14,.52,-.22),0x34383d))]),
+  hips:tint(block(.34,.17,.27),0x3b4046),
+  upper:tint(limb(.075,.066,SIZE.upper),0x5a6067),fore:all([tint(block(.18,.26,.18,0,-.13,0),white),tint(block(.20,.05,.20,0,-.05,0),0xd9a441)]),hand:all([tint(block(.21,.17,.21,0,-.08,0),0x43494f),...[-1,0,1].map(i=>tint(new T.ConeGeometry(.02,.05,6).rotateX(Math.PI/2).translate(i*.06,-.09,.125),0xe9e2d0))]),
+  thigh:tint(limb(.095,.085,SIZE.thigh),0x5a6067),shin:tint(block(.19,.40,.20,0,-.21,0),white),shoe:tint(block(.23,.10,.36,0,0,.05),0x34383d)
+})
 export const shieldShape=()=>all([tint(block(.78,1.05,.05),white),tint(block(.62,.10,.03,0,.30,.035),0xd9a441),tint(block(.10,.82,.03,0,0,.035),0xd9a441),
   ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>tint(ball(.035,.035,.03,a*.32,b*.45,.03),0x34383d))])
-const builds={robot,person,drone,tank}
+const builds={robot,person,drone,tank,king}
 
 const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()

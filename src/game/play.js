@@ -10,6 +10,8 @@ import {canyon} from '../render/canyon.js'
 import {brawl} from './brawl/index.js'
 import {weather} from './weather.js'
 import {powers} from './powers/index.js'
+import {doors} from '../places/doors.js'
+import {arrival,island} from '../map.js'
 
 export const beat=1/60
 
@@ -80,6 +82,9 @@ export function play(ctx,asset,first){
   // Robots to fight, and people in the street.
   const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy)})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__)globalThis.fight=fight
+  // Out of Manhattan to the smaller places, and back out of the same door.
+  const ways=island&&typeof document!=='undefined'?doors(ctx,motor):null
+  let came=island?arrival():null
   const shade=canyon(ctx.towers??ctx.shapes,ctx.canyon)
   const standoff=onSigns(ctx)
   const state={paused:false,paint:true,night:false,summit:false}
@@ -154,6 +159,7 @@ export function play(ctx,asset,first){
     routes.step(t,beat,motor,input)
     twilight+=Math.min(beat,Math.max(-beat,+state.night-twilight))
     suit.step(beat)
+    if(ways)ways(beat,input);else ctx.portals?.step(beat,motor.position)
     sky.step(beat)
     animate()
   }
@@ -183,11 +189,16 @@ export function play(ctx,asset,first){
 
   // The race starts from the summit: the clock starts on leaving the roof.
   function summit(){
+    if(came?.position){
+      const [x,,z]=came.position,y=motor.below(x,120,z,140)?.y
+      came=null
+      if(y!=null){reset({position:[x,y+.05,z],heading:Math.PI,start:t,view:{yaw:.9,pitch:.1,zoom:6}});return}
+    }
     // Look out toward the river, down at the first sphere. Keep Rook
     // aligned with forward input.
     const yaw=ctx.summit?.yaw??0
     reset({position:ctx.summit?.position??[94,460,294],heading:Math.PI+yaw,start:t,
-      view:{yaw,pitch:.85,zoom:6.10}})
+      view:ctx.portals?{yaw:ctx.summit?.look??yaw,pitch:.08,zoom:6.6}:{yaw,pitch:.85,zoom:6.10}})
     state.summit=true
   }
 

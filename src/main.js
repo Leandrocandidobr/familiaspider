@@ -30,7 +30,7 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {usernameSection} from './game/routes/username.js'
-import {island,remember,linkedMap,mapName,cities} from './map.js'
+import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
 import {budget} from './budget.js'
@@ -96,7 +96,7 @@ const early=island&&earlyMode(params.get('early'),proof)
 // early, the island's workers start as soon as it has come, to be ready for
 // its build.
 const islandModule=island?import('./island/index.js').then(m=>{if(early)m.hire(low);return m}):null
-const builder=island?islandModule.then(m=>m.island):import('./world.js').then(m=>m.city)
+const builder=island?islandModule.then(m=>m.island):place?import('./places/index.js').then(m=>m.place):import('./world.js').then(m=>m.city)
 
 function progress(value){
   const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))
@@ -645,10 +645,10 @@ function realtime(ctx,game,wardrobe){
     // The row and the radio show in play (paused, the menu has them), and
     // are asked here, before a paused frame returns, for a pause draws no
     // frames.
-    playing.show(!ui.hide)
+    playing.show(!ui.hide&&!place)
     course.show(!ui.hide)
     radio?.show(!ui.hide)
-    course.name(courses?.title)
+    course.name(place?cityName():courses?.title)
     // A queued callback may predate a reset or resume.
     now=Math.max(now,prev)
     const elapsed=(now-prev)*.001
@@ -753,7 +753,7 @@ function realtime(ctx,game,wardrobe){
   const asked=params.get('crowd')
   let session=null
   function together(wait){
-    if(asked==='off'||lost||session)return
+    if(asked==='off'||lost||session||place)return
     const mine=session={on:true,people:null}
     const wanted=()=>mine.on&&!lost
     setTimeout(()=>{
