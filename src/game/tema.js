@@ -12,24 +12,32 @@ import estrada from '../../art/music/estrada.mp3?url'
 import chefe from '../../art/music/chefe.mp3?url'
 
 const MOST=12
-// Goiânia has songs of its own, a moda de viola and one for the road; the
-// family's come after them there.
-const here=()=>mapName==='goiania'?[moda,estrada]:null
+// The game's own songs for going about, Goiânia's first in Goiânia.
+const ours=()=>mapName==='goiania'?[moda,estrada,passeio]:[passeio,estrada,moda]
+// All of them take turns, round and round. The family's first song always
+// opens, and each of the others comes after one of the game's.
+const mixed=mine=>{
+  const [first,...rest]=mine,local=ours(),list=first?[first]:[]
+  for(let i=0;i<Math.max(rest.length,local.length);i++){if(local[i])list.push(local[i]);if(rest[i])list.push(rest[i])}
+  return list
+}
 const folder=()=>{
   try{const at=new URL(new URLSearchParams(location.search).get('songs'));if(at.protocol==='https:'&&at.hostname.endsWith('.local'))return at.href}catch{/* The page's own. */}
   return new URL('assets/',document.baseURI).href
 }
+// Whether this copy of the game brings the family's songs with it.
+export const trazidas=()=>songs().then(l=>l.familia.length>0)
 export async function songs(){
   const at=folder()
   const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&(/^(audio|application\/octet)/.test(r.headers.get('content-type')??'')||at.includes('.local/')&&Number(r.headers.get('content-length'))>9999)?at+name:null}catch{return null}}
   const city=[]
   const first=await has('tema.mp3')
   if(first){
-    city.push(...here()??[],first)
+    city.push(first)
     for(let i=2;i<=MOST;i++){const next=await has(`tema${i}.mp3`);if(!next)break;city.push(next)}
   }
   const [a,b]=first?await Promise.all([has('combate.mp3'),has('chefe.mp3')]):[]
-  return {cidade:city.length?city:here()??[passeio],combate:[a??combate],chefe:[b??chefe]}
+  return {familia:city,cidade:mixed(city),combate:[a??combate],chefe:[b??chefe]}
 }
 // The game's own, for when nothing else will play.
 const OURS={cidade:passeio,combate,chefe}
@@ -37,7 +45,7 @@ const LEVEL={cidade:.40,combate:.46,chefe:.52}
 // moment(): 'cidade', 'combate' or 'chefe'.
 export function jukebox(lists,{sound,paused,moment}){
   const decks={}
-  for(const name in lists){
+  for(const name of ['cidade','combate','chefe']){
     const list=lists[name],a=new Audio();a.preload=name==='cidade'?'auto':'none';a.volume=0
     const deck=decks[name]={a,list:[...list],at:0,v:0}
     a.src=list[0];a.loop=list.length===1
@@ -66,10 +74,10 @@ export function jukebox(lists,{sound,paused,moment}){
       else if(d.v===0&&!d.a.paused)d.a.pause()
     }
   }
-  // Other songs for a moment, or the first ones back.
+  // Songs picked on this device join the ones already there.
   function change(own){
     for(const name in decks){
-      const d=decks[name],mine=own[name],list=[...(mine?name==='cidade'&&here()?[...here(),...mine]:mine:lists[name])]
+      const d=decks[name],mine=own[name],list=!mine?[...lists[name]]:name==='cidade'?mixed([...lists.familia??[],...mine]):[...mine,...lists[name]]
       if(list.join()===d.list.join())continue
       const going=!d.a.paused
       d.list.splice(0,d.list.length,...list);d.at=0;d.a.src=list[0];d.a.loop=list.length===1

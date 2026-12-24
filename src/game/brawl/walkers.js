@@ -129,9 +129,17 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
       o.turnq.setFromAxisAngle(up,o.yaw)
     }
   }
-  function draw(){
+  // Nobody stands between the lens and the hero.
+  function inTheWay(p,eye){
+    const q=motor.position,x=q.x-eye.x,z=q.z-eye.z,l=Math.max(.01,x*x+z*z)
+    const t=((p.x-eye.x)*x+(p.z-eye.z)*z)/l
+    if(eye.y-p.y>4||t>.88)return false
+    const k=Math.max(0,t)
+    return Math.hypot(eye.x+x*k-p.x,eye.z+z*k-p.z)<(t<.35?1.5:.75)
+  }
+  function draw(camera){
     crowd.begin()
-    for(const o of people)crowd.set({p:o.p,turn:o.turnq,size:o.size,pose:o.pose,colours:o.colours})
+    for(const o of people)if(!camera||!inTheWay(o.p,camera.position))crowd.set({p:o.p,turn:o.turnq,size:o.size,pose:o.pose,colours:o.colours})
     crowd.end()
   }
   function clear(){people.length=0}

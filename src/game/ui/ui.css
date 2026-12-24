@@ -1,43 +1,49 @@
 /* The play screen, kept clean: the compass, three dots, and on a touch
    screen the stick and five round buttons, each with a picture and room
    round it. All the rest is a tap away behind the dots. */
-.limpa .ink-controls .corner,.limpa .ink-route .map,.limpa .ink-route .hint,.limpa #made-with,.limpa .ink-controls .cue{display:none!important}
+.limpa .ink-controls .corner,.limpa .ink-route .map,.limpa .ink-route .hint,.limpa #made-with,.limpa #dawn-made,.limpa .stub:not(:has(a,.news)),.limpa .ink-controls .cue{display:none!important}
 .limpa:not(.correndo) .ink-route :is(.watch,.tip){display:none!important}
 .limpa .ink-route .watch .note{display:none}
 
 .bussola{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));width:min(440px,calc(100vw - 150px));height:62px;transform:translateX(-50%);pointer-events:none;
-  background:linear-gradient(90deg,#1d173000,#1d1730a6 14%,#1d1730a6 86%,#1d173000) top/100% 42px no-repeat}
+  background:linear-gradient(90deg,#1d173000,#1d173073 14%,#1d173073 86%,#1d173000) top/100% 42px no-repeat}
 body.duo .bussola{width:min(440px,calc(100% - 90px))}
 .brawl .say{top:calc(82px + env(safe-area-inset-top))}
 .brawl .boss{top:calc(78px + env(safe-area-inset-top))!important}
 
 .tres{position:fixed;z-index:7;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;padding:11px;border:0;border-radius:50%;
-  background:#1d1730a6;color:#fff3dc;cursor:pointer;touch-action:manipulation}
+  background:#1d173059;color:#fff3dc;cursor:pointer;touch-action:manipulation}
 .tres[hidden]{display:none}
 .tres:hover{background:#1d1730}
 .tres:active{transform:scale(.94)}
 .ic{display:block;width:100%;height:100%}
 
-/* ---- The thumbs ---- */
-.limpa .ink-controls.touch .pad{--k:1;--dx:calc(env(safe-area-inset-right) + 24px);--dy:calc(env(safe-area-inset-bottom) + 20px)}
-.limpa .ink-controls [data-hold]{border-radius:50%;border:3px solid #1d1730;background:#fff3dccc;color:#1d1730;opacity:1!important;filter:none!important}
+/* ---- The thumbs ----
+   Clear as glass, so the game shows through: a thin ring, a light picture,
+   and colour only under the thumb. Made for a phone held upright, the arc
+   the right thumb sweeps from its corner; the same on its side. */
+.limpa .ink-controls.touch .pad{--dx:calc(env(safe-area-inset-right) + 20px);--dy:calc(env(safe-area-inset-bottom) + 24px)}
+.limpa .ink-controls [data-hold],.brawl.touchy .touch button{box-sizing:border-box;margin:0;padding:0;border-radius:50%;border:2px solid #fff3dc73;background:#1d173038;color:#fff3dc;opacity:1!important;filter:none!important;
+  transition:background .12s,transform .08s}
 .limpa .ink-controls [data-hold]>svg{display:none}
-.limpa .ink-controls [data-hold]>.ic{display:block;position:static;width:56%;height:56%;margin:auto}
-.limpa .ink-controls [data-hold].down,.brawl .touch button.down{background:#ffbd75;transform:scale(.94)}
-.limpa .ink-controls [data-hold=grip]{width:88px;height:88px;right:var(--dx);bottom:calc(var(--dy) + 78px)}
-.limpa .ink-controls [data-hold=dive]{width:60px;height:60px;right:calc(var(--dx) + 6px);bottom:var(--dy)}
-.limpa .ink-controls [data-hold=jump]{width:64px;height:64px;right:calc(var(--dx) + 106px);bottom:calc(var(--dy) + 106px)}
-.brawl.touchy .touch button{right:auto;margin:0;padding:0;border-radius:50%;background:#fff3dccc;color:#1d1730;border:3px solid #1d1730}
-.brawl.touchy .touch button .ic{width:58%;height:58%;margin:auto}
-.brawl.touchy .touch .b-hit{width:86px;height:86px;right:calc(env(safe-area-inset-right) + 128px);bottom:calc(env(safe-area-inset-bottom) + 20px);background:#ff7a5ce6}
-.brawl.touchy .touch .b-cord{width:64px;height:64px;right:calc(env(safe-area-inset-right) + 230px);bottom:calc(env(safe-area-inset-bottom) + 84px)}
-@media (max-width:520px){
-  .limpa .ink-controls [data-hold=grip]{right:calc(var(--dx) - 8px)}
-  .limpa .ink-controls [data-hold=dive]{right:calc(var(--dx) - 2px)}
-  .limpa .ink-controls [data-hold=jump]{right:calc(var(--dx) + 94px)}
-  .brawl.touchy .touch .b-hit{right:calc(env(safe-area-inset-right) + 114px)}
-  .brawl.touchy .touch .b-cord{right:calc(env(safe-area-inset-right) + 28px);bottom:calc(env(safe-area-inset-bottom) + 204px)}
-}
+.limpa .ink-controls [data-hold]>.ic,.brawl.touchy .touch button .ic{display:block;position:static;width:50%;height:50%;margin:auto;opacity:.88;filter:drop-shadow(0 1px 2px #1d1730b3)}
+.limpa .ink-controls [data-hold].down,.brawl.touchy .touch button.down{background:var(--tom,#ffbd75);border-color:#fff3dc;transform:scale(.94)}
+.limpa .ink-controls [data-hold=grip]{width:78px;height:78px;right:calc(var(--dx) + 4px);bottom:calc(var(--dy) + 106px)}
+.limpa .ink-controls [data-hold=jump]{width:62px;height:62px;right:calc(var(--dx) + 104px);bottom:calc(var(--dy) + 68px)}
+.limpa .ink-controls [data-hold=dive]{width:56px;height:56px;right:calc(var(--dx) + 108px);bottom:calc(var(--dy) - 6px)}
+.brawl.touchy .touch .b-hit{width:88px;height:88px;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 20px)}
+.brawl.touchy .touch .b-cord{width:62px;height:62px;right:calc(env(safe-area-inset-right) + 116px);bottom:calc(env(safe-area-inset-bottom) + 176px)}
+.limpa .ink-controls .stick{opacity:.3;left:calc(env(safe-area-inset-left) + 26px);bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.limpa .ink-controls .stick.moving{opacity:.55}
+/* The colour of whoever plays, and of the suit. */
+.brawl .b-hit{--tom:#e0483f}
+body[data-heroi=jose] .brawl .b-hit{--tom:#3f86e8}
+body[data-heroi=bruna] .brawl .b-hit{--tom:#e2508f}
+.brawl[data-poder=forte] button{--tom:#1fae74!important}
+.brawl[data-poder=veloz] button{--tom:#f2b52a!important}
+.brawl[data-poder=covid] button{--tom:#7bbf2a!important}
+.brawl.touchy .touch .b-hit{border-color:var(--tom);box-shadow:inset 0 0 0 2px var(--tom);background:color-mix(in srgb,var(--tom) 26%,#0000)}
+.brawl.touchy .touch .b-hit .ic{opacity:1}
 /* Two at one screen: the first player's thumbs stay in their half. */
 body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom:.72}
 
@@ -117,3 +123,31 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
   .guia .vai{margin:8px 0}
   .guia .ir,.guia .aqui{height:46px}
 }
+
+@media (orientation:portrait){
+  .bussola{left:12px;width:calc(100vw - 88px);transform:none;height:64px}
+  .brawl .combo{top:19%;right:18px}
+  .brawl .boss{width:calc(100vw - 48px)!important}
+  /* The menu comes up from the foot, where the thumb is. */
+  .folha{inset:auto 0 0;width:100vw;height:auto;max-height:88dvh;border-radius:22px 22px 0 0}
+  .folha[open]{animation-name:sobe}
+  .folha .gente img{width:76px;height:76px}
+  .folha .grade button{min-height:80px}
+  .guia{width:100vw;max-height:92dvh;inset:auto 0 0;margin:0;border-radius:22px 22px 0 0}
+  .guia .abas{flex-wrap:nowrap;gap:6px}
+  .guia .abas button{padding:0 10px;font-size:14px;gap:5px;white-space:nowrap}
+  .guia .abas .ic{width:18px;height:18px}
+  .guia .mapas{gap:30px}
+}
+@keyframes sobe{from{transform:translateY(60px);opacity:0}}
+@media (max-height:480px){
+  .limpa .ink-controls.touch .pad{--dy:calc(env(safe-area-inset-bottom) + 16px)}
+  .brawl.touchy .touch .b-hit{bottom:calc(env(safe-area-inset-bottom) + 12px)}
+  .brawl.touchy .touch .b-cord{bottom:calc(env(safe-area-inset-bottom) + 168px)}
+}
+
+/* The settings: only what is nowhere else. The rest is behind the dots. */
+.limpa .ink-controls .actions :is([data-panel=entry],[data-panel=crowd],[data-panel=map],[data-panel=songs],[data-do=board]),
+.limpa .ink-controls .settings :is([data-do=toggleSound],[data-do=turnSky],[data-do=turnRain],[data-do=toggleMusic]),
+.limpa .ink-controls.touch .actions [data-panel=controls]{display:none!important}
+.limpa .ink-controls .actions:not(.make){grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}

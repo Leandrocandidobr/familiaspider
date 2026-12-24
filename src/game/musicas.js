@@ -1,9 +1,9 @@
 // The family's own songs, chosen on each device and kept on it alone
 // (IndexedDB): never sent anywhere. The menu's page for them, and what the
-// jukebox (tema.js) plays in place of the game's.
+// jukebox (tema.js) plays together with the game's.
 import {head} from './input/ink.js'
 
-const KINDS=[['cidade','Na cidade','toca uma atrás da outra'],['combate','No combate',''],['chefe','No chefe','']]
+const KINDS=[['cidade','Na cidade','a primeira abre o jogo'],['combate','No combate',''],['chefe','No chefe','']]
 const open=()=>new Promise((ok,no)=>{
   const r=indexedDB.open('familia-musicas',1)
   r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true})
@@ -44,11 +44,11 @@ export function songsPanel(changed){
   let back=()=>{},close=()=>{},direct=false,kind='cidade',said=''
   function paint(){
     node.innerHTML=head('songs-title','Músicas',direct)+
-      '<p class="note">Escolha músicas deste aparelho. Elas ficam só aqui.</p>'+
+      '<p class="note">Escolha músicas deste aparelho. Elas entram na roda com as do jogo e ficam só aqui.</p>'+
       KINDS.map(([id,name,hint])=>{
         const mine=shelf.filter(s=>s.kind===id)
         return `<section><h3>${name}${hint?` <small>${hint}</small>`:''}</h3>`+
-          (mine.length?`<ul>${mine.map(s=>`<li><span>${safe(s.name)}</span><button type="button" data-drop="${s.id}" aria-label="Tirar ${safe(s.name)}">Tirar</button></li>`).join('')}</ul>`:'<p class="note">Tocando a do jogo.</p>')+
+          (mine.length?`<ul>${mine.map(s=>`<li><span>${safe(s.name)}</span><button type="button" data-drop="${s.id}" aria-label="Tirar ${safe(s.name)}">Tirar</button></li>`).join('')}</ul>`:'<p class="note">Só as do jogo, por enquanto.</p>')+
           `<button type="button" class="add" data-add="${id}">Escolher música</button></section>`
       }).join('')+`<p class="note" role="status">${safe(said)}</p>`
     node.append(file)

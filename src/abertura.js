@@ -4,6 +4,7 @@
 // copy on the family's own machine may keep it plain, by its songs.
 import {chave} from './senha.js'
 import {own,guardar} from './game/musicas.js'
+import {trazidas} from './game/tema.js'
 import {icone} from './game/ui/icones.js'
 
 const params=new URLSearchParams(location.search)
@@ -79,7 +80,7 @@ export function fechar(){
 // The family's songs, picked here the first time (game/musicas.js).
 async function songs(){
   const has=!!(await own().catch(()=>({}))).cidade
-  if(has||!page)return
+  if(has||await trazidas().catch(()=>false)||!page)return
   const box=document.createElement('div'),file=document.createElement('input'),b=document.createElement('button')
   box.className='canto';file.type='file';file.accept='audio/*,.mp3,.m4a,.ogg,.wav';file.multiple=true;file.hidden=true
   b.type='button';b.innerHTML=icone('musica')+'<span>Pôr minhas músicas</span>'

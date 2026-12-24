@@ -23,8 +23,9 @@ const button = (action, label, glyph, code='') => `
   </button>`
 
 // A switch that is on or off: lit when on, faded and struck through when off.
-const onOff = (field, on, off) => s => s[field] ? {on:true, value:'On', icon:on} : {on:false, value:'Off', icon:off}
-const title = word => word[0].toUpperCase()+word.slice(1)
+const onOff = (field, on, off) => s => s[field] ? {on:true, value:'Sim', icon:on} : {on:false, value:'Não', icon:off}
+const levels = {auto:'Auto',low:'Leve',medium:'Média',high:'Alta',ultra:'Máxima'}
+const title = word => levels[word]??word[0].toUpperCase()+word.slice(1)
 
 // The settings, in order. Adding one is one entry here: `do` is the action
 // a tap invokes, `name` the short word on it and `label` its full name for
@@ -36,20 +37,20 @@ const title = word => word[0].toUpperCase()+word.slice(1)
 // ('touch', 'keys', 'controller'; all when left out), and `able(device, mode)`
 // false leaves it out where the device cannot do it.
 export const SETTINGS = [
-  {do:'toggleSound', name:'Sound', show:onOff('sound','sound','muted')},
+  {do:'toggleSound', name:'Som', show:onOff('sound','sound','muted')},
   {do:'turnSky', name:'Céu', choice:true, show:s=>({value:climate[s.sky]??climate.ciclo, icon:s.sky==='noite'?'moon':'sun'})},
   {do:'turnRain', name:'Chuva', choice:true, show:s=>({value:climate[s.rain]??climate.passa, icon:'rain'})},
-  {do:'quality', name:'Graphics', choice:true, show:s=>({value:title(s.quality||'auto'), icon:'gauge'})},
+  {do:'quality', name:'Imagem', choice:true, show:s=>({value:title(s.quality||'auto'), icon:'gauge'})},
   // The camera assist: on, the view turns by itself to follow the player.
-  {do:'toggleAssist', name:'Auto cam', label:'Auto camera, follows you', show:onOff('assist','auto','manual')},
+  {do:'toggleAssist', name:'Câmera segue', label:'A câmera segue você', show:onOff('assist','auto','manual')},
   // One switch for the phone's pulse and the gamepad's rumble: shown where
   // the phone can vibrate (navigator.vibrate, which an iPhone lacks) or the
   // pad in use can rumble.
-  {do:'toggleHaptics', name:'Vibrate', label:'Vibration', only:['touch','controller'],
+  {do:'toggleHaptics', name:'Vibrar', label:'Vibrar', only:['touch','controller'],
     able:(device,mode)=>mode === 'touch' ? device.pulse : device.rumble, show:onOff('haptics','pulse','still')},
   // Fullscreen for a keyboard or a gamepad, where the browser offers it; a
   // phone's own screen needs none.
-  {do:'fullscreen', name:'Fullscreen', only:['keys','controller'], able:device=>device.fullscreen,
+  {do:'fullscreen', name:'Tela cheia', only:['keys','controller'], able:device=>device.fullscreen,
     show:onOff('fullscreen','full','full')},
   // The music: the radio, or the game's own score where the radio is not
   // offered (radio/index.js names it then), on or off, as M and the switch
@@ -81,16 +82,16 @@ export function markup({signup=false, state={}, device={}, mode='keys'}={}) {
   return `
         <div class="page">
         <header>
-          <h2 id="pause-title">Paused</h2>
-          ${button('resume','Resume','play','Esc')}
+          <h2 id="pause-title">Ajustes</h2>
+          ${button('resume','Voltar','play','Esc')}
         </header>
         <div class="actions" role="group" aria-label="Menu">
           ${tile('entry','Account','swatch')}
           ${tile('crowd','Multiplayer','people')}
           ${button('board','Leaderboard','trophy','Tab')}
           ${tile('map','Map','map')}
-          ${tile('controls','Controls','keys')}${tile('songs','Músicas','radio')}
-          ${button('reset','Restart','reset','R')}
+          ${tile('controls','Controles','keys')}${tile('songs','Músicas','radio')}
+          ${button('reset','Recomeçar','reset','R')}
         </div>
         <div class="actions make">
           <button data-do="maker" type="button" hidden>${icon('brick')}<span>Back to builder</span></button>

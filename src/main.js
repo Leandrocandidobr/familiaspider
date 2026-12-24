@@ -37,7 +37,7 @@ import {songs,jukebox} from './game/tema.js'
 import {own,songsPanel} from './game/musicas.js'
 import {quickMenu} from './game/ui/menu.js'
 import {guide} from './game/ui/guia.js'
-import {icone} from './game/ui/icones.js'
+import {icone,poderes} from './game/ui/icones.js'
 import {marks} from './game/ui/bussola.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
@@ -443,7 +443,7 @@ function realtime(ctx,game,wardrobe){
     ctx.themed=true
     if(tuner||params.has('songs'))songs().then(lists=>{
       ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7)?'combate':'cidade'}})
-      ui.menu.rename?.('toggleMusic','Music')
+      ui.menu.rename?.('toggleMusic','Música');ctx.trazidas=lists.familia.length>0
       own().then(mine=>ctx.jukebox.change(mine))
       ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')
     })
@@ -534,10 +534,16 @@ function realtime(ctx,game,wardrobe){
   // The screen in play: the compass, the thumbs' buttons and three dots.
   document.body.classList.add('limpa')
   for(const [role,name] of [['grip','balanco'],['jump','pulo'],['dive','mergulho']])document.querySelector(`[data-hold=${role}]`)?.insertAdjacentHTML('beforeend',icone(name))
+  // The great button's picture goes with the suit.
+  game.suit.onchange?.(now=>{
+    const b=document.querySelector('[data-hold=grip]'),[,,,,does,name]=poderes[now.id]
+    if(!b)return
+    b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
+  })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
   const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n}})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,robots:game.fight.state.enabled}),
+    state:()=>({hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
     act:{hero:id=>become(id),suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa(){game.suit.wear('corda');refresh=true},
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
@@ -762,6 +768,7 @@ function realtime(ctx,game,wardrobe){
     // frames.
     calling()
     playing.show(!ui.hide&&!place)
+    if(document.body.dataset.heroi!==game.playing)document.body.dataset.heroi=game.playing
     document.body.classList.toggle('correndo',game.routes.state==='run'&&game.routes.mark>0)
     if(three.dots.hidden!==!!(state.paused||ui.hide))three.dots.hidden=!!(state.paused||ui.hide)
     course.show(!ui.hide)

@@ -454,7 +454,9 @@ export function createLens(camera,motor,ctx={}){
     // On a tall, narrow screen the figure is already small across. Speed
     // opens the lens there but does not also carry the eye away.
     const wide=1-portrait
-    const follow=zoom+(.98*wide+close*1.31)*flight+.28*quick*wide+.19*portrait+.4*sprint
+    // A phone held upright: nearer, and the figure above the thumbs.
+    const upright=1-smoothstep(camera.aspect,.56,.8)
+    const follow=zoom*(1-.17*upright)+(.98*wide+close*1.31)*flight+.28*quick*wide+.19*portrait+.4*sprint
       -.5*calm+.4*sag*wide
     const drawIn=rush*plunge
     const plungeArm=0.58*drawIn*smoothstep(zoom,2.7,4.38)
@@ -482,7 +484,7 @@ export function createLens(camera,motor,ctx={}){
     // A child is framed at their own height, not a grown-up's.
     const small=ctx.actor?.tall<.9?ctx.actor.tall*1.08:1
     const pivot=(1.17+(clamp(height,.77,1.48)-1.17)*smoothstep(arm,.33,1.54))*small
-    chest.copy(p);chest.y+=pivot+(stepHeight-p.y)*walking
+    chest.copy(p);chest.y+=pivot+(stepHeight-p.y)*walking-.34*upright*small*(1-close)
     if(swim){
       const reach=.12*smoothstep(a.age,.05,.36)
       chest.x+=Math.sin(motor.yaw)*reach

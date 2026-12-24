@@ -79,8 +79,9 @@ export const credit = '<small class="credit">'+
 
 // The stub (stub.js, stub.css): the same foot on every card that waits for
 // the player, a place for Get Updates in a build that has it, then the
-// five links above.
-export const stubMarkup = signup => `<footer class="stub">${signup ? '<div class="news"></div>' : ''}${credit}</footer>`
+// five links above. The family's game keeps the foot bare; whose work it is
+// built on is told in LICENSE, which goes with every copy.
+export const stubMarkup = signup => `<footer class="stub">${signup ? '<div class="news"></div>'+credit : ''}</footer>`
 
 export const ring = `<svg class="rim" aria-hidden="true" viewBox="0 0 80 80">
   <path d="M41 3C19 2 4 19 4 40 3 59 20 77 39 77 62 77 76 59 76.5 39 77 19 61 4 41 3Z" fill="#140f28" fill-opacity=".52"/>

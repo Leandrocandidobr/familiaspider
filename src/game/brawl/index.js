@@ -85,7 +85,7 @@ export function brawl(ctx,motor,options={}){
   if(page&&suit.list){
     let first=true
     suit.onchange(now=>{
-      const [,does,name]=poderes[now.id],c=page.querySelector('.b-cord');c.innerHTML=icone(does);c.setAttribute('aria-label',name)
+      const [,does,name,blow_]=poderes[now.id],c=page.querySelector('.b-cord');c.innerHTML=icone(does);c.setAttribute('aria-label',name);page.querySelector('.b-hit').innerHTML=icone(blow_);page.dataset.poder=now.id
       if(!first){tell(HELP[now.id],1.5);play('suit');voiced=-9;shout()}
       first=false
     })
@@ -1000,7 +1000,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(!host){
     shield.count=shields;shield.visible=shields>0;shield.instanceMatrix.needsUpdate=true;if(shield.instanceColor)shield.instanceColor.needsUpdate=true
     orbs.count=sparks.length;orbs.visible=sparks.length>0;sparks.forEach((o,i)=>orbs.setMatrixAt(i,mat.compose(o.p,quat.identity(),screen.setScalar(.13+.03*Math.sin(t*40)))));orbs.instanceMatrix.needsUpdate=true
-    cars.draw(camera);street.draw()
+    cars.draw(camera);street.draw(camera)
     }
     const hand=actor.wrists[blow?.line&&blow.side<0?1:0]
     const line=blow?.line&&alive(blow.line)&&blow.age/blow.span<(blow.kind==='zip'?.62:.75)?blow.line:null

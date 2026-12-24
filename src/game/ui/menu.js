@@ -23,7 +23,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${tile('mapa','mapa','Mapas')}
         ${tile('missoes','missao','Missões')}
         ${tile('tocar','musica',s.music?'Música ligada':'Música desligada',`aria-pressed="${s.music}"`)}
-        ${tile('musicas','nota','Escolher músicas')}
+        ${s.trazidas?'':tile('musicas','nota','Escolher músicas')}
         ${tile('som',s.sound?'som':'mudo',s.sound?'Som ligado':'Som desligado',`aria-pressed="${s.sound}"`)}
         ${tile('ceu',s.sky==='noite'?'lua':'sol','Dia e noite')}
         ${tile('chuva','chuva','Chuva')}
