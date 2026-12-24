@@ -8,6 +8,7 @@ android {
     // a test key, for a family's own phones: anyone can read it here.
     signingConfigs { casa { storeFile file('casa.keystore'); storePassword 'android'; keyAlias 'casa'; keyPassword 'android' } }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.casa } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     // The game's files are packed already.
     androidResources { noCompress 'bin', 'mp3', 'webp', 'woff2', 'glb' }
     lint { checkReleaseBuilds false }

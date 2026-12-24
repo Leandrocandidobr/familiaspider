@@ -30,11 +30,9 @@ public class Jogo extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         final WebViewAssetLoader files = new WebViewAssetLoader.Builder()
-            .addPathHandler("/jogo/", new WebViewAssetLoader.AssetsPathHandler(this) {
-                @Override
-                public WebResourceResponse handle(String path) { return super.handle("jogo/" + path); }
-            }).build();
+            .addPathHandler("/jogo/", path -> assets.handle("jogo/" + path)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
