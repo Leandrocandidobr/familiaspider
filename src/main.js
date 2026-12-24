@@ -443,7 +443,7 @@ function realtime(ctx,game,wardrobe){
     // The game's own songs, or the family's (game/tema.js).
     ctx.themed=true
     if(tuner||params.has('songs'))songs().then(lists=>{
-      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7)?'combate':'cidade'}})
+      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
       ui.menu.rename?.('toggleMusic','Música');ctx.trazidas=lists.familia.length>0
       own().then(mine=>ctx.jukebox.change(mine))
       ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')

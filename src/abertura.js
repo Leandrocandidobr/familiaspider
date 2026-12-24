@@ -2,9 +2,9 @@
 // to begin, once everything is in place. The picture travels encrypted, for
 // the page and its source are public: the door's word opens it (senha.js). A
 // copy on the family's own machine may keep it plain, by its songs.
-import {chave} from './senha.js'
+import {chave,aberto} from './senha.js'
 import {own,guardar} from './game/musicas.js'
-import {trazidas} from './game/tema.js'
+import {trazidas,tocavel} from './game/tema.js'
 import {icone} from './game/ui/icones.js'
 
 const params=new URLSearchParams(location.search)
@@ -19,11 +19,7 @@ async function plain(){
   if(!r.ok||/html/.test(r.headers.get('content-type')??''))throw Error('none')
   return r.blob()
 }
-async function opened(hex){
-  const data=await(await fetch(new URL('../art/abertura.bin',import.meta.url))).arrayBuffer()
-  const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
-  return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))],{type:'image/webp'})
-}
+const opened=()=>aberto(new URL('../art/abertura.bin',import.meta.url),'image/webp')
 
 let page=null,bar,number,line
 if(!skip){
@@ -62,7 +58,7 @@ if(!skip){
   page.append(style);document.body.append(page)
   bar=page.querySelector('.barra');number=page.querySelector('b');line=page.querySelector('.pe p')
   const word=chave()
-  ;(word?opened(word).catch(plain):plain()).then(async blob=>{
+  ;(word?opened().catch(plain):plain()).then(async blob=>{
     const img=page?.querySelector('img');if(!img)return
     img.src=URL.createObjectURL(blob);await img.decode();img.hidden=false
   }).catch(()=>{/* The sunset alone. */})
@@ -100,8 +96,13 @@ function upright(){
 }
 // Everything is loaded: waits for a tap, a key or a pad's button. False when
 // there was no opening to wait on.
-export function pronto(){
-  if(!page)return Promise.resolve(false)
+export async function pronto(){
+  if(!page)return false
+  // The game opens with the family's song: a moment more for it, if need be.
+  line.textContent='Preparando a música'
+  await Promise.race([tocavel(),new Promise(r=>setTimeout(r,20000))])
+  await new Promise(r=>setTimeout(r,60))
+  if(!page)return false
   page.classList.add('pronta');line.textContent='Aperte pra começar'
   if(matchMedia('(pointer:coarse)').matches)upright()
   songs()

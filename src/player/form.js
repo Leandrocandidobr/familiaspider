@@ -12,7 +12,9 @@ const files={
   // their own head.
   'traje-jose':()=>new URL('../../art/people/traje-jose.bin',import.meta.url),
   'traje-leandro':()=>new URL('../../art/people/traje-leandro.bin',import.meta.url),
-  'traje-bruna':()=>new URL('../../art/people/traje-bruna.bin',import.meta.url)
+  'traje-bruna':()=>new URL('../../art/people/traje-bruna.bin',import.meta.url),
+  'traje-miguel':()=>new URL('../../art/people/traje-miguel.bin',import.meta.url),
+  'traje-hicaro':()=>new URL('../../art/people/traje-hicaro.bin',import.meta.url)
 }
 const made=new Map(),coming=new Map()
 export const sculpted=id=>id in files
@@ -30,7 +32,8 @@ export const bodyOf=id=>made.get(id)??null
 // A suit's body under the head of the person it was made for: their face,
 // hair and neck, taken from the figure as tailored, joined to it once.
 const joined=new Map(),COAT=1
-export function headed(id,own,parts,bones){
+// `hands`: theirs too, for one with bare arms.
+export function headed(id,own,parts,bones,hands=false){
   if(joined.has(id))return joined.get(id)
   const body=made.get(id);if(!body)return null
   const top=new Set(bones.flatMap((b,i)=>/^(neck|head|jaw|eye|mouth|lip|cheek|brow|hair|tongue|nose)/.test(b.name)?[i]:[]))
@@ -39,7 +42,7 @@ export function headed(id,own,parts,bones){
     let w=0
     for(let k=0;k<4;k++)if(top.has(A.skinIndex.array[4*i+k]))w+=A.skinWeight.array[4*i+k]*(A.skinWeight.normalized?1/255:1)
     const kind=Math.round(A.pigment.array[4*i+3])
-    keep[i]=(w>.5||kind===4&&A.position.array[3*i+1]>1.1)&&parts?.[i]!==COAT&&![9,10,11].includes(kind)?1:0
+    keep[i]=hands&&kind===7||(w>.5||kind===4&&A.position.array[3*i+1]>1.1)&&parts?.[i]!==COAT&&![9,10,11].includes(kind)?1:0
   }
   const index=own.index?own.index.array:Uint32Array.from({length:n},(_,i)=>i),map=new Int32Array(n).fill(-1),from=[],tri=[]
   for(let i=0;i<index.length;i+=3){

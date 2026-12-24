@@ -44,16 +44,15 @@ function loadScore() {
   return Promise.all(Array.from({length:count},(_,i)=>fetched(new URL(`../out/sound/rooftops-${i}.mp3`,import.meta.url))))
 }
 
-// One Sound switch for the score and everything else, on unless turned off
-// in this browser. A browser that turned either off when they were two
-// switches ('swing-music') starts with it off.
+// One Sound switch for the score and everything else. The game always starts
+// with its sound and its music on: a switch turned off lasts for that visit.
 const key = 'swing-sound', older = 'swing-music'
 // The music's own switch (the radio's tuner, and M), kept in its own setting.
 const tuneKey = 'swing-tune'
 const score = new Set(['music','lift','drive'])
 function stored(on) {
   try {
-    if (on === undefined) return localStorage.getItem(key) !== 'off' && localStorage.getItem(older) !== 'off'
+    if (on === undefined) return true
     localStorage.removeItem(older)
     if (on) localStorage.removeItem(key)
     else localStorage.setItem(key,'off')
@@ -63,7 +62,7 @@ function stored(on) {
 
 function tuned(on) {
   try {
-    if (on === undefined) return localStorage.getItem(tuneKey) !== 'off'
+    if (on === undefined) return true
     if (on) localStorage.removeItem(tuneKey)
     else localStorage.setItem(tuneKey,'off')
   } catch { /* Storage unavailable. This page only. */ }

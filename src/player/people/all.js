@@ -8,5 +8,7 @@ import { look as caio } from './caio.js'
 import { look as jose } from './jose.js'
 import { look as leandro } from './leandro.js'
 import { look as bruna } from './bruna.js'
+import { look as miguel } from './miguel.js'
+import { look as hicaro } from './hicaro.js'
 
-export const looks = {rook:{}, tam, nia, kai, caio, jose, leandro, bruna}
+export const looks = {rook:{}, tam, nia, kai, caio, jose, leandro, bruna, miguel, hicaro}

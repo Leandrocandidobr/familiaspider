@@ -24,14 +24,14 @@ export async function guardar(files,kind='cidade'){
   for(const f of list)await store('readwrite',s=>s.add({kind,name:f.name.replace(/\.[^.]+$/,''),blob:new Blob([f],{type:f.type||'audio/mpeg'})}))
   navigator.storage?.persist?.().catch(()=>{})
 }
-let shelf=[],urls=[]
+let shelf=[]
+// Each keeps one address while the page is open: one may be playing.
+const urls=new Map()
 export async function own(){
   try{shelf=await store('readonly',s=>s.getAll())??[]}catch{shelf=[]}
-  for(const u of urls)URL.revokeObjectURL(u)
-  urls=[]
   const lists={}
   for(const [kind] of KINDS){
-    const mine=shelf.filter(s=>s.kind===kind).map(s=>{const u=URL.createObjectURL(s.blob);urls.push(u);return u})
+    const mine=shelf.filter(s=>s.kind===kind).map(s=>{if(!urls.has(s.id))urls.set(s.id,URL.createObjectURL(s.blob));return urls.get(s.id)})
     if(mine.length)lists[kind]=mine
   }
   return lists

@@ -111,14 +111,18 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   // `chosen` is the player's pick; a suit with powers (form) covers it.
   let chosen = dusk, suit = null
   const own = {geometry:actor.geometry}
-  function form(id) {
+  // One whose everyday clothes are a body of their own (look.casual) has the
+  // jacket for a second suit instead.
+  const swapped = {corda:'traje',traje:'corda'}
+  function form(id) { put(look.casual ? swapped[id] ?? id : id) }
+  function put(id) {
     suit = id === 'corda' ? null : id
     const h = look.height ?? 1, tail = Math.max(0,(h-.62)/.38)
     // The second suit is a body made for this person, under their own head.
     const made = suit === 'traje' ? 'traje-'+look.traje : suit
     if (suit === 'traje' && !look.traje) suit = null
-    const body = !suit || !sculpted(made) ? null : suit === 'traje' ? headed(made,own.geometry,actor.userData.parts,bones) : bodyOf(made)
-    if (suit && sculpted(made) && !body) sculpture(made).then(ok => { if (ok && suit === id) form(id) })
+    const body = !suit || !sculpted(made) ? null : suit === 'traje' ? headed(made,own.geometry,actor.userData.parts,bones,!!look.casual) : bodyOf(made)
+    if (suit && sculpted(made) && !body) sculpture(made).then(ok => { if (ok && suit === id) put(id) })
     own.shadow ??= actor.userData.shadow
     const next = body ?? own
     actor.geometry = next.geometry

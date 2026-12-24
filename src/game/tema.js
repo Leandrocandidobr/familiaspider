@@ -4,7 +4,10 @@
 // others in assets/, or an app in a folder on the device
 // (?songs=https://name.local/): tema.mp3, tema2.mp3, tema3.mp3 and so on for
 // the city, in that order, and combate.mp3 and chefe.mp3.
+// The published game carries the family's two songs as well, encrypted: the
+// page and its source are public, and only the door's word opens them.
 import {mapName} from '../map.js'
+import {chave,aberto} from '../senha.js'
 import passeio from '../../art/music/passeio.mp3?url'
 import combate from '../../art/music/combate.mp3?url'
 import moda from '../../art/music/moda.mp3?url'
@@ -15,9 +18,10 @@ const MOST=12
 // The game's own songs for going about, Goiânia's first in Goiânia.
 const ours=()=>mapName==='goiania'?[moda,estrada,passeio]:[passeio,estrada,moda]
 // All of them take turns, round and round. The family's first song always
-// opens, and each of the others comes after one of the game's.
+// opens and the second follows it; each of the others comes after one of the
+// game's.
 const mixed=mine=>{
-  const [first,...rest]=mine,local=ours(),list=first?[first]:[]
+  const local=ours(),list=mine.slice(0,2),rest=mine.slice(2)
   for(let i=0;i<Math.max(rest.length,local.length);i++){if(local[i])list.push(local[i]);if(rest[i])list.push(rest[i])}
   return list
 }
@@ -27,7 +31,22 @@ const folder=()=>{
 }
 // Whether this copy of the game brings the family's songs with it.
 export const trazidas=()=>songs().then(l=>l.familia.length>0)
+// The two songs, opened and kept in memory: a file there plays the same in
+// every browser and inside the app. The second is fetched once the first is
+// in, so that nothing holds up the one the game opens with.
+const trancadas=[()=>new URL('../../art/musicas/1.bin',import.meta.url),()=>new URL('../../art/musicas/2.bin',import.meta.url)]
+const again=async work=>{for(let i=0;;i++)try{return await work()}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}}
+const abrir=i=>again(async()=>URL.createObjectURL(await aberto(trancadas[i](),'audio/mpeg')))
+let primeira=null,segunda=null
+if(chave()){
+  primeira=abrir(0).catch(()=>null)
+  segunda=primeira.then(()=>abrir(1)).catch(()=>null)
+}
+// Resolves once the opening song is ready to play, or will not be.
+export const tocavel=()=>primeira??Promise.resolve()
 export async function songs(){
+  const um=await primeira
+  if(um)return {familia:[um],cidade:mixed([um]),combate:[combate],chefe:[chefe],depois:segunda.then(dois=>dois&&{familia:[um,dois],cidade:mixed([um,dois])})}
   const at=folder()
   const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&(/^(audio|application\/octet)/.test(r.headers.get('content-type')??'')||at.includes('.local/')&&Number(r.headers.get('content-length'))>9999)?at+name:null}catch{return null}}
   const city=[]
@@ -41,7 +60,7 @@ export async function songs(){
 }
 // The game's own, for when nothing else will play.
 const OURS={cidade:passeio,combate,chefe}
-const LEVEL={cidade:.40,combate:.46,chefe:.52}
+const LEVEL={cidade:.62,combate:.6,chefe:.64}
 // moment(): 'cidade', 'combate' or 'chefe'.
 export function jukebox(lists,{sound,paused,moment}){
   const decks={}
@@ -84,6 +103,14 @@ export function jukebox(lists,{sound,paused,moment}){
       if(going)d.a.play().catch(()=>{})
     }
   }
+  // The rest of the family's songs, come after the first began: the one
+  // playing goes on.
+  lists.depois?.then(more=>{
+    if(!more)return
+    lists.familia=more.familia;lists.cidade=more.cidade
+    const d=decks.cidade,on=d.list[d.at],list=[...more.cidade,...d.list.filter(u=>!more.cidade.includes(u))]
+    d.list.splice(0,d.list.length,...list);d.at=Math.max(0,list.indexOf(on));d.a.loop=false
+  })
   setInterval(step,60)
   return {change,decks,get now(){return now}}
 }

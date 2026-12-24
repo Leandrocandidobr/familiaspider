@@ -17,6 +17,15 @@ async function mixed(word,salt='familia-spider'){
   return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')
 }
 
+// What the word locked (the family's picture and songs), opened.
+export async function aberto(url,type){
+  const hex=chave();if(!hex)throw Error('locked')
+  const r=await fetch(url);if(!r.ok)throw Error('missing')
+  const data=await r.arrayBuffer()
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
+  return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))],{type})
+}
+
 function ask(){
   return new Promise(open=>{
     const door=document.createElement('form')
