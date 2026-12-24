@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using Microsoft.Web.WebView2.Core;
 using Windows.ApplicationModel;
+using Windows.System;
+using Windows.System.Profile;
 using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -20,6 +22,17 @@ namespace FamiliaSpider
 
         private async void Start(object sender, RoutedEventArgs args)
         {
+            // An app has about 1 GB on the console and a game several: with an
+            // app's share the city does not fit, and takes the console with it.
+            var room = MemoryManager.AppMemoryUsageLimit / (1024 * 1024);
+            if (AnalyticsInfo.VersionInfo.DeviceFamily == "Windows.Xbox" && room < 2500)
+            {
+                Aviso.Text = "Falta um ajuste no Xbox\n\nNa Dev Home, em cima do Família Spider, aperte o botão Exibir (o dos dois quadradinhos), "
+                    + "entre em View details, mude App type para Game e abra o jogo de novo.\n\nMemória liberada agora: " + room + " MB";
+                Aviso.Visibility = Visibility.Visible;
+                Jogo.Visibility = Visibility.Collapsed;
+                return;
+            }
             try
             {
                 await Jogo.EnsureCoreWebView2Async();
@@ -32,7 +45,7 @@ namespace FamiliaSpider
                 web.SetVirtualHostNameToFolderMapping("familiaspider.local",
                     Path.Combine(Package.Current.InstalledLocation.Path, "jogo"), CoreWebView2HostResourceAccessKind.Allow);
                 Jogo.NavigationCompleted += (s, e) => Jogo.Focus(FocusState.Programmatic);
-                Jogo.Source = new Uri("https://familiaspider.local/index.html?app=xbox");
+                Jogo.Source = new Uri("https://familiaspider.local/index.html?app=xbox&quality=low&budget=700&single=1");
             }
             catch (Exception error)
             {

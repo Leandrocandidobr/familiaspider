@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" IgnorableNamespaces="uap mp">
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap mp rescap">
   <Identity Name="Leandro.FamiliaSpider" Publisher="CN=Leandro" Version="1.0.0.0" />
   <mp:PhoneIdentity PhoneProductId="6f0c1c1b-52a5-4b53-9f5b-0b8b1f4c7a31" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
   <Properties><DisplayName>Família Spider</DisplayName><PublisherDisplayName>Leandro</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
@@ -14,5 +14,5 @@
       <Extensions><uap:Extension Category="windows.protocol"><uap:Protocol Name="familiaspider"><uap:DisplayName>Família Spider</uap:DisplayName></uap:Protocol></uap:Extension></Extensions>
     </Application>
   </Applications>
-  <Capabilities><Capability Name="internetClient" /></Capabilities>
+  <Capabilities><Capability Name="internetClient" /><rescap:Capability Name="expandedResources" /></Capabilities>
 </Package>
