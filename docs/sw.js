@@ -1,4 +1,4 @@
-const name='pulso-a6b3c8f65b'
+const name='pulso-c08c0ce063'
 addEventListener('install',()=>skipWaiting())
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())))
 addEventListener('fetch',e=>{

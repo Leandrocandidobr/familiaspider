@@ -30,6 +30,7 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {usernameSection} from './game/routes/username.js'
+import {songs,jukebox} from './game/tema.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
@@ -383,7 +384,10 @@ function realtime(ctx,game,wardrobe){
   // Without the radio, the game's own score is the music.
   let radio=null
   if(!tuner)sound.soundtrack(true)
-  else import('./radio/index.js').then(m=>{
+  else songs().then(async own=>{
+    // Songs of our own take the radio's place (game/tema.js).
+    if(own){ctx.themed=true;ctx.jukebox=jukebox(own,{sound,paused:()=>state.paused,fight:()=>game.fight.heat});return}
+    const m=await import('./radio/index.js')
     radio=m.radio({sound,paused:()=>state.paused,
       hold(on){if(on!==state.paused)actions.togglePause()},
       music:()=>actions.toggleMusic(),

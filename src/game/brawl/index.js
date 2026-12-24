@@ -890,7 +890,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     const near=foes.reduce((n,f)=>n+(f.mode!=='gone'&&f.p.distanceToSquared(motor.position)<900),0)
     const want=state.enabled&&near?state.arena?1:Math.min(.8,.25+.12*near):state.arena?.35:0
     heat+=(want-heat)*Math.min(1,dt*(want>heat?1.6:.45));if(heat<.03&&!want)heat=0
-    options.sound?.((ac,out)=>under(ac,out,{dt,heat,speed:motor.velocity.length(),street:clamp(1-(motor.position.y+19)/70,0,1)}))
+    options.sound?.((ac,out)=>under(ac,out,{dt,heat:ctx.themed?0:heat,speed:motor.velocity.length(),street:clamp(1-(motor.position.y+19)/70,0,1)}))
   }
   function draw(dt,camera,actor,hide){
     ambience(dt)
@@ -949,5 +949,5 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   function reset(){stone=null;arena?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
-  return {step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get busy(){return !!blow||!!held||!!stone}}
+  return {step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get busy(){return !!blow||!!held||!!stone}}
 }

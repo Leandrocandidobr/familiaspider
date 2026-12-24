@@ -44,8 +44,12 @@ namespace FamiliaSpider
                 // The game is inside the package: it needs no internet.
                 web.SetVirtualHostNameToFolderMapping("familiaspider.local",
                     Path.Combine(Package.Current.InstalledLocation.Path, "jogo"), CoreWebView2HostResourceAccessKind.Allow);
+                // The family's songs, kept on this console alone: tema.mp3 and
+                // luta.mp3 in the app's LocalState, folder musica.
+                var songs = await Windows.Storage.ApplicationData.Current.LocalFolder.CreateFolderAsync("musica", Windows.Storage.CreationCollisionOption.OpenIfExists);
+                web.SetVirtualHostNameToFolderMapping("musica.local", songs.Path, CoreWebView2HostResourceAccessKind.Allow);
                 Jogo.NavigationCompleted += (s, e) => Jogo.Focus(FocusState.Programmatic);
-                Jogo.Source = new Uri("https://familiaspider.local/index.html?app=xbox&quality=low&budget=700&single=1");
+                Jogo.Source = new Uri("https://familiaspider.local/index.html?app=xbox&quality=low&budget=700&single=1&songs=https%3A%2F%2Fmusica.local%2F");
             }
             catch (Exception error)
             {

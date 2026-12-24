@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, com quatro roupas (Corda, Fortão, Veloz e Covid), robôs, carros que explodem, dia e noite, chuva e uma arena com chefe. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, com quatro roupas (Corda, Fortão, Veloz e Covid), robôs, carros que explodem, dia e noite, chuva, uma arena com chefe e um mapa de Goiânia. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -14,7 +14,7 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `site/` é o jogo já montado para a Cloudflare, e `docs/` o mesmo jogo para o GitHub Pages e os aplicativos.
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
-- `scripts/places/` prepara o mapa da arena.
+- `src/places/` são os mapas menores (arena e Goiânia); `scripts/places/` prepara a arena.
 
 ## Créditos
 

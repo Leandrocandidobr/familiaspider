@@ -4,8 +4,8 @@
 import {portals} from './portal.js'
 import {travelTo} from '../map.js'
 
-// Its map is still being built.
-const GOIANIA=false
+
+const GOIANIA=true
 const ROOFS={bistro:[-63,71,-49],goiania:[-78,70,27]}
 export function doors(ctx,motor){
   const own=portals(ctx),back=([x,,z])=>({position:[x+5,null,z+5],yaw:0})
