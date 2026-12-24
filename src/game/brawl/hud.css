@@ -1,0 +1,24 @@
+.brawl{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:'Barlow Condensed',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;z-index:3;user-select:none}
+.brawl .combo{position:absolute;right:4vw;top:34%;text-align:right;color:#fff3dc;opacity:0;transform:translateX(20px) skewX(-8deg);transition:opacity .18s,transform .18s;text-shadow:3px 3px 0 #1d1730}
+.brawl .combo.on{opacity:1;transform:skewX(-8deg)}
+.brawl .combo b{display:block;font-size:clamp(44px,8vw,84px);line-height:.9;font-weight:900;font-style:italic}
+.brawl .combo i{font-size:clamp(14px,2vw,22px);font-weight:800;letter-spacing:.06em}
+.brawl .combo.bump b{animation:brawl-bump .18s}
+@keyframes brawl-bump{0%{transform:scale(1.45)}100%{transform:none}}
+.brawl .say{position:absolute;left:50%;top:31%;transform:translateX(-50%);padding:.35em 1em;background:#1d1730e0;color:#fff3dc;font-weight:800;font-size:clamp(14px,1.8vw,20px);border-radius:4px;opacity:0;transition:opacity .25s;text-align:center;max-width:86vw}
+.brawl .say.on{opacity:1}
+.brawl .pop{position:absolute;left:0;top:0;font-weight:900;font-style:italic;font-size:clamp(26px,4.2vw,50px);color:#ffe7a3;-webkit-text-stroke:2px #1d1730;paint-order:stroke fill;text-shadow:3px 3px 0 #1d1730;opacity:0;will-change:transform,opacity}
+.brawl .touch{display:none}
+.brawl.touchy .touch{display:block}
+.brawl .touch button{position:absolute;pointer-events:auto;touch-action:none;width:74px;height:74px;border-radius:50%;border:3px solid #1d1730;background:#fff3dcb8;color:#1d1730;font:800 13px/1 inherit;right:calc(186px + env(safe-area-inset-right))}
+.brawl .touch button.down{background:#ffd27a;transform:scale(.94)}
+.brawl .touch .b-hit{bottom:calc(58px + env(safe-area-inset-bottom))}
+.brawl .touch .b-cord{bottom:calc(142px + env(safe-area-inset-bottom));margin-right:0;width:64px;height:64px}
+.brawl .suits{position:absolute;left:calc(16px + env(safe-area-inset-left));top:47%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.brawl .suits button{min-width:78px;height:44px;padding:0 12px;border-radius:8px;border:2px solid #1d1730;background:#1d1730b0;color:#fff3dc;font:700 13px/1 inherit;text-align:left;cursor:pointer;touch-action:none}
+.brawl .suits button[aria-pressed=true]{background:#fff3dc;color:#1d1730}
+.brawl .suits [data-suit=forte][aria-pressed=true]{background:#b7d27c}
+.brawl .suits [data-suit=veloz][aria-pressed=true]{background:#ffc65a}
+.brawl .suits button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.brawl.touchy .combo{top:16%;right:calc(20px + env(safe-area-inset-right))}
+.brawl.touchy .suits{top:46%}

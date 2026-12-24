@@ -1,0 +1,6 @@
+{
+  "macro": {"gender": 1, "age": 0.4, "muscle": 0.5, "weight": 0.38, "height": 0.5, "proportions": 0.6,
+            "african": 0.35, "asian": 0.15, "caucasian": 0.5},
+  "targets": {"head/head-oval": 0.4, "chin/chin-width-decr": 0.25, "mouth/mouth-trans-backward": 0.3},
+  "grey": 150
+}

@@ -1,0 +1,807 @@
+// Fights in the city: scrap robots that turn up on the roofs, in the street
+// and on the walls, blows that chain into combos on the ground, in the air
+// and up a wall, and a rope that catches, whirls, throws and ties them up.
+// Nobody is hurt: robots fall to bits, and a hero who is hit only stumbles.
+//
+//   hit   tap: the next blow of the chain, at the nearest robot
+//   cord  tap: a turn of rope round it, the third ties it up for good
+//         hold: keep it on the line; let go to throw it
+import './hud.css'
+import * as T from 'three'
+import {puppets,rest,stride} from './puppets.js'
+import {walkers} from './walkers.js'
+import {sounds} from './sounds.js'
+
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+const up=V(0,1,0),G=23.5,MOST=10,COILS=4
+const paint=[[0x8fa09c,0x6f8f94],[0xb87a4e,0xa8643c],[0x8494b0,0x5f7396],[0xb5a56c,0x98864a]]
+// How long each blow takes, how hard it hits, and where it sends them.
+const BLOWS={
+  jab:{span:.27,hurt:1,push:3.2},  kick:{span:.34,hurt:1.4,push:7},
+  spin:{span:.44,hurt:1.6,push:9,wide:2.6}, upper:{span:.36,hurt:1.6,push:1.5,lift:11.5},
+  slam:{span:.44,hurt:3,push:3,lift:-26}, dive:{span:.36,hurt:2.4,push:13},
+  // The strongman's: a sweep of the arm, a clap of thunder, both fists down.
+  swat:{span:.44,hurt:2.3,push:15,wide:3}, clap:{span:.62,hurt:2.2,push:24,lift:5,far:11},
+  quake:{span:.7,hurt:2.6,push:6,lift:11,around:8},
+  // The runner's: a dozen punches in one, and rings round the whole gang.
+  flurry:{span:.56,hurt:.62,push:1.2,times:7}, cyclone:{span:1.35,hurt:.7,push:2}
+}
+const CHAINS={
+  corda:null,
+  forte:{ground:['swat','swat','clap','quake'],air:['swat','slam'],wall:['jab','kick','dive']},
+  veloz:{ground:['flurry','kick','flurry','cyclone'],air:['flurry','kick','slam'],wall:['flurry','kick','dive']}
+}
+const GROUND=['jab','jab','kick','spin','upper'], AIR=['jab','kick','jab','slam'], WALL=['jab','kick','jab','dive']
+const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+
+export function brawl(ctx,motor,options={}){
+  const crew=puppets(ctx,'robot',MOST), street=walkers(ctx,motor), foes=[]
+  const state={score:0,combo:0,best:0,enabled:options.enabled!==false}
+  let blow=null,queued=0,chain=0,chainAge=9,last='',calm=5,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
+  let hitWas=false,cordWas=false,t=0,wave=0,told=0
+  const a=V(),b=V(),c=V(),d=V(),aim=V(0,0,1),chest=V(),near=[]
+  // What the suit of the moment can do (powers/).
+  const suit=options.suit??{id:'corda',boulders:[],ring(){},shatter(){},pose:()=>null}
+  const strong=()=>suit.id==='forte',quick=()=>suit.id==='veloz'
+  const play=(name,...args)=>options.sound?.(sounds[name](...args))
+  motor.clock=0
+
+  // --- What the fight shows on the screen -------------------------------
+  const page=typeof document!=='undefined'&&options.hud!==false?document.createElement('div'):null
+  const pops=[]
+  let combo,say,sayUntil=0
+  if(page){
+    page.className='brawl'
+    page.innerHTML='<div class="combo"><b></b><i></i></div><div class="say" role="status"></div>'+
+      '<div class="suits" role="group" aria-label="Roupas"></div>'+
+      '<div class="touch"><button type="button" class="b-hit" data-brawl="hit" aria-label="Golpe">Golpe</button><button type="button" class="b-cord" data-brawl="cord" aria-label="Corda">Corda</button></div>'
+    combo=page.querySelector('.combo');say=page.querySelector('.say')
+    for(let i=0;i<7;i++){const el=document.createElement('span');el.className='pop';page.append(el);pops.push({el,age:9,p:V(),tilt:0})}
+    document.body.append(page)
+  }
+  const HELP={
+    corda:['Corda: balança pela cidade e prende os robôs','Golpe','Corda'],
+    forte:['Fortão: golpe em combo · segure Pegar pra levantar robô ou pedra e solte pra jogar','Golpe','Pegar'],
+    veloz:['Veloz: corre na parede e na água · Giro acerta todo mundo em volta','Golpe','Giro']}
+  // One button a suit; the one that is on is lit.
+  if(page&&suit.list){
+    const row=page.querySelector('.suits')
+    for(const p of suit.list){
+      const b=document.createElement('button')
+      b.type='button';b.dataset.suit=p.id;b.textContent=p.name;b.tabIndex=-1
+      b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();suit.wear(p.id)})
+      row.append(b)
+    }
+    let first=true
+    suit.onchange(now=>{
+      for(const b of row.children)b.setAttribute('aria-pressed',String(b.dataset.suit===now.id))
+      page.querySelector('.b-hit').textContent=HELP[now.id][1]
+      const c=page.querySelector('.b-cord');c.textContent=HELP[now.id][2];c.setAttribute('aria-label',HELP[now.id][2])
+      if(!first){tell(HELP[now.id][0],4);play('suit')}
+      first=false
+    })
+  }
+  function tell(text,time=2.6){if(say){say.textContent=text;say.classList.add('on');sayUntil=t+time}}
+  function pop(at,text){
+    const o=pops.reduce((x,y)=>x.age>y.age?x:y,pops[0])
+    if(!o)return
+    o.age=0;o.p.copy(at);o.tilt=(Math.random()-.5)*22;o.el.textContent=text
+  }
+  function count(){
+    if(!combo)return
+    combo.classList.toggle('on',state.combo>1)
+    if(state.combo<2)return
+    combo.firstChild.textContent=state.combo+'×'
+    combo.lastChild.textContent=state.combo>=20?'LENDÁRIO!':state.combo>=12?'INCRÍVEL!':state.combo>=6?'BOA!':'COMBO'
+    combo.classList.remove('bump');void combo.offsetWidth;combo.classList.add('bump')
+  }
+
+  // --- Ropes, coils and flashes -----------------------------------------
+  const white=(g,hex,glow=.12)=>{
+    g=g.index?g.toNonIndexed():g
+    const n=g.attributes.position.count,k=new T.Color(hex),col=new Float32Array(3*n),sur=new Float32Array(3*n)
+    for(let i=0;i<n;i++){col.set([k.r,k.g,k.b],3*i);sur.set([0,glow,1],3*i)}
+    g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('surface',new T.BufferAttribute(sur,3))
+    return g
+  }
+  const material=ctx.material({side:T.FrontSide,dynamic:true,name:'Ropes'})
+  const lines=new T.InstancedMesh(white(new T.CylinderGeometry(1,1,1,6,1,true).translate(0,.5,0),0xf4efe4),material,14)
+  const coils=new T.InstancedMesh(white(new T.TorusGeometry(1,.032,6,20).rotateX(Math.PI/2),0xf4efe4),material,MOST*COILS)
+  const bits=new T.InstancedMesh(white(new T.BoxGeometry(1,1,1),0xffffff,0),material,90)
+  bits.setColorAt(0,new T.Color(1,1,1))
+  // Comic bursts: a jagged star, turned to the eye.
+  const star=new T.InstancedMesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,
+    vertexShader:'varying vec2 q;varying vec3 k;void main(){q=uv*2.-1.;k=instanceColor;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 q;varying vec3 k;void main(){
+      float a=atan(q.y,q.x),r=length(q),n=abs(fract(a*1.2732+k.y*7.)*2.-1.),m=abs(fract(a*2.0690+k.y*3.)*2.-1.);
+      float edge=k.x*(.42+.42*n+.14*m),line=.055+.03*k.x,w=fwidth(r)+.004;
+      float body=1.-smoothstep(edge-w,edge,r),ink=1.-smoothstep(edge+line-w,edge+line,r),hollow=smoothstep(k.z-.05,k.z,r+.0001);
+      vec3 c=mix(vec3(.07,.045,.12),mix(vec3(1.,.95,.82),vec3(1.,.7,.25),smoothstep(edge*.35,edge*.8,r)),body);
+      gl_FragColor=vec4(c,ink*hollow);if(gl_FragColor.a<.01)discard;}`}),8)
+  star.setColorAt(0,new T.Color(1,1,1));star.renderOrder=5
+  for(const mesh of [lines,coils,bits,star]){mesh.frustumCulled=false;mesh.count=0;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);ctx.scene.add(mesh)}
+  const flashes=[],shards=[]
+  const flash=(p,size)=>{flashes.push({p:p.clone(),size,age:0,seed:Math.random()});if(flashes.length>8)flashes.shift()}
+  function scatter(f){
+    for(let i=0;i<13;i++){
+      const s=.05+.11*Math.random()
+      shards.push({p:f.p.clone().add(V((Math.random()-.5)*.5,.4+1.1*Math.random(),(Math.random()-.5)*.5)),
+        v:V((Math.random()-.5)*7,3+6*Math.random(),(Math.random()-.5)*7).addScaledVector(f.v,.25),s:V(s,s*(.5+Math.random()),s*1.4),
+        q:new T.Quaternion().random(),w:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),age:0,
+        floor:motor.below(f.p.x,f.p.y+1,f.p.z,30)?.y??-1e3,color:Math.random()<.6?f.colours.top:f.colours.legs})
+    }
+    if(shards.length>90)shards.splice(0,shards.length-90)
+  }
+
+  // --- Where a robot may stand or cling ----------------------------------
+  function wallAt(p,dx,dz,reach){
+    a.copy(p);b.set(p.x+dx*reach,p.y,p.z+dz*reach)
+    const far=motor.geo.cast(a,b,.1,false)
+    return far<reach-.02?far:null
+  }
+  function recruit(p,wall=null,big=false){
+    const [k,m]=paint[Math.floor(Math.random()*paint.length)]
+    foes.push({p:p.clone(),v:V(),yaw:Math.random()*6.28,turn:new T.Quaternion(),tumble:V(),spin:0,pose:rest(),wall:wall&&wall.clone(),
+      hp:big?9:4.5,size:big?1.28:1,big,mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
+      colours:{skin:new T.Color(k),hair:new T.Color(0xc65a3c),top:new T.Color(big?0xa8553c:k),legs:new T.Color(m),shoes:new T.Color(0xffffff)}})
+  }
+  function gather(){
+    const q=motor.position,want=Math.min(5,3+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall
+    let n=0
+    if(wall){
+      const nx=wall.x,nz=wall.z
+      for(let i=0;i<40&&n<Math.min(4,want);i++){
+        const side=(Math.random()<.5?-1:1)*(2.4+5*Math.random()),rise=-1+6.5*Math.random()
+        c.set(q.x-nz*side+nx*1.6,q.y+1+rise,q.z+nx*side+nz*1.6)
+        const far=wallAt(c,-nx,-nz,3.2)
+        if(far===null||far<.5||!motor.clear(c.x,c.y,c.z))continue
+        // The whole body needs wall behind it.
+        d.copy(c);d.y+=1.5
+        const top=wallAt(d,-nx,-nz,3.2)
+        if(top===null||Math.abs(top-far)>.12)continue
+        c.addScaledVector(d.set(-nx,0,-nz),far-.32)
+        if(foes.some(f=>f.p.distanceToSquared(c)<2.6))continue
+        recruit(c,d.set(nx,0,nz));n++
+      }
+    }else for(let i=0;i<60&&n<want;i++){
+      const angle=Math.random()*6.283,r=5.5+6*Math.random()
+      const x=q.x+r*Math.cos(angle),z=q.z+r*Math.sin(angle),under=motor.below(x,q.y+1.3,z,2.6)
+      if(!under||under.s?.dynamic||!motor.clear(x,under.y+.02,z)||foes.some(f=>(f.p.x-x)**2+(f.p.z-z)**2<4))continue
+      a.set(q.x,q.y+1.2,q.z);b.set(x,under.y+1.2,z)
+      if(motor.geo.occluded(a,b))continue
+      recruit(c.set(x,under.y,z),null,wave>1&&n===0&&wave%2===0);n++
+    }
+    if(n){
+      wave++;play('alert')
+      if(!told){told=1;tell(page?.classList.contains('touchy')?'Robôs de sucata! Toque em Golpe':'Robôs de sucata! Golpe: clique ou J · Especial: botão direito ou K · Roupa: 1, 2, 3',5)}
+      else tell(wall?'Robôs na parede!':'Mais robôs!',1.6)
+    }
+    return n
+  }
+
+  const alive=f=>f.mode!=='gone'&&f.mode!=='tied'
+  const middle=(f,out)=>out.copy(f.p).setY(f.p.y+.95*f.size)
+  function target(reach,skip=null){
+    const q=motor.position
+    let best=null,least=1e9
+    for(const f of foes){
+      if(!alive(f)||f===skip||f.mode==='held')continue
+      middle(f,a);b.set(q.x,q.y+1,q.z);d.subVectors(a,b)
+      const far=d.length()
+      if(far>reach)continue
+      const ahead=far>.01?(d.x*aim.x+d.z*aim.z)/far:1
+      const cost=far*(1.35-.45*ahead)-(f===blow?.foe?1.2:0)
+      if(cost<least&&!motor.geo.occluded(b,a)){least=cost;best=f}
+    }
+    return best
+  }
+
+  // --- Landing blows ------------------------------------------------------
+  function score(n){state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
+  function strike(f,kind,dir){
+    const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
+    f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));f.age=0
+    middle(f,a);flash(a,heavy?.82:.5)
+    if(heavy||Math.random()<.4)pop(a,words[Math.floor(Math.random()*words.length)])
+    play(heavy?'heavy':'hit',1);options.feel?.(heavy)
+    stop=heavy?.085:.045
+    score(1)
+    f.v.copy(dir).multiplyScalar(k.push/(f.big?1.7:1))
+    if(k.lift)f.v.y=k.lift*(f.big&&k.lift>0?.8:1);else if(f.air||hero?.air)f.v.y=2.5
+    f.air=f.air||!!k.lift||(!!hero?.air&&!f.wall)
+    if(f.wall&&(kind==='dive'||kind==='slam'||f.hp<=0)){f.v.addScaledVector(f.wall,8).setY(5);f.wall=null;f.air=true}
+    f.mode='reel';f.wait=.45+(kind==='jab'?0:.25)
+    f.spin=heavy||f.hp<=0?9:0;f.tumble.set(dir.z,0,-dir.x)
+    if(f.hp<=0)f.last=.5
+  }
+  function finish(f){
+    if(f.mode==='gone')return
+    f.mode='gone';scatter(f);play('scrap');state.score+=f.big?300:100
+    middle(f,a);flash(a,.95)
+  }
+  function begin(){
+    const action=motor.action,wall=!!action.wall,air=!wall&&action.mode!=='ground'&&action.mode!=='land'
+    const f=target(wall||air?15:11)
+    if(chainAge>1.1)chain=0
+    const own=CHAINS[suit.id],list=own?own[wall?'wall':air?'air':'ground']:wall?WALL:air?AIR:GROUND
+    let kind=list[chain%list.length]
+    // From a swing or a long way off, the first blow is a flying kick.
+    if(f&&(air&&(action.anchor||motor.velocity.length()>15)||f.p.distanceTo(motor.position)>6.5)&&!wall)kind='dive'
+    if(kind==='slam'&&!f&&!strong())kind='kick'
+    if(kind==='cyclone'&&!f)kind='flurry'
+    if(kind==='cyclone'){chain++;return circle(f)}
+    chain++
+    const side=last==='l'?-1:1;last=side>0?'l':'r'
+    const start=motor.position.clone()
+    blow={kind,foe:f,side,age:0,span:BLOWS[kind].span,start,end:start.clone(),air:air||kind==='upper',wall,done:false,dir:aim.clone()}
+    if(f){
+      const gap=(.82+.2*f.size)+(kind==='jab'||kind==='flurry'?0:.2)+(strong()?.55:0)+(kind==='clap'?1.6:kind==='quake'?.9:0)
+      d.subVectors(f.p,motor.position)
+      if(wall||f.wall){
+        const n=f.wall||action.wall
+        blow.dir.copy(d).addScaledVector(n,-d.dot(n))
+        if(blow.dir.lengthSq()<.01)blow.dir.copy(up)
+        blow.dir.normalize()
+      }else{blow.dir.copy(d).setY(0);if(blow.dir.lengthSq()<.01)blow.dir.copy(aim);blow.dir.normalize()}
+      blow.end.copy(f.p).addScaledVector(blow.dir,-gap)
+      // On the wall the body keeps its own distance from the face.
+      if(wall){const n=action.wall;blow.end.addScaledVector(n,d.subVectors(start,blow.end).dot(n))}
+      else if(f.wall)blow.end.addScaledVector(f.wall,.35)
+      else if(!air&&Math.abs(f.p.y-start.y)<.6)blow.end.y=start.y
+      const far=blow.end.distanceTo(start)
+      blow.span+=clamp((far-1.5)*.022,0,.2)
+      if((air||f.p.y-start.y>.9||f.wall)&&!wall){motor.fling(0,0,0);blow.air=true}
+      // Never through a wall: stop short of whatever is between.
+      a.copy(start).y+=.9;b.copy(blow.end).y+=.9
+      const open=motor.geo.cast(a,b,.3,false)
+      if(open<far-.01)blow.end.lerpVectors(start,blow.end,Math.max(0,open-.05)/far)
+    }
+    play('swish',kind==='jab'?1:.75)
+  }
+  // Round and round them, too quick to follow, a blow for each at every pass.
+  function circle(f){
+    const mid=f.p.clone();let n=1
+    for(const o of foes)if(o!==f&&alive(o)&&!o.wall&&o.p.distanceTo(f.p)<5){mid.add(o.p);n++}
+    mid.divideScalar(n).y=motor.position.y
+    let wide=1.9
+    for(const o of foes)if(alive(o)&&!o.wall&&o.p.distanceTo(mid)<5)wide=Math.max(wide,o.p.distanceTo(mid)+1)
+    blow={kind:'cyclone',foe:null,side:1,age:0,span:BLOWS.cyclone.span,start:motor.position.clone(),end:motor.position.clone(),mid,wide:Math.min(4.2,wide),
+      angle:Math.atan2(motor.position.x-mid.x,motor.position.z-mid.z),next:.12,done:true,dir:aim.clone(),air:false,wall:false}
+    play('whirl')
+  }
+  function round(dt){
+    const u=blow.age/blow.span,k=Math.min(1,blow.age/.12)
+    blow.angle+=dt*17.5
+    a.set(blow.mid.x+Math.sin(blow.angle)*blow.wide,blow.mid.y,blow.mid.z+Math.cos(blow.angle)*blow.wide)
+    // Over kerbs and round lamp posts: a place that is taken is passed by.
+    const floor=motor.below(a.x,a.y+1.2,a.z,2.4)
+    if(floor&&motor.clear(a.x,floor.y+.02,a.z))motor.position.lerp(a.setY(floor.y),k)
+    d.set(Math.cos(blow.angle),0,-Math.sin(blow.angle))
+    motor.velocity.set(0,0,0);motor.yaw=Math.atan2(d.x,d.z)
+    suit.dash=(suit.dash||V()).copy(d)
+    blow.next-=dt
+    if(blow.next<=0){
+      blow.next=.15
+      suit.ring(blow.mid.clone().setY(blow.mid.y+.25+1.5*u),blow.wide*1.25,.3,[1.5,1.05,.3])
+      const last=u>.8
+      for(const o of foes){
+        if(!alive(o)||o.wall||o.mode==='held'||o.p.distanceTo(blow.mid)>blow.wide+1.6)continue
+        c.subVectors(blow.mid,o.p).setY(0).add(b.copy(d).multiplyScalar(.8)).normalize()
+        strike(o,last?'upper':'cyclone',c.clone())
+        if(!last){o.v.y=2.4;o.air=true;o.spin=11;o.tumble.set(0,1,0)}
+      }
+    }
+    if(u>=1){blow=null;suit.dash=null;motor.velocity.copy(d).multiplyScalar(13)}
+  }
+  // Everyone in front of the palms, or all round the fists.
+  function shock(kind,at,dir,power=1){
+    const k=BLOWS[kind]
+    if(kind==='clap'){
+      for(let i=0;i<4;i++)suit.ring(a.copy(at).addScaledVector(dir,1+i*2.3).clone(),1.2+i*1.15,.34+.09*i,[.75,1.15,1.5],false,dir)
+      play('thunder')
+    }else{
+      suit.ring(at.clone().setY(at.y+.08),k.around*power,.55,[1.1,1.0,.62]);suit.ring(at.clone().setY(at.y+.1),k.around*.62*power,.42,[1.5,1.3,.8])
+      suit.shatter(at,14,8*power,at.y);play('quake')
+    }
+    ctx.flourish?.('impact',at,kind==='quake'?1.15:.8);options.feel?.(true)
+    for(const o of foes){
+      if(!alive(o)||o.mode==='held')continue
+      d.subVectors(o.p,at);const far=d.length()
+      if(kind==='clap'?far>k.far||d.clone().setY(0).normalize().dot(dir)<.45:far>k.around*power||Math.abs(d.y)>3)continue
+      d.setY(0);if(d.lengthSq()<.01)d.copy(dir);d.normalize()
+      strike(o,kind,d.clone())
+      o.v.multiplyScalar(1-.35*far/(k.far??k.around))
+    }
+  }
+  function swing(dt){
+    if(!blow)return
+    blow.age+=dt
+    if(blow.kind==='cyclone')return round(dt)
+    const u=blow.age/blow.span,f=blow.foe,move=clamp(u/.4,0,1),ease=move*(2-move)
+    if(f&&u<1){
+      if(u<=.46||blow.air||blow.wall){
+        a.lerpVectors(blow.start,blow.end,ease)
+        if(blow.air||blow.wall)motor.position.copy(a)
+        else {motor.position.x=a.x;motor.position.z=a.z}
+      }
+      motor.velocity.set(0,0,0)
+      if(!blow.wall)motor.yaw=Math.atan2(blow.dir.x,blow.dir.z)
+    }
+    if(blow.kind==='flurry'&&f&&blow.hits!==BLOWS.flurry.times-1&&u>=.2+(blow.hits??0)*.085&&u<.9){
+      blow.hits=(blow.hits??0)+1
+      if(alive(f)&&f.p.distanceTo(motor.position)<3){strike(f,'flurry',c.copy(blow.dir).setY(0).normalize());f.v.y=blow.air?1.5:0}
+    }
+    if(!blow.done&&(blow.kind==='clap'||blow.kind==='quake')&&u>=.43){
+      blow.done=true
+      b.copy(motor.position);if(blow.kind==='clap')b.y+=1.1
+      shock(blow.kind,b.clone(),c.copy(blow.dir).setY(0).normalize().clone())
+    }
+    if(!blow.done&&u>=.43){
+      blow.done=true
+      const k=BLOWS[blow.kind],q=motor.position
+      const wide=k.wide??0
+      const reach=strong()?2.7:1.75
+      for(const o of foes){
+        if(!alive(o)||o.mode==='held')continue
+        const far=o.p.distanceTo(q)
+        if(o===f?far<reach+1.1:wide&&far<wide+.3||!f&&far<reach&&d.subVectors(o.p,q).dot(blow.dir)>0){
+          d.subVectors(o.p,q).setY(0);if(d.lengthSq()<.01)d.copy(blow.dir)
+          hero={air:blow.air&&!blow.wall}
+          strike(o,blow.kind,o===f&&!blow.wall?c.copy(blow.dir).setY(0).normalize():c.copy(d).normalize())
+        }
+      }
+      // An uppercut takes the hero up after them.
+      if(blow.kind==='upper'&&f){motor.fling(0,10.6,0);blow.foe=null;blow.air=true;chain=0}
+      if(blow.kind==='slam'&&strong()){motor.fling(0,-34,0);blow.foe=null}
+      else if(blow.kind==='slam'&&f){motor.fling(blow.dir.x*2,4,blow.dir.z*2);blow.foe=null}
+    }
+    if(u>=1){
+      // In the air each blow holds the hero up a little longer.
+      if(blow.air&&!blow.wall&&blow.kind!=='slam'&&f)motor.fling(0,3.4,0)
+      blow=null
+    }
+  }
+
+  // --- The rope -----------------------------------------------------------
+  function wrap(f){
+    casting=.22;f.wraps++;f.free=6;f.age=0;play('rope');play('wrap');score(1)
+    f.v.multiplyScalar(.2)
+    middle(f,a)
+    if(f.wraps>=3){f.mode='tied';f.age=0;state.score+=150;pop(a,'PRESO!');play('cheer')}
+    else {f.mode='bound';pop(a,'ZUP!')}
+  }
+  function grab(f){held=f;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
+  function letGo(){
+    const f=held
+    held=null
+    if(!f||f.mode!=='held')return
+    middle(f,a)
+    // Whirled or swung, it flies where the view points, at what is there.
+    const o=target(26,f)
+    const pace=clamp(17+whirl*3,17,31)
+    d.copy(aim)
+    if(o)d.subVectors(o.p,f.p).setY(0).normalize()
+    f.v.copy(d).multiplyScalar(pace).addScaledVector(motor.velocity,.4)
+    f.v.y=o?clamp((o.p.y-f.p.y)*1.1+3,-6,12):5
+    f.mode='thrown';f.age=0;f.air=true;f.spin=13;f.tumble.set(d.z,0,-d.x);f.hits=0
+    play('swish',.6)
+  }
+  // The strongman's hands. `stone`: the rock he holds.
+  let stone=null,hurling=0,boundAir=0
+  function lift(cast,cord,loosed,dt){
+    if(cast&&!held&&!stone){
+      cordAge=0
+      const f=target(5.2)
+      if(f){grab(f);f.wraps=0;f.carried=true}
+      else if(motor.action.mode==='ground'||motor.action.mode==='land'){
+        stone={p:motor.position.clone().addScaledVector(aim,.9),v:V(),q:new T.Quaternion().random(),size:.52,kind:Math.floor(Math.random()*3),age:0,held:true,hits:new Set()}
+        suit.boulders.push(stone);suit.shatter(stone.p,8,4,motor.position.y);play('quake',.5)
+      }
+    }
+    if(cord)cordAge+=dt
+    if((held||stone)&&loosed&&cordAge>.25)hurl()
+  }
+  const over=out=>out.copy(motor.position).setY(motor.position.y+1.86*(options.actor?.()?.tall??1))
+  function hurl(){
+    if(!held&&!stone)return
+    hurling=.34;queued=0
+    if(!strong()){if(held)letGo();return}
+    const from=over(V()),o=target(46,held)
+    d.copy(aim);d.y=.12
+    if(o){middle(o,a);d.subVectors(a,from);const far=d.length();d.normalize();d.y+=Math.min(.35,far*.0085)}
+    d.normalize()
+    if(held){
+      const f=held;held=null;f.carried=false;f.p.copy(from).y-=.6
+      f.v.copy(d).multiplyScalar(30);f.mode='thrown';f.age=0;f.air=true;f.spin=13;f.tumble.set(d.z,0,-d.x);f.hits=0
+    }else{stone.held=false;stone.v.copy(d).multiplyScalar(36);stone.age=0;stone=null}
+    play('swish',.5)
+  }
+  function boulders(dt){
+    const list=suit.boulders
+    for(let i=list.length-1;i>=0;i--){
+      const o=list[i];o.age+=dt
+      if(o.held){
+        if(o!==stone||!strong()){list.splice(i,1);if(o===stone)stone=null;continue}
+        over(a);a.y+=.28;o.p.lerp(a,Math.min(1,14*dt));continue
+      }
+      o.v.y-=G*.8*dt
+      const l=o.v.length()*dt
+      b.copy(o.p).addScaledVector(o.v,dt)
+      const free=motor.geo.cast(o.p,b,.3,false),floor=motor.below(b.x,o.p.y+.4,b.z,Math.max(.8,-o.v.y*dt+.8))
+      let met=free<l-1e-3||floor&&b.y<floor.y+.35
+      o.p.copy(b);o.q.premultiply(spinRock.setFromAxisAngle(c.set(o.v.z,0,-o.v.x).normalize(),9*dt))
+      for(const f of foes)if(alive(f)&&f.mode!=='held'&&!o.hits.has(f)&&middle(f,a).distanceTo(o.p)<1.05+.35*f.size){
+        o.hits.add(f);d.copy(o.v).setY(0).normalize();strike(f,'dive',d.clone());f.v.y=6;f.air=true;f.hp-=1.5
+        if(o.hits.size>2)met=true
+      }
+      if(met||o.age>4){
+        suit.shatter(o.p,13,7);flash(o.p,.9);pop(o.p,'CRASH!');play('heavy');play('scrap')
+        for(const f of foes)if(alive(f)&&!o.hits.has(f)&&f.mode!=='held'&&f.p.distanceTo(o.p)<2.8){d.subVectors(f.p,o.p).setY(0).normalize();strike(f,'kick',d.clone());f.v.y=5;f.air=true}
+        list.splice(i,1)
+      }
+    }
+  }
+  const spinRock=new T.Quaternion()
+  function tether(f,dt){
+    if(f.carried){
+      // Over his head, kicking.
+      over(a);a.y-=.35
+      f.v.subVectors(a,f.p).multiplyScalar(Math.min(1/dt,16)).clampLength(0,45)
+      f.angle=undefined
+      return
+    }
+    // Held on the line: a weight on the end of it, whirled round overhead
+    // while the feet are planted, and hanging below in the air.
+    const hand=c.copy(motor.position);hand.y+=1.55*(options.actor?.()?.tall??1)
+    const planted=motor.action.mode==='ground'&&motor.velocity.length()<9
+    f.line+=((planted?2.7:4)-f.line)*Math.min(1,3.4*dt)
+    if(planted&&cordAge>.55){
+      whirl=Math.min(4.6,whirl+2.6*dt)
+      f.angle=(f.angle??Math.atan2(f.p.x-hand.x,f.p.z-hand.z))+dt*(3.2+2.1*whirl)
+      a.set(hand.x+Math.sin(f.angle)*f.line,hand.y-.6-.35/(1+whirl),hand.z+Math.cos(f.angle)*f.line)
+      f.v.subVectors(a,f.p).multiplyScalar(Math.min(1/dt,12)).clampLength(0,40)
+      // Anyone in the way is bowled over.
+      for(const o of foes)if(o!==f&&alive(o)&&o.mode!=='reel'&&o.p.distanceToSquared(f.p)<2.2){
+        d.set(Math.cos(f.angle),0,-Math.sin(f.angle));strike(o,'kick',d.clone());o.v.y=5;o.air=true
+      }
+    }else{
+      f.angle=undefined;whirl=Math.max(0,whirl-2*dt)
+      f.v.y-=G*dt;f.v.multiplyScalar(1-.5*dt)
+      d.subVectors(f.p,hand).add(a.set(0,.9,0))
+      const far=d.length()
+      if(far>f.line){
+        d.divideScalar(far)
+        const out=f.v.dot(d)-motor.velocity.dot(d)
+        if(out>0)f.v.addScaledVector(d,-out)
+        f.v.addScaledVector(d,-Math.min(26,(far-f.line)*9))
+      }
+    }
+  }
+
+  // --- The robots ---------------------------------------------------------
+  function slide(f,dt){
+    const pace=Math.hypot(f.v.x,f.v.z)
+    let slammed=0
+    if(pace>.05){
+      a.copy(f.p).y+=.9;b.copy(a).addScaledVector(d.set(f.v.x,0,f.v.z),dt)
+      const far=pace*dt,free=motor.geo.cast(a,b,.32,false)
+      if(free<far-1e-4){slammed=pace;f.p.addScaledVector(d,Math.max(0,free-.01)/pace);f.v.x*=-.25;f.v.z*=-.25}
+      else {f.p.x+=d.x*dt;f.p.z+=d.z*dt}
+    }
+    let floor=null
+    if(f.v.y<=0||!f.air)floor=motor.below(f.p.x,f.p.y+.6,f.p.z,.7+Math.max(0,-f.v.y*dt)+.05)
+    f.p.y+=f.v.y*dt
+    if(floor&&f.p.y<=floor.y+.06){
+      const fall=-f.v.y
+      f.p.y=floor.y;f.v.y=0;f.air=false
+      return {floor,fall,slammed}
+    }
+    f.air=true
+    return {floor:null,fall:0,slammed}
+  }
+  function mind(f,dt,striker){
+    const q=motor.position
+    f.age+=dt;f.fresh-=dt
+    if(f.mode==='gone')return
+    if(f.mode==='held'&&f.carried){tether(f,dt);f.p.addScaledVector(f.v,dt);f.air=true;return}
+    if(f.mode==='held'){tether(f,dt);slide(f,dt);if(f.p.distanceTo(q)>32)letGo();return}
+    if(f.mode==='thrown'){
+      f.v.y-=G*dt
+      const speed=f.v.length(),met=slide(f,dt)
+      for(const o of foes)if(o!==f&&alive(o)&&o.mode!=='held'&&f.hits<3&&o.p.distanceToSquared(f.p)<2){
+        f.hits++;d.copy(f.v).setY(0).normalize();strike(o,'dive',d.clone());o.v.y=6;o.air=true
+      }
+      if(met.slammed>9||met.floor&&(speed>12||f.age>.5)){
+        f.hp-=speed*.16;middle(f,a);flash(a,.95);pop(a,'BLAM!');play('heavy');score(1)
+        f.mode='reel';f.wait=.9;f.age=0;f.spin=0
+        if(f.hp<=0)finish(f)
+      }
+      return
+    }
+    if(f.mode==='tied'){if(!f.wall){if(f.air)f.v.y-=G*dt;f.v.x*=1-4*dt;f.v.z*=1-4*dt;slide(f,dt)}if(f.age>7)f.mode='gone',f.age=1;return}
+    if(f.mode==='reel'||f.mode==='bound'){
+      if(f.mode==='bound'){f.free-=dt;if(f.free<=0){f.mode=f.wall?'cling':'stand';f.wraps=0;return}}
+      if(f.wall){
+        f.v.multiplyScalar(Math.exp(-6*dt));f.v.addScaledVector(f.wall,-f.v.dot(f.wall))
+        c.copy(f.p).addScaledVector(f.v,dt)
+        if(holds(f,c))f.p.copy(c)
+      }else{
+        // Struck in the air they hang a moment, within reach of the next.
+        if(f.air)f.v.y-=G*(hero?.air&&f.age<.5?.35:1)*dt
+        const met=slide(f,dt)
+        if(met.floor){
+          f.v.x*=Math.exp(-7*dt);f.v.z*=Math.exp(-7*dt)
+          if(met.fall>13){middle(f,a);a.y=f.p.y+.2;flash(a,.8);play('heavy');f.hp-=1.2;stop=.05}
+          if(f.hp<=0)return finish(f)
+        }
+        if(met.slammed>7){middle(f,a);flash(a,.7);play('hit',1.2);f.hp-=1;f.spin=0}
+      }
+      if(f.hp<=0&&(f.last-=dt)<=0)return finish(f)
+      if(f.mode==='reel'&&f.age>f.wait&&(!f.air||f.wall)&&f.hp>0){f.mode=f.wall?'cling':'stand';f.wait=.3+.8*Math.random();f.spin=0;f.wraps=0}
+      if(f.p.y<q.y-120)f.mode='gone',f.age=1
+      return
+    }
+    // Standing or clinging: come closer, wait for a turn, strike.
+    d.subVectors(q,f.p)
+    const far=d.length()
+    f.wait-=dt
+    if(f.wall){
+      c.copy(d).addScaledVector(f.wall,-d.dot(f.wall))
+      const along=c.length()
+      f.v.set(0,0,0)
+      if(f.mode==='cling'&&along>1.7&&along<30){
+        c.multiplyScalar(2.1/along);a.copy(f.p).addScaledVector(c,dt)
+        if(holds(f,a)&&!foes.some(o=>o!==f&&o.wall&&o.p.distanceToSquared(a)<1.4)){f.p.copy(a);f.v.copy(c)}
+      }
+    }else{
+      const flat=Math.hypot(d.x,d.z)
+      f.v.x=f.v.z=0
+      if(f.mode==='stand'&&flat<34&&Math.abs(d.y)<6){
+        const keep=f===striker?1.35*f.size:2.9+.5*f.size
+        c.set(d.x/flat||0,0,d.z/flat||0)
+        const want=flat>keep+.2?(flat>6?4.4:2.7):flat<keep-.7?-1.6:0
+        f.v.addScaledVector(c,want)
+        // Those waiting circle, and keep off each other.
+        if(f!==striker&&flat<5.5)f.v.add(a.set(c.z*f.flip,0,-c.x*f.flip).multiplyScalar(.9))
+        for(const o of foes)if(o!==f&&alive(o)&&!o.wall){a.subVectors(f.p,o.p).setY(0);const g=a.length();if(g<1.5&&g>.01)f.v.addScaledVector(a,(1.5-g)*2.4/g)}
+        // Not off the edge of the roof.
+        a.copy(f.p).addScaledVector(f.v,.28)
+        if(!motor.below(a.x,f.p.y+.6,a.z,1.4)){f.v.x=f.v.z=0;f.flip*=-1}
+      }
+      if(f.air)f.v.y-=G*dt
+      slide(f,dt)
+      const facing=Math.atan2(d.x,d.z),e=Math.atan2(Math.sin(facing-f.yaw),Math.cos(facing-f.yaw))
+      f.yaw+=e*Math.min(1,9*dt)
+    }
+    if(f===striker&&f.wait<=0&&far<2.5*f.size&&(f.mode==='stand'||f.mode==='cling')){f.mode='wind';f.age=0;play('alert')}
+    else if(f.mode==='wind'&&f.age>.72){
+      f.mode='punch';f.age=0
+      play('swish',.6)
+      if(far<2.2*f.size&&!blow&&hurt<=0&&motor.action.mode!=='swing'){
+        hurt=.75;chain=0;state.combo=0;count();play('hit',.8)
+        middle(f,a);a.lerp(q,.5);flash(a,.7)
+        // Nothing moves the strongman.
+        if(strong())hurt=.32
+        else if(!motor.action.wall){d.setY(0).normalize();motor.fling(d.x*5.5,4.2,d.z*5.5)}
+      }
+    }else if(f.mode==='punch'&&f.age>.5){f.mode=f.wall?'cling':'stand';f.wait=1.3+1.4*Math.random()}
+  }
+  // A place on the face a robot clings to, clear at its feet and its head.
+  function holds(f,p){
+    for(const y of [.2,1.5]){
+      a.copy(p).y+=y;const far=a.addScaledVector(f.wall,.6)&&wallAt(a.clone(),-f.wall.x,-f.wall.z,1.6)
+      if(far===null||Math.abs(far-.92)>.2)return false
+    }
+    return motor.clear(p.x+f.wall.x*.12,p.y,p.z+f.wall.z*.12)
+  }
+
+  // --- How they stand -------------------------------------------------------
+  const spinQ=new T.Quaternion()
+  function carry(f,dt){
+    const s=f.pose,k=Math.min(1,14*dt),pace=f.v.length()
+    const ease=(o,...x)=>x.forEach((v,i)=>o[i]+=(v-o[i])*k)
+    const lean=(v,n=0,w=0,r=0,tip=0,lift=0)=>{s.lean+=(v-s.lean)*k;s.nod+=(n-s.nod)*k;s.twist+=(w-s.twist)*k;s.roll+=(r-s.roll)*k;s.tip+=(tip-s.tip)*k;s.lift+=(lift-s.lift)*k}
+    if(f.wall){
+      // On the wall: belly to it, hands and feet spread.
+      f.yaw=Math.atan2(-f.wall.x,-f.wall.z);f.phase+=dt*pace*.9
+      const w=Math.sin(f.phase*6.28)*.35
+      ease(s.armL,2.3+w,.5,.5-w);ease(s.armR,2.3-w,.5,.5+w);ease(s.legL,.9-w,.6,1.5-w);ease(s.legR,.9+w,.6,1.5+w)
+      lean(.05,-.5,0,0,0,-.1)
+      if(f.mode==='wind'){ease(s.armR,2.9,1.3,.9);lean(0,-.3,-.7)}
+      if(f.mode==='punch'){ease(s.armR,1.7,1.5,.1);lean(0,-.2,.6)}
+    }else if(f.mode==='stand'||f.mode==='wind'||f.mode==='punch'){
+      f.phase+=dt*pace/1.35
+      if(pace>.4)stride(s,f.phase,clamp((pace-2)/4,0,1)*.6)
+      else{ease(s.legL,.25,.12,.35);ease(s.legR,-.15,.12,.3);lean(.1,0,0,0,0,-.05+.012*Math.sin(t*5+f.phase*6))}
+      if(f.mode==='stand'){ease(s.armL,.7,.25,1.5);ease(s.armR,.7,.25,1.5)}
+      if(f.mode==='wind'){ease(s.armR,-1.1,.35,1.5);ease(s.armL,1,.2,1.3);lean(-.08,0,-.75)}
+      if(f.mode==='punch'){const j=f.age<.25;s.armR[0]+=((j?1.55:.8)-s.armR[0])*Math.min(1,28*dt);s.armR[2]+=((j?.05:1.3)-s.armR[2])*Math.min(1,28*dt);lean(.3,0,.7)}
+    }else if(f.mode==='bound'||f.mode==='tied'||f.mode==='held'){
+      const w=f.mode==='tied'?0:Math.sin(t*17+f.phase*9)*.14
+      ease(s.armL,.05,-.04,.15);ease(s.armR,.05,-.04,.15);ease(s.legL,.03,-.03,.05);ease(s.legR,.03,-.03,.05);lean(w,0,w,w,0,0)
+    }else{
+      const w=Math.sin(t*20+f.phase*7)
+      ease(s.armL,1.2+.5*w,1.1,.4);ease(s.armR,1.2-.5*w,1.1,.4);ease(s.legL,.7,.2,.7);ease(s.legR,-.3,.2,.6);lean(-.35,-.3)
+    }
+    f.turn.setFromAxisAngle(up,f.yaw)
+    if(f.spin&&(f.air||f.mode==='thrown')){f.roll=(f.roll??0)+f.spin*dt}
+    else if(f.mode==='tied'&&!f.wall&&!f.air)f.roll=(f.roll??0)+(1.5-(f.roll??0))*Math.min(1,5*dt)
+    else if(f.mode==='held'&&f.angle!==undefined)f.roll=(f.roll??0)+(1.25-(f.roll??0))*Math.min(1,5*dt)
+    else {const r=(f.roll??0)%6.283;f.roll=r+((r>3.14?6.283:0)-r)*Math.min(1,10*dt)}
+    if(f.mode==='held'&&f.angle!==undefined)f.tumble.set(-Math.cos(f.angle),0,Math.sin(f.angle))
+    if(Math.abs(f.roll)>.01&&f.tumble.lengthSq()>.5)f.turn.premultiply(spinQ.setFromAxisAngle(f.tumble,f.roll))
+  }
+
+  // One tick, after the motor's own. `yaw` is the view's.
+  function step(dt,input,yaw){
+    t+=dt;motor.clock=t
+    const action=motor.action,x=input.x||0,y=input.y||0
+    const fx=-Math.sin(yaw),fz=-Math.cos(yaw)
+    aim.set(fx,0,fz)
+    if(Math.hypot(x,y)>.3)aim.set(-fz*x+fx*y,0,fx*x+fz*y).normalize()
+    const hit=!!input.hit&&!hitWas,cord=!!input.cord,cast=cord&&!cordWas,loosed=!cord&&cordWas
+    hitWas=!!input.hit;cordWas=cord
+    // Let go of what the last suit was doing.
+    if(step.suit!==suit.id){if(held){held.carried=false;held.mode='reel';held.wait=.5;held.age=0;held=null}blow=null;suit.dash=null;stone=null;chain=0;step.suit=suit.id}
+    hurling-=dt
+    boulders(dt)
+    // A long drop on those feet shakes the ground.
+    if(strong()){
+      if(action.mode==='land'&&action.age<dt*1.5&&action.impact>19&&boundAir>.25){b.copy(motor.position);shock('quake',b.clone(),aim.clone(),Math.min(1.15,.45+action.impact*.012))}
+      boundAir=action.mode==='air'||action.mode==='jump'?boundAir+dt:action.mode==='land'&&action.age<dt*1.5?boundAir:0
+    }
+    chainAge+=dt;hurt-=dt;casting-=dt
+    if(chainAge>3&&state.combo){state.combo=0;count()}
+    if(sayUntil&&t>sayUntil){say?.classList.remove('on');sayUntil=0}
+
+    // Blows are asked for a little ahead, so mashing chains cleanly.
+    if(hit)queued=.32
+    queued-=dt
+    if(stop>0){
+      stop-=dt
+      if(blow?.foe){motor.velocity.set(0,0,0);if(blow.air||blow.wall)motor.position.copy(blow.end)}
+    }else{
+      swing(dt)
+      if(queued>0&&hurt<.4&&action.mode!=='swim'&&(!blow||blow.done&&blow.age>blow.span*.68)){
+        queued=0
+        if(held||stone){hurl()}
+        else begin()
+      }
+      // The strongman takes hold with his hands, of a robot or of a rock; the
+      // runner circles for as long as the button is down.
+      if(strong())lift(cast,cord,loosed,dt)
+      else if(quick()){if(cord&&!blow&&hurt<.4){const f=target(12);if(f&&!f.wall)circle(f)}}
+      // The rope: a tap wraps, a hold keeps them on the line.
+      else if(cast&&!held){cordAge=0;casting=.2;const f=blow?.foe&&alive(blow.foe)?blow.foe:target(24);step.mark=f;if(!f){play('swish',1.3)}}
+      if(cord&&suit.id==='corda'){
+        cordAge+=dt
+        const f=step.mark
+        if(!held&&f&&cordAge>.2&&alive(f)&&f.p.distanceTo(motor.position)<30)grab(f)
+      }
+      if(loosed&&suit.id==='corda'){
+        if(held)letGo()
+        else if(step.mark&&alive(step.mark)&&cordAge<=.24)wrap(step.mark)
+        step.mark=null
+      }
+      const ready=foes.filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
+      const busy=ready.find(f=>f.mode==='wind'||f.mode==='punch')
+      const striker=busy??ready.reduce((m,f)=>!m||f.wait+.2*f.p.distanceTo(motor.position)<m.wait+.2*m.p.distanceTo(motor.position)?f:m,null)
+      for(const f of foes)mind(f,dt,striker)
+      hero=null
+    }
+    for(const f of foes)carry(f,dt)
+    for(let i=foes.length-1;i>=0;i--){
+      const f=foes[i]
+      if(f.mode==='gone'||f.p.distanceToSquared(motor.position)>95*95){if(f===held)held=null;foes.splice(i,1)}
+    }
+    // More turn up once the hero has stood or hung somewhere a while.
+    const settled=action.mode==='ground'||!!action.wall
+    still=settled?still+dt:0
+    if(!foes.some(alive)){
+      if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=9;tell('Tudo limpo!',1.8);play('cheer')}
+      calm-=dt
+      if(state.enabled&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
+    }else calm=0
+    const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
+    street.step(dt,fight)
+    for(const o of flashes)o.age+=dt
+    while(flashes[0]?.age>.24)flashes.shift()
+    for(let i=shards.length-1;i>=0;i--){
+      const o=shards[i];o.age+=dt
+      if(o.age>1.9){shards.splice(i,1);continue}
+      o.v.y-=G*dt;o.p.addScaledVector(o.v,dt)
+      if(o.p.y<o.floor+.05){o.p.y=o.floor+.05;o.v.y*=-.35;o.v.x*=.6;o.v.z*=.6}
+      else o.q.premultiply(spinQ.setFromAxisAngle(o.w,9*dt))
+    }
+  }
+  // What the hero's body should do now, for player/strike.js.
+  const shown={kind:'',u:0,side:1,aim:V()}
+  function pose(){
+    if(blow?.kind==='cyclone')return suit.pose()
+    if(blow?.kind==='flurry'){
+      const c=Math.max(0,blow.age/blow.span-.12)*11.8,n=Math.floor(c)
+      shown.kind='jab';shown.side=n%2?1:-1;shown.u=.16+.5*(c-n);shown.aim.copy(blow.dir)
+      return shown
+    }
+    if(hurling>0&&strong()){shown.kind='hurl';shown.u=1-hurling/.34;shown.side=1;shown.aim.copy(aim);return shown}
+    if(strong()&&(held||stone)){shown.kind='carry';shown.u=.5;shown.aim.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw));return shown}
+    if(blow){shown.kind=blow.kind;shown.u=Math.min(1,blow.age/blow.span);shown.side=blow.side
+      if(blow.foe){middle(blow.foe,a);b.copy(motor.position).y+=1.25;shown.aim.subVectors(a,b).normalize()}else shown.aim.copy(blow.dir)
+      return shown}
+    if(held){shown.kind='hold';shown.u=.5;middle(held,a);b.copy(motor.position).y+=1.2;shown.aim.subVectors(a,b).normalize();return shown}
+    if(hurt>.3){shown.kind='hurt';shown.u=(.75-hurt)/.45;shown.side=1;shown.aim.copy(aim);return shown}
+    if(casting>0){shown.kind='cast';shown.u=.45;shown.side=1;if(step.mark){middle(step.mark,a);b.copy(motor.position).y+=1.2;shown.aim.subVectors(a,b).normalize()}else shown.aim.copy(aim);return shown}
+    return suit.pose()
+  }
+
+  // How much the view should come round this tick to keep the fight in
+  // sight: toward whoever is being struck or is about to strike, unless the
+  // player is turning it (`busy`).
+  function turn(yaw,dt,busy){
+    if(busy){turn.rest=.9;return 0}
+    turn.rest=(turn.rest??0)-dt
+    if(turn.rest>0)return 0
+    const f=blow?.foe||(motor.action.mode==='ground'||motor.action.mode==='air'?foes.find(o=>o.mode==='wind'):null)
+    if(!f||f.wall)return 0
+    const x=f.p.x-motor.position.x,z=f.p.z-motor.position.z
+    if(x*x+z*z<.3)return 0
+    const want=Math.atan2(-x,-z),e=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw)),over=Math.abs(e)-.55
+    return over>0?Math.sign(e)*Math.min(over,1.6)*2.6*dt:0
+  }
+
+  const mat=new T.Matrix4(),quat=new T.Quaternion(),one=V(1,1,1),col=new T.Color(),screen=V()
+  function rope(i,from,to,r){
+    d.subVectors(to,from);const l=d.length()
+    quat.setFromUnitVectors(up,d.divideScalar(l||1))
+    lines.setMatrixAt(i,mat.compose(from,quat,screen.set(r,l,r)))
+  }
+  function draw(dt,camera,actor,hide){
+    crew.begin()
+    let n=0,m=0
+    for(const f of foes){
+      crew.set({p:f.p,turn:f.turn,size:f.size*Math.min(1,.25+(.5-Math.max(0,f.fresh))*1.5),pose:f.pose,colours:f.colours})
+      const turns=f.mode==='tied'?COILS:f.wraps?f.wraps+1:0
+      for(let i=0;i<turns&&n<MOST*COILS;i++){
+        a.set(0,(.82+.17*i)*f.size,0).applyQuaternion(f.turn).add(f.p)
+        const r=(.3-.035*Math.abs(i-1.2))*f.size
+        coils.setMatrixAt(n++,mat.compose(a,quat.setFromAxisAngle(d.set(1,0,.3).normalize(),.16*(i%2?1:-1)).premultiply(f.turn),screen.set(r,f.size*.5,r*.86)))
+      }
+    }
+    crew.end();street.draw()
+    const hand=actor.wrists[0]
+    const f=strong()?null:held||(casting>0?step.mark:null)
+    if(f){
+      a.set(0,1.05*f.size,0).applyQuaternion(f.turn).add(f.p)
+      // Slack hangs in a curve; a taut line is straight.
+      const parts=6,sag=held&&f.angle===undefined&&motor.action.mode==='ground'?.35:0
+      let from=c.copy(hand).clone()
+      for(let i=1;i<=parts;i++){
+        const k=i/parts,to=chest.lerpVectors(hand,a,k).clone();to.y-=sag*4*k*(1-k)
+        rope(m++,from,to,.0065);from=to
+      }
+    }
+    lines.count=m;coils.count=n
+    bits.count=shards.length
+    shards.forEach((o,i)=>{const k=1-Math.max(0,o.age-1.4)/.5;bits.setMatrixAt(i,mat.compose(o.p,o.q,screen.copy(o.s).multiplyScalar(k)));bits.setColorAt(i,o.color)})
+    star.count=flashes.length
+    flashes.forEach((o,i)=>{const k=o.age/.24;star.setMatrixAt(i,mat.compose(o.p,camera.quaternion,screen.setScalar(o.size*(.55+.65*Math.min(1,k*2.4)))));star.setColorAt(i,col.setRGB(1,o.seed,k>.35?(k-.35)*1.5:0))})
+    for(const mesh of [lines,coils,bits,star]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
+    if(page){
+      page.style.display=hide?'none':''
+      const w=innerWidth,h=innerHeight
+      for(const o of pops){
+        o.age+=dt
+        if(o.age>.62){if(o.el.style.opacity!=='0')o.el.style.opacity='0';continue}
+        screen.copy(o.p).project(camera)
+        const k=Math.min(1,o.age/.1),s=.5+.65*k-.15*Math.min(1,o.age/.22)
+        o.el.style.opacity=screen.z>1||Math.abs(screen.x)>1.1?'0':String(Math.min(1,(.62-o.age)/.18))
+        o.el.style.transform=`translate(${(screen.x*.5+.5)*w}px,${(.5-screen.y*.5)*h-50*o.age-40}px) translate(-50%,-50%) rotate(${o.tilt}deg) scale(${s})`
+      }
+    }
+  }
+  function reset(){stone=null;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
+  // Robots on or off, from the menu's settings or the keyboard.
+  function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
+  return {step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,get busy(){return !!blow||!!held||!!stone}}
+}
