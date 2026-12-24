@@ -78,6 +78,8 @@ export function travelTo(name,back = null) {
     if (places.some(p=>p.name === name)) sessionStorage.setItem(visit,name)
     else { sessionStorage.removeItem(visit); if (names.includes(name)) remember(name) }
     if (back) sessionStorage.setItem(from,JSON.stringify(back))
+    // The opening (abertura.js) is for coming in, not for every trip.
+    sessionStorage.setItem('abertura','pula')
   } catch {}
   const next = new URL(cityAddress(names.includes(name) ? name : 'manhattan'))
   if (next.href === location.href) location.reload()

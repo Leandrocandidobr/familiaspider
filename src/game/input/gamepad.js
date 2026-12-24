@@ -1,13 +1,15 @@
 // Bits follow the browser's standard gamepad button order.
-const A=1, B=2, X=1<<2, Y=1<<3, LB=1<<4, RB=1<<5, LT=1<<6, RT=1<<7, VIEW=1<<8, MENU=1<<9, RS=1<<11
+const A=1, B=2, X=1<<2, Y=1<<3, LB=1<<4, RB=1<<5, LT=1<<6, RT=1<<7, VIEW=1<<8, MENU=1<<9, LS=1<<10, RS=1<<11
 const UP=1<<12, DOWN=1<<13, LEFT=1<<14, RIGHT=1<<15
 
 // There is no polling until the browser reports a recognised standard pad.
 // Keep the menu responsive even when the simulation is paused.
-export function gamepad(on, state, held, ui, invoke) {
+export function gamepad(on, state, held, ui, invoke, reserved = () => false) {
   let index, frame, previous = 0, blocked = 0
   let lastMode = '', lastMove = null
-  const pad = {x:0,y:0,run:false,dx:0,dy:0,zoom:0,reset,dispose:disconnect,rumble,feel,haptic}
+  const pad = {x:0,y:0,run:false,dx:0,dy:0,zoom:0,reset,dispose:disconnect,rumble,feel,haptic,
+    // The pad in use, and letting go of it: for a second player (duo/).
+    get index(){return index},yield:disconnect}
 
   // The pad in use, if it can rumble.
   function actuator() {
@@ -109,6 +111,8 @@ export function gamepad(on, state, held, ui, invoke) {
     // Left and Right change suit.
     if (down & LEFT) invoke('suitBack')
     if (down & RIGHT) invoke('suit')
+    // A click of the left stick changes person.
+    if (down & LS) invoke('hero')
     // A click of the right stick faces the race's sphere.
     if (down & RS) invoke('face')
     pad.x = x*move
@@ -124,12 +128,14 @@ export function gamepad(on, state, held, ui, invoke) {
     held.cord?.set('pad',bits & (LB | RB))
   }
 
-  on(window,'gamepadconnected',e=>{
-    const g = e.gamepad
-    if (index !== undefined || g.mapping !== 'standard' || g.axes.length < 4) return
+  const adopt = g => {
+    if (index !== undefined || g.mapping !== 'standard' || g.axes.length < 4 || reserved(g)) return
     index = g.index
     frame = requestAnimationFrame(poll)
-  })
+  }
+  on(window,'gamepadconnected',e=>adopt(e.gamepad))
+  // One that woke before the controls were made.
+  for (const g of navigator.getGamepads?.() ?? []) if (g?.connected) adopt(g)
   on(window,'gamepaddisconnected',e=>{if(e.gamepad.index === index) disconnect()})
   return pad
 }

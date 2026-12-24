@@ -7,7 +7,7 @@ const ROUNDS=[['sucata','sucata','sucata'],['sucata','voador','sucata','voador']
 const BOSS=70
 
 export function arena(all){
-  const {ctx,motor,options,page,foes,state,suit,recruit,play,tell,flash,pop,harm}=all
+  const {prey,ctx,motor,options,page,foes,state,suit,recruit,play,tell,flash,pop,harm}=all
   const alive=f=>f.mode!=='gone'&&f.mode!=='tied',middle=(f,out)=>out.copy(f.p).setY(f.p.y+.95*f.size)
   const spots=ctx.arena.spots,a=V(),b=V(),d=V()
   let round=-1,wait=3.2,boss=null,bar=null,called=0,over=false,t=0,puffs=0
@@ -36,7 +36,7 @@ export function arena(all){
   // The king: walks up, slams the ground, now and then spits embers.
   function rule(f,dt){
     f.age+=dt;f.fresh-=dt;f.slow=Math.max(0,f.slow-dt);f.free=0;f.wraps=0
-    const q=motor.position,ground=motor.below(f.p.x,f.p.y+2,f.p.z,60)?.y??motor.street(f.p.x,f.p.z)
+    const hunted=prey(f.p),q=hunted.motor.position,ground=motor.below(f.p.x,f.p.y+2,f.p.z,60)?.y??motor.street(f.p.x,f.p.z)
     f.v.y=f.air?f.v.y-24*dt:0;f.p.y+=f.v.y*dt
     if(f.p.y<=ground+.01){
       if(f.air&&f.v.y<-8){suit.ring(V(f.p.x,ground+.1,f.p.z),6.5,.5,[2.2,1.2,.4]);suit.shatter(V(f.p.x,ground,f.p.z),14,8,ground);play('quake')}
@@ -68,7 +68,7 @@ export function arena(all){
       }else{
         const at=V(f.p.x,f.p.y,f.p.z).addScaledVector(d,1.9)
         suit.ring(at.clone().setY(at.y+.1),5,.45,[2.4,1.1,.35]);suit.shatter(at,12,7,f.p.y);play('quake');options.feel?.(true)
-        if(q.distanceTo(at)<4.2&&q.y<f.p.y+1.4)harm(8.5,d.clone())
+        for(const h of all.heroes())if(h.motor.position.distanceTo(at)<4.2&&h.motor.position.y<f.p.y+1.4)h.harm(8.5,d.clone())
       }
     }else if(f.mode==='punch'&&f.age>.75){f.mode='stand';f.wait=1.5+1.1*Math.random()}
   }

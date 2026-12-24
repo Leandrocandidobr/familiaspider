@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, com quatro roupas (Corda, Fortão, Veloz e Covid), robôs, carros que explodem, dia e noite, chuva, uma arena com chefe e um mapa de Goiânia. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, com quatro roupas (Original, Shape, Apressadinho e Covid), robôs, carros que explodem, dia e noite, chuva, uma arena com chefe e um mapa de Goiânia. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 

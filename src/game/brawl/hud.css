@@ -17,9 +17,9 @@
 .brawl .suits{position:absolute;left:calc(16px + env(safe-area-inset-left));top:47%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .brawl .suits button{min-width:78px;height:44px;padding:0 12px;border-radius:8px;border:2px solid #1d1730;background:#1d1730b0;color:#fff3dc;font:700 13px/1 inherit;text-align:left;cursor:pointer;touch-action:none}
 .brawl .suits button[aria-pressed=true]{background:#fff3dc;color:#1d1730}
-.brawl .suits [data-suit=forte][aria-pressed=true]{background:#b7d27c}
+.brawl .suits [data-suit=forte][aria-pressed=true]{background:#4fd6a0}
 .brawl .suits [data-suit=veloz][aria-pressed=true]{background:#ffc65a}
-.brawl .suits [data-suit=covid][aria-pressed=true]{background:#f08bb8}
+.brawl .suits [data-suit=covid][aria-pressed=true]{background:#b6ff4a}
 .brawl .suits button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .brawl.touchy .combo{top:16%;right:calc(20px + env(safe-area-inset-right))}
 .brawl.touchy .suits{top:44%;gap:4px}
@@ -28,3 +28,24 @@
 .brawl .boss[hidden]{display:none}
 .brawl .boss span{display:block;height:16px;margin-top:7px;border:3px solid #1d1730;border-radius:6px;background:#1d1730c0;overflow:hidden}
 .brawl .boss i{display:block;height:100%;width:100%;background:linear-gradient(#ffb44a,#e2502c);transition:width .18s}
+.brawl .suits .two{opacity:.85}
+.brawl .suits .two[aria-pressed=true]{background:#8fd3ff}
+body.duo .brawl{right:50%;border-right:3px solid #1d1730}
+body.duo .brawl.guest{left:50%;right:0;border:0}
+.brawl.guest .suits,.brawl.guest .touch{display:none!important}
+body.duo .brawl .boss{width:min(320px,70%);left:calc(100% + 0px)}
+body.duo .brawl:not(.guest){overflow:visible}
+body.duo .brawl .say{font-size:clamp(13px,1.35vw,18px);max-width:88%}
+.brawl .heroes{display:flex;gap:6px;margin-bottom:4px}
+.brawl .heroes button{min-width:0;width:44px;height:44px;padding:0;border-radius:50%;overflow:hidden;opacity:.82}
+.brawl .heroes img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.brawl .heroes button[aria-pressed=true]{opacity:1;background:#ffcc8d;border-color:#ffcc8d;box-shadow:0 0 0 2px #1d1730}
+.brawl.touchy .heroes button{min-width:0;width:40px;height:40px;padding:0}
+body.duo .brawl:not(.guest) .say{left:62%}
+/* On a phone, above the thumbs: the faces and +2P, then the suits. */
+.brawl.touchy .suits{left:auto;right:calc(14px + env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));transform:none;display:grid;grid-template-columns:repeat(4,auto);gap:4px;justify-content:end}
+.brawl.touchy .suits button{min-width:0;height:32px;padding:0 8px;font-size:12px;text-align:center;order:2}
+.brawl.touchy .heroes{grid-column:1/4;order:0;margin:0;justify-content:flex-end}
+.brawl.touchy .heroes button{width:36px;height:36px;padding:0}
+.brawl.touchy .suits .two{order:1;height:36px}
+body.duo .brawl.touchy .suits{right:8px}

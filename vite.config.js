@@ -300,6 +300,8 @@ export default defineConfig(({command,mode})=>{
     },
     // The people's portraits stay files, fetched when the Character panel shows them.
     build:{target:'es2022',outDir:'out/'+target,chunkSizeWarningLimit:6000,
+      // A dot in a chunk's name is not one the Worker serves.
+      rollupOptions:{output:{chunkFileNames:c=>'assets/'+c.name.replace(/[^\w-]/g,'-')+'-[hash].js'}},
       assetsInlineLimit:file=>file.includes('/art/people/') ? false : undefined},
     plugins:[{
       name:'share',

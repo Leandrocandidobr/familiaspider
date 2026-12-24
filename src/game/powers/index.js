@@ -11,9 +11,9 @@
 import * as T from 'three'
 
 export const list=[
-  {id:'corda',name:'Corda'},
-  {id:'forte',name:'Fortão',motor:{pace:{walk:2.4,go:8,run:14.5},jump:27,climb:1.45,leap:{far:27,high:37}}},
-  {id:'veloz',name:'Veloz',motor:{pace:{walk:4,go:23,run:42},drive:150,jump:21,climb:3.2,scale:33,water:true,sprint:true}},
+  {id:'corda',name:'Original'},
+  {id:'forte',name:'Shape',motor:{pace:{walk:2.4,go:8,run:14.5},jump:27,climb:1.45,leap:{far:27,high:37}}},
+  {id:'veloz',name:'Apressadinho',motor:{pace:{walk:4,go:23,run:42},drive:150,jump:21,climb:3.2,scale:33,water:true,sprint:true}},
   // Slime: it swings on strings of itself, climbs like nothing else, and bites.
   {id:'covid',name:'Covid'}
 ]

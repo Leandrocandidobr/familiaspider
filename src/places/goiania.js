@@ -49,6 +49,24 @@ export async function build(ctx,progress){
     for(const s of [-1,1])for(let z=-l/2+8;z<l/2-8;z+=8)land.box(s*(mid+(w-mid)/2),.008,z,.13,.012,3.2,{color:0xe9e6dc,kind:'paint'})
     land.pop()
   }
+  // Where people walk (game/brawl/walkers.js): the pavements, cut at the
+  // corners, and round the squares.
+  ctx.pavements={lines:[],squares:[[CIVIC[0],CIVIC[1],66],[0,-470,52]]}
+  for(const a of AVENUES)for(const s of [-1,1]){
+    const [,x0,z0,x1,z1,w]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,ox=x0-uz*s*(w+2.9),oz=z0+ux*s*(w+2.9)
+    let from=null
+    for(let t=0;t<=l+3;t+=3){
+      const x=ox+ux*t,z=oz+uz*t,ok=t<=l&&gap(x,z)>2.2
+      if(ok&&from===null)from=t
+      if(!ok&&from!==null){if(t-from>14){
+        const len=t-3-from;ctx.pavements.lines.push([ox+ux*from,oz+uz*from,ux,uz,len,s])
+        // Paved, with a pale kerb and the joints between its slabs.
+        land.push(ox+ux*(from+len/2)-uz*s*1.9,Y,oz+uz*(from+len/2)+ux*s*1.9,Math.atan2(ux,uz))
+        land.box(0,-.02,0,9.2,.13,len+2,{color:0xb4aa9b,kind:'stone'}).box(0,-.03,0,9.6,.13,len+2.4,{color:0xe4dfd4,kind:'paint'})
+        land.pop()
+      }from=null}
+    }
+  }
   const disc=(x,z,R,h,style,seg=48)=>land.rod([x,Y-.1,z],[x,Y+h,z],R,style,seg)
   const stone={color:0xa89c8c,kind:'stone'},lawn={color:0x5f8a40,kind:'leaf'}
 

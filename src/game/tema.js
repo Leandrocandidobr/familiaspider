@@ -1,34 +1,58 @@
-// The family's own songs, where the copy of the game has them: assets/tema.mp3
-// plays through the city and assets/luta.mp3 takes over in a fight. They take
-// the radio's place. A copy without them plays the radio, as ever. An app may
-// keep them in a folder of its own on the device: ?songs=https://name.local/.
+// The game's music: songs for going about the city, one after another, one
+// for a fight and one for the boss, crossfaded as the moment changes. The
+// game brings three of its own (scripts/music). A copy of the game may keep
+// others in assets/, or an app in a folder on the device
+// (?songs=https://name.local/): tema.mp3, tema2.mp3, tema3.mp3 and so on for
+// the city, in that order, and combate.mp3 and chefe.mp3.
+import passeio from '../../art/music/passeio.mp3?url'
+import combate from '../../art/music/combate.mp3?url'
+import chefe from '../../art/music/chefe.mp3?url'
+
+const MOST=12
 const folder=()=>{
   try{const at=new URL(new URLSearchParams(location.search).get('songs'));if(at.protocol==='https:'&&at.hostname.endsWith('.local'))return at.href}catch{/* The page's own. */}
   return new URL('assets/',document.baseURI).href
 }
-export const songs=async()=>{
-  const has=async name=>{try{const r=await fetch(folder()+name,{method:'HEAD'});return r.ok&&!/html/.test(r.headers.get('content-type')??'')}catch{return false}}
-  const [tema,luta]=await Promise.all([has('tema.mp3'),has('luta.mp3')])
-  return tema?{tema:folder()+'tema.mp3',luta:luta?folder()+'luta.mp3':null}:null
+export async function songs(){
+  const at=folder()
+  const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&!/html/.test(r.headers.get('content-type')??'')?at+name:null}catch{return null}}
+  const city=[]
+  const first=await has('tema.mp3')
+  if(first){
+    city.push(first)
+    for(let i=2;i<=MOST;i++){const next=await has(`tema${i}.mp3`);if(!next)break;city.push(next)}
+  }
+  const [a,b]=first?await Promise.all([has('combate.mp3'),has('chefe.mp3')]):[]
+  return {cidade:city.length?city:[passeio],combate:[a??combate],chefe:[b??chefe]}
 }
-export function jukebox(files,{sound,paused,fight}){
-  const make=url=>{const a=new Audio(url);a.loop=true;a.preload='auto';a.volume=0;return a}
-  const tema=make(files.tema),luta=files.luta?make(files.luta):null
-  let mix=0,last=performance.now(),hold=0
+const LEVEL={cidade:.40,combate:.46,chefe:.52}
+// moment(): 'cidade', 'combate' or 'chefe'.
+export function jukebox(lists,{sound,paused,moment}){
+  const decks={}
+  for(const name in lists){
+    const list=lists[name],a=new Audio();a.preload=name==='cidade'?'auto':'none';a.volume=0
+    const deck=decks[name]={a,list,at:0,v:0}
+    a.src=list[0];a.loop=list.length===1
+    const next=()=>{deck.at=(deck.at+1)%list.length;a.src=list[deck.at];if(deck.v>.01)a.play().catch(()=>{})}
+    a.addEventListener('ended',next)
+    // One that will not play is passed over.
+    a.addEventListener('error',()=>{if(list.length>1){list.splice(deck.at,1);deck.at=Math.max(0,deck.at-1);if(list.length)next()}})
+  }
+  let last=performance.now(),now='cidade',hold=0
   function step(){
-    const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now
-    const on=sound.enabled&&sound.music&&!document.hidden,quiet=paused()?.35:1
-    // Stays a moment after the last robot falls.
-    if(fight()>.2)hold=4;else hold-=dt
-    mix+=((luta&&hold>0?1:0)-mix)*Math.min(1,dt*1.6)
-    for(const [a,v,most] of [[tema,1-mix,.42],[luta,mix,.46]]){
-      if(!a)continue
-      const level=on?v*most*quiet:0
-      a.volume=Math.max(0,Math.min(1,a.volume+(level-a.volume)*Math.min(1,dt*4)))
-      if(level>.01&&a.paused)a.play().catch(()=>{})
-      else if(level<=.01&&a.volume<.012&&!a.paused){a.pause();if(a===luta)a.currentTime=0}
+    const t=performance.now(),dt=Math.min(.25,(t-last)/1000);last=t
+    const on=sound.on&&sound.music&&!document.hidden,quiet=paused()?.4:1,want=moment()
+    // A fight's song stays a moment after the last robot falls.
+    if(want===now)hold=want==='cidade'?0:3.5
+    else if(now==='cidade'||want==='chefe'||(hold-=dt)<=0){now=want;hold=3.5;if(want!=='cidade')decks[want].a.currentTime=0}
+    for(const name in decks){
+      const d=decks[name],level=on&&name===now?LEVEL[name]*quiet:0
+      d.v+=(level-d.v)*Math.min(1,dt*(level>d.v?2.6:1.9));if(level===0&&d.v<.008)d.v=0
+      d.a.volume=Math.min(1,d.v)
+      if(level>0&&d.a.paused)d.a.play().catch(()=>{})
+      else if(d.v===0&&!d.a.paused)d.a.pause()
     }
   }
   setInterval(step,60)
-  return {get mix(){return mix},tema,luta}
+  return {decks,get now(){return now}}
 }

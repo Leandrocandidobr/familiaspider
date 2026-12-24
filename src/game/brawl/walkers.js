@@ -10,7 +10,7 @@ const legs=[0x2e3442,0x3d4a5e,0x59503f,0x26262b,0x7a705c]
 const shoes=[0x2b2320,0xd8d2c6,0x4a382b]
 const up=new T.Vector3(0,1,0)
 
-export function walkers(ctx,motor,most=ctx.borough?10:ctx.low?14:34){
+export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?24:64):ctx.borough?10:ctx.low?18:44){
   const crowd=puppets(ctx,'person',most),people=[]
   const from=new T.Vector3(),to=new T.Vector3(),near=[]
   const pick=list=>list[Math.floor(Math.random()*list.length)]
@@ -22,7 +22,32 @@ export function walkers(ctx,motor,most=ctx.borough?10:ctx.low?14:34){
     const d=motor.geo.cast(from,to,.12,false)
     return d<reach-.02?d:null
   }
+  const ways=ctx.pavements,far=ways?125:88
+  // Along a pavement, or anywhere on a square.
+  function strollIn(q){
+    let p=null,o
+    if(Math.random()<.3){
+      const near=ways.squares.filter(([x,z,R])=>Math.hypot(q.x-x,q.z-z)<R+70);if(!near.length)return
+      const [x,z,R]=pick(near),a=Math.random()*6.283,r=R*Math.sqrt(Math.random()),h=Math.random()*6.283
+      p=[x+r*Math.sin(a),z+r*Math.cos(a)];o={square:[x,z,R],dir:[Math.sin(h),Math.cos(h)]}
+    }else{
+      const near=ways.lines.filter(([x,z,ux,uz,l])=>{const t=Math.max(0,Math.min(l,(q.x-x)*ux+(q.z-z)*uz));return Math.hypot(x+ux*t-q.x,z+uz*t-q.z)<105});if(!near.length)return
+      const w=pick(near),[x,z,ux,uz,l]=w,t=Math.random()*l,off=w[5]*(Math.random()*4.2-.5),turn=Math.random()<.5?1:-1
+      p=[x+ux*t-uz*off,z+uz*t+ux*off];o={way:w,dir:[ux*turn,uz*turn]}
+    }
+    const d=Math.hypot(p[0]-q.x,p[1]-q.z)
+    if(d<9||d>far-10||people.some(e=>(e.p.x-p[0])**2+(e.p.z-p[1])**2<4))return
+    const under=motor.below(p[0],-18.2,p[1],1.6)
+    if(!under||under.s?.dynamic||!motor.clear(p[0],under.y+.02,p[1]))return
+    arrive({...o,p:new T.Vector3(p[0],under.y,p[1]),side:[-o.dir[1],o.dir[0]],turn:1,keep:0})
+  }
+  function arrive(o){
+    people.push({yaw:0,first:true,speed:1.05+.55*Math.random(),phase:Math.random(),
+      size:.9+.16*Math.random(),pose:rest(),turnq:new T.Quaternion(),look:0,think:Math.random()*.3,flee:0,wave:0,
+      colours:{skin:new T.Color(pick(skins)),hair:new T.Color(pick(hairs)),top:new T.Color(pick(tops)),legs:new T.Color(pick(legs)),shoes:new T.Color(pick(shoes))},...o})
+  }
   function join(q){
+    if(ways)return strollIn(q)
     const angle=Math.random()*2*Math.PI,r=16+52*Math.random()
     const x=q.x+r*Math.cos(angle),z=q.z+r*Math.sin(angle)
     const level=motor.street(x,z)
@@ -39,15 +64,23 @@ export function walkers(ctx,motor,most=ctx.borough?10:ctx.low?14:34){
     if(!side)return
     if(people.some(o=>o.p.distanceToSquared(p)<9))return
     const turn=Math.random()<.5?1:-1
-    people.push({p,side,turn,dir:[-side[1]*turn,side[0]*turn],yaw:0,first:true,speed:1.05+.55*Math.random(),phase:Math.random(),
-      size:.9+.16*Math.random(),pose:rest(),turnq:new T.Quaternion(),look:0,think:Math.random()*.3,flee:0,wave:0,keep:least,
-      colours:{skin:new T.Color(pick(skins)),hair:new T.Color(pick(hairs)),top:new T.Color(pick(tops)),legs:new T.Color(pick(legs)),shoes:new T.Color(pick(shoes))}})
+    arrive({p,side,turn,dir:[-side[1]*turn,side[0]*turn],keep:least})
   }
   function think(o,dt){
     o.think-=dt
     if(o.think>0)return
     o.think=.22
     const [dx,dz]=o.dir,[sx,sz]=o.side
+    if(o.way){
+      const [x,z,ux,uz,l]=o.way,t=(o.p.x-x)*ux+(o.p.z-z)*uz,on=dx*ux+dz*uz>0
+      if((on?t>l-1:t<1)||wall(o.p,dx,dz,1.1)!==null)o.dir=[-dx,-dz]
+      return
+    }
+    if(o.square){
+      const [x,z,R]=o.square,out=Math.hypot(o.p.x-x,o.p.z-z)>R
+      if(out||wall(o.p,dx,dz,1.3)!==null){const h=out?Math.atan2(x-o.p.x,z-o.p.z)+Math.random()-.5:Math.atan2(dx,dz)+2+2*Math.random();o.dir=[Math.sin(h),Math.cos(h)]}
+      return
+    }
     if(wall(o.p,dx,dz,1.1)!==null){
       // Something in the way: back the way they came.
       o.turn*=-1;o.dir=[-dx,-dz]
@@ -64,10 +97,10 @@ export function walkers(ctx,motor,most=ctx.borough?10:ctx.low?14:34){
   function step(dt,fight){
     const q=motor.position,high=q.y-Math.max(-60,motor.street(q.x,q.z))
     wait-=dt
-    if(high<75&&people.length<most&&wait<=0){for(let i=0;i<3;i++)join(q);wait=.05}
+    if(high<(ways?130:75)&&people.length<most&&wait<=0){for(let i=0;i<(ways?6:3);i++)join(q);wait=.05}
     for(let i=people.length-1;i>=0;i--){
       const o=people[i],away=Math.hypot(o.p.x-q.x,o.p.z-q.z)
-      if(away>88||high>110){people.splice(i,1);continue}
+      if(away>far||high>(ways?170:110)){people.splice(i,1);continue}
       if(fight&&o.p.distanceToSquared(fight)<144&&o.flee<=0){
         o.flee=4
         if((fight.x-o.p.x)*o.dir[0]+(fight.z-o.p.z)*o.dir[1]>0){o.turn*=-1;o.dir=[-o.dir[0],-o.dir[1]]}

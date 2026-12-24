@@ -79,6 +79,26 @@ export const sounds={
     tone(ac,out,{at:.12,type:'triangle',from:760,to:240,gain:.12,time:.12});tone(ac,out,{at:.15,from:170,to:90,gain:.25,time:.1})
   },
   gosma:()=>(ac,out)=>{for(let i=0;i<4;i++)burst(ac,out,{at:.03*i,from:260+200*Math.random(),to:1500,q:5,gain:.32,time:.09});tone(ac,out,{at:.02,from:180,to:420,gain:.22,time:.16});tone(ac,out,{at:.16,from:150,to:70,gain:.3,time:.1})},
+  // A car's horn: two notes of its own, once long or twice short.
+  buzina:(pan=0,id=0)=>(ac,out)=>{
+    const p=ac.createStereoPanner?.();if(p){p.pan.value=pan*.8;p.connect(out)}
+    const to=p??out,t=ac.currentTime,f=[392,349,440,330,415][id%5],two=id%2
+    for(const [at,time] of two?[[0,.13],[.2,.32]]:[[0,.55]])for(const r of [1,1.255]){
+      const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f*r;l.type='lowpass';l.frequency.value=2300;l.Q.value=1.5
+      g.gain.setValueAtTime(.0001,t+at);g.gain.linearRampToValueAtTime(.17,t+at+.015);g.gain.setValueAtTime(.17,t+at+time-.03);g.gain.linearRampToValueAtTime(.0001,t+at+time)
+      o.connect(l).connect(g).connect(to);o.start(t+at);o.stop(t+at+time+.02)
+    }
+  },
+  // A courier's two quick beeps.
+  bibi:(pan=0,id=0)=>(ac,out)=>{
+    const p=ac.createStereoPanner?.();if(p){p.pan.value=pan*.8;p.connect(out)}
+    const t=ac.currentTime,f=[620,660,585][id%3]
+    for(const at of id%2?[0,.14]:[0,.12,.24]){
+      const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='square';o.frequency.value=f;l.type='bandpass';l.frequency.value=1500;l.Q.value=.8
+      g.gain.setValueAtTime(.0001,t+at);g.gain.linearRampToValueAtTime(.15,t+at+.008);g.gain.setValueAtTime(.15,t+at+.06);g.gain.linearRampToValueAtTime(.0001,t+at+.085)
+      o.connect(l).connect(g).connect(p??out);o.start(t+at);o.stop(t+at+.1)
+    }
+  },
   // Two great palms together: a crack, then the roll of it.
   thunder:()=>(ac,out)=>{
     burst(ac,out,{type:'highpass',from:1800,to:900,q:.4,gain:.8,time:.07})

@@ -6,7 +6,7 @@ import { MAP_KEY } from './routes/plot.js'
 
 const shortcuts = {
   KeyP:'togglePause', Escape:'togglePause', Slash:'togglePause',
-  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyU:'openRadio', KeyG:'dance', KeyB:'robots', KeyY:'suit', Digit1:'suit1', Digit2:'suit2', Digit3:'suit3', Digit4:'suit4', KeyL:'turnSky', KeyI:'turnRain',
+  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyU:'openRadio', KeyG:'dance', KeyB:'robots', KeyY:'suit', Digit1:'suit1', Digit2:'suit2', Digit3:'suit3', Digit4:'suit4', Digit0:'duo', Digit5:'hero1', Digit6:'hero2', Digit7:'hero3', KeyL:'turnSky', KeyI:'turnRain',
   [MAP_KEY]:'map'
 }
 const actions = {
@@ -62,7 +62,7 @@ export function controls(canvas, config) {
   const held = {jump, grip, dive, hit, cord}
   const ui = overlay(on, state, invoke, !!config.haptics?.able)
   const pointer = pointers(on, canvas, state, held, ui, invoke, role=>config.haptics?.tap(role))
-  const pad = gamepad(on, state, held, ui, invoke)
+  const pad = gamepad(on, state, held, ui, invoke, g=>!!config.reserved?.(g))
   // The pause menu offers Vibration to a gamepad that can rumble.
   ui.rumbles = pad.haptic
 
@@ -207,6 +207,6 @@ export function controls(canvas, config) {
     ui.dispose()
   }
 
-  return { read, look, reset, hold:(role,on)=>held[role]?.set('screen',on), sync, menu:ui, say:ui.say, rumble:pad.rumble, feel:pad.feel,
+  return { read, look, reset, hold:(role,on)=>held[role]?.set('screen',on), sync, menu:ui, say:ui.say, rumble:pad.rumble, feel:pad.feel, pad,
     get device(){return ui.device}, get hide() { return state.hide }, dispose }
 }

@@ -69,6 +69,12 @@ void main(){
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <skinning_vertex>
+  // Tentacles (form.js): never still, and trailing behind the way he goes.
+  if(kind==METAL&&uv.x>=10.){
+    float far=uv.x-10.,t=time*2.1+uv.y;
+    transformed+=far*vec3(.17*sin(t+far*4.)+.05*sin(t*2.7),.13*cos(t*.83+far*3.3+uv.y),.17*sin(t*1.17+far*3.7+2.*uv.y));
+    transformed-=far*far*.30*flow/max(1.,.12*length(flow)+1.)*.12;
+  }
   ${drape}
   // The high roofs catch more of the crosswind. Build pressure along
   // the actual flight path and introduce smaller, faster folds as it rises.
@@ -469,6 +475,8 @@ void main(){
   }
   // Day: a white fill from the sky, without the violet of the evening.
   c=mix(c,dye*(.40+.34*sky+.42*light)*ao*(1.-.3*pocket)+c*.36,.72*mist.z*(kind==GLOW?0.:1.));
+  // Slime is black in any light: only its shine is left of the hour's colours.
+  if(metal&&dye.r*1.02<dye.b&&dye.b<.22){float v=dot(c,vec3(.27,.6,.13));v=v*(.42+1.05*smoothstep(.02,.34,v));float gloss=ss(.80,.88,spec)*.10+ss(.93,.975,spec)*.34;v+=gloss*(.35+.65*hot)+.055*ss(.62,.95,edge)*(.4+.6*N.y);v+=(.010+.026*ss(-.1,.9,N.y)+.036*ss(.2,.9,dot(N,normalize(vec3(-.5,.45,.74)))))*(.35+.65*dye.g/.14)*(1.-.75*night);v*=1.-.72*pocket;c=mix(vec3(v)*vec3(.95,.99,1.05),c,.04);}
   c*=1.-.16*mist.w;
   // The opaque figure leaves a coverage mask for the final ink pass.
   gl_FragColor=vec4(max(c,vec3(.005)),0.);

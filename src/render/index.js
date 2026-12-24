@@ -97,9 +97,11 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=n
     ctx.act?.('size')
     w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h))
     if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
-    camera.aspect=w/h
+    const wide=halves?Math.floor(w/2):w
+    if(halves){renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h)}
+    camera.aspect=wide/h
     camera.updateProjectionMatrix()
-    print.resize(w,h)
+    print.resize(wide,h)
     fresh=true
     // The largest picture this window has had is its full size. A new
     // window size arrives at the scale the last one was drawn at.
@@ -162,6 +164,11 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=n
   // material comes into view. Ask once for every program compiled so far,
   // while the first frame is drawn under the loading screen.
   let settled=false
+  // With two at one screen each half is a picture of its own: half the
+  // width, drawn one after the other. half: 0 left, 1 right.
+  let halves=0
+  ctx.halve=on=>{halves=on?1:0;const {width:w,height:h}=canvas;renderer.setScissorTest(!!on);renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);ctx.resize(w,h)}
+  ctx.half=side=>{const w=Math.floor(canvas.width/2);renderer.setViewport(side?canvas.width-w:0,0,w,canvas.height);renderer.setScissor(side?canvas.width-w:0,0,w,canvas.height)}
   ctx.render=(t,dt,p,actor)=>{
     if(!settled){
       settled=true
@@ -178,7 +185,7 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=n
     if(ticks.includes(null))ticks.splice(0,ticks.length,...ticks.filter(Boolean))
     frame.world=-mark+(mark=perf.now())
     // Hold the drawing of a hard landing. The canvas keeps its last picture.
-    if(!fresh&&dt>0&&style.held())return
+    if(!fresh&&dt>0&&!halves&&style.held())return
     fresh=false
     feet?.(actor)
     lightPass(shadow.update,actor)

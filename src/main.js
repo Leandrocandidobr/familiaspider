@@ -1,3 +1,5 @@
+import './senha.js'
+import {carregando,pronto,fechar} from './abertura.js'
 import {names as climate} from './game/weather.js'
 import {Texture} from 'three'
 import {load,person} from './load.js'
@@ -30,6 +32,7 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {usernameSection} from './game/routes/username.js'
+import {secondPad,pads,asks} from './game/duo/pad.js'
 import {songs,jukebox} from './game/tema.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
@@ -104,6 +107,7 @@ function progress(value){
   dial.setAttribute('aria-valuenow',v)
   dial.style.setProperty('--fraction',v/100)
   percent.textContent=v+'%'
+  carregando(v)
 }
 // What the loading is at, in words, on its own line under the percentage,
 // set once a stage: it is read out too. It goes quiet once the graphics are
@@ -118,6 +122,7 @@ function failed(reason,error){
   report?.stage('failed')
   screen.classList.remove('ready')
   screen.classList.add('error')
+  fechar()
   message.textContent=reason
   screen.querySelector('button').hidden=false
 }
@@ -249,12 +254,17 @@ function realtime(ctx,game,wardrobe){
   // G dances on whoever plays, and Left and Right switch the dance (dances.js).
   // Its name shows a moment in the note at the foot of the screen.
   const dancing=dancer({actor:()=>game.actor,say:text=>ui.say(text,1800)})
+  let pairing=null
+  try{pairing=sessionStorage.getItem('duo')}catch{/* None. */}
   const actions={
     sound,
     turnSky(){ui.say('Céu: '+climate[game.sky.turn()],1600);sync()},
     turnRain(){ui.say('Chuva: '+climate[game.sky.wet()],1600);sync()},
     suit(){game.suit.turn(1)},suitBack(){game.suit.turn(-1)},
     suit1(){game.suit.wear('corda')},suit2(){game.suit.wear('forte')},suit3(){game.suit.wear('veloz')},suit4(){game.suit.wear('covid')},
+    // Two at one screen, on or off (game/duo/).
+    duo(){if(game.second)partWays();else pairUp()},
+    reserved:()=>pairing==='keys'&&!game.second,
     togglePause(){
       // The course maker and a course's own cards hold the game until done.
       if(courses?.holds)return
@@ -371,11 +381,53 @@ function realtime(ctx,game,wardrobe){
       making().then(c=>{if(c?.choose(entry))resume()})
     }
   }
+  // A second player: the pad the first is not using, or the only one, and
+  // then the first keeps the keyboard or the screen. Kept through a portal.
+  let joining=false,held=new Set()
+  function remembered(how){pairing=how;try{if(how)sessionStorage.setItem('duo',how);else sessionStorage.removeItem('duo')}catch{/* This page only. */}}
+  async function pairUp(given){
+    if(game.second||joining)return
+    const all=pads(),mine=ui.pad.index
+    const g=given??all.find(p=>p.index!==mine)??all[0]
+    if(!g)return ui.say('Pra jogar em 2: ligue um controle, aperte um botão nele e toque em +2P',4200)
+    joining=true
+    const alone=g.index===mine
+    if(alone)ui.pad.yield()
+    remembered(alone||mine===undefined?'keys':'pads')
+    try{
+      const order=['jose','leandro','bruna'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&p.id!==game.playing&&(!p.look||__PEOPLE__[p.id]))
+      const joined=who?.look?await join(who):null
+      if(who&&joined)await game.castLater(joined.id,joined.asset,joined.look)
+      const id=joined?.id??(game.playing==='rook'?'jose':'rook')
+      const made=game.join(id,joined?.asset,joined?.look,secondPad(g.index,{pause:()=>actions.togglePause(),sense}))
+      const set=wardrobe.list.find(s=>s.id===(who?.outfit??id));if(set)made.actor.wear(set)
+      made.suit.dress(made.actor)
+      made.fight.tell((who?.name??'Jogador 2')+' entrou! RT teia · A pula · X golpe · LB especial · direcional troca a roupa',5)
+      ui.say('2 jogadores',1600)
+    }catch(error){console.warn('Two players',error);remembered(null)}
+    joining=false;refresh=true
+    game.fight.page?.querySelector('.two')?.setAttribute('aria-pressed',String(!!game.second))
+  }
+  function partWays(){game.part();remembered(null);refresh=true;ui.say('1 jogador',1400);game.fight.page?.querySelector('.two')?.setAttribute('aria-pressed','false')}
+  // A second pad that presses A or Menu joins by itself.
+  function calling(){
+    if(game.second){if(game.second.input.here)gone=0;else if(!gone)gone=performance.now();else if(performance.now()-gone>5000){gone=0;partWays()}return}
+    if(joining)return
+    const all=pads(),mine=ui.pad.index
+    for(const g of all){
+      const press=asks(g),had=held.has(g.index)
+      if(press)held.add(g.index);else held.delete(g.index)
+      if(press&&!had&&g.index!==mine&&(mine!==undefined||pairing==='keys'))return pairUp(g)
+    }
+  }
+  let gone=0
   const ui=controls(canvas,actions)
   // The fight's sounds and screen buttons (game/brawl/).
   ctx.brawlSound=play=>{if(sound.enabled)sound.effect(play)}
   ctx.brawlFeel=heavy=>ui.rumble?.(heavy?.7:.3,heavy?.5:.35,heavy?110:60)
   if(matchMedia('(pointer:coarse)').matches)game.fight.page?.classList.add('touchy')
+  {const two=document.createElement('button');two.type='button';two.className='two';two.tabIndex=-1;two.textContent='+2P';two.setAttribute('aria-label','Dois jogadores');two.setAttribute('aria-pressed','false')
+   two.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();actions.duo()});game.fight.page?.querySelector('.suits')?.append(two)}
   game.fight.page?.querySelectorAll('[data-brawl]').forEach(b=>{
     const set=on=>e=>{e.preventDefault();e.stopPropagation();b.classList.toggle('down',on);ui.hold(b.dataset.brawl,on)}
     b.addEventListener('pointerdown',set(true))
@@ -383,16 +435,18 @@ function realtime(ctx,game,wardrobe){
   })
   // Without the radio, the game's own score is the music.
   let radio=null
-  if(!tuner)sound.soundtrack(true)
-  else songs().then(async own=>{
-    // Songs of our own take the radio's place (game/tema.js).
-    if(own){ctx.themed=true;ctx.jukebox=jukebox(own,{sound,paused:()=>state.paused,fight:()=>game.fight.heat});return}
-    const m=await import('./radio/index.js')
+  if(params.get('radio')!=='1'){
+    // The game's own songs, or the family's (game/tema.js).
+    ctx.themed=true
+    if(tuner||params.has('songs'))songs().then(lists=>{
+      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting?'combate':'cidade'}})
+      ui.menu.rename?.('toggleMusic','Music')
+    })
+  }else import('./radio/index.js').then(m=>{
     radio=m.radio({sound,paused:()=>state.paused,
       hold(on){if(on!==state.paused)actions.togglePause()},
       music:()=>actions.toggleMusic(),
       keep:(node,back)=>ui.menu.keep(node,back)})
-    // Where there are no stations, the pause menu's switch is the music's.
     if(!radio.offered)ui.menu.rename?.('toggleMusic','Music')
     sync()
   }).catch(()=>{sound.soundtrack(true);sync()})
@@ -400,7 +454,7 @@ function realtime(ctx,game,wardrobe){
   // rope color applies at once, on the figure behind it.
   // The player's name, the leaderboard's, is its first section: changed
   // there, and told to the others in the city as it changes.
-  const character=outfitPanel({name:usernameSection({board}),wardrobe:{
+  const wearing={
     get list(){return wardrobe.list},
     get worn(){return wardrobe.worn},
     choose(id){
@@ -431,7 +485,56 @@ function realtime(ctx,game,wardrobe){
       game.web(wardrobe.dye(id))
       refresh=true
     }
-  }})
+  }
+  const character=outfitPanel({name:usernameSection({board}),wardrobe:wearing})
+  // The family's faces beside the suits: anyone, at any time. The one the
+  // second player has changes places with the first's.
+  const heroes=['jose','bruna','leandro'].map(id=>wearing.people.find(p=>p.id===id)).filter(Boolean)
+  const faces=document.createElement('div');faces.className='heroes';faces.setAttribute('role','group');faces.setAttribute('aria-label','Personagens')
+  const lit=()=>{for(const b of faces.children)b.setAttribute('aria-pressed',String(b.dataset.hero===game.playing))}
+  let turning=false
+  async function become(id){
+    if(turning||id===game.playing||trip)return
+    turning=true
+    try{
+      const was=game.playing,taken=game.second?.id===id
+      const cast=()=>wearing.cast(id)
+      if(!taken||!await other(was,true,cast))await cast()
+      game.fight.tell(wardrobe.person.name,1.6);lit()
+    }finally{turning=false}
+  }
+  // The second player as someone else, where they are.
+  // `then` happens while there is only one: a figure is one of each person.
+  async function other(id,quiet,then){
+    const now=game.second,who=wardrobe.people.find(p=>p.id===id);if(!now||!who)return
+    const joined=who.look?await join(who):null
+    if(who.look&&!joined||game.second!==now)return
+    if(joined)await game.castLater(joined.id,joined.asset,joined.look)
+    const {input,motor,lens}=now,at=motor.position.toArray(),yaw=motor.yaw,view=[lens.yaw,lens.pitch]
+    game.part()
+    if(then){const player=game.playing;await then();if(game.playing===player)return true}
+    const made=game.join(who.id,joined?.asset,joined?.look,input)
+    const set=wardrobe.list.find(s=>s.id===who.outfit);if(set)made.actor.wear(set)
+    made.suit.dress(made.actor)
+    made.place(at,yaw,view,game.t)
+    if(!quiet)made.fight.tell(who.name,1.6)
+    refresh=true
+    return true
+  }
+  ctx.nextHero=async()=>{
+    if(turning||!game.second)return
+    turning=true
+    try{const i=heroes.findIndex(p=>p.id===game.second.id);for(let k=1;k<=heroes.length;k++){const p=heroes[(i+k+heroes.length)%heroes.length];if(p.id!==game.playing){if(p.id!==game.second.id)await other(p.id);break}}}finally{turning=false}
+  }
+  for(const p of heroes){
+    const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.dataset.hero=p.id;b.title=p.name;b.setAttribute('aria-label',p.name)
+    const img=new Image(44,44);img.src=p.picture;img.alt='';img.decoding='async';b.append(img)
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();become(p.id)});faces.append(b)
+  }
+  heroes.forEach((p,i)=>{actions['hero'+(i+1)]=()=>become(p.id)})
+  actions.hero=()=>{const i=heroes.findIndex(p=>p.id===game.playing);if(heroes.length)become(heroes[(i+1)%heroes.length].id)}
+  if(heroes.length>1)game.fight.page?.querySelector('.suits')?.prepend(faces)
+  lit()
   ui.menu.offer(character)
   follow(()=>people?.rename())
   const panel=racePanel({host:ui.menu.raceCard,board,view:ui.menu.view,device:()=>ui.device,
@@ -649,6 +752,7 @@ function realtime(ctx,game,wardrobe){
     // The row and the radio show in play (paused, the menu has them), and
     // are asked here, before a paused frame returns, for a pause draws no
     // frames.
+    calling()
     playing.show(!ui.hide&&!place)
     course.show(!ui.hide)
     radio?.show(!ui.hide)
@@ -981,7 +1085,7 @@ async function start(){
   const first=await joining
   if(!first&&wardrobe.person.look)wardrobe.cast('rook')
   const game=play(ctx,asset,first)
-  if(params.has('debug'))globalThis.game=game
+  if(params.has('debug')){globalThis.game=game;game.sound=()=>sound;game.fleet=ctx.cars}
   // The outfit and rope color this browser chose, on before the first frame.
   game.actor.wear(wardrobe.worn)
   game.web(wardrobe.web)
@@ -1060,6 +1164,7 @@ async function start(){
     }
   }else{
     screen.classList.add('ready')
+    if(await pronto())sound.start()
     // "Made with RenderBoy" reads in full through loading, then folds to
     // its logo as the count of players does (game/live.js).
     setTimeout(()=>document.getElementById('made-with')?.classList.add('folded'),hold)

@@ -2,15 +2,27 @@
 import json,struct,sys,numpy as np
 WHO=sys.argv[1] if len(sys.argv)>1 else 'giant'
 SLIME=WHO=='covid'
-THIN=.80 if SLIME else 1.0
+THIN=1.14 if SLIME else 1.20   # how thick the limbs are
+WIDE=.20 if SLIME else .30      # how much the chest and shoulders spread
+OUT=.135 if SLIME else .175     # how far the arms stand off the ribs
+def spread(y):
+    t=np.clip((y-1.06)/.28,0,1); 
+    return 1+WIDE*t*t*(3-2*t)+(.15 if not SLIME else .06)*np.exp(-((y-1.10)/.07)**2)
 from skimage.measure import marching_cubes
 from scipy.spatial import cKDTree
 J={k:np.array(v[1:]) for k,v in json.load(open('/tmp/jose.json'))['J'].items()}
 ID={k:v[0] for k,v in json.load(open('/tmp/jose.json'))['J'].items()}
 prims=[]   # (a,b,ra,rb,flat scale vec, bone tag)
-def cone(a,b,ra,rb,tag,sq=(1,1,1)): k=THIN if tag not in ('neck','head') else 1; prims.append((np.array(a,float),np.array(b,float),ra*k,rb*k,tag,np.array(sq,float)))
+def cone(a,b,ra,rb,tag,sq=(1,1,1)):
+    k=THIN if tag not in ('neck','head') else 1.22 if tag=='neck' else 1
+    if tag.startswith(('lower','upperleg','foot','ball')) or '_0' in tag: k=1+(k-1)*.62
+    if tag.startswith('trap'): a=np.array(a,float)*[spread(a[1]),1,1]; b=np.array(b,float)*[spread(b[1])*1.05,1.012,1]
+    prims.append((np.array(a,float),np.array(b,float),ra*k,rb*k,tag,np.array(sq,float)))
 def ball(c,r,tag): # ellipsoid
-    r=np.array(r,float)*((.86 if tag=='trunk' else THIN) if tag!='head' else 1); m=r.min(); prims.append((np.array(c,float),np.array(c,float),m,m,tag,m/r))
+    r=np.array(r,float)*((1. if SLIME else 1.06) if tag=='trunk' else THIN if tag!='head' else 1)
+    if tag.startswith(('lower','upperleg','foot','ball')): r=r/THIN*(1+(THIN-1)*.62)
+    if tag=='trunk': c=np.array(c,float); g=spread(c[1]); c=c*[g,1,1]; r=r*[g,1,1+(g-1)*.55]
+    m=r.min(); prims.append((np.array(c,float),np.array(c,float),m,m,tag,m/r))
 # trunk (tag None: spine by height)
 T='trunk'
 ball((0,1.02,-.005),(.150,.115,.125),T); ball((0,1.12,.0),(.138,.12,.118),T)
@@ -23,17 +35,30 @@ for s in(1,-1):
     ball((s*.115,1.13,.045),(.045,.085,.065),T)
     ball((s*.070,.955,-.050 if not SLIME else -.066),(.085,.095,.078),T)             # seat
 cone((0,1.42,-.01),(0,1.515,.005),.088,.072,'neck')
+if not SLIME:
+    for s in(1,-1): ball((s*.100,1.350,.110),(.115,.085,.070),T)
+if SLIME:
+    # Ripped: the chest in two slabs, eight abdominals, the serratus, a V of lats.
+    for s in(1,-1):
+        ball((s*.090,1.345,.108),(.108,.078,.070),T); ball((s*.145,1.325,.075),(.070,.070,.062),T)
+        for k,y in enumerate((1.250,1.190,1.130,1.070)): ball((s*.042,y,.122-.010*k),(.040,.029,.034),T)
+        for k,y in enumerate((1.255,1.215,1.175)): ball((s*(.140-.010*k),y,.075-.006*k),(.032,.018,.036),T)
+        ball((s*.195,1.315,-.045),(.080,.150,.095),T); ball((s*.110,1.07,.040),(.040,.060,.055),T)
+        ball((s*.060,1.36,-.120),(.070,.085,.048),T); ball((s*.040,1.14,-.110),(.036,.120,.040),T)
 OFF={}
 for k,s in(('l',1),('r',-1)):
-    n=np.array([s*.707,.707,0])*(.070 if SLIME else .112)
+    n=np.array([s*.707,.707,0])*OUT
     sh,el,ha=J['upperarm_'+k]+n,J['lowerarm_'+k]+n*1.05,J['hand_'+k]+n*1.05
     d=el-sh; u=d/np.linalg.norm(d); f=ha-el; w=f/np.linalg.norm(f); nn=n/np.linalg.norm(n); z=np.array([0,0,1.])
     U,L,H='upperarm_'+k,'lowerarm_'+k,'hand_'+k
-    ball(sh+u*.012-nn*.012,(.138,.128,.128),U)                              # shoulder
+    ball(sh+u*.012-nn*(.030 if SLIME else .012),(.138,.128,.128) if not SLIME else (.120,.112,.112),U)                              # shoulder
     cone(sh+u*.07,el-u*.02,.079,.066,U)
     cone(sh+u*.10+z*.040,el-u*.045+z*.040,.053,.046,U)                       # biceps
     cone(sh+u*.09-z*.046,el-u*.03-z*.036,.056,.044,U)                        # triceps
     cone(el,el+w*.03,.070,.080,L)
+    if SLIME:
+        for dz in(.060,-.002,-.064): ball(sh+u*.045+nn*.045+z*dz,(.075,.062,.040),U)
+        cone(sh+u*.10+z*.066,el-u*.055+z*.060,.040,.034,U);cone(sh+u*.08-z*.066,sh+u*.17-z*.062,.042,.036,U)
     cone(el+w*.075,ha-w*.02,.098,.088,L); cone(el+w*.06+nn*.030,el+w*.16+nn*.018,.055,.050,L)
     m1=J['middle_01_'+k]+n*1.05; palm=(ha+m1)/2
     cone(ha-w*.01,m1,.066,.066,H); cone(J['index_01_'+k]+n,J['pinky_01_'+k]+n,.040,.036,H)
@@ -47,10 +72,12 @@ for k,s in(('l',1),('r',-1)):
     hi,kn,an,bl=J['upperleg_'+k],J['lowerleg_'+k],J['foot_'+k],J['ball_'+k]
     o=np.array([s*.036,0,0]); hi,kn,an,bl=hi+o,kn+o,an+o,bl+o
     q=(kn-hi)/np.linalg.norm(kn-hi); c=(an-kn)/np.linalg.norm(an-kn); U,L,F='upperleg_'+k,'lowerleg_'+k,'foot_'+k
-    cone(hi+q*.05,kn-q*.05,.124,.092,U)
+    cone(hi+q*.05-np.array([s*.014,0,0]),kn-q*.05,.112,.092,U)
     cone(hi+q*.14+[s*.022,0,.042],kn-q*.09+[s*.018,0,.032],.070,.052,U); cone(hi+q*.16+[-s*.025,0,.03],kn-q*.05+[-s*.03,0,.03],.058,.048,U)
     cone(hi+q*.12-z*.04,kn-q*.08-z*.026,.070,.050,U)
     ball(kn+z*.022,(.080,.074,.076),L)
+    if SLIME:
+        ball(hi+q*.20+np.array([s*.055,0,.060]),(.050,.125,.048),U);ball(hi+q*.30+np.array([-s*.030,0,.066]),(.042,.075,.044),U);ball(kn+c*.13+np.array([s*.032,0,-.052]),(.040,.085,.040),L);ball(kn+c*.12+np.array([-s*.034,0,-.050]),(.038,.075,.038),L)
     cone(kn+c*.05,an-c*.01,.088,.086,L); cone(kn+c*.07-z*.040,kn+c*.19-z*.028,.058,.046,L)
     cone(an+[0,-.01,0],bl+[0,.052,-.01],.078,.070,F); cone(an+[0,-.055,-.022],bl+[0,.035,0],.050,.050,F)
     for i in range(4): ball(bl+[s*(-.040+.028*i),.036,.060-.008*abs(i-1)],(.027,.034,.042),'ball_'+k)
@@ -87,7 +114,7 @@ else:
     for i in range(9):
         an=rd.uniform(-1.3,1.3);p=np.array([.100*np.sin(an),1.632,.060+.090*np.cos(an)]);cone(p,p-[0,rd.uniform(.02,.055),0],.008,.0035,Q)
 headprims=list(prims);prims=body+headprims
-V1,T1=surface(body,[-.88,.03,-.34],[.88,1.62,.38],.0118,.0135 if not SLIME else .020)
+V1,T1=surface(body,[-1.02,.03,-.40],[1.02,1.70,.44],.0118 if not SLIME else .0108,.0135 if not SLIME else .0088)
 V2h,T2h=surface(headprims,[-.17,1.44,-.22],[.17,1.84,.22],.0060,.0055 if not SLIME else .0075)
 HEAD=len(V1);V=np.concatenate([V1,V2h]);T3=np.concatenate([T1,T2h+HEAD]);inhead=np.arange(len(V))>=HEAD
 from scipy.sparse import coo_matrix
@@ -110,34 +137,37 @@ for i in rng.permutation(n):
         pick.append(i);alive[tree.query_ball_point(V[i],(.050 if fine else .105)*rng.uniform(.75,1.3))]=False
 S=V[pick]; warp=V+.012*np.sin(V[:,[1,2,0]]*47)+.007*np.sin(V[:,[2,0,1]]*93)
 D,I=cKDTree(S).query(warp,k=2); gap=D[:,1]-D[:,0]
-seam=np.clip(1-gap/.021,0,1)
+seam=np.clip(1-gap/.021,0,1)*np.where(inhead&(V[:,2]>.035)&(V[:,1]<1.71),.25,1)
 tone=rng.random(len(S))[I[:,0]]; bump=rng.uniform(-1,1,len(S))[I[:,0]]
 noise=np.sin(V@[61,37,53])*np.sin(V@[-43,71,29])*np.sin(V@[23,-59,67])
 hem=.60+.045*np.sin(np.arctan2(V[:,2],np.abs(V[:,0])-.12)*7)+.02*np.sin(V[:,0]*90)
 arm=(np.abs(V[:,0])>.27)
-short=(V[:,1]<-9)&(V[:,1]<1.035+.01*np.sin(V[:,0]*40))&(V[:,1]>hem)
-belt=(V[:,1]<-9)&(np.abs(V[:,1]-1.03)<.020)
+short=(not SLIME)&(np.abs(V[:,0])<.42)&(V[:,1]<1.035)&(V[:,1]>.735+.012*np.sin(np.arctan2(V[:,2],np.abs(V[:,0])-.12)*5))
+belt=(not SLIME)&(np.abs(V[:,0])<.42)&(np.abs(V[:,1]-1.035)<.018)
 calm=np.where(inhead,.30,1.)
 if SLIME:
     ooze=.006*np.sin(V[:,1]*34+3*np.sin(V[:,0]*21)+2*np.sin(V[:,2]*27))+.004*np.sin(V@[61,23,-47])
-    V2=V+Nn*(ooze*np.where(inhead,.35,1.))[:,None];seam=seam*0
+    V2=V+Nn*(ooze*np.where(inhead,.35,.30))[:,None];seam=seam*0
 else: V2=V+Nn*((.0065*bump-.0125*seam**1.4+.0022*noise)*calm)[:,None]
 V2[:,1]=np.maximum(V2[:,1],.052)
 def col(h): return np.array([h>>16,h>>8&255,h&255])/255
-A,B,C,Dk,M=col(0x4f8440),col(0x6da355),col(0x3b6a36),col(0x142414),col(0x86bd3c)
-if SLIME: A,B,C,Dk,M=[col(x) for x in(0x0d0a14,0x171022,0x08070d,0x050408,0x1d1330)]
+A,B,C,Dk,M=col(0x138a5c),col(0x22b078),col(0x0b6a47),col(0x04241a),col(0x3fd598)
+if SLIME: A,B,C,Dk,M=[col(x) for x in(0x0b0b0e,0x121216,0x070709,0x040405,0x17171b)]
 c=A+(B-A)*np.clip(tone*2-1,0,1)[:,None]+(C-A)*np.clip(1-tone*2,0,1)[:,None]
 c*=(1+.10*noise)[:,None]
 field=np.sin(V@[7.3,5.1,-9.7]+1.3)+np.sin(V@[-11.1,8.7,6.1])+.6*np.sin(V@[17,-13,11.])+.5*noise
 mossy=np.clip((Nn[:,1]*1.05+.62*field+.22)*2.2,0,1)
 if SLIME: mossy=mossy*0
-mossy=np.where(inhead,mossy*.35,mossy)
+mossy=np.where(short|belt if not SLIME else inhead,0,np.where(inhead,mossy*.35,mossy*.8))
 V2=V2+Nn*(.0065*mossy*(1+.6*np.sin(V@[210,170,190])))[:,None]
 M=M*(.82+.36*(.5+.5*np.sin(V@[150,190,130])))[:,None]
 c+=(M-c)*(.92*mossy)[:,None]
 c+=(Dk-c)*(.88*seam**1.1)[:,None]
 strip=.5+.5*np.sin(np.arctan2(V[:,2],np.abs(V[:,0])-.11)*26+V[:,1]*9)
-cs=col(0x4b3a2a)*(.72+.55*strip)[:,None]; c=np.where(short[:,None],cs,c); c=np.where(belt[:,None],col(0x6d8f35)*(.7+.5*np.abs(np.sin(V[:,0]*70+V[:,1]*120)))[:,None],c)
+cs=col(0x15302a)*(.80+.25*tone)[:,None]*(1-.55*seam)[:,None]; c=np.where(short[:,None],cs,c); c=np.where(belt[:,None],np.broadcast_to(col(0x0a1c18),(n,3)),c)
+if not SLIME:
+    X,Y,Z=np.abs(V[:,0]),V[:,1],V[:,2];f_=inhead&(Z>.045)
+    for m_ in (np.clip(1.5-np.hypot((X-.038)/.030,(Y-1.645)/.018),0,1),np.clip(1.6-np.maximum(X/.040,np.abs(Y-1.5735+.10*X*X*40*.1)/.0065),0,1)): c+=(col(0x03130e)-c)*(.95*m_*f_)[:,None]
 c=np.clip(c,0,1)
 # skin
 R=['hip','spine_01','spine_02','spine_03'];W=np.zeros((n,86))
@@ -159,11 +189,17 @@ fing=(np.abs(V[:,0])>.60)
 for _ in range(5): W=np.where(fing[:,None],W,.5*W+.5*(adj@W)/deg[:,None])
 idx=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,idx,1); w/=w.sum(1,keepdims=True); wq=np.round(w*255).astype(int); wq[:,0]+=255-wq.sum(1)
 occ=np.clip(.75*seam*(~short),0,1)
-kind=np.full(n,2 if SLIME else 0);loose=dict(V=[],C=[],K=[],I=[],W=[],O=[],T=[]);cnt=n
+if SLIME:
+    # Where the muscles part: the hollows sink, the bellies catch the light.
+    M_=V2.copy()
+    for _ in range(26): M_=.5*M_+.5*(adj@M_)/deg[:,None]
+    cut=np.einsum('ij,ij->i',V2-M_,Nn);cut=cut/.0042*np.where(inhead,.5,1)
+    occ=np.clip(-cut*.9,0,.92);c=np.clip(c+(np.clip(cut,0,1)*.085)[:,None]*np.array([.96,.98,1.04]),0,1)
+kind=np.full(n,2 if SLIME else 0);loose=dict(V=[],C=[],K=[],I=[],W=[],O=[],T=[],S=[]);wave=np.zeros((n,2),int);cnt=n
 def add(P,color,k,bones,tri,o=0):
     global cnt
     P=np.array(P); m=len(P)
-    loose['V'].append(P);loose['C'].append(np.broadcast_to(color,(m,3)));loose['K'].append(np.full(m,k));loose['O'].append(np.full(m,o))
+    loose['V'].append(P);loose['C'].append(np.broadcast_to(color,(m,3)));loose['K'].append(np.full(m,k));loose['O'].append(np.full(m,o));loose['S'].append(np.zeros((m,2),int))
     bi=np.zeros((m,4),int);bw=np.zeros((m,4),int)
     for j,(bn,x) in enumerate(bones): bi[:,j]=ID[bn];bw[:,j]=round(x*255)
     bw[:,0]+=255-bw.sum(1)
@@ -172,7 +208,7 @@ surf=cKDTree(V2)
 def on(p,d):   # the skin nearest a point, out along d
     p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d)
     best=None
-    for s in np.arange(.30,-.05,-.006):
+    for s in np.arange(.42,-.05,-.006):
         q=p+d*s
         if surf.query(q)[0]<.011: best=q;break
     return (best if best is not None else p),d
@@ -186,8 +222,8 @@ def crystal(p,d,long,r,bones,seed):
     tip=base+d*(long+.03)+u*r*.2
     for i in range(6):
         j=(i+1)%6;sh=rr.uniform(.7,1.12)
-        add([ring[i],ring[j],top[j],top[i]],np.clip(col(0xf2a02c)*sh,0,1),13,bones,[[0,1,2],[0,2,3]])
-        add([top[i],top[j],tip],np.clip(col(0xffd27a)*sh,0,1),13,bones,[[0,1,2]])
+        add([ring[i],ring[j],top[j],top[i]],np.clip(col(0x2fe39a)*sh,0,1),13,bones,[[0,1,2],[0,2,3]])
+        add([top[i],top[j],tip],np.clip(col(0xaaffd8)*sh,0,1),13,bones,[[0,1,2]])
 def orb(p,r,color,k,bones,seg=10):
     P=[];tri=[]
     for i in range(seg//2+1):
@@ -242,22 +278,17 @@ if not SLIME:
             leaf(p1,d+[0,.15,0],np.array([d[0]*tilt,-1,d[2]*tilt])+rl.uniform(-.1,.1,3),long*rl.uniform(.85,1.2),wide*rl.uniform(.85,1.15),f(d),rl.uniform(.8,1.12))
     def hipw(x): return lambda d:[('hip',1-x*abs(d[0])**.4),('upperleg_'+('l' if d[0]>0 else 'r'),x*abs(d[0])**.4)]
     def sash(d): return abs(d[2])<.35 and False
-    ringof(26,.955,.222,.165,.235,.044,hipw(.45),.10); ringof(26,1.000,.205,.156,.185,.041,hipw(.30),.14); ringof(24,1.045,.176,.142,.120,.036,hipw(.12),.18)
+    if False: ringof(26,.955,.222,.165,.235,.044,hipw(.45),.10); ringof(26,1.000,.205,.156,.185,.041,hipw(.30),.14); ringof(24,1.045,.176,.142,.120,.036,hipw(.12),.18)
     def nw(d): return [('spine_03',1)]
-    ringof(26,1.475,.135,.105,.17,.036,nw,1.5,.01); ringof(22,1.505,.105,.085,.12,.030,nw,1.4,.008)
+    if False: ringof(26,1.475,.135,.105,.17,.036,nw,1.5,.01); ringof(22,1.505,.105,.085,.12,.030,nw,1.4,.008)
     HB=[('head',1)]
-    for s in(1,-1): orb((s*.037,1.644,.0905),(.0165,.0115,.0125),col(0xffc24a),13,HB)
-    # hair, brows and beard of leaves
-    for i in range(70):
-        a_=rl.uniform(-np.pi,np.pi);e_=rl.uniform(.15,1.45);d=np.array([np.sin(a_)*np.cos(e_),np.sin(e_),np.cos(a_)*np.cos(e_)])
-        if d[2]>.45 and d[1]<.78: continue
-        p=np.array([0,1.680,-.010])+d*[.098,.108,.110]
-        leaf(p,d,[d[0]*.7,-.55+.2*rl.random(),d[2]*.7-.35],rl.uniform(.06,.095),.018,HB,rl.uniform(.55,.95))
-    for s in(1,-1):
-        for i in range(4): leaf((s*(.018+.016*i),1.688-.001*i,.112-.006*i),(s*.2,.4,1),(s*1,.15-.12*i,-.2),.032,.010,HB,.6)
-    for i in range(26):
-        a_=rl.uniform(-1.25,1.25);p=np.array([.082*np.sin(a_),1.545+rl.uniform(-.012,.02)+.02*abs(a_),.030+.078*np.cos(a_)])
-        leaf(p,(np.sin(a_),-.1,np.cos(a_)),(.25*np.sin(a_),-1,.1),rl.uniform(.05,.08),.016,HB,rl.uniform(.6,.95))
+    for s in(1,-1): orb((s*.037,1.644,.0905),(.0210,.0120,.0150),col(0xffd23e),13,HB)
+    # A crest of crystals for hair, and a jaw of them.
+    for i in range(34):
+        a_=rl.uniform(-np.pi,np.pi);e_=rl.uniform(.55,1.5);d=np.array([np.sin(a_)*np.cos(e_),np.sin(e_),np.cos(a_)*np.cos(e_)])
+        if d[2]>.30 and d[1]<.86: continue
+        crystal(np.array([0,1.68,-.01])+d*[.06,.07,.07],d+[0,.25,-.45],rl.uniform(.045,.085),rl.uniform(.012,.018),HB,200+i)
+    for i,a_ in enumerate((-.9,-.45,0,.45,.9)): crystal((.05*np.sin(a_),1.545,.03+.05*np.cos(a_)),(np.sin(a_),-.55,np.cos(a_)),.030,.012,HB,300+i)
 else:
     HB=[('head',1)];rs=np.random.default_rng(11)
     orb((0,1.572,.020),(.082,.060,.088),col(0x6b1038),0,HB,14)
@@ -269,31 +300,68 @@ else:
             thorn((rx*np.sin(a_),y-sg*.006,z0+rz*np.cos(a_)),(.12*np.sin(a_),sg,.10*np.cos(a_)),lg,.0085,bone_,tipc,HB)
     for x,y,z,r in((.046,1.712,.092,.028),(-.046,1.712,.092,.028),(.082,1.722,.052,.016),(-.082,1.722,.052,.016),(.016,1.752,.080,.013),(-.024,1.757,.078,.010),(.070,1.765,.045,.011)):
         q_,_=on((x*.6,1.70,-.02),(x*1.2,(y-1.70)*1.1,z+.02)); orb(q_,(r,r*.72,r),col(0xb6ff4a),13,HB)
-    # the crown of knobs a virus wears, all over him
-    pickv=[];
+    # A few knobs of the virus on the crown of the head.
+    pickv=[]
     for i in rs.permutation(n):
         p=V2[i]
-        if p[1]<.18 or abs(p[0])>.44 or (inhead[i] and (p[2]>.02 or p[1]<1.66)) or (not inhead[i] and 1.40<p[1] and abs(p[0])<.09): continue
-        if all(np.linalg.norm(p-V2[j])>(.075 if inhead[i] else .135) for j in pickv): pickv.append(i)
-        if len(pickv)>46: break
+        if not inhead[i] or p[2]>.02 or p[1]<1.69: continue
+        if all(np.linalg.norm(p-V2[j])>.085 for j in pickv): pickv.append(i)
+        if len(pickv)>6: break
     for i in pickv:
-        p,d=V2[i],Nn[i];top=int(np.argmax(wq[i]));name=[k_ for k_,v_ in ID.items() if v_==idx[i][top]][0];B_=[(name,1)];sz=.62 if inhead[i] else rs.uniform(.8,1.15)
-        thorn(p-d*.012,d,.062*sz,.0125*sz,col(0x3a1030),col(0xb52a68),B_)
-        orb(p+d*.052*sz,np.array([.0175]*3)*sz,col(0xe8407c)*rs.uniform(.8,1.05),0,B_,8)
+        p,d=V2[i],Nn[i]
+        thorn(p-d*.012,d,.042,.0085,col(0x101013),col(0x1a1a1f),HB,k=2);orb(p+d*.034,np.array([.0115]*3),col(0x0c0c0f),2,HB,8)
+    # Tentacles: out of the back and the shoulders, off the arms, the waist
+    # and the legs. The figure's shader sways each more toward its tip.
+    def tentacle(p,d,long,r,bn,curl,lift=0.,seg=8,rings=13):
+        d=np.array(d,float);d/=np.linalg.norm(d);p=np.array(p,float);u=np.cross(d,[.27,.93,.24]);u/=np.linalg.norm(u);v=np.cross(d,u)
+        ph=int(rs.integers(1,255));P=[];cs=[];sw=[];tri=[];q=p-d*r*1.2;dr=d.copy();side=u*np.cos(ph)+v*np.sin(ph);step=long/rings
+        for i in range(rings+1):
+            f=i/rings;rr=r*(1-f)**.62*(1+.10*np.sin(i*2.1))+.0012
+            a_=np.cross(dr,[.27,.93,.24]);a_/=np.linalg.norm(a_);b_=np.cross(dr,a_)
+            for j in range(seg):
+                an=2*np.pi*j/seg;P.append(q+(a_*np.cos(an)+b_*np.sin(an))*rr);cs.append(col(0x0c0c0f)*(1-f)+col(0x1d1d22)*f);sw.append((int(1+254*min(1,f**1.5*long/.8)),ph))
+            q=q+dr*step;dr=dr+side*curl*(.25+f*1.3)*step*9+np.array([0,(-.95 if lift<=0 else lift*(1-1.7*f)),0])*step*2.4;dr/=np.linalg.norm(dr)
+        for i in range(rings):
+            for j in range(seg):
+                x=i*seg+j;y=i*seg+(j+1)%seg;tri+=[[x,y,x+seg],[y,y+seg,x+seg]]
+        add(P,[0,0,0],2,[(bn,1)],tri);loose['C'][-1]=np.array(cs);loose['S'][-1]=np.array(sw)
+    for i,(x,y,dx,dy,lg,r) in enumerate(((.10,1.40,.7,.75,.92,.034),(-.10,1.40,-.7,.75,.92,.034),(.17,1.33,1.1,.25,.80,.030),(-.17,1.33,-1.1,.25,.80,.030),(.06,1.27,.45,.15,.66,.028),(-.06,1.27,-.45,.15,.66,.028),(.13,1.20,.9,-.2,.56,.024),(-.13,1.20,-.9,-.2,.56,.024))):
+        q_,d_=on((x,y,-.05),(dx*.35,dy*.3,-1));tentacle(q_,(dx,dy,-1),lg,r,'spine_03' if y>1.28 else 'spine_02',(1 if x>0 else -1)*.55*(1 if i%4<2 else -1),.95 if i<6 else .3)
+    for k,s in(('l',1),('r',-1)):
+        for bn,to,us in(('upperarm_','lowerarm_',(.12,.45,.78)),('lowerarm_','hand_',(.2,.5,.8))):
+            a_,b_=J[bn+k],J[to+k]
+            for j,u in enumerate(us):
+                o_=np.array([s*.707,.707,0])*.05;p_=a_+(b_-a_)*u+o_*.6;tentacle(p_,(s*.75,.55,-.6+.7*(j%2)),rs.uniform(.24,.38),.017,bn+k,rs.choice([-1,1])*.8,.25)
+        for y,z,lg in((1.10,-.03,.42),(1.02,.05,.34),(.98,-.08,.46)): 
+            q_,d_=on((s*.06,y,z*.4),(s,-.1,z*8));tentacle(q_,(s,-.25,z*9),lg,.021,'hip',s*.5)
+        hi_,kn_,an_=J['upperleg_'+k],J['lowerleg_'+k],J['foot_'+k]
+        for u,lg in((.35,.32),(.75,.26)): q_,d_=on(hi_+(kn_-hi_)*u,(s,0,-.4+.9*(u>.5)));tentacle(q_,(s,-.1,-.4+.9*(u>.5)),lg,.018,'upperleg_'+k,s*.7)
+        for u in(.3,.65): q_,d_=on(kn_+(an_-kn_)*u,(s*.7,0,-1));tentacle(q_,(s*.7,.1,-1),.22,.014,'lowerleg_'+k,-s*.8)
+    # And a fuzz of small ones over the rest of him.
+    pickv=[]
+    for i in rs.permutation(n):
+        p=V2[i]
+        if inhead[i] or p[1]<.2 or p[1]>1.46 or abs(p[0])>.46 or (p[2]>.05 and p[1]>.95 and abs(p[0])<.30): continue
+        if all(np.linalg.norm(p-V2[j])>.15 for j in pickv): pickv.append(i)
+        if len(pickv)>34: break
+    for i in pickv:
+        top=int(np.argmax(wq[i]));name=[k_ for k_,v_ in ID.items() if v_==idx[i][top]][0];tentacle(V2[i],Nn[i]+[0,.15,0],rs.uniform(.09,.17),.0105,name,rs.choice([-1,1])*1.3,.1,6,7)
     # claws, and strings of slime from the arms
     for k,s in(('l',1),('r',-1)):
         for fg in('index','middle','ring','pinky','thumb'):
-            a_,b_=J[f'{fg}_03_{k}'],J[f'{fg}_end_{k}'];c_=J['middle_01_'+k];off=np.array([s*.707,.707,0])*.070*1.05+(J[f'{fg}_01_{k}']-c_)*(1.0 if fg!='thumb' else .5)
-            thorn(b_+off-(b_-a_)*.3,b_-a_,.075,.013,col(0x1a1326),col(0x8d8398),[(f'{fg}_03_{k}',1)])
+            a_,b_=J[f'{fg}_03_{k}'],J[f'{fg}_end_{k}'];c_=J['middle_01_'+k];off=np.array([s*.707,.707,0])*OUT*1.05+(J[f'{fg}_01_{k}']-c_)*(1.0 if fg!='thumb' else .5)
+            thorn(b_+off-(b_-a_)*.3,b_-a_,.075,.013,col(0x101013),col(0xb9b6ae),[(f'{fg}_03_{k}',1)])
         for i in range(7):
             u=rs.uniform(.1,.9);bn=['upperarm_','lowerarm_'][i%2]+k;a_,b_=(J['upperarm_'+k],J['lowerarm_'+k]) if i%2==0 else (J['lowerarm_'+k],J['hand_'+k])
             p=a_+(b_-a_)*u+np.array([s*.707,.707,0])*.03;w_=(b_-a_)/np.linalg.norm(b_-a_)
-            thorn(p,[-s*.55,-.75,0],rs.uniform(.10,.17),.014,col(0x0d0a14),col(0x241738),[(bn,1)],k=2,bend=w_*.03)
-V2=np.concatenate([V2]+loose['V']);c=np.concatenate([c]+loose['C']);occ=np.concatenate([occ]+loose['O']);idx=np.concatenate([idx]+loose['I']);wq=np.concatenate([wq]+loose['W']);kind=np.concatenate([kind]+loose['K']);T3=np.concatenate([T3]+loose['T']);n=len(V2)
+            thorn(p,[-s*.55,-.75,0],rs.uniform(.10,.17),.014,col(0x0c0c0f),col(0x1b1b20),[(bn,1)],k=2,bend=w_*.03)
+V2=np.concatenate([V2]+loose['V']);c=np.concatenate([c]+loose['C']);occ=np.concatenate([occ]+loose['O']);idx=np.concatenate([idx]+loose['I']);wq=np.concatenate([wq]+loose['W']);kind=np.concatenate([kind]+loose['K']);wave=np.concatenate([wave]+loose['S']);T3=np.concatenate([T3]+loose['T']);n=len(V2)
+if not SLIME:
+    h_=idx[:,0]==ID['head'];h_&=V2[:,1]>1.50;V2[h_]=(V2[h_]-[0,1.52,0])*1.17+[0,1.525,.008]
 print('total',n,len(T3))
 # order for the cache is left alone; pack
-q=lambda v:np.round(v*17000).astype('<i2')
-blob=struct.pack('<4sII',b'GLM1',n,len(T3))+q(V2).tobytes()+np.round(c*255).astype('u1').tobytes()+np.round(occ*255).astype('u1').tobytes()+idx.astype('u1').tobytes()+wq.astype('u1').tobytes()+kind.astype('u1').tobytes()
+q=lambda v:np.round(v*15000).astype('<i2')
+blob=struct.pack('<4sII',b'GLM1',n,len(T3))+q(V2).tobytes()+np.round(c*255).astype('u1').tobytes()+np.round(occ*255).astype('u1').tobytes()+idx.astype('u1').tobytes()+wq.astype('u1').tobytes()+kind.astype('u1').tobytes()+wave.astype('u1').tobytes()
 if len(blob)%4: blob+=b'\0'*(4-len(blob)%4)
 blob+=T3.astype('<u2' if n<65536 else '<u4').tobytes()
 open(f'/home/claude/earthtojake/swingverse/art/people/{WHO}.bin','wb').write(blob); print(len(blob),'range',V2.min(0),V2.max(0),2*2*1)

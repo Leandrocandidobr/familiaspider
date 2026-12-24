@@ -42,10 +42,14 @@ const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function brawl(ctx,motor,options={}){
-  const crews={sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{chefe:puppets(ctx,'king',1)}}, street=walkers(ctx,motor), foes=[]
+  // A second hero fights the same robots: the first one's fight (`host`)
+  // keeps them, moves them and draws them, and this one only strikes.
+  const host=options.host??null
+  const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{chefe:puppets(ctx,'king',1)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
+  const guests=[]
   const state={score:0,combo:0,best:0,enabled:options.enabled!==false}
   let blow=null,queued=0,chain=0,chainAge=9,last='',calm=5,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
-  let hitWas=false,cordWas=false,t=0,wave=0,told=0
+  let view=0,hitWas=false,cordWas=false,t=0,wave=0,told=0
   const a=V(),b=V(),c=V(),d=V(),aim=V(0,0,1),chest=V(),near=[]
   // What the suit of the moment can do (powers/).
   const suit=options.suit??{id:'corda',boulders:[],ring(){},shatter(){},pose:()=>null}
@@ -53,7 +57,7 @@ export function brawl(ctx,motor,options={}){
   const play=(name,...args)=>options.sound?.(sounds[name](...args))
   motor.clock=0
 
-  const cars=wreckage(ctx,motor,{suit,play:(...x)=>play(...x),feel:h=>options.feel?.(h),hurt:(at,reach)=>{
+  const cars=host?.cars??wreckage(ctx,motor,{suit,play:(...x)=>play(...x),feel:h=>options.feel?.(h),hurt:(at,reach)=>{
     for(const f of foes)if(alive(f)&&f.mode!=='held'&&f.p.distanceTo(at)<reach){d.subVectors(f.p,at).setY(0).normalize();f.guard=0;strike(f,'dive',d.clone());f.v.y=7;f.air=true;f.hp-=3}}})
   // Each suit has a voice of its own (sounds.js).
   let voiced=0
@@ -63,7 +67,7 @@ export function brawl(ctx,motor,options={}){
   const pops=[]
   let combo,say,sayUntil=0
   if(page){
-    page.className='brawl'
+    page.className='brawl'+(host?' guest':'')
     page.innerHTML='<div class="combo"><b></b><i></i></div><div class="say" role="status"></div>'+
       '<div class="suits" role="group" aria-label="Roupas"></div>'+
       '<div class="touch"><button type="button" class="b-hit" data-brawl="hit" aria-label="Golpe">Golpe</button><button type="button" class="b-cord" data-brawl="cord" aria-label="Corda">Corda</button></div>'
@@ -72,10 +76,10 @@ export function brawl(ctx,motor,options={}){
     document.body.append(page)
   }
   const HELP={
-    corda:['Corda: balança pela cidade e prende os robôs','Golpe','Corda'],
-    forte:['Fortão: golpe em combo · segure Pegar pra levantar robô ou pedra e solte pra jogar','Golpe','Pegar'],
+    corda:['Original: balança pela cidade e prende os robôs','Golpe','Corda'],
+    forte:['Shape: golpe em combo · segure Pegar pra levantar robô ou pedra e solte pra jogar','Golpe','Pegar'],
     covid:['Covid: balança com o próprio slime, morde e solta espinhos','Golpe','Slime'],
-    veloz:['Veloz: corre na parede e na água · Giro acerta todo mundo em volta','Golpe','Giro']}
+    veloz:['Apressadinho: corre na parede e na água · Giro acerta todo mundo em volta','Golpe','Giro']}
   // One button a suit; the one that is on is lit.
   if(page&&suit.list){
     const row=page.querySelector('.suits')
@@ -87,7 +91,7 @@ export function brawl(ctx,motor,options={}){
     }
     let first=true
     suit.onchange(now=>{
-      for(const b of row.children)b.setAttribute('aria-pressed',String(b.dataset.suit===now.id))
+      for(const b of row.children)if(b.dataset.suit)b.setAttribute('aria-pressed',String(b.dataset.suit===now.id))
       page.querySelector('.b-hit').textContent=HELP[now.id][1]
       const c=page.querySelector('.b-cord');c.textContent=HELP[now.id][2];c.setAttribute('aria-label',HELP[now.id][2])
       if(!first){tell(HELP[now.id][0],4);play('suit');voiced=-9;shout()}
@@ -110,8 +114,8 @@ export function brawl(ctx,motor,options={}){
   }
 
   // The arena, in a place that is one (arena.js).
-  const arena=ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),tell,flash:(...x)=>flash(...x),pop,
-harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}):null
+  const arena=host?.arena??(ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),prey:p=>prey(p),heroes:()=>[self,...guests.map(g=>g.self)],tell,flash:(...x)=>flash(...x),pop,
+harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}):null)
   // --- Ropes, coils and flashes -----------------------------------------
   const white=(g,hex,glow=.12)=>{
     g=g.index?g.toNonIndexed():g
@@ -439,7 +443,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(f.wraps>=3){f.mode='tied';f.age=0;state.score+=150;pop(a,'PRESO!');play('cheer')}
     else {f.mode='bound';pop(a,'ZUP!')}
   }
-  function grab(f){if(f.boss)return wrap(f);f.fly=false;f.fell=f.kind==='voador';f.guard=0;held=f;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
+  function grab(f){if(f.boss)return wrap(f);f.fly=false;f.fell=f.kind==='voador';f.guard=0;held=f;f.by=self;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
   function letGo(){
     const f=held
     held=null
@@ -573,16 +577,34 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     f.air=true
     return {floor:null,fall:0,slammed}
   }
+  // What the robots need to know of each hero, and who is nearest to one.
+  const self={motor,strong,
+    tend(f,dt){
+      if(held!==f){f.mode='reel';f.wait=.5;f.age=0;f.carried=false;return}
+      tether(f,dt)
+      if(f.carried){f.p.addScaledVector(f.v,dt);f.air=true;return}
+      slide(f,dt);if(f.p.distanceTo(motor.position)>32)letGo()
+    },
+    // Struck by a robot, unless in the middle of something better.
+    struck(f,dir){
+      if(blow||hurt>0||motor.action.mode==='swing')return
+      hurt=.75;chain=0;state.combo=0;count();play('hit',.8)
+      middle(f,a);a.lerp(motor.position,.5);flash(a,.7)
+      if(strong())hurt=.32
+      else if(!motor.action.wall)motor.fling(dir.x*5.5,4.2,dir.z*5.5)
+    },
+    singed(){if(blow||hurt>0||strong()||motor.action.mode==='swing')return;hurt=.6;chain=0;state.combo=0;count()},
+    harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}
+  const prey=p=>{let best=self,least=motor.position.distanceToSquared(p);for(const g of guests){const far=g.self.motor.position.distanceToSquared(p);if(far<least){least=far;best=g.self}}return best}
   function mind(f,dt,striker){
-    const q=motor.position
+    const hunted=prey(f.p),q=hunted.motor.position
     if(f.boss){if(f.mode==='gone')f.age+=dt;else arena.rule(f,dt);return}
     f.age+=dt;f.fresh-=dt
     if(f.mode==='gone')return
     // Up again once it has shaken off the fall.
     if(f.fell&&(f.mode==='stand')&&!f.wraps){f.fell=false;f.fly=true;f.v.set(0,5,0);play('alert')}
     if(f.fly){hover(f,dt);return}
-    if(f.mode==='held'&&f.carried){tether(f,dt);f.p.addScaledVector(f.v,dt);f.air=true;return}
-    if(f.mode==='held'){tether(f,dt);slide(f,dt);if(f.p.distanceTo(q)>32)letGo();return}
+    if(f.mode==='held'){(f.by??self).tend(f,dt);return}
     if(f.mode==='thrown'){
       f.v.y-=G*dt
       const speed=f.v.length(),met=slide(f,dt)
@@ -655,13 +677,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     else if(f.mode==='wind'&&f.age>.72){
       f.mode='punch';f.age=0
       play('swish',.6)
-      if(far<2.2*f.size&&!blow&&hurt<=0&&motor.action.mode!=='swing'){
-        hurt=.75;chain=0;state.combo=0;count();play('hit',.8)
-        middle(f,a);a.lerp(q,.5);flash(a,.7)
-        // Nothing moves the strongman.
-        if(strong())hurt=.32
-        else if(!motor.action.wall){d.setY(0).normalize();motor.fling(d.x*5.5,4.2,d.z*5.5)}
-      }
+      if(far<2.2*f.size)hunted.struck(f,d.setY(0).normalize().clone())
     }else if(f.mode==='punch'&&f.age>.5){f.mode=f.wall?'cling':'stand';f.wait=1.3+1.4*Math.random()}
   }
   // A place on the face a robot clings to, clear at its feet and its head.
@@ -722,7 +738,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   // A flier keeps its distance above, circles, and spits sparks.
   const sparks=[]
   function hover(f,dt){
-    const q=motor.position
+    const q=prey(f.p).motor.position
     f.orbit+=dt*.55*f.flip;f.phase+=dt
     const hx=q.x+Math.sin(f.orbit)*6.5,hz=q.z+Math.cos(f.orbit)*6.5,hy=q.y+3.3+.6*Math.sin(f.phase*1.7)
     c.set(hx,hy,hz).sub(f.p)
@@ -747,16 +763,16 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       const o=sparks[i];o.age+=dt
       b.copy(o.p).addScaledVector(o.v,dt)
       const l=o.v.length()*dt,wall=motor.geo.cast(o.p,b,.12,false)<l-1e-3
-      o.p.copy(b);c.copy(motor.position).y+=1
+      o.p.copy(b);const at=prey(o.p);c.copy(at.motor.position).y+=1
       const met=o.p.distanceTo(c)<.95
-      if(met&&!blow&&hurt<=0&&!strong()&&motor.action.mode!=='swing'){hurt=.6;chain=0;state.combo=0;count()}
+      if(met)at.singed()
       if(met||wall||o.age>4){flash(o.p,.35);play('hit',.4);sparks.splice(i,1)}
     }
   }
 
   // One tick, after the motor's own. `yaw` is the view's.
   function step(dt,input,yaw){
-    t+=dt;motor.clock=t
+    t+=dt;motor.clock=t;view=yaw
     const action=motor.action,x=input.x||0,y=input.y||0
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw)
     aim.set(fx,0,fz)
@@ -805,18 +821,22 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         else if(step.mark&&alive(step.mark)&&cordAge<=.24)wrap(step.mark)
         step.mark=null
       }
+      if(!host){
       const ready=foes.filter(f=>!f.fly&&!f.boss&&f.kind!=='voador').filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
       const busy=ready.find(f=>f.mode==='wind'||f.mode==='punch')
-      const striker=busy??ready.reduce((m,f)=>!m||f.wait+.2*f.p.distanceTo(motor.position)<m.wait+.2*m.p.distanceTo(motor.position)?f:m,null)
+      const striker=busy??ready.reduce((m,f)=>!m||f.wait+.2*f.p.distanceTo(prey(f.p).motor.position)<m.wait+.2*m.p.distanceTo(prey(m.p).motor.position)?f:m,null)
       for(const f of foes)mind(f,dt,striker)
       shots(dt)
       cars.step(dt,foes.filter(f=>alive(f)&&f.mode!=='held'),(f,kind,dir)=>{strike(f,kind,dir);f.v.y=7;f.air=true})
+      }
       hero=null
     }
+    if(held&&!foes.includes(held))held=null
+    if(!host){
     for(const f of foes)carry(f,dt)
     for(let i=foes.length-1;i>=0;i--){
       const f=foes[i]
-      if(f.mode==='gone'||!f.boss&&f.p.distanceToSquared(motor.position)>95*95){if(f===held)held=null;foes.splice(i,1)}
+      if(f.mode==='gone'||!f.boss&&f.p.distanceToSquared(prey(f.p).motor.position)>95*95){if(f===held)held=null;foes.splice(i,1)}
     }
     // More turn up once the hero has stood or hung somewhere a while.
     const settled=action.mode==='ground'||!!action.wall
@@ -829,6 +849,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }else calm=0
     const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
     street.step(dt,fight)
+    }
     for(const o of flashes)o.age+=dt
     while(flashes[0]?.age>.24)flashes.shift()
     for(let i=shards.length-1;i>=0;i--){
@@ -882,22 +903,55 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   // The wind, the streets and the fight's music (bed.js).
   const under=bed()
-  let strung=null,heat=0
-  function ambience(dt){
+  let strung=null,heat=0,horned=0,listened=0,heard=-1,nose=0
+  const passed=new Map()
+  function strings(){
     const x=motor.action.mode==='swing'?motor.action.anchor:null
     if(x&&(!strung||strung.distanceToSquared(x)>1))play(slimy()?'gosma':'teia')
     strung=x?(strung??V()).copy(x):null
+  }
+  function ambience(dt){
+    strings()
     const near=foes.reduce((n,f)=>n+(f.mode!=='gone'&&f.p.distanceToSquared(motor.position)<900),0)
     const want=state.enabled&&near?state.arena?1:Math.min(.8,.25+.12*near):state.arena?.35:0
     heat+=(want-heat)*Math.min(1,dt*(want>heat?1.6:.45));if(heat<.03&&!want)heat=0
-    options.sound?.((ac,out)=>under(ac,out,{dt,heat:ctx.themed?0:heat,speed:motor.velocity.length(),street:clamp(1-(motor.position.y+19)/70,0,1)}))
+    // The nearest car on the move is heard for what it is, and one that finds
+    // a hero in its way leans on the horn.
+    let car=null
+    if(ctx.cars&&motor.position.y<8){
+      // Looked for a few times a second, among those that drive.
+      if((listened-=dt)<=0){
+        listened=.18;heard=-1;let least=900;if(passed.size>80)passed.clear()
+        for(let i=0,n=ctx.cars.moving();i<n;i++){
+          if(ctx.cars.junk?.has(i))continue
+          ctx.cars.at(i,a);const x=a.x-motor.position.x,z=a.z-motor.position.z,r=x*x+z*z
+          if(r>=900)continue
+          const h=ctx.cars.heading(i),was=passed.get(i)
+          // Which way a heading points is learnt from the first car seen to move.
+          if(was){const m=(a.x-was[0])*Math.sin(h)+(a.z-was[1])*Math.cos(h);if(Math.abs(m)>.4&&Math.abs(m)<8)nose=Math.sign(m)}
+          passed.set(i,[a.x,a.z])
+          const ahead=-nose*(x*Math.sin(h)+z*Math.cos(h)),aside=Math.abs(x*Math.cos(h)-z*Math.sin(h))
+          // Its nose points at the hero, close and square: it cannot pass.
+          if(ahead>1&&ahead<18&&aside<2.1&&motor.position.y<-16.5&&horned<=0){horned=2.4+2.6*Math.random();play(ctx.cars.kind?.(i)==='moto'?'bibi':'buzina',clamp((x*Math.cos(view)-z*Math.sin(view))/Math.max(6,ahead),-1,1),i)}
+          // Couriers beep their way between the cars.
+          else if(horned<=0&&r<700&&ctx.cars.kind?.(i)==='moto'&&Math.random()<.035){horned=3+4*Math.random();play('bibi',clamp((x*Math.cos(view)-z*Math.sin(view))/Math.max(6,Math.sqrt(r)),-1,1),i)}
+          if(r<least){least=r;heard=i}
+        }
+      }
+      horned-=dt
+      if(heard>=0){
+        ctx.cars.at(heard,a);d.subVectors(a,motor.position);const far=Math.hypot(d.x,d.z)
+        car={far:Math.hypot(far,d.y),pan:clamp((d.x*Math.cos(view)-d.z*Math.sin(view))/Math.max(6,far),-1,1)}
+      }
+    }
+    options.sound?.((ac,out)=>under(ac,out,{dt,car,heat:ctx.themed?0:heat,speed:motor.velocity.length(),street:clamp(1-(motor.position.y+19)/70,0,1)}))
   }
   function draw(dt,camera,actor,hide){
-    ambience(dt)
+    if(!host)ambience(dt);else strings()
     for(const k in crews)crews[k].begin()
     let shields=0
     let n=0,m=0
-    for(const f of foes){
+    if(!host)for(const f of foes){
       if(f.guard>0){
         a.set(-.05,.95*f.size,.52*f.size).applyQuaternion(f.turn).add(f.p)
         shield.setMatrixAt(shields,mat.compose(a,f.turn,screen.setScalar(f.size)));shield.setColorAt(shields++,f.colours.top)
@@ -911,9 +965,11 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       }
     }
     for(const k in crews)crews[k].end()
+    if(!host){
     shield.count=shields;shield.visible=shields>0;shield.instanceMatrix.needsUpdate=true;if(shield.instanceColor)shield.instanceColor.needsUpdate=true
     orbs.count=sparks.length;orbs.visible=sparks.length>0;sparks.forEach((o,i)=>orbs.setMatrixAt(i,mat.compose(o.p,quat.identity(),screen.setScalar(.13+.03*Math.sin(t*40)))));orbs.instanceMatrix.needsUpdate=true
     cars.draw(camera);street.draw()
+    }
     const hand=actor.wrists[0]
     const f=strong()||quick()?null:held||(casting>0?step.mark:null)
     if(f){
@@ -935,7 +991,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     for(const mesh of [lines,coils,bits,star]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
     if(page){
       page.style.display=hide?'none':''
-      const w=innerWidth,h=innerHeight
+      const w=page.clientWidth||innerWidth,h=page.clientHeight||innerHeight
       for(const o of pops){
         o.age+=dt
         if(o.age>.62){if(o.el.style.opacity!=='0')o.el.style.opacity='0';continue}
@@ -946,8 +1002,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       }
     }
   }
-  function reset(){stone=null;arena?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
+  function reset(){if(host){stone=null;suit.dash=null;shards.length=flashes.length=0;held=blow=null;state.combo=0;stop=0;count();return}stone=null;arena?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
-  return {step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get busy(){return !!blow||!!held||!!stone}}
+  function dispose(){page?.remove();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}}
+  return {self,guests,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get fighting(){return state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get busy(){return !!blow||!!held||!!stone}}
 }

@@ -10,6 +10,7 @@ import {canyon} from '../render/canyon.js'
 import {brawl} from './brawl/index.js'
 import {weather} from './weather.js'
 import {powers} from './powers/index.js'
+import {duo as duoOf} from './duo/index.js'
 import {doors} from '../places/doors.js'
 import {arrival,island} from '../map.js'
 
@@ -129,6 +130,7 @@ export function play(ctx,asset,first){
     fight.reset()
     suit.reset()
     animate(true)
+    second?.reset(t)
   }
 
   function step(input,look){
@@ -162,6 +164,7 @@ export function play(ctx,asset,first){
     if(ways)ways(beat,input);else ctx.portals?.step(beat,motor.position)
     sky.step(beat)
     animate()
+    second?.step(t,beat)
   }
 
   function listen(){
@@ -179,6 +182,7 @@ export function play(ctx,asset,first){
 
   function render(dt,hide=false){
     u.paint.value=+state.paint
+    if(second)return second.render(t,dt,hide)
     routes.draw(camera,{paused:state.paused,hide})
     fight.draw(dt,camera,actor,state.paused||hide)
     suit.draw(dt,camera,actor)
@@ -187,6 +191,12 @@ export function play(ctx,asset,first){
     routes.painted(dt,ctx.canvas)
   }
 
+  // The second player at the same screen (duo/).
+  let second=null
+  const pair={ctx,scene,u,camera,motor,lens,fight,suit,sky,get actor(){return actor},get routes(){return routes},build,beat,
+    view(dt,hide){routes.draw(camera,{paused:state.paused,hide});fight.draw(dt,camera,actor,state.paused||hide);suit.draw(dt,camera,actor);sky.draw(motor.velocity);u.focus.value=lens.focus;u.vision.value=lens.flight}}
+  function join(id,model,look,input){if(second)return second;second=duoOf(pair,{id,model:model||asset,look,input,standoff:onSigns(ctx)});return second}
+  function part(){second?.dispose();second=null}
   // The race starts from the summit: the clock starts on leaving the roof.
   function summit(){
     if(came?.position){
@@ -235,6 +245,6 @@ export function play(ctx,asset,first){
   // A person built as the player is, without playing them: for others
   // drawn as the game's own character. The same one when they do play.
   const castOf=(id,model,look)=>build(id,model||asset,look)
-  return {fight,sky,suit,lens,get actor(){return actor},get playing(){return playing},swap,cast:castOf,castLater:later,uncast,motor,step,render,reset,summit,state,listen,race:own,web:fiber.dye,
+  return {join,part,get second(){return second},fight,sky,suit,lens,get actor(){return actor},get playing(){return playing},swap,cast:castOf,castLater:later,uncast,motor,step,render,reset,summit,state,listen,race:own,web:fiber.dye,
     course,get routes(){return routes},get t(){return t},get challengeOn(){return own.active},get finished(){return own.finished}}
 }
