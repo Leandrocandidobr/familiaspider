@@ -1,0 +1,81 @@
+// The compass: a half-clear bar at the top of the view. North, south, east
+// and west slide along it as the view turns, with a mark for each portal, a
+// mission, the other player, and any robot about; the boss's is the largest.
+// What lies outside the bar's span waits at its end, dimmed.
+import {pinta,cores} from './icones.js'
+
+const SPAN=2.3            // radians from one end to the other
+const POINTS=[[0,'N'],[Math.PI/2,'L'],[Math.PI,'S'],[-Math.PI/2,'O']]
+// `north`: the city's north as a direction on the ground, [x, z].
+export function compass(page,north=()=>null){
+  let turn=0
+  const node=document.createElement('canvas');node.className='bussola';node.setAttribute('aria-hidden','true');page.append(node)
+  const c=node.getContext('2d');let wide=0,tall=0,ratio=1,last=0
+  function fit(){
+    const w=node.clientWidth,h=node.clientHeight,r=Math.min(2,devicePixelRatio||1)
+    if(w===wide&&h===tall&&r===ratio)return
+    wide=w;tall=h;ratio=r;node.width=Math.round(w*r);node.height=Math.round(h*r)
+  }
+  const near=a=>Math.atan2(Math.sin(a),Math.cos(a))
+  // `yaw` the view's (0 looks north, to -z); marks: [{x,z,icon,colour,size,far}]
+  return function draw(now,yaw,at,marks){
+    if(now-last<33&&now>=last)return
+    last=now;fit();if(!wide)return
+    const n=north();turn=n?-Math.atan2(n[0],-n[1]):0
+    c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,wide,tall)
+    const mid=wide/2,k=wide/SPAN,y=21
+    c.textAlign='center';c.textBaseline='middle'
+    for(let i=0;i<24;i++){
+      const e=near(i*Math.PI/12+yaw+turn),x=mid+e*k
+      if(Math.abs(e)>SPAN/2-.06)continue
+      const main=i%6===0;if(main)continue
+      c.globalAlpha=.5*Math.min(1,(SPAN/2-Math.abs(e))*5);c.fillStyle='#fff3dc';c.fillRect(x-.75,y-(i%3?3:5),1.5,i%3?6:10)
+    }
+    c.font="italic 800 17px 'Barlow Condensed',system-ui,sans-serif"
+    for(const [a,name] of POINTS){
+      const e=near(a+yaw+turn);if(Math.abs(e)>SPAN/2-.05)continue
+      c.globalAlpha=Math.min(1,(SPAN/2-Math.abs(e))*5);c.fillStyle=name==='N'?'#ffbd75':'#fff3dc';c.fillText(name,mid+e*k,y)
+    }
+    // The nearest last, so it lies over the rest.
+    const list=marks.map(m=>({...m,dx:m.x-at.x,dz:m.z-at.z})).map(m=>({...m,far:Math.hypot(m.dx,m.dz)})).sort((a,b)=>(a.size-b.size)||(b.far-a.far))
+    // Those waiting at an end stand side by side, the most wanted outermost.
+    const kept={l:0,r:0}
+    for(const m of [...list].reverse())m.e=near(Math.atan2(m.dx,-m.dz)+yaw),m.out=Math.abs(m.e)>SPAN/2-.1
+    const ends=list.filter(m=>m.out).sort((a,b)=>(b.say?1:0)-(a.say?1:0)||b.size-a.size||a.far-b.far)
+    for(const m of ends){const s=m.e<0?'l':'r';m.slot=kept[s]++;if(m.slot>2)m.skip=true}
+    for(const m of list){
+      if(m.skip)continue
+      const e=near(Math.atan2(m.dx,-m.dz)+yaw),out=Math.abs(e)>SPAN/2-.1,x=mid+(out?Math.sign(e)*((SPAN/2-.1)*k-m.slot*25):e*k)
+      const s=m.size*(out?.8:1)
+      c.globalAlpha=out?.62:1
+      c.fillStyle='#1d1730';c.beginPath();c.arc(x,y,s*.72,0,7);c.fill()
+      c.lineWidth=2;c.strokeStyle=m.colour;c.stroke()
+      pinta(c,m.icon,x,y,s*.95,m.colour)
+      if(m.say&&!out){
+        c.font="800 12px 'Barlow Condensed',system-ui,sans-serif";c.lineWidth=3;c.strokeStyle='#1d1730';c.fillStyle='#fff3dc'
+        const t=Math.round(m.far)+' m',v=y+s*.72+9;c.strokeText(t,x,v);c.fillText(t,x,v)
+      }
+    }
+    c.globalAlpha=1
+    // Where the view looks.
+    c.fillStyle='#ffbd75';c.beginPath();c.moveTo(mid-5,0);c.lineTo(mid+5,0);c.lineTo(mid,6);c.fill()
+  }
+}
+const kinds={sucata:['robo',22],voador:['voador',22],blindado:['escudo',22],chefe:['chefe',34]}
+// Everything worth a mark, for the hero at `me`.
+const spots=new Float32Array(128)
+export function marks({foes,portals,mission,friend,online}){
+  const out=[]
+  for(const p of portals??[])if(p.isOpen)out.push({x:p.at[0],z:p.at[2],icon:'portal',colour:/ARENA/i.test(p.label)?cores.arena:cores.portal,size:24,say:true})
+  if(mission)out.push({x:mission.x,z:mission.z,icon:'missao',colour:cores.missao,size:24,say:true})
+  if(friend)out.push({x:friend.x,z:friend.z,icon:'amigo',colour:cores.amigo,size:20})
+  // Everyone else online in this city (crowd/index.js).
+  const n=online?.spots?.(spots)??0
+  for(let i=0;i<Math.min(n,12);i++)out.push({x:spots[2*i],z:spots[2*i+1],icon:'amigo',colour:cores.amigo,size:20,say:true})
+  for(const f of foes){
+    if(f.mode==='gone'||f.mode==='tied')continue
+    const [icon,size]=kinds[f.boss?'chefe':f.kind]??kinds.sucata
+    out.push({x:f.p.x,z:f.p.z,icon,colour:f.boss?cores.chefe:cores.robo,size})
+  }
+  return out
+}

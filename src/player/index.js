@@ -83,13 +83,19 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   const eyes = new T.Vector3()
   const table = {bones,bind}
   const animate = movement({table,root,uniforms,feet,eyes})
-  const blows = strikes(bones,root)
+  const blows = strikes(bones,root,bind)
   const groove = dance(table.rig)
   const follow = hairSpring(table,root)
   const hold = poseHold(bones)
   const direct = director()
   const bounds = bounded({table,root,feet,eyes})
   const wrists = [new T.Vector3(), new T.Vector3()]
+  // Where the hands of the sculpted bodies are (scripts/people/giant.py): off
+  // the bones, on arms that stand farther out.
+  const palms = ['hand_l','hand_r'].map((name,i) => {
+    const k = bones.findIndex(b => b.name === name), at = new T.Vector3().setFromMatrixPosition(bind[k])
+    return {bone:bones[k],inverse:bind[k].clone().invert(),at:at.add(new T.Vector3((i ? -1 : 1)*.08,.08,.04))}
+  })
   const where = new T.Vector3()
   const draft = new T.Vector3()
   const up = new T.Vector3(0,1,0)
@@ -116,6 +122,7 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
     own.shadow ??= actor.userData.shadow
     const next = body ?? own
     actor.geometry = next.geometry
+    root.userData.fists = !body || suit === 'traje'
     actor.userData.shadow = next.shadow
     player.tall = !body || suit === 'traje' ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
     asset.scene.scale.setScalar(player.tall)
@@ -185,6 +192,9 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
       for(const {point,bone,weight} of exits[i]){
         wrists[i].addScaledVector(where.copy(point).applyMatrix4(bone.matrixWorld),weight)
       }
+    }
+    if(suit==='covid'||suit==='forte')for(let i=0;i<2;i++){
+      const b=palms[i];wrists[i].copy(b.at).applyMatrix4(b.inverse).applyMatrix4(b.bone.matrixWorld)
     }
     feet.stroke=0
     if(action?.mode==='swim' || spray?.active || (reset && spray)) {

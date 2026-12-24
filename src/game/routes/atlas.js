@@ -15,6 +15,7 @@ import { band, colours } from './minimap.js'
 import { project, unproject, matrix, fit, keep, zoom, pan, named, place, ranks, measureBar, runs, onward, squares, CELL, mapKey, goWords, howWords } from './plot.js'
 import { mapName, cityName } from '../../map.js'
 import { perf } from '../../perf.js'
+import { pinta } from '../ui/icones.js'
 
 const { paper, ink, cool, ground, river, arrow, roofs } = colours
 const sun = '#ffbd75', green = '#3b5e55', deck = '#8d84ad', rail = '#6f6390'
@@ -51,7 +52,7 @@ const looks = {
 // `aim(x, z)`, the spot a pick comes to, or null; `go(x, z)`, the move
 // itself, once confirmed. `routes()`, the course
 // raced now, when it is not the city's own.
-export function atlas({ host, view, race, routes=()=>race, camera, motor, low=false, device=()=>'keyboard', trip=null }) {
+export function atlas({ host, view, race, routes=()=>race, camera, motor, low=false, device=()=>'keyboard', trip=null, about=()=>[] }) {
   let made = null, sheet, canvas, c, how, from = null, bar, roam = false, pin = null, tap = null
   let plan = null, preparing = null, v = null, limits = [1e-3,CLOSEST], box = null
   let frame = 0, size = [0,0,1], drawn = 0, list = [], ways = []
@@ -388,6 +389,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
     course()
     const fading = names(dt)
     marker()
+    places()
     you()
     furniture()
     return fading || tracing
@@ -606,6 +608,23 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
     c.arc(x,y-21,3.6,0,2*Math.PI)
     c.fillStyle = ink
     c.fill()
+  }
+
+  // The portals, the robots about and everyone else online (ui/bussola.js).
+  function places() {
+    for (const m of about()) {
+      const [x,y] = project(v,m.x,m.z), s = m.size
+      if (x < -s || y < -s || x > size[0]+s || y > size[1]+s) continue
+      c.globalAlpha = 1
+      c.beginPath()
+      c.arc(x,y,s*.72,0,2*Math.PI)
+      c.fillStyle = ink
+      c.fill()
+      c.lineWidth = 2
+      c.strokeStyle = m.colour
+      c.stroke()
+      pinta(c,m.icon,x,y,s*.95,m.colour)
+    }
   }
 
   // You: the corner map's arrow, turned the way the view looks, kept on

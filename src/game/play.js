@@ -81,7 +81,7 @@ export function play(ctx,asset,first){
   // What each suit can do (powers/).
   const suit=powers(ctx,motor,{actor:()=>actor})
   // Robots to fight, and people in the street.
-  const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy)})
+  const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>routes.target})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__)globalThis.fight=fight
   // Out of Manhattan to the smaller places, and back out of the same door.
   const ways=island&&typeof document!=='undefined'?doors(ctx,motor):null

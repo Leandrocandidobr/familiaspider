@@ -1,0 +1,59 @@
+// The guide: every map with its portals and missions, and what each picture
+// in the game stands for.
+import {icone,poderes,cores,pinta} from './icones.js'
+import {AVENUES} from '../../places/avenidas.js'
+
+const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''}">${icone(icon)}</i><div><b>${name}</b><span>${text}</span></div></li>`
+const LEGEND=[
+  ['Na bússola',[['portal','Portal','Leva pra outro mapa',cores.portal],['missao','Missão','Onde tem coisa pra fazer',cores.missao],['robo','Robô','Bate nele!',cores.robo],['voador','Robô voador','Com a teia você sobe até ele',cores.robo],['escudo','Robô de escudo','Puxa com a teia pra tirar o escudo',cores.robo],['chefe','Chefe','O mais forte de todos',cores.chefe],['amigo','Outro jogador','Quem joga com você',cores.amigo]]],
+  ['Botões',[['soco','Bater','Aperta várias vezes: vai sozinho até o robô'],['teia','Teia','Um toque amarra. Segura pra pegar e solta pra jogar'],['balanco','Balançar','Segura pra balançar pela cidade'],['pulo','Pular','Pra cima!'],['mergulho','Mergulhar','Desce rápido']]],
+  ['Poderes',[[poderes.corda[0],'Original','Balança e luta com teia'],[poderes.forte[0],'Shape','Muito forte: levanta robô, pedra e carro'],[poderes.veloz[0],'Apressadinho','Corre na parede e na água'],[poderes.covid[0],'Covid','Gosma, mordida e tentáculos']]]
+]
+const MAPS=[
+  {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal]]},
+  {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e motoboys.',goes:[['Manhattan',cores.portal],['Arena',cores.arena]]},
+  {id:'bistro',name:'Arena',text:'Três rodadas de robôs e o chefe.',goes:[['Manhattan',cores.portal]],boss:true}
+]
+function plan(canvas,id,others=[]){
+  const w=300,h=170,c=canvas.getContext('2d'),r=Math.min(2,devicePixelRatio||1)
+  canvas.width=w*r;canvas.height=h*r;c.scale(r,r)
+  const mark=(x,y,icon,colour,size=26)=>{c.fillStyle='#1d1730';c.beginPath();c.arc(x,y,size*.68,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle=colour;c.stroke();pinta(c,icon,x,y,size*.9,colour)}
+  if(id==='manhattan'){
+    c.fillStyle='#3a6ea8';c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.rotate(-.12)
+    c.fillStyle='#e9dcc3';c.beginPath();c.moveTo(-138,-22);c.quadraticCurveTo(-60,-44,40,-46);c.lineTo(122,-30);c.quadraticCurveTo(146,-8,128,18);c.quadraticCurveTo(20,46,-80,40);c.quadraticCurveTo(-150,22,-138,-22);c.fill();c.clip()
+    c.strokeStyle='#b7a58a';c.lineWidth=1.5;for(let x=-140;x<150;x+=13){c.beginPath();c.moveTo(x,-60);c.lineTo(x+6,60);c.stroke()}for(let y=-40;y<50;y+=15){c.beginPath();c.moveTo(-150,y);c.lineTo(150,y+4);c.stroke()}
+    c.fillStyle='#79a85a';c.fillRect(24,-18,58,22);c.restore()
+    mark(112,96,'portal',cores.arena);mark(152,70,'portal',cores.portal);mark(214,102,'missao',cores.missao,22)
+  }else if(id==='goiania'){
+    c.fillStyle='#a9bd86';c.fillRect(0,0,w,h);const k=h/1010,X=x=>w/2+x*k*1.35,Z=z=>h*.52+z*k
+    c.lineCap='round';for(const [,x0,z0,x1,z1,wide] of AVENUES){c.strokeStyle='#5b5a63';c.lineWidth=Math.max(3,wide*.36);c.beginPath();c.moveTo(X(x0),Z(z0));c.lineTo(X(x1),Z(z1));c.stroke()}
+    c.fillStyle='#d8a78c';c.beginPath();c.arc(X(0),Z(124),13,0,7);c.fill();c.fillStyle='#4f93cf';for(const [x,z,q] of [[-250,62,9],[318,330,12]]){c.beginPath();c.ellipse(X(x),Z(z),q*1.4,q,0,0,7);c.fill()}
+    mark(X(75),Z(96),'portal',cores.portal);mark(X(-75),Z(96),'portal',cores.arena)
+  }else{
+    c.fillStyle='#6d5a66';c.fillRect(0,0,w,h);c.fillStyle='#8f8692';c.beginPath();c.ellipse(w/2,h/2,96,62,0,0,7);c.fill();c.fillStyle='#4e7a45';c.beginPath();c.ellipse(w/2,h/2,24,16,0,0,7);c.fill()
+    mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)
+  }
+}
+export function guide({hold,go,here,bigMap,online=()=>null}){
+  const node=document.createElement('dialog');node.className='guia';node.setAttribute('aria-label','Guia');document.body.append(node)
+  let tab='mapas'
+  function paint(){
+    node.innerHTML=`<div class="corpo"><header><div class="abas" role="tablist">${[['mapas','mapa','Mapas'],['missoes','missao','Missões'],['icones','ajuda','O que é?']].map(([id,i,n])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${icone(i)}<span>${n}</span></button>`).join('')}</div><button type="button" class="x" data-x aria-label="Fechar">${icone('fechar')}</button></header>`+
+      (tab==='mapas'?`<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p><ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
+      tab==='missoes'?`<div class="missoes">${icone('missao')}<h3>Missões em breve</h3><p>Elas vão aparecer aqui e na bússola, com esta estrela.</p><ol>${[1,2,3].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
+      `<div class="legenda">${LEGEND.map(([t,l])=>`<section><h3>${t}</h3><ul>${l.map(x=>item(...x)).join('')}</ul></section>`).join('')}</div>`)+'</div>'
+    node.querySelectorAll('[data-plan]').forEach(x=>plan(x,x.dataset.plan))
+  }
+  function open(at='mapas'){tab=at;paint();if(!node.open){hold(true);node.showModal()}node.querySelector('[aria-selected=true]').focus({preventScroll:true})}
+  node.addEventListener('close',()=>hold(false))
+  node.addEventListener('click',e=>{
+    if(e.target===node)return node.close()
+    const b=e.target.closest('button');if(!b)return
+    if('x' in b.dataset)return node.close()
+    if(b.dataset.tab){tab=b.dataset.tab;paint();return node.querySelector('[aria-selected=true]').focus({preventScroll:true})}
+    if(b.dataset.go){node.close();return go(b.dataset.go)}
+    if('big' in b.dataset){node.close();bigMap()}
+  })
+  for(const type of ['keydown','keyup'])node.addEventListener(type,e=>{if(e.key!=='Escape')e.stopPropagation()})
+  return {open,get isOpen(){return node.open}}
+}

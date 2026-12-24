@@ -3,6 +3,8 @@
 // the page and its source are public: the door's word opens it (senha.js). A
 // copy on the family's own machine may keep it plain, by its songs.
 import {chave} from './senha.js'
+import {own,guardar} from './game/musicas.js'
+import {icone} from './game/ui/icones.js'
 
 const params=new URLSearchParams(location.search)
 let skip=typeof __CAPTURE__!=='undefined'&&__CAPTURE__||params.has('debug')&&!params.has('abertura')
@@ -44,9 +46,18 @@ if(!skip){
 #abertura.pronta{cursor:pointer}
 #abertura.pronta .barra{display:none}
 #abertura.pronta .pe p{font-size:clamp(28px,6.4vmin,60px);font-weight:800;font-style:italic;color:#ffcc8d;text-shadow:3px 3px 0 #18152f;animation:pulsa 1.5s ease-in-out infinite}
+#abertura .canto{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+#abertura .canto button{display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 14px;border:3px solid #18152f;border-radius:26px;background:#fff3dc;color:#18152f;font:800 18px/1 'Barlow Condensed',system-ui,sans-serif;cursor:pointer}
+#abertura .canto .ic{width:26px;height:26px}
+#abertura .canto button:disabled{background:#7fe08a}
+@media (max-width:640px){#abertura .canto{top:auto;right:0;left:0;bottom:calc(17vh + env(safe-area-inset-bottom));display:flex;justify-content:center}}
+#abertura .empe{position:absolute;z-index:2;left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;height:64px;padding:0 20px 0 8px;border-radius:32px;background:#18152fe0;font-size:19px;font-weight:800}
+#abertura .empe i{width:28px;height:48px;margin:0 12px;box-sizing:border-box;border:3px solid #ffcc8d;border-radius:7px;background:radial-gradient(circle at 50% 88%,#ffcc8d 2.5px,#0000 3px);animation:empe 2.6s ease-in-out infinite}
+@keyframes empe{0%,18%{transform:rotate(-90deg)}48%,88%{transform:none}100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#abertura .empe{display:none}}
 @keyframes chega{from{opacity:0;transform:scale(1.03)}}
 @keyframes pulsa{50%{opacity:.55}}
-@media(prefers-reduced-motion:reduce){#abertura img,#abertura.pronta .pe p{animation:none}}`
+@media(prefers-reduced-motion:reduce){#abertura img,#abertura.pronta .pe p,#abertura .empe i{animation:none}}`
   page.append(style);document.body.append(page)
   bar=page.querySelector('.barra');number=page.querySelector('b');line=page.querySelector('.pe p')
   const word=chave()
@@ -65,14 +76,38 @@ export function fechar(){
   const old=page,img=old.querySelector('img');page=null
   old.classList.add('indo');setTimeout(()=>{old.remove();if(img?.src)URL.revokeObjectURL(img.src)},500)
 }
+// The family's songs, picked here the first time (game/musicas.js).
+async function songs(){
+  const has=!!(await own().catch(()=>({}))).cidade
+  if(has||!page)return
+  const box=document.createElement('div'),file=document.createElement('input'),b=document.createElement('button')
+  box.className='canto';file.type='file';file.accept='audio/*,.mp3,.m4a,.ogg,.wav';file.multiple=true;file.hidden=true
+  b.type='button';b.innerHTML=icone('musica')+'<span>Pôr minhas músicas</span>'
+  b.addEventListener('click',()=>file.click())
+  file.addEventListener('change',async()=>{
+    if(!file.files.length)return
+    const say=b.querySelector('span');say.textContent='Guardando…'
+    try{await guardar(file.files);say.textContent=file.files.length>1?file.files.length+' músicas prontas':'Música pronta';b.disabled=true}catch{say.textContent='Não deu. Tente de novo'}
+  })
+  box.append(b,file);page.append(box)
+}
+// On a phone held on its side: better upright. It goes as the phone turns.
+function upright(){
+  const tip=document.createElement('div');tip.className='empe'
+  tip.innerHTML='<i></i><span>Vire o celular em pé</span>'
+  page.append(tip)
+}
 // Everything is loaded: waits for a tap, a key or a pad's button. False when
 // there was no opening to wait on.
 export function pronto(){
   if(!page)return Promise.resolve(false)
   page.classList.add('pronta');line.textContent='Aperte pra começar'
+  if(matchMedia('(pointer:coarse)').matches)upright()
+  songs()
   return new Promise(go=>{
     let frame=0,held=true
     const end=e=>{
+      if(e?.target?.closest?.('.canto'))return
       if(e?.type==='keydown'&&(e.metaKey||e.altKey||e.ctrlKey||/^(F\d+|Tab)$/.test(e.key)))return
       e?.preventDefault?.();e?.stopPropagation?.()
       cancelAnimationFrame(frame)

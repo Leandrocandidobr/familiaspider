@@ -10,7 +10,7 @@ const legs=[0x2e3442,0x3d4a5e,0x59503f,0x26262b,0x7a705c]
 const shoes=[0x2b2320,0xd8d2c6,0x4a382b]
 const up=new T.Vector3(0,1,0)
 
-export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?24:64):ctx.borough?10:ctx.low?18:44){
+export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough?10:ctx.low?18:44){
   const crowd=puppets(ctx,'person',most),people=[]
   const from=new T.Vector3(),to=new T.Vector3(),near=[]
   const pick=list=>list[Math.floor(Math.random()*list.length)]
@@ -32,7 +32,7 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?24:64):ctx.borough
       p=[x+r*Math.sin(a),z+r*Math.cos(a)];o={square:[x,z,R],dir:[Math.sin(h),Math.cos(h)]}
     }else{
       const near=ways.lines.filter(([x,z,ux,uz,l])=>{const t=Math.max(0,Math.min(l,(q.x-x)*ux+(q.z-z)*uz));return Math.hypot(x+ux*t-q.x,z+uz*t-q.z)<105});if(!near.length)return
-      const w=pick(near),[x,z,ux,uz,l]=w,t=Math.random()*l,off=w[5]*(Math.random()*4.2-.5),turn=Math.random()<.5?1:-1
+      const w=pick(near),[x,z,ux,uz,l]=w,mid=Math.max(0,Math.min(l,(q.x-x)*ux+(q.z-z)*uz)),t=Math.max(0,Math.min(l,mid+(Math.random()*2-1)*95)),off=w[5]*(Math.random()*4.2-.5),turn=Math.random()<.5?1:-1
       p=[x+ux*t-uz*off,z+uz*t+ux*off];o={way:w,dir:[ux*turn,uz*turn]}
     }
     const d=Math.hypot(p[0]-q.x,p[1]-q.z)

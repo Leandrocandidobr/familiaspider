@@ -35,6 +35,10 @@ import {usernameSection} from './game/routes/username.js'
 import {secondPad,pads,asks} from './game/duo/pad.js'
 import {songs,jukebox} from './game/tema.js'
 import {own,songsPanel} from './game/musicas.js'
+import {quickMenu} from './game/ui/menu.js'
+import {guide} from './game/ui/guia.js'
+import {icone} from './game/ui/icones.js'
+import {marks} from './game/ui/bussola.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
@@ -407,9 +411,9 @@ function realtime(ctx,game,wardrobe){
       ui.say('2 jogadores',1600)
     }catch(error){console.warn('Two players',error);remembered(null)}
     joining=false;refresh=true
-    game.fight.page?.querySelector('.two')?.setAttribute('aria-pressed',String(!!game.second))
+    
   }
-  function partWays(){game.part();remembered(null);refresh=true;ui.say('1 jogador',1400);game.fight.page?.querySelector('.two')?.setAttribute('aria-pressed','false')}
+  function partWays(){game.part();remembered(null);refresh=true;ui.say('1 jogador',1400)}
   // A second pad that presses A or Menu joins by itself.
   function calling(){
     if(game.second){if(game.second.input.here)gone=0;else if(!gone)gone=performance.now();else if(performance.now()-gone>5000){gone=0;partWays()}return}
@@ -421,14 +425,12 @@ function realtime(ctx,game,wardrobe){
       if(press&&!had&&g.index!==mine&&(mine!==undefined||pairing==='keys'))return pairUp(g)
     }
   }
-  let gone=0
+  let gone=0,halted=false,stilled=0
   const ui=controls(canvas,actions)
   // The fight's sounds and screen buttons (game/brawl/).
   ctx.brawlSound=play=>{if(sound.enabled)sound.effect(play)}
   ctx.brawlFeel=heavy=>ui.rumble?.(heavy?.7:.3,heavy?.5:.35,heavy?110:60)
   if(matchMedia('(pointer:coarse)').matches)game.fight.page?.classList.add('touchy')
-  {const two=document.createElement('button');two.type='button';two.className='two';two.tabIndex=-1;two.textContent='+2P';two.setAttribute('aria-label','Dois jogadores');two.setAttribute('aria-pressed','false')
-   two.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();actions.duo()});game.fight.page?.querySelector('.suits')?.append(two)}
   game.fight.page?.querySelectorAll('[data-brawl]').forEach(b=>{
     const set=on=>e=>{e.preventDefault();e.stopPropagation();b.classList.toggle('down',on);ui.hold(b.dataset.brawl,on)}
     b.addEventListener('pointerdown',set(true))
@@ -440,7 +442,7 @@ function realtime(ctx,game,wardrobe){
     // The game's own songs, or the family's (game/tema.js).
     ctx.themed=true
     if(tuner||params.has('songs'))songs().then(lists=>{
-      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting?'combate':'cidade'}})
+      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7)?'combate':'cidade'}})
       ui.menu.rename?.('toggleMusic','Music')
       own().then(mine=>ctx.jukebox.change(mine))
       ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')
@@ -493,8 +495,6 @@ function realtime(ctx,game,wardrobe){
   // The family's faces beside the suits: anyone, at any time. The one the
   // second player has changes places with the first's.
   const heroes=['jose','bruna','leandro'].map(id=>wearing.people.find(p=>p.id===id)).filter(Boolean)
-  const faces=document.createElement('div');faces.className='heroes';faces.setAttribute('role','group');faces.setAttribute('aria-label','Personagens')
-  const lit=()=>{for(const b of faces.children)b.setAttribute('aria-pressed',String(b.dataset.hero===game.playing))}
   let turning=false
   async function become(id){
     if(turning||id===game.playing||trip)return
@@ -503,7 +503,7 @@ function realtime(ctx,game,wardrobe){
       const was=game.playing,taken=game.second?.id===id
       const cast=()=>wearing.cast(id)
       if(!taken||!await other(was,true,cast))await cast()
-      game.fight.tell(wardrobe.person.name,1.6);lit()
+      game.fight.tell(wardrobe.person.name,1.6)
     }finally{turning=false}
   }
   // The second player as someone else, where they are.
@@ -529,15 +529,20 @@ function realtime(ctx,game,wardrobe){
     turning=true
     try{const i=heroes.findIndex(p=>p.id===game.second.id);for(let k=1;k<=heroes.length;k++){const p=heroes[(i+k+heroes.length)%heroes.length];if(p.id!==game.playing){if(p.id!==game.second.id)await other(p.id);break}}}finally{turning=false}
   }
-  for(const p of heroes){
-    const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.dataset.hero=p.id;b.title=p.name;b.setAttribute('aria-label',p.name)
-    const img=new Image(44,44);img.src=p.picture;img.alt='';img.decoding='async';b.append(img)
-    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();become(p.id)});faces.append(b)
-  }
   heroes.forEach((p,i)=>{actions['hero'+(i+1)]=()=>become(p.id)})
   actions.hero=()=>{const i=heroes.findIndex(p=>p.id===game.playing);if(heroes.length)become(heroes[(i+1)%heroes.length].id)}
-  if(heroes.length>1)game.fight.page?.querySelector('.suits')?.prepend(faces)
-  lit()
+  // The screen in play: the compass, the thumbs' buttons and three dots.
+  document.body.classList.add('limpa')
+  for(const [role,name] of [['grip','balanco'],['jump','pulo'],['dive','mergulho']])document.querySelector(`[data-hold=${role}]`)?.insertAdjacentHTML('beforeend',icone(name))
+  const still=on=>{halted=on;ui.reset?.();refresh=true}
+  const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n}})
+  const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
+    state:()=>({hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,robots:game.fight.state.enabled}),
+    act:{hero:id=>become(id),suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa(){game.suit.wear('corda');refresh=true},
+      dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
+      ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
+  actions.menu=()=>three.isOpen?three.close():three.open()
+  actions.guide=()=>book.open('mapas')
   ui.menu.offer(character)
   follow(()=>people?.rename())
   const panel=racePanel({host:ui.menu.raceCard,board,view:ui.menu.view,device:()=>ui.device,
@@ -549,7 +554,7 @@ function realtime(ctx,game,wardrobe){
     if(from==='map')ui.menu.openPanel('menu','map')
     else ui.menu.view('menu')
   }
-  const chart=atlas({host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
+  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,friend:game.second?.motor.position,online:ctx.others}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
     motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel}})
 
   // Going somewhere from the big map (routes/travel.js), at any time in
@@ -757,6 +762,8 @@ function realtime(ctx,game,wardrobe){
     // frames.
     calling()
     playing.show(!ui.hide&&!place)
+    document.body.classList.toggle('correndo',game.routes.state==='run'&&game.routes.mark>0)
+    if(three.dots.hidden!==!!(state.paused||ui.hide))three.dots.hidden=!!(state.paused||ui.hide)
     course.show(!ui.hide)
     radio?.show(!ui.hide)
     course.name(place?cityName():courses?.title)
@@ -764,7 +771,10 @@ function realtime(ctx,game,wardrobe){
     now=Math.max(now,prev)
     const elapsed=(now-prev)*.001
     prev=now
-    if((state.paused||!elapsed)&&!refresh&&!resize)return
+    // Held still by the menu or the guide: a picture now and then, for what
+    // is changed there to be seen.
+    if(halted&&now-stilled>220){stilled=now;refresh=true}
+    if((state.paused||halted||!elapsed)&&!refresh&&!resize)return
     // The way to a spot picked on the big map draws the frame, until there.
     if(trip&&courses?.holds){trip.note?.();trip=null}
     if(trip){
@@ -783,7 +793,7 @@ function realtime(ctx,game,wardrobe){
       courses.frame(elapsed,again)
       return
     }
-    if(!state.paused)pending+=Math.min(elapsed,12*beat)
+    if(!state.paused&&!halted)pending+=Math.min(elapsed,12*beat)
     // Rounded timestamps can alternate missed and double ticks at 60 Hz.
     // Within 1 ms of a tick, favour a regular cadence and carry the error.
     const span=(now-lastStep)*.001

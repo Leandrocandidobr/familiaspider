@@ -18,6 +18,12 @@ async function store(mode,work){
     })
   }finally{db.close()}
 }
+// Songs picked together play in the order of their names: spy1, then spy2.
+export async function guardar(files,kind='cidade'){
+  const list=[...files].sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true}))
+  for(const f of list)await store('readwrite',s=>s.add({kind,name:f.name.replace(/\.[^.]+$/,''),blob:new Blob([f],{type:f.type||'audio/mpeg'})}))
+  navigator.storage?.persist?.().catch(()=>{})
+}
 let shelf=[],urls=[]
 export async function own(){
   try{shelf=await store('readonly',s=>s.getAll())??[]}catch{shelf=[]}
@@ -53,7 +59,7 @@ export function songsPanel(changed){
     if(!files.length)return
     said='Guardando…';paint()
     try{
-      for(const f of files)await store('readwrite',s=>s.add({kind,name:f.name.replace(/\.[^.]+$/,''),blob:new Blob([f],{type:f.type||'audio/mpeg'})}))
+      await guardar(files,kind)
       said=files.length>1?files.length+' músicas guardadas.':'Música guardada.'
     }catch{said='Não deu pra guardar. Pode faltar espaço no aparelho.'}
     await refresh()

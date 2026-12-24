@@ -1,5 +1,5 @@
-# The fight's two songs, written and played here note by note: no samples.
-#   python3 compose.py            writes art/music/combate.mp3 and chefe.mp3
+# The game's songs, written and played here note by note: no samples.
+#   python3 compose.py [name...]   writes art/music/<name>.mp3, or all of them
 import numpy as np,subprocess,sys,os
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=44100;rng=np.random.default_rng(1933)
@@ -121,5 +121,74 @@ def passeio():
         for a,n,l in tune:s.put(lead(n,l,s) if sec==1 else brass(n,l,s,3000),sec*128+a,.20 if sec==1 else .26,.05,.45);sec==3 and s.put(lead(n+12,l,s),sec*128+a,.07,.3,.4)
     for a,n,l in tune[:13]:s.put(pluck(n,s,6),2*128+a,.26,.1,.5)
     s.master(OUT+'passeio.mp3')
+from scipy.signal import lfilter
+def string(n0,steps,s,bright=.5,ring=1.6,body=1.,pick=.13):
+    # A plucked string: a burst of noise going round, a little duller each time.
+    f=hz(n0);n=int(max(steps*s.step*2.2,.35)*SR);D=SR/f-.5;N=int(D);fr=D-N;g=10**(-3/(f*ring))
+    x=np.zeros(n);b=rng.uniform(-1,1,N+2);b=lfilter([1-(1-bright)*.8],[1,-(1-bright)*.8],b);k=max(1,int(N*pick));b=b-np.roll(b,k);x[:len(b)]=b[:n]
+    a=np.zeros(N+3);a[0]=1;a[N]-=g*.5*(1-fr);a[N+1]-=g*.5;a[N+2]-=g*.5*fr
+    y=lfilter([1],a,x);y=y+body*.5*filt(y,'band',[180,420],1);y/=np.abs(y).max()+1e-9;return y*env(n,.001,9,1,.08)
+def viola(n0,steps,s):   # a course of two strings, the lower ones in octaves
+    a=string(n0,steps,s,.75,1.7,.6,.11);m=string(n0+.06,steps,s,.75,1.7,.6,.17);o=string(n0+12,steps,s,.8,1.2,.3,.1)*(.45 if n0<64 else .0);L=max(len(a),len(m),len(o));r=np.zeros(L)
+    for q in(a,m,o):r[:len(q)]+=q
+    return r*.5
+def squeeze(n0,steps,s):   # an accordion: two reeds a little apart
+    n=int(steps*s.step*SR);t=np.arange(n)/SR;f=hz(n0);x=0
+    for d in(-7,7):
+        p=(f*2**(d/1200)*t+rng.random())%1;x=x+(2*(p<.32)-1)*.6+(2*p-1)*.4
+    return filt(filt(x,'low',3200),'high',240)*env(n,.035,9,1,.05)*(1+.05*np.sin(2*np.pi*5.2*t))
+def fiddle(n0,steps,s):
+    n=int(steps*s.step*SR);t=np.arange(n)/SR;f=hz(n0)*(1+.007*np.sin(2*np.pi*5.9*t)*np.minimum(1,t/.22))*(1-.03*np.exp(-t/.03));p=np.cumsum(f)/SR;x=2*(p%1)-1
+    return (filt(x,'band',[300,900],1)+.8*filt(x,'band',[1800,3600],1)+.3*filt(x,'low',5000))*env(n,.05,9,1,.05)
+def brush(d=.05):
+    n=int(.16*SR);t=np.arange(n)/SR;return filt(rng.normal(size=n),'band',[1500,9000])*np.exp(-t/d)
+def moda():
+    # Viola caipira in thirds over a slow gallop, with the accordion behind.
+    s=Song(98,32);A=(0,4,7);roots=[45,45,40,40,40,40,45,45,38,38,45,45,40,40,45,45]
+    tune=[(0,69,2),(2,71,2),(4,73,4),(8,76,4),(12,73,4),(16,71,2),(18,73,2),(20,74,4),(24,73,4),(28,71,4),(32,71,2),(34,73,2),(36,74,4),(40,76,4),(44,74,4),(48,73,2),(50,71,2),(52,71,4),(56,68,8),
+          (64,68,2),(66,69,2),(68,71,4),(72,74,4),(76,71,4),(80,69,2),(82,71,2),(84,73,4),(88,74,4),(92,71,4),(96,73,4),(100,71,2),(102,69,2),(104,69,8),(112,69,4),(116,73,4),(120,76,8),
+          (128,78,4),(132,78,2),(134,76,2),(136,74,4),(140,78,4),(144,76,4),(148,74,2),(150,73,2),(152,74,8),(160,76,4),(164,76,2),(166,74,2),(168,73,4),(172,76,4),(176,74,2),(178,73,2),(180,71,4),(184,69,8),
+          (192,71,4),(196,74,4),(200,78,4),(204,76,4),(208,74,2),(210,73,2),(212,71,4),(216,68,8),(224,69,4),(228,71,2),(230,68,2),(232,69,12)]
+    def under(n):   # the second voice, a third or so below, in the key
+        scale=[0,2,4,5,7,9,11];k=(n-69)%12;o=(n-69)//12;i=scale.index(k) if k in scale else min(range(7),key=lambda q:abs(scale[q]-k));i-=2;return 69+12*(o+i//7)+scale[i%7]
+    for bar in range(32):
+        at=bar*16;r=roots[bar%16];b=r if r>=40 else r+0;sec=bar//16
+        s.put(string(b-0 if b>40 else b,6,s,.35,2.,1.4,.2),at,.62,0,.1);s.put(string(b+7 if b<43 else b-5,4,s,.35,2.,1.4,.2),at+8,.52,0,.1)
+        ch=[r+12+c for c in A]+[r+24]
+        for k,g in((3,.6),(4,.9),(6,.5),(7,.7),(11,.6),(12,.9),(14,.5),(15,.7)):
+            for j,n in enumerate(ch if k%2==0 else ch[::-1]):s.put(string(n,2,s,.6,.7,.8,.16),at+k+j*.09,.13*g,-.35,.15)
+        for k,g in((0,.55),(3,.25),(6,.35),(8,.5),(11,.25),(14,.35)):s.put(taiko(92 if k%8==0 else 150,.09),at+k,.34*g,.1,.1)
+        for k in range(0,16,2):s.put(brush(.03),at+k,.045 if k%4 else .075,.3,.05)
+        if sec or bar%16>=8:
+            for j,c in enumerate(A):s.put(squeeze(r+24+c-(12 if r>42 else 0),15,s),at,.075,(-.5,.3,.6)[j],.35)
+    for rep in(0,1):
+        for a,n,l in tune:
+            v=viola if rep==0 else None
+            s.put(viola(n,l,s),rep*256+a,.95 if rep==0 else .60,.18,.25);s.put(viola(under(n),l,s),rep*256+a,.72 if rep==0 else .45,-.18,.25)
+            if rep:s.put(squeeze(n,l*.95,s),256+a,.17,.25,.3);s.put(squeeze(under(n),l*.95,s),256+a,.12,-.25,.3)
+    s.master(OUT+'moda.mp3')
+def estrada():
+    # The road: a train on the snare, banjo rolls, a fiddle over them.
+    s=Song(126,32);A=(0,4,7);roots=[43,43,48,43,43,43,50,50,43,43,48,48,43,50,43,43]
+    tune=[(0,74,4),(4,76,2),(6,79,6),(12,76,4),(16,74,4),(20,71,4),(24,74,8),(32,76,4),(36,79,2),(38,81,2),(40,79,4),(44,76,4),(48,74,12),(64,74,4),(68,76,2),(70,79,6),(76,81,4),(80,83,6),(86,81,2),(88,79,8),(96,78,4),(100,81,4),(104,78,4),(108,74,4),(112,76,4),(116,74,12),
+          (128,83,6),(134,81,2),(136,79,4),(140,83,4),(144,81,4),(148,79,4),(152,76,8),(160,79,4),(164,81,4),(168,84,4),(172,81,4),(176,79,4),(180,76,2),(182,79,2),(184,76,8),(192,74,4),(196,76,2),(198,79,6),(204,76,4),(208,78,4),(212,81,4),(216,78,8),(224,79,14)]
+    for bar in range(32):
+        at=bar*16;r=roots[bar%16];lo=r-12 if r>46 else r;sec=bar//16
+        for k,o in((0,0),(4,7 if lo+7<52 else -5),(8,0),(12,7 if lo+7<52 else -5)):s.put(string(lo-(12 if lo>42 else 0)+o,3,s,.28,1.1,1.6,.22),at+k,.72,0,.06)
+        for k in range(16):s.put(brush(.045 if k%4==2 else .025),at+k,.20 if k%8==4 else .13 if k%4==2 else .06,.12,.1)
+        for k in(0,8):s.put(kick(.8),at+k,.42)
+        ch=[r+12+c for c in A]+[r+24,r+28]
+        for k in(2,6,10,14):
+            for j,n in enumerate(ch):s.put(string(n-(12 if r>46 else 0),1.6,s,.65,.45,.7,.15),at+k+j*.07,.13,-.4,.12)
+        roll=(0,1,3,0,1,3,1,3,0,1,3,0,1,3,4,3)
+        for k in range(16):s.put(string(ch[roll[k]]+(0 if r>46 else 12),1.2,s,.95,.5,.2,.07),at+k,.17 if k%4 else .25,.42,.12)
+        if sec:
+            for j,c in enumerate(A):s.put(squeeze(r+12+c+(0 if r>46 else 12),15,s),at,.045,(-.6,.2,.6)[j],.4)
+    for rep in(0,1):
+        for a,n,l in tune:
+            s.put(fiddle(n,l,s),rep*256+a,.20,.1,.4)
+            if rep:s.put(fiddle(n-(5 if (n-79)%12 in(0,5,7) else 3),l,s),256+a,.12,-.25,.4)
+            else:s.put(string(n-12,l,s,.8,1.,.5,.1),a,.16,-.2,.2)
+    s.master(OUT+'estrada.mp3')
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../art/music/')
-combate();chefe();passeio()
+for name in sys.argv[1:] or('combate','chefe','passeio','moda','estrada'):globals()[name]()

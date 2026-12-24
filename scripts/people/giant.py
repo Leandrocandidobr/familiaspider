@@ -3,8 +3,8 @@ import json,struct,sys,numpy as np
 WHO=sys.argv[1] if len(sys.argv)>1 else 'giant'
 SLIME=WHO=='covid'
 THIN=1.14 if SLIME else 1.20   # how thick the limbs are
-WIDE=.20 if SLIME else .30      # how much the chest and shoulders spread
-OUT=.135 if SLIME else .175     # how far the arms stand off the ribs
+WIDE=.17 if SLIME else .25      # how much the chest and shoulders spread
+OUT=.108 if SLIME else .138     # how far the arms stand off the ribs
 def spread(y):
     t=np.clip((y-1.06)/.28,0,1); 
     return 1+WIDE*t*t*(3-2*t)+(.15 if not SLIME else .06)*np.exp(-((y-1.10)/.09)**2)
@@ -62,15 +62,22 @@ for k,s in(('l',1),('r',-1)):
     cone(el+w*.075,ha-w*.02,.098,.088,L); cone(el+w*.06+nn*.030,el+w*.16+nn*.018,.055,.050,L)
     m1=J['middle_01_'+k]+n*1.05; palm=(ha+m1)/2
     cone(ha-w*.01,m1,.066,.066,H); cone(J['index_01_'+k]+n,J['pinky_01_'+k]+n,.040,.036,H)
-    for fg,r in(('index',.031),('middle',.033),('ring',.031),('pinky',.028),('thumb',.034)):
-        c=J['middle_01_'+k]
-        P=[J[f'{fg}_0{i}_{k}'] for i in(1,2,3)]+[J[f'{fg}_end_{k}']]
-        spread=(P[0]-c)*(1.0 if fg!='thumb' else .5)
-        P=[p+n*1.05+spread for p in P]
-        B=[f'{fg}_0{i}_{k}' for i in(1,2,3)]
-        for i in range(3): cone(P[i],P[i+1],r*(1-.06*i),r*(.95-.06*i),B[i])
+    if SLIME:
+        for fg,r in(('index',.031),('middle',.033),('ring',.031),('pinky',.028),('thumb',.034)):
+            c=J['middle_01_'+k]
+            P=[J[f'{fg}_0{i}_{k}'] for i in(1,2,3)]+[J[f'{fg}_end_{k}']]
+            spread=(P[0]-c)*(1.0 if fg!='thumb' else .5)
+            P=[p+n*1.05+spread for p in P]
+            B=[f'{fg}_0{i}_{k}' for i in(1,2,3)]
+            for i in range(3): cone(P[i],P[i+1],r*(1-.06*i),r*(.95-.06*i),B[i])
+    else:
+        v=m1-ha; v=v/np.linalg.norm(v); ac=J['index_01_'+k]-J['pinky_01_'+k]; ac=ac/np.linalg.norm(ac); pn=np.cross(v,ac)*(1 if s>0 else -1); pn=pn/np.linalg.norm(pn)
+        ball(m1-v*.012,(.080,.080,.080),H)
+        for e in range(4):
+            q0=m1+ac*(.066-.044*e)+v*.040; cone(q0,q0+pn*.052,.030,.028,H); cone(q0+pn*.052,q0+pn*.052-v*.050,.027,.025,H)
+        cone(ha+v*.045+ac*.070,m1+ac*.060+pn*.062,.034,.028,H); cone(m1+ac*.060+pn*.062,m1+ac*.004+pn*.078,.028,.024,H)
     hi,kn,an,bl=J['upperleg_'+k],J['lowerleg_'+k],J['foot_'+k],J['ball_'+k]
-    o=np.array([s*.014,0,0]); hi,kn,an,bl=hi+o,kn+o,an+o,bl+o
+    o=np.array([s*.014,0,0]); ok=np.array([s*(.034 if not SLIME else .020),0,0]); oa=np.array([s*(.052 if not SLIME else .026),0,0]); hi,kn,an,bl=hi+o,kn+ok,an+oa,bl+oa
     q=(kn-hi)/np.linalg.norm(kn-hi); c=(an-kn)/np.linalg.norm(an-kn); U,L,F='upperleg_'+k,'lowerleg_'+k,'foot_'+k
     cone(hi+q*.06-np.array([s*.008,0,0]),kn-q*.05,.098,.092,U)
     cone(hi+q*.17+[s*.016,0,.040],kn-q*.09+[s*.018,0,.032],.066,.056,U); cone(hi+q*.16+[-s*.025,0,.03],kn-q*.05+[-s*.03,0,.03],.058,.048,U)
@@ -93,7 +100,10 @@ def surface(prims,lo,hi,H,K):
         i0=np.maximum(0,((m-lo)/H).astype(int));i1=np.minimum(N,((M-lo)/H).astype(int)+1)
         s=tuple(slice(i0[i],i1[i]) for i in range(3))
         k=K if not any(x in tag for x in('_01_','_02_','_03_')) else min(K,.006)
-        acc[s]+=np.exp(-np.clip(sd(G[s],a,b,ra,rb,sq),-.2,.3)/k)**(k/K)
+        v=np.exp(-np.clip(sd(G[s],a,b,ra,rb,sq),-.2,.3)/k)**(k/K)
+        # One leg never runs into the other.
+        if tag.startswith(('upperleg','lowerleg','foot','ball')): g=G[s];v=np.where((g[...,0]*(1 if tag.endswith('_l') else -1)<.006)&(g[...,1]<.86),0,v)
+        acc[s]+=v
     V,T,_,_=marching_cubes(-K*np.log(acc+1e-12),0,spacing=(H,H,H));V=V+lo;T=T[:,::-1]
     f=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])
     if (np.einsum('ij,ij->i',f,V[T[:,0]])).sum()<0: T=T[:,::-1]   # outward: positive volume
@@ -180,7 +190,7 @@ for a,b,ra,rb,tag,sq in body+headprims[:1]:
     elif tag.startswith('trap'): W[:,ID['spine_03']]+=.55*w; W[:,ID['shoulder_'+tag[-1]]]+=.45*w
     elif tag=='head': W[:,ID['head']]+=np.where(inhead,1e3,0)
     elif tag=='neck': W[:,ID['spine_03']]+=w*np.clip((1.47-V[:,1])/.05,0,1); W[:,ID['neck']]+=w*np.clip((V[:,1]-1.42)/.05,0,1)
-    else: W[:,ID[tag]]+=w
+    else: W[:,ID['hand_'+tag[-1]] if any(x in tag for x in('_01_','_02_','_03_')) else ID[tag]]+=w
 # smooth the skin over the mesh so joints bend softly
 adj=coo_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(n,n)).tocsr();adj.data[:]=1
 deg=np.asarray(adj.sum(1)).ravel()
@@ -350,7 +360,7 @@ else:
     for k,s in(('l',1),('r',-1)):
         for fg in('index','middle','ring','pinky','thumb'):
             a_,b_=J[f'{fg}_03_{k}'],J[f'{fg}_end_{k}'];c_=J['middle_01_'+k];off=np.array([s*.707,.707,0])*OUT*1.05+(J[f'{fg}_01_{k}']-c_)*(1.0 if fg!='thumb' else .5)
-            thorn(b_+off-(b_-a_)*.3,b_-a_,.075,.013,col(0x101013),col(0xb9b6ae),[(f'{fg}_03_{k}',1)])
+            thorn(b_+off-(b_-a_)*.3,b_-a_,.075,.013,col(0x101013),col(0xb9b6ae),[('hand_'+k,1)])
         for i in range(7):
             u=rs.uniform(.1,.9);bn=['upperarm_','lowerarm_'][i%2]+k;a_,b_=(J['upperarm_'+k],J['lowerarm_'+k]) if i%2==0 else (J['lowerarm_'+k],J['hand_'+k])
             p=a_+(b_-a_)*u+np.array([s*.707,.707,0])*.03;w_=(b_-a_)/np.linalg.norm(b_-a_)

@@ -35,8 +35,8 @@ export function cars(ctx,avenues,parks,r){
         for(let i=0;i<n;i++){line[i].line=line;line[i].n=i}
         list.push(...line)
       }
-      for(const k of eixo?[.44,.70]:[.25,.66])row('car',mid+wide*k,ctx.low?74:40,8,paints)
-      row('moto',mid+wide*(eixo?.57:.455),ctx.low?105:58,11.5,boxes)
+      for(const k of eixo?[.44,.70]:[.25,.66])row('car',mid+wide*k,ctx.low?46:32,8,paints)
+      row('moto',mid+wide*(eixo?.57:.455),ctx.low?64:42,11.5,boxes)
       if(eixo)row('bus',2.6,l/3,9,[0xb7302a])
       // Parked at the kerb.
       if(!mid)for(let t=20;t<l-20;t+=9+22*r())if(r()<.42){

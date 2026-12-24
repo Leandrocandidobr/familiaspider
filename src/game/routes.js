@@ -50,6 +50,7 @@ const none = () => ({reset(){},roam(){},retitle(){},step(){},draw(){},painted(){
 export function createRoutes(ctx, own = chosen) {
   if (ctx.course === false) return none()
   const { version, legs, rings:plan, facing, margin, start, north } = own
+  if(north)ctx.compassNorth=north
   const key = keyOf(own)
   const length = plan.length
   // Each checkpoint's point is what the pointer and the camera look at: a

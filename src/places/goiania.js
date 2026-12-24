@@ -7,13 +7,10 @@ import * as T from 'three'
 import {Batch,rng} from '../world/batch.js'
 import {STREET} from './index.js'
 import {cars} from './cars.js'
+import {travelTo} from '../map.js'
+import {AVENUES} from './avenidas.js'
 
 const Y=STREET
-export const AVENUES=[
-  // name, x0,z0,x1,z1, half width, planted middle
-  ['Goiás',0,66,0,-430,17,6],['Tocantins',-40,84,-258,-318,12,0],['Araguaia',40,84,258,-318,12,0],
-  ['Anhanguera',-520,-150,520,-150,15,0],['Paranaíba',-520,-318,520,-318,15,5],['84',0,196,0,560,13,3],
-  ['85',-46,186,-336,560,14,0],['83',46,186,262,560,12,0],['Assis Chateaubriand',-70,120,-520,250,12,0],['Rua 10',70,120,520,40,12,0]]
 const CIVIC=[0,124,72],BURITIS=[-250,62,84],VACA=[318,330,96],SEBBA=[-161,335,34]
 const PARKS=[CIVIC,BURITIS,VACA,SEBBA,[0,-470,60],[-196,-122,30]]
 
@@ -236,8 +233,9 @@ export async function build(ctx,progress){
   await progress?.(.75)
   cars(ctx,AVENUES,PARKS,r)
   return {bounds:[-540,-520,540,580],near:[-150,-60,150,240],top:150,sun:[38],
-    start:{position:[-13,Y+46.4,cz+83],yaw:0,look:0},
-    portal:{at:[22,Y,cz-14],yaw:.5,tone:[.45,1.5,.3],beam:140,label:'Portal para MANHATTAN',near:18}}
+    start:{position:[21.5,Y+.05,38],yaw:.42,look:.42},
+    portal:{at:[22,Y,cz-14],yaw:.5,tone:[.45,1.5,.3],beam:140,label:'Portal para MANHATTAN',near:18},
+    ready(door){door.add({at:[-24,Y,cz-10],yaw:-.5,tone:[1.5,.35,.95],beam:140,label:'Portal da ARENA: entre para lutar',near:18,go:()=>travelTo('bistro')})}}
 }
 
 // Windows, balconies' shade and shop fronts, by the metre, on plain walls.

@@ -114,7 +114,7 @@ function installable(out){
     .replace('</body>',"<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script></body>")
   writeFileSync(out+'/index.html',page)
   writeFileSync(out+'/manifest.webmanifest',JSON.stringify({name:'Pulso',short_name:'Pulso',start_url:'./',scope:'./',
-    display:'fullscreen',orientation:'landscape',background_color:site.color,theme_color:site.color,
+    display:'fullscreen',orientation:'any',background_color:site.color,theme_color:site.color,
     icons:[192,512].map(n=>({src:`./icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png',purpose:'any'}))},null,2))
   writeFileSync(out+'/.nojekyll','')
   writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /\n')

@@ -5,22 +5,42 @@
 import * as T from 'three'
 
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
+// Blows struck with an open hand.
+const OPEN=new Set(['cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 
-export function strikes(bones,root){
+// How far each joint of a finger folds in a fist, in degrees.
+const FOLD={index:[62,88,58],middle:[66,90,58],ring:[70,90,58],pinky:[72,88,56],thumb:[12,30,38]}
+
+// `bind`: each bone's matrix at rest. A limb is aimed from how it hangs at
+// rest on the bone that carries it, not from the pose it was in, so it never
+// comes round twisted, with the wrist or the elbow wrung out.
+export function strikes(bones,root,bind){
   const find=name=>bones.find(b=>b.name===name)
   const rig=Object.fromEntries(names.map(n=>[n,find(n)]))
   const ends={upperarm_l:'lowerarm_l',lowerarm_l:'hand_l',upperarm_r:'lowerarm_r',lowerarm_r:'hand_r',
     upperleg_l:'lowerleg_l',lowerleg_l:'foot_l',upperleg_r:'lowerleg_r',lowerleg_r:'foot_r'}
   const tip=Object.fromEntries(Object.entries(ends).map(([a,b])=>[a,find(b)]))
-  const kept=names.map(()=>new T.Quaternion())
+  const at=b=>bones.indexOf(b),still={}
+  for(const b of bones){
+    const q=new T.Quaternion().setFromRotationMatrix(bind[at(b)])
+    if(b.parent?.isBone)q.premultiply(new T.Quaternion().setFromRotationMatrix(bind[at(b.parent)]).invert())
+    still[b.name]=q
+  }
+  const digits=[],fist=new Map(),flat=new T.Vector3(0,0,1)
+  for(const k of ['_l','_r'])for(const d in FOLD)FOLD[d].forEach((angle,j)=>{
+    const b=find(d+'_0'+(j+1)+k);if(!b)return
+    digits.push([k,b]);fist.set(b,still[b.name].clone().multiply(new T.Quaternion().setFromAxisAngle(flat,angle*Math.PI/180)))
+  })
+  const all=[...names.map(n=>rig[n]),...['hand_l','hand_r','foot_l','foot_r'].map(find),...digits.map(d=>d[1])]
+  const kept=all.map(()=>new T.Quaternion())
   let on=false
   const a=new T.Vector3(),b=new T.Vector3(),want=new T.Vector3(),delta=new T.Quaternion(),world=new T.Quaternion(),parent=new T.Quaternion()
-  const f=new T.Vector3(),l=new T.Vector3(),up=new T.Vector3(0,1,0)
+  const rested=new T.Quaternion(),f=new T.Vector3(),l=new T.Vector3(),up=new T.Vector3(0,1,0)
 
   function restore(){
     if(!on)return
-    names.forEach((n,i)=>rig[n].quaternion.copy(kept[i]))
+    all.forEach((b,i)=>b.quaternion.copy(kept[i]))
     on=false
   }
   // Turn a bone in the world by `delta`, and everything it carries.
@@ -38,20 +58,29 @@ export function strikes(bones,root){
   // Point a limb's bone along (left, up, forward) of the blow by `w`.
   function point(name,x,y,z,w){
     if(w<=0)return
-    a.setFromMatrixPosition(rig[name].matrixWorld)
-    b.setFromMatrixPosition(tip[name].matrixWorld).sub(a).normalize()
+    const bone=rig[name]
+    bone.parent.getWorldQuaternion(parent)
+    rested.copy(parent).multiply(still[name])
+    b.copy(tip[name].position).applyQuaternion(rested).normalize()
     want.set(0,0,0).addScaledVector(l,x).addScaledVector(up,y).addScaledVector(f,z).normalize()
     delta.setFromUnitVectors(b,want)
-    if(w<1)delta.slerp(world.identity(),1-w)
-    turn(rig[name])
+    rested.premultiply(delta).premultiply(parent.invert())
+    if(w<1)bone.quaternion.slerp(rested,w);else bone.quaternion.copy(rested)
+    bone.updateMatrixWorld(true)
+    // What is at the end of it lies straight on from it.
+    const end=tip[name]
+    if(name.startsWith('lower'))end.quaternion.slerp(still[end.name],w),end.updateMatrixWorld(true)
   }
+  // Fingers folded, or for a throw of the line, as they are.
+  // A giant's hand is one piece already.
+  function clench(w,only){if(root.userData.fists===false)return;for(const [k,b] of digits)if(!only||only===k)b.quaternion.slerp(fist.get(b),w)}
   const arm=(s,upper,fore,w)=>{const k=s>0?'_l':'_r';point('upperarm'+k,s*upper[0],upper[1],upper[2],w);point('lowerarm'+k,s*fore[0],fore[1],fore[2],w)}
   const leg=(s,thigh,shin,w)=>{const k=s>0?'_l':'_r';point('upperleg'+k,s*thigh[0],thigh[1],thigh[2],w);point('lowerleg'+k,s*shin[0],shin[1],shin[2],w)}
   const guard=(s,w)=>arm(s,[.25,-.75,.5],[-.35,.75,.65],w)
 
   function apply(state){
     if(!state)return
-    names.forEach((n,i)=>kept[i].copy(rig[n].quaternion))
+    all.forEach((b,i)=>kept[i].copy(b.quaternion))
     on=true
     root.updateMatrixWorld(true)
     const {kind,u,side:s,aim}=state
@@ -62,6 +91,8 @@ export function strikes(bones,root){
     const w=smooth(0,.14,u)*(1-smooth(.72,1,u))
     // Drawn back, thrown, held a moment, brought home.
     const cock=smooth(0,.18,u)*(1-smooth(.2,.4,u)),hit=smooth(.22,.42,u)
+    if(!OPEN.has(kind))clench(kind==='carry'||kind==='hold'||kind==='dash'?1:w)
+    else if(kind==='cast')clench(w,s>0?'_r':'_l')
     if(kind==='jab'){
       spin('hip',up,-s*(.35*cock-.45*hit)*w)
       spin('spine_03',up,-s*(.5*cock-.5*hit)*w)
@@ -101,6 +132,21 @@ export function strikes(bones,root){
       spin('hip',l,-1.15*w)
       leg(1,[.08,y,flat],[.04,y,flat],w);leg(-1,[.08,y,flat],[.04,y,flat],w)
       arm(1,[.75,.5,-.4],[.6,.6,-.3],w);arm(-1,[.75,.5,-.4],[.6,.6,-.3],w)
+    }else if(kind==='yank'){
+      // The line thrown, taken in both hands and hauled in past the hip.
+      const k=smooth(.3,.52,u)
+      spin('hip',up,-s*(.25-.7*k)*w);spin('spine_02',l,(.12-.42*k)*w)
+      arm(s,[.04+.1*k,y*(1-k)-.25*k,flat*(1-k)+.35*k],[.02-.1*k,y*(1-k)-.1*k,flat*(1-k)-.75*k],w)
+      arm(-s,[.1,y*(1-k)-.5*k-.1,flat*(1-k)+.5*k],[-.25,y*(1-k)+.1,flat*(1-k)+.55*k],w)
+      leg(s,[.2,-.85,.5],[.05,-1,-.1],.8*w);leg(-s,[.2,-.85,-.45],[0,-.8,-.55],.8*w)
+    }else if(kind==='whip'){
+      // Right round, the line out at the end of a straight arm.
+      const c=2*Math.PI*smooth(.08,.86,u)
+      spin('hip',up,-s*c)
+      const x=Math.sin(c)*s,z=Math.cos(c),across=f.clone();f.multiplyScalar(z).addScaledVector(l,-x);l.set(f.z,0,-f.x)
+      arm(s,[.75,.1,.65],[.7,.08,.7],w);arm(-s,[.3,-.7,.3],[-.4,.5,.7],w)
+      leg(s,[.32,-.85,.3],[.08,-1,-.15],w);leg(-s,[.3,-.9,-.25],[.05,-.95,-.3],w)
+      f.copy(across);l.set(f.z,0,-f.x)
     }else if(kind==='cast'){
       spin('spine_03',up,s*.35*w)
       arm(s,[.03,y,flat],[0,y+.08,flat],w)

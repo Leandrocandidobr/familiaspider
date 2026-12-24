@@ -4,27 +4,35 @@
 // others in assets/, or an app in a folder on the device
 // (?songs=https://name.local/): tema.mp3, tema2.mp3, tema3.mp3 and so on for
 // the city, in that order, and combate.mp3 and chefe.mp3.
+import {mapName} from '../map.js'
 import passeio from '../../art/music/passeio.mp3?url'
 import combate from '../../art/music/combate.mp3?url'
+import moda from '../../art/music/moda.mp3?url'
+import estrada from '../../art/music/estrada.mp3?url'
 import chefe from '../../art/music/chefe.mp3?url'
 
 const MOST=12
+// Goiânia has songs of its own, a moda de viola and one for the road; the
+// family's come after them there.
+const here=()=>mapName==='goiania'?[moda,estrada]:null
 const folder=()=>{
   try{const at=new URL(new URLSearchParams(location.search).get('songs'));if(at.protocol==='https:'&&at.hostname.endsWith('.local'))return at.href}catch{/* The page's own. */}
   return new URL('assets/',document.baseURI).href
 }
 export async function songs(){
   const at=folder()
-  const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&!/html/.test(r.headers.get('content-type')??'')?at+name:null}catch{return null}}
+  const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&(/^(audio|application\/octet)/.test(r.headers.get('content-type')??'')||at.includes('.local/')&&Number(r.headers.get('content-length'))>9999)?at+name:null}catch{return null}}
   const city=[]
   const first=await has('tema.mp3')
   if(first){
-    city.push(first)
+    city.push(...here()??[],first)
     for(let i=2;i<=MOST;i++){const next=await has(`tema${i}.mp3`);if(!next)break;city.push(next)}
   }
   const [a,b]=first?await Promise.all([has('combate.mp3'),has('chefe.mp3')]):[]
-  return {cidade:city.length?city:[passeio],combate:[a??combate],chefe:[b??chefe]}
+  return {cidade:city.length?city:here()??[passeio],combate:[a??combate],chefe:[b??chefe]}
 }
+// The game's own, for when nothing else will play.
+const OURS={cidade:passeio,combate,chefe}
 const LEVEL={cidade:.40,combate:.46,chefe:.52}
 // moment(): 'cidade', 'combate' or 'chefe'.
 export function jukebox(lists,{sound,paused,moment}){
@@ -36,8 +44,13 @@ export function jukebox(lists,{sound,paused,moment}){
     const next=()=>{deck.at=(deck.at+1)%deck.list.length;a.src=deck.list[deck.at];if(deck.v>.01)a.play().catch(()=>{})}
     a.addEventListener('ended',next)
     // One that will not play is passed over.
-    a.addEventListener('error',()=>{if(deck.list.length>1){deck.list.splice(deck.at,1);deck.at=Math.max(-1,deck.at-1);next()}})
+    a.addEventListener('error',()=>{if(deck.list.length>1){deck.list.splice(deck.at,1);deck.at=Math.max(-1,deck.at-1);next()}
+      else if(deck.list[0]!==OURS[name]){deck.list=[OURS[name]];deck.at=0;a.loop=true;a.src=OURS[name];if(deck.v>.01)a.play().catch(()=>{})}})
   }
+  // A phone lets a song start only from a touch, each song its own: the
+  // first touch opens all three.
+  const wake=()=>{for(const name in decks){const {a}=decks[name];if(a.paused)a.play().then(()=>{if(decks[name].v===0&&name!==now)a.pause()}).catch(()=>{})}}
+  for(const type of ['pointerup','keydown','touchend'])addEventListener(type,wake,{once:true,capture:true})
   let last=performance.now(),now='cidade',hold=0
   function step(){
     const t=performance.now(),dt=Math.min(.25,(t-last)/1000);last=t
@@ -56,7 +69,7 @@ export function jukebox(lists,{sound,paused,moment}){
   // Other songs for a moment, or the first ones back.
   function change(own){
     for(const name in decks){
-      const d=decks[name],list=[...(own[name]??lists[name])]
+      const d=decks[name],mine=own[name],list=[...(mine?name==='cidade'&&here()?[...here(),...mine]:mine:lists[name])]
       if(list.join()===d.list.join())continue
       const going=!d.a.paused
       d.list.splice(0,d.list.length,...list);d.at=0;d.a.src=list[0];d.a.loop=list.length===1

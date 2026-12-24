@@ -86,7 +86,8 @@ export function gesture(ctx,hdr,quad){
     uniforms.impression.value=ink[active].texture
     slip.set(0,0,0,0)
     echoes.set(0,0,0,0)
-    if(!a||!p||ctx.low||u.paint.value<.01){
+    // Never in a fight: hands and feet are to be seen, once each.
+    if(!a||!p||ctx.low||ctx.brawling||u.paint.value<.01){
       history=0
       return
     }

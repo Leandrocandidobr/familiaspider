@@ -14,6 +14,8 @@ import {bed} from './bed.js'
 import {arena as arenaOf} from './arena.js'
 import {walkers} from './walkers.js'
 import {sounds} from './sounds.js'
+import {compass,marks} from '../ui/bussola.js'
+import {icone,poderes} from '../ui/icones.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const up=V(0,1,0),G=23.5,MOST=10,COILS=4
@@ -29,6 +31,9 @@ const BLOWS={
   // Slime: a bite with that whole mouth, and spikes in every direction.
   bite:{span:.5,hurt:3.4,push:5}, burst:{span:.62,hurt:2.2,push:12,lift:6,around:5.5},
   // The runner's: a dozen punches in one, and rings round the whole gang.
+  // The rope's: straight to them along the line, one pulled in on it, and
+  // the line swung round the whole gang.
+  zip:{span:.46,hurt:2.2,push:7}, yank:{span:.44,hurt:.7,push:0}, whip:{span:.56,hurt:1.5,push:10,lift:4,wide:4.6},
   flurry:{span:.56,hurt:.62,push:1.2,times:7}, cyclone:{span:1.35,hurt:.7,push:2}
 }
 const CHAINS={
@@ -37,7 +42,7 @@ const CHAINS={
   covid:{ground:['swat','flurry','bite','burst'],air:['flurry','bite','slam'],wall:['swat','bite','dive']},
   veloz:{ground:['flurry','kick','flurry','cyclone'],air:['flurry','kick','slam'],wall:['flurry','kick','dive']}
 }
-const GROUND=['jab','jab','kick','spin','upper'], AIR=['jab','kick','jab','slam'], WALL=['jab','kick','jab','dive']
+const GROUND=['jab','jab','yank','kick','whip','upper'], AIR=['jab','kick','yank','slam'], WALL=['jab','kick','jab','dive']
 const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
@@ -69,32 +74,19 @@ export function brawl(ctx,motor,options={}){
   if(page){
     page.className='brawl'+(host?' guest':'')
     page.innerHTML='<div class="combo"><b></b><i></i></div><div class="say" role="status"></div>'+
-      '<div class="suits" role="group" aria-label="Roupas"></div>'+
-      '<div class="touch"><button type="button" class="b-hit" data-brawl="hit" aria-label="Golpe">Golpe</button><button type="button" class="b-cord" data-brawl="cord" aria-label="Corda">Corda</button></div>'
+      '<div class="touch"><button type="button" class="b-hit" data-brawl="hit" aria-label="Bater">'+icone('soco')+'</button><button type="button" class="b-cord" data-brawl="cord" aria-label="Teia">'+icone('teia')+'</button></div>'
     combo=page.querySelector('.combo');say=page.querySelector('.say')
     for(let i=0;i<7;i++){const el=document.createElement('span');el.className='pop';page.append(el);pops.push({el,age:9,p:V(),tilt:0})}
     document.body.append(page)
   }
-  const HELP={
-    corda:['Original: balança pela cidade · toque de novo pra trocar a roupa','Golpe','Corda'],
-    forte:['Shape: golpe em combo · segure Pegar pra levantar robô ou pedra e solte pra jogar','Golpe','Pegar'],
-    covid:['Covid: balança com o próprio slime, morde e solta espinhos','Golpe','Slime'],
-    veloz:['Apressadinho: corre na parede e na água · Giro acerta todo mundo em volta','Golpe','Giro']}
-  // One button a suit; the one that is on is lit.
+  const HELP={corda:'Original',forte:'Shape',covid:'Covid',veloz:'Apressadinho'}
+  const way=page&&compass(page,()=>ctx.compassNorth)
+  // The special's button shows what the suit does with it.
   if(page&&suit.list){
-    const row=page.querySelector('.suits')
-    for(const p of suit.list){
-      const b=document.createElement('button')
-      b.type='button';b.dataset.suit=p.id;b.textContent=p.name;b.tabIndex=-1
-      b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();suit.wear(p.id)})
-      row.append(b)
-    }
     let first=true
     suit.onchange(now=>{
-      for(const b of row.children)if(b.dataset.suit)b.setAttribute('aria-pressed',String(b.dataset.suit===now.id))
-      page.querySelector('.b-hit').textContent=HELP[now.id][1]
-      const c=page.querySelector('.b-cord');c.textContent=HELP[now.id][2];c.setAttribute('aria-label',HELP[now.id][2])
-      if(!first){tell(HELP[now.id][0],4);play('suit');voiced=-9;shout()}
+      const [,does,name]=poderes[now.id],c=page.querySelector('.b-cord');c.innerHTML=icone(does);c.setAttribute('aria-label',name)
+      if(!first){tell(HELP[now.id],1.5);play('suit');voiced=-9;shout()}
       first=false
     })
   }
@@ -201,7 +193,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }
     if(n){
       wave++;play('alert')
-      if(!told){told=1;tell(page?.classList.contains('touchy')?'Robôs de sucata! Toque em Golpe':'Robôs de sucata! Golpe: clique ou J · Especial: botão direito ou K · Roupa: 1, 2, 3',5)}
+      if(!told){told=1;tell(page?.classList.contains('touchy')?'Robôs!':'Robôs! Bater: clique ou J · Teia: botão direito ou K',page?.classList.contains('touchy')?1.8:4)}
       else tell(wall?'Robôs na parede!':'Mais robôs!',1.6)
     }
     return n
@@ -224,8 +216,22 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     return best
   }
 
+  // One worth pulling in: a way off, or behind a shield.
+  function haul(near){
+    let best=null,least=1e9
+    for(const f of foes){
+      if(!alive(f)||f.boss||f.mode==='held'||f.wall)continue
+      const far=f.p.distanceTo(motor.position)
+      if(far<3.2&&!(f.guard>0)||far>20)continue
+      middle(f,a);b.copy(motor.position).y+=1
+      const cost=far-(f.fly?5:0)-(f.guard>0?4:0)
+      if(cost<least&&!motor.geo.occluded(b,a)){least=cost;best=f}
+    }
+    return best??(near&&!near.boss?near:null)
+  }
   // --- Landing blows ------------------------------------------------------
-  function score(n){state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
+  let clashed=-99
+  function score(n){clashed=t;state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
   function strike(f,kind,dir){
     const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
     if(f.boss){
@@ -269,7 +275,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   function begin(){
     const action=motor.action,wall=!!action.wall,air=!wall&&action.mode!=='ground'&&action.mode!=='land'
-    const f=target(wall||air?15:11)
+    // Whoever is about, they go straight for them: farther off for those who
+    // can get there in a bound.
+    let f=target(wall?15:roped()?(slimy()?20:26):quick()?22:16)
     if(chainAge>1.1)chain=0
     if(!f&&!wall&&!air){
       const car=cars.near(motor.position,strong()?4.6:3.4)
@@ -285,6 +293,10 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     let kind=list[chain%list.length]
     // From a swing or a long way off, the first blow is a flying kick.
     if(f&&(air&&(action.anchor||motor.velocity.length()>15)||f.p.distanceTo(motor.position)>6.5)&&!wall)kind='dive'
+    // On the rope: along the line to anyone far off or overhead.
+    const above=f?f.p.y-motor.position.y:0
+    if(f&&roped()&&!wall&&(kind==='dive'||above>1.5&&f.p.distanceTo(motor.position)>2.6))kind='zip'
+    if(kind==='yank'){const o=haul(f);if(o)f=o;else kind='kick'}
     if(kind==='slam'&&!f&&!strong())kind='kick'
     if(kind==='cyclone'&&!f)kind='flurry'
     if(kind==='cyclone'){chain++;return circle(f)}
@@ -292,7 +304,8 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     const side=last==='l'?-1:1;last=side>0?'l':'r'
     const start=motor.position.clone()
     blow={kind,foe:f,side,age:0,span:BLOWS[kind].span,start,end:start.clone(),air:air||kind==='upper',wall,done:false,dir:aim.clone()}
-    if(f){
+    if(kind==='yank'){blow.dir.subVectors(f.p,motor.position).setY(0).normalize();blow.line=f;play('rope')}
+    else if(f){
       const gap=(.82+.2*f.size)+(kind==='jab'||kind==='flurry'?0:.2)+(strong()?.55:0)+(kind==='clap'?1.6:kind==='quake'?.9:0)
       d.subVectors(f.p,motor.position)
       if(wall||f.wall){
@@ -307,12 +320,13 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       else if(f.wall)blow.end.addScaledVector(f.wall,.35)
       else if(!air&&Math.abs(f.p.y-start.y)<.6)blow.end.y=start.y
       const far=blow.end.distanceTo(start)
-      blow.span+=clamp((far-1.5)*.022,0,.2)
+      blow.span+=kind==='zip'?clamp(far*.012,0,.3):clamp((far-1.5)*.022,0,.24)
+      if(kind==='zip'){blow.air=true;blow.gap=gap;blow.line=f;motor.fling(0,0,0);play('teia')}
       if((air||f.p.y-start.y>.9||f.wall)&&!wall){motor.fling(0,0,0);blow.air=true}
       // Never through a wall: stop short of whatever is between.
       a.copy(start).y+=.9;b.copy(blow.end).y+=.9
       const open=motor.geo.cast(a,b,.3,false)
-      if(open<far-.01)blow.end.lerpVectors(start,blow.end,Math.max(0,open-.05)/far)
+      if(open<far-.01)blow.gap=0,blow.end.lerpVectors(start,blow.end,Math.max(0,open-.05)/far)
     }
     play('swish',kind==='jab'?1:.75)
     if(['clap','quake','bite','burst'].includes(kind))shout()
@@ -380,9 +394,14 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(!blow)return
     blow.age+=dt
     if(blow.kind==='cyclone')return round(dt)
-    const u=blow.age/blow.span,f=blow.foe,move=clamp(u/.4,0,1),ease=move*(2-move)
+    const zip=blow.kind==='zip',lands=zip?.60:.43
+    const u=blow.age/blow.span,f=blow.kind==='yank'?null:blow.foe,move=zip?clamp((u-.2)/.38,0,1):clamp(u/.4,0,1),ease=zip?move*move*(3-2*move):move*(2-move)
+    // The line takes them to where it is now, not to where it was.
+    if(zip&&blow.gap&&f&&!blow.done){blow.end.copy(f.p).addScaledVector(blow.dir,-blow.gap);if(f.fly)f.v.multiplyScalar(.8)}
+    if(blow.kind==='yank'){motor.velocity.x*=.6;motor.velocity.z*=.6;if(blow.air)motor.fling(0,1.2,0);motor.yaw=Math.atan2(blow.dir.x,blow.dir.z)}
+    if(blow.kind==='yank'&&!blow.done&&u>=.36){blow.done=true;reel(blow.foe)}
     if(f&&u<1){
-      if(u<=.46||blow.air||blow.wall){
+      if(u<=lands+.03||blow.air||blow.wall){
         a.lerpVectors(blow.start,blow.end,ease)
         if(blow.air||blow.wall)motor.position.copy(a)
         else {motor.position.x=a.x;motor.position.z=a.z}
@@ -405,7 +424,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       b.copy(motor.position);if(blow.kind==='clap')b.y+=1.1
       shock(blow.kind,b.clone(),c.copy(blow.dir).setY(0).normalize().clone())
     }
-    if(!blow.done&&u>=.43){
+    if(!blow.done&&u>=lands){
       blow.done=true
       const k=BLOWS[blow.kind],q=motor.position
       const wide=k.wide??0
@@ -431,6 +450,16 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }
   }
 
+  // Hauled in on the line, to land at the feet, shield or no shield.
+  function reel(f){
+    if(!f||!alive(f))return
+    middle(f,a);score(1);play('wrap');options.feel?.(false)
+    if(f.guard>0){f.guard=0;play('scrap');suit.shatter(a,8,6,f.p.y);pop(a,'QUEBROU!')}else pop(a,'VEM CÁ!')
+    if(f.fly){f.fly=false;f.fell=true}
+    d.subVectors(motor.position,f.p);const flat=Math.hypot(d.x,d.z),time=clamp(flat/26,.16,.5),go=Math.max(0,flat-1.35)/time
+    f.hp-=BLOWS.yank.hurt;f.wall=null
+    f.v.set(d.x/(flat||1)*go,d.y/time+.5*G*time,d.z/(flat||1)*go);f.air=true;f.mode='reel';f.age=0;f.wait=.9;f.spin=0;f.hauled=time
+  }
   // --- The rope -----------------------------------------------------------
   function wrap(f){
     if(f.boss){casting=.22;play('rope');play('wrap');f.daze+=2.5;f.slow=2.2;middle(f,a);pop(a,'ZUP!');return}
@@ -588,7 +617,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     // Struck by a robot, unless in the middle of something better.
     struck(f,dir){
       if(blow||hurt>0||motor.action.mode==='swing')return
-      hurt=.75;chain=0;state.combo=0;count();play('hit',.8)
+      clashed=t;hurt=.75;chain=0;state.combo=0;count();play('hit',.8)
       middle(f,a);a.lerp(motor.position,.5);flash(a,.7)
       if(strong())hurt=.32
       else if(!motor.action.wall)motor.fling(dir.x*5.5,4.2,dir.z*5.5)
@@ -619,6 +648,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       return
     }
     if(f.mode==='tied'){if(!f.wall){if(f.air)f.v.y-=G*dt;f.v.x*=1-4*dt;f.v.z*=1-4*dt;slide(f,dt)}if(f.age>7)f.mode='gone',f.age=1;return}
+    if(f.hauled>0){f.hauled-=dt;if(f.hauled<=0){f.v.x*=.15;f.v.z*=.15}}
     if(f.mode==='reel'||f.mode==='bound'){
       if(f.mode==='bound'){f.free-=dt;if(f.free<=0){f.mode=f.wall?'cling':'stand';f.wraps=0;return}}
       if(f.wall){
@@ -871,7 +901,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }
     if(hurling>0&&strong()){shown.kind='hurl';shown.u=1-hurling/.34;shown.side=1;shown.aim.copy(aim);return shown}
     if(strong()&&(held||stone)){shown.kind='carry';shown.u=.5;shown.aim.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw));return shown}
-    if(blow){shown.kind=blow.kind;shown.u=Math.min(1,blow.age/blow.span);shown.side=blow.side
+    if(blow){shown.kind=blow.kind;shown.u=Math.min(1,blow.age/blow.span);
+      if(blow.kind==='zip'){const u=shown.u;shown.kind=u<.24?'cast':'dive';shown.u=u<.24?.45:.16+(u-.24)*1.1}
+      shown.side=blow.side
       if(blow.foe){middle(blow.foe,a);b.copy(motor.position).y+=1.25;shown.aim.subVectors(a,b).normalize()}else shown.aim.copy(blow.dir)
       return shown}
     if(held){shown.kind='hold';shown.u=.5;middle(held,a);b.copy(motor.position).y+=1.2;shown.aim.subVectors(a,b).normalize();return shown}
@@ -970,8 +1002,11 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     orbs.count=sparks.length;orbs.visible=sparks.length>0;sparks.forEach((o,i)=>orbs.setMatrixAt(i,mat.compose(o.p,quat.identity(),screen.setScalar(.13+.03*Math.sin(t*40)))));orbs.instanceMatrix.needsUpdate=true
     cars.draw(camera);street.draw()
     }
-    const hand=actor.wrists[0]
-    const f=strong()||quick()?null:held||(casting>0?step.mark:null)
+    const hand=actor.wrists[blow?.line&&blow.side<0?1:0]
+    const line=blow?.line&&alive(blow.line)&&blow.age/blow.span<(blow.kind==='zip'?.62:.75)?blow.line:null
+    const f=strong()||quick()?null:held||line||(casting>0?step.mark:null)
+    // Thick enough to be seen from where the eye is.
+    const thick=Math.max(.011,.0021*camera.position.distanceTo(hand))
     if(f){
       a.set(0,1.05*f.size,0).applyQuaternion(f.turn).add(f.p)
       // Slack hangs in a curve; a taut line is straight.
@@ -979,18 +1014,25 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       let from=c.copy(hand).clone()
       for(let i=1;i<=parts;i++){
         const k=i/parts,to=chest.lerpVectors(hand,a,k).clone();to.y-=sag*4*k*(1-k)
-        rope(m++,from,to,.0065);from=to
+        rope(m++,from,to,thick);from=to
       }
+    }else if(blow?.kind==='whip'&&roped()){
+      // The line whirled out from the hand, its end trailing.
+      const arm=actor.wrists[blow.side>0?0:1],u=blow.age/blow.span,long=4.3*Math.min(1,u*5)*Math.min(1,(1-u)*6)
+      chest.copy(motor.position);let turn=Math.atan2(arm.x-chest.x,arm.z-chest.z),from=arm.clone()
+      for(let i=1;i<=7;i++){const k=i/7,w=turn+blow.side*k*k*.9,to=V(arm.x+Math.sin(w)*long*k,arm.y-.25*k,arm.z+Math.cos(w)*long*k);rope(m++,from,to,thick);from=to}
     }
     cordage.uniforms.slime.value=slimy()?1:0
     lines.count=m;coils.count=n
     bits.count=shards.length
     shards.forEach((o,i)=>{const k=1-Math.max(0,o.age-1.4)/.5;bits.setMatrixAt(i,mat.compose(o.p,o.q,screen.copy(o.s).multiplyScalar(k)));bits.setColorAt(i,o.color)})
     star.count=flashes.length
-    flashes.forEach((o,i)=>{const k=o.age/.24;star.setMatrixAt(i,mat.compose(o.p,camera.quaternion,screen.setScalar(o.size*(.55+.65*Math.min(1,k*2.4)))));star.setColorAt(i,col.setRGB(1,o.seed,k>.35?(k-.35)*1.5:0))})
+    flashes.forEach((o,i)=>{const k=o.age/.24;star.setMatrixAt(i,mat.compose(o.p,camera.quaternion,screen.setScalar(o.size*.66*(.55+.65*Math.min(1,k*2.4)))));star.setColorAt(i,col.setRGB(1,o.seed,k>.35?(k-.35)*1.5:0))})
     for(const mesh of [lines,coils,bits,star]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
     if(page){
       page.style.display=hide?'none':''
+      ctx.brawling=!!blow||t-clashed<1.2
+      if(!hide)way?.(performance.now(),view,motor.position,marks({foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,friend:(host??guests[0])?.self.motor.position}))
       const w=page.clientWidth||innerWidth,h=page.clientHeight||innerHeight
       for(const o of pops){
         o.age+=dt
@@ -1006,5 +1048,5 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
   function dispose(){page?.remove();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}}
-  return {self,guests,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get fighting(){return state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get busy(){return !!blow||!!held||!!stone}}
+  return {self,guests,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get fighting(){return state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
 }
