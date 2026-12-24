@@ -9,6 +9,7 @@ import {STREET} from './index.js'
 import {cars} from './cars.js'
 import {travelTo} from '../map.js'
 import {AVENUES} from './avenidas.js'
+import {sheet,sign,wires,corners,pitdog,orelhao,PIT,NEWS} from './letreiros.js'
 
 const Y=STREET
 const CIVIC=[0,124,72],BURITIS=[-250,62,84],VACA=[318,330,96],SEBBA=[-161,335,34]
@@ -31,8 +32,8 @@ function show(ctx,batch,name,{shadow=true,side=T.FrontSide}={}){
 }
 export async function build(ctx,progress){
   const r=rng(1933),pick=a=>a[Math.floor(r()*a.length)]
-  const cells=new Map(),cell=(x,z)=>{const k=Math.floor(x/180)+','+Math.floor(z/180);if(!cells.has(k))cells.set(k,{walls:new Batch(),trim:new Batch(),face:[]});return cells.get(k)}
-  const land=new Batch(),low=ctx.low
+  const cells=new Map(),cell=(x,z)=>{const k=Math.floor(x/180)+','+Math.floor(z/180);if(!cells.has(k))cells.set(k,{walls:new Batch(),trim:new Batch(),signs:new Batch(),face:[]});return cells.get(k)}
+  const land=new Batch(),low=ctx.low,lettering=sheet(ctx)
 
   // --- The ground -----------------------------------------------------------
   land.quad([-3000,Y-.14,3000],[3000,Y-.14,3000],[3000,Y-.14,-3000],[-3000,Y-.14,-3000],{color:0x7d8a63,kind:'plain'})
@@ -59,7 +60,12 @@ export async function build(ctx,progress){
         const len=t-3-from;ctx.pavements.lines.push([ox+ux*from,oz+uz*from,ux,uz,len,s])
         // Paved, with a pale kerb and the joints between its slabs.
         land.push(ox+ux*(from+len/2)-uz*s*1.9,Y,oz+uz*(from+len/2)+ux*s*1.9,Math.atan2(ux,uz))
-        land.box(0,-.02,0,9.2,.13,len+2,{color:0xb4aa9b,kind:'stone'}).box(0,-.03,0,9.6,.13,len+2.4,{color:0xe4dfd4,kind:'paint'})
+        land.box(0,-.02,0,9.2,.13,len+2,{color:0xb3aa9f,kind:'stone'}).box(0,-.03,0,9.6,.13,len+2.4,{color:0xf7f5ef,kind:'paint'})
+        // The joints, and a red band by the wall.
+        const slab={color:0x857b70,kind:'stone'},L2=(len+2)/2
+        const line=(x0,x1,z0,z1,c)=>land.quad([x0,.052,z1],[x1,.052,z1],[x1,.052,z0],[x0,.052,z0],c)
+        for(let z=-L2;z<L2;z+=low?3:1.8)line(-4.6,4.6,z,z+.045,slab)
+        for(const x of low?[-1.5,1.5]:[-2.8,-.95,.95,2.8])line(x-.022,x+.022,-L2,L2,slab)
         land.pop()
       }from=null}
     }
@@ -106,7 +112,9 @@ export async function build(ctx,progress){
     if(tower){t.box(w*.12,h+4.2,-d*.1,w*.2,2,d*.18,{color:0x9aa0a4,kind:'zinc'});t.rod([w*.12,h+5.2,-d*.1],[w*.12,h+13,-d*.1],.08,{color:0xc23b2e,kind:'iron'},5,.03)}
     else for(let i=0;i<2;i++)t.rod([-w*.25+i*2.4,h,d*.22],[-w*.25+i*2.4,h+1.5,d*.22],.95,{color:0x3f7fb8,kind:'paint'},12,.8)
   }
+  // Gives the width and depth of its street floor.
   const block=(x,z,w,d,h,style)=>{
+    let foot=[w,d]
     const seed=r(),color=pick(style===1?deco:walls),yaw=0,accent=pick(accents)
     if(style===1){
       // Art déco: a stepped crown, fins over the door, a streamlined band.
@@ -117,7 +125,7 @@ export async function build(ctx,progress){
       t.pop();cell(x,z).trim.push(x,Y,z).rod([0,h2,0],[0,h2+6,0],.12,{color:0xd9d4c8,kind:'iron'},6,.03).pop()
     }else if(h>30){
       // A tower on its garage, with the balconies of the south side.
-      const base=6.4+3.2*r(),pt=put(x,z,Math.min(LOT*1.0,w+5),Math.min(LOT*1.0,d+5),base,yaw,2,0xc9c6bf,seed)
+      const base=6.4+3.2*r();foot=[Math.min(LOT,w+5),Math.min(LOT,d+5)];const pt=put(x,z,Math.min(LOT*1.0,w+5),Math.min(LOT*1.0,d+5),base,yaw,2,0xc9c6bf,seed)
       pt.box(0,base+.5,0,Math.min(LOT,w+5),1,.2,{color:accent,kind:'paint'});pt.pop()
       const t=put(x,z,w,d,h,yaw,style,color,seed),front=r()<.5?1:-1
       if(style===0)for(let y=base+3.05;y<h-1.5;y+=3.05){
@@ -129,8 +137,12 @@ export async function build(ctx,progress){
       ctx.solid(x,Y+(base+h)/2,z,w*.62,h-base,d+3.2,{})
       for(const s of [-1,1])t.box(s*(w/2+.06),h/2,0,.14,h,d*.28,{color:accent,kind:'paint'})
       crown(t,w,d,h,color,h>70,x,z);t.pop()
-    }else{const t=put(x,z,w,d,h,yaw,style,color,seed);crown(t,w,d,h,color,false,x,z);if(r()<.6)t.box(0,3.5,d/2+.8,w*.9,.18,1.8,{color:accent,kind:'cloth'});t.pop()}
+    }else{const t=put(x,z,w,d,h,yaw,style,color,seed);crown(t,w,d,h,color,false,x,z);if(r()<.6)t.box(0,2.9,d/2+.8,w*.9,.14,1.6,{color:accent,kind:'cloth'});t.pop()}
+    return foot
   }
+  // Shops in shuffled turns, so none stands by its twin.
+  const q2=rng(44),deck=[]
+  const shop=()=>{if(!deck.length){for(let i=0;i<53;i++)deck.push(i);for(let i=52;i>0;i--){const j=Math.floor(q2()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}return deck.pop()}
   let n=0
   for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++)for(const a of [-1,1])for(const b of [-1,1]){
     const x=i*PITCH+a*(LOT/2+.6),z=20+j*PITCH+b*(LOT/2+.6)
@@ -148,7 +160,17 @@ export async function build(ctx,progress){
     h*=1.08-.3*edge
     const w=h>30?14+3*r():17+4*r(),d=h>30?13+3*r():17+4*r()
     if(!lake&&!centre&&r()<.07){for(let k=0;k<3;k++)tree(r()<.4?1:0,x-6+6*k,z+(r()-.5)*10);continue}
-    block(x,z,w,d,h,h>30&&style===1?0:style);n++
+    const kind=h>30&&style===1?0:style,foot=block(x,z,w,d,h,kind);n++
+    // The shops of its two street sides, each under its own painted front.
+    for(const [fx,fz] of [[a,0],[0,b]]){
+      const len=fx?foot[1]:foot[0],out=(fx?foot[0]:foot[1])/2+(kind===1?.52:.2),X=x+fx*out,Z=z+fz*out,road=gap(X+fx*5,Z+fz*5)<10
+      const units=Math.max(2,Math.round(len/6.3)),W=len/units
+      for(let k=0;k<units;k++){
+        if(q2()>(road?.9:low?.3:.5))continue
+        const o=(k-(units-1)/2)*W,wide=Math.min(W*.95,6.2)*(kind===1?.9:1)
+        sign(cell(x,z).signs,shop(),X+(fx?0:o),Y+3.05+wide*.125,Z+(fx?o:0),Math.atan2(fx,fz),wide,road&&!low?.18:0)
+      }
+    }
   }
   await progress?.(.35)
 
@@ -218,9 +240,21 @@ export async function build(ctx,progress){
   for(let k=0;k<4;k++)far.rod([-1290+k*34,Y+100,-330+k*9],[-1290+k*34,Y+190-k*12,-330+k*9],3,{color:k%2?0xe8e4da:0xc23a2c,kind:'iron'},5,.5)
   await progress?.(.5)
 
+  // --- The street's own things: posts and wires, plates, pit dogs ------------------------
+  const street=new Batch(),plaques=new Batch()
+  wires(ctx,street,{Y,gap,r:q2});corners(ctx,street,plaques,{Y,parks:PARKS.map(([x,z,R])=>[x,z,R-4])})
+  for(const [a,id,colour] of [[-2.5,PIT,0xd8302a],[-.62,PIT,0xe8a01f],[-2.02,NEWS,0x1f6f4a],[-1.12,NEWS,0x2a5fa8]]){const x=cx+57*Math.cos(a),z=cz+57*Math.sin(a);pitdog(ctx,street,plaques,x,Y+.06,z,Math.atan2(-Math.cos(a),-Math.sin(a)),id,colour)}
+  pitdog(ctx,street,plaques,-34,Y+.08,-436,.5);pitdog(ctx,street,plaques,34,Y+.08,-436,-.5,PIT,0x2f8f55)
+  for(const [x,z,ux,uz,l,s] of ctx.pavements.lines)if(l>60&&q2()<.6){const t=12+q2()*(l-24);orelhao(ctx,street,x+ux*t+uz*s*1.7,Y+.1,z+uz*t-ux*s*1.7,Math.atan2(-uz*s,ux*s))}
+  show(ctx,street,'Posts and wires',{side:T.DoubleSide})
+
   // --- Everything to the scene -------------------------------------------------------------
   const facing=facades(ctx)
+  const paper=ctx.material({name:'Letreiros',map:await lettering,side:T.FrontSide,alphaTest:0})
+  const signed=batch=>{if(!batch.indexCount)return;const g=batch.geometry(true);g.computeBoundingSphere();const m=new T.Mesh(g,paper);m.name='Letreiros';m.castShadow=false;ctx.scene.add(m)}
+  signed(plaques)
   for(const c of cells.values()){
+    signed(c.signs)
     if(c.face.length){
       const g=deepen(c.walls.geometry(true));g.setAttribute('place',new T.BufferAttribute(new Float32Array(c.face),4));g.computeBoundingSphere()
       const m=new T.Mesh(g,facing);m.name='Goiânia walls';m.castShadow=m.receiveShadow=true;ctx.scene.add(m)
@@ -252,12 +286,11 @@ float band(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)*(1.-smo
    float far=clamp(max(w.x,w.y)*1.6-.25,0.,1.);w=min(w,vec2(.3));
    float rnd=dice(id+seed*91.);vec3 glass=mix(vec3(.05,.10,.15),vec3(.20,.31,.38),dice(id*1.7+seed*13.)*.7+.3*f.y);
    if(q.y<H*1.25){
-     // The street floor: shutters, glass and painted signs.
+     // The street floor: shutters and glass; the signs are letreiros.js's.
      float shop=band(f.x,.07,.93,w.x)*band(q.y,.2,2.75,.05);
      vec3 door=rnd<.45?mix(vec3(.55,.57,.6),vec3(.4,.42,.46),step(.5,fract(q.y*6.))):glass*1.3;
      base=mix(base,door,shop*.92);pane=shop*step(.45,rnd);
-     vec3 sign=.5+.42*cos(6.283*(dice(vec2(id.x,seed))+vec3(0.,.33,.67)));
-     base=mix(base,sign*sign,band(q.y,2.86,3.55,.04)*step(.35,rnd));lamp=pane*step(.6,rnd);
+     lamp=pane*step(.6,rnd);
    }else if(q.y<top-.9){
      float open=0.;
      if(style<.5){float wide=step(.5,fract(id.x*.5+floor(seed*2.)*.5));open=mix(band(f.x,.26,.74,w.x)*band(f.y,.34,.80,w.y),band(f.x,.08,.92,w.x)*band(f.y,.10,.86,w.y),wide);
@@ -265,6 +298,8 @@ float band(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)*(1.-smo
      else if(style<1.5){open=band(f.x,.20,.80,w.x)*band(f.y,.28,.84,w.y);float bar=1.-.55*band(abs(f.x-.5),-.1,.025,w.x)*(1.-far);glass*=bar;
        base*=1.-.16*band(f.x,.0,.09,w.x);base=mix(base,base*vec3(1.12,1.08,1.),band(f.y,.86,.98,w.y));}
      else{open=band(f.x,.05,.95,w.x)*band(f.y,.07,.95,w.y);glass=mix(glass,vec3(.18,.34,.42)*(.7+.6*seed),.55);}
+     // Air conditioners under some of the windows.
+     if(style<1.5)base=mix(base,vec3(.80,.80,.77)*(.82+.18*step(.5,fract(f.y*60.))),band(f.x,.34,.66,w.x)*band(f.y,.10,.24,w.y)*step(.74,dice(id*3.1+seed*7.))*(1.-far));
      // From far off, the average of wall and window.
      open=mix(open,style<.5?.34:style<1.5?.32:.78,far);
      base=mix(base,glass,open*.94);pane=open;lamp=open*step(.58,rnd);
