@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+android {
+    namespace 'br.familia.spider'
+    compileSdk 35
+    defaultConfig { applicationId 'br.familia.spider'; minSdk 26; targetSdk 35; versionCode build; versionName "1.${build}" }
+    // One key for every build, so a new version installs over the last. It is
+    // a test key, for a family's own phones: anyone can read it here.
+    signingConfigs { casa { storeFile file('casa.keystore'); storePassword 'android'; keyAlias 'casa'; keyPassword 'android' } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.casa } }
+    // The game's files are packed already.
+    androidResources { noCompress 'bin', 'mp3', 'webp', 'woff2', 'glb' }
+    lint { checkReleaseBuilds false }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
