@@ -6,6 +6,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -16,6 +20,7 @@ import androidx.webkit.WebViewAssetLoader;
 /** The game, whole inside the app: it plays with no internet. */
 public class Jogo extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> choosing;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -39,7 +44,41 @@ public class Jogo extends Activity {
                 return files.shouldInterceptRequest(request.getUrl());
             }
         });
+        // The family's own songs, picked from the phone.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> found, FileChooserParams wanted) {
+                if (choosing != null) choosing.onReceiveValue(null);
+                choosing = found;
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+                pick.setType("audio/*");
+                pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, wanted.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try {
+                    startActivityForResult(pick, 7);
+                } catch (Exception none) {
+                    choosing = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.loadUrl("https://appassets.androidplatform.net/jogo/index.html?app=android");
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != 7 || choosing == null) return;
+        Uri[] files = null;
+        if (result == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                files = new Uri[data.getClipData().getItemCount()];
+                for (int i = 0; i < files.length; i++) files[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (data.getData() != null) files = new Uri[] {data.getData()};
+        }
+        choosing.onReceiveValue(files);
+        choosing = null;
     }
 
     @Override

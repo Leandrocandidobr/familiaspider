@@ -133,3 +133,14 @@
   .ink-controls .guide .camera {margin-top:8px;padding-top:6px}
   .ink-controls .guide .camera .row {min-height:40px}
 }
+
+/* ---- The family's songs (game/musicas.js) ---- */
+.ink-controls .musicas section {padding:10px 0;border-top:2px solid var(--ink)}
+.ink-controls .musicas h3 {margin:0 0 6px;font:italic 800 18px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.ink-controls .musicas h3 small {font:500 14px/1 inherit;text-transform:none;color:#73444b}
+.ink-controls .musicas ul {list-style:none;margin:0 0 8px;padding:0}
+.ink-controls .musicas li {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.ink-controls .musicas li span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ink-controls .musicas .add,.ink-controls .musicas li button {min-height:44px;padding:0 14px;border:2px solid var(--ink);font-size:16px}
+.ink-controls .musicas .add {background:var(--ink);color:var(--sheet);width:100%}
+.ink-controls .musicas li button {background:#fff8e6;color:var(--ink);flex:none}

@@ -31,12 +31,12 @@ export function jukebox(lists,{sound,paused,moment}){
   const decks={}
   for(const name in lists){
     const list=lists[name],a=new Audio();a.preload=name==='cidade'?'auto':'none';a.volume=0
-    const deck=decks[name]={a,list,at:0,v:0}
+    const deck=decks[name]={a,list:[...list],at:0,v:0}
     a.src=list[0];a.loop=list.length===1
-    const next=()=>{deck.at=(deck.at+1)%list.length;a.src=list[deck.at];if(deck.v>.01)a.play().catch(()=>{})}
+    const next=()=>{deck.at=(deck.at+1)%deck.list.length;a.src=deck.list[deck.at];if(deck.v>.01)a.play().catch(()=>{})}
     a.addEventListener('ended',next)
     // One that will not play is passed over.
-    a.addEventListener('error',()=>{if(list.length>1){list.splice(deck.at,1);deck.at=Math.max(0,deck.at-1);if(list.length)next()}})
+    a.addEventListener('error',()=>{if(deck.list.length>1){deck.list.splice(deck.at,1);deck.at=Math.max(-1,deck.at-1);next()}})
   }
   let last=performance.now(),now='cidade',hold=0
   function step(){
@@ -53,6 +53,16 @@ export function jukebox(lists,{sound,paused,moment}){
       else if(d.v===0&&!d.a.paused)d.a.pause()
     }
   }
+  // Other songs for a moment, or the first ones back.
+  function change(own){
+    for(const name in decks){
+      const d=decks[name],list=[...(own[name]??lists[name])]
+      if(list.join()===d.list.join())continue
+      const going=!d.a.paused
+      d.list.splice(0,d.list.length,...list);d.at=0;d.a.src=list[0];d.a.loop=list.length===1
+      if(going)d.a.play().catch(()=>{})
+    }
+  }
   setInterval(step,60)
-  return {decks,get now(){return now}}
+  return {change,decks,get now(){return now}}
 }

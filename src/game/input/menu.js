@@ -89,7 +89,7 @@ export function markup({signup=false, state={}, device={}, mode='keys'}={}) {
           ${tile('crowd','Multiplayer','people')}
           ${button('board','Leaderboard','trophy','Tab')}
           ${tile('map','Map','map')}
-          ${tile('controls','Controls','keys')}
+          ${tile('controls','Controls','keys')}${tile('songs','Músicas','radio')}
           ${button('reset','Restart','reset','R')}
         </div>
         <div class="actions make">

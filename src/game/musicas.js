@@ -1,0 +1,73 @@
+// The family's own songs, chosen on each device and kept on it alone
+// (IndexedDB): never sent anywhere. The menu's page for them, and what the
+// jukebox (tema.js) plays in place of the game's.
+import {head} from './input/ink.js'
+
+const KINDS=[['cidade','Na cidade','toca uma atrás da outra'],['combate','No combate',''],['chefe','No chefe','']]
+const open=()=>new Promise((ok,no)=>{
+  const r=indexedDB.open('familia-musicas',1)
+  r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true})
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
+})
+async function store(mode,work){
+  const db=await open()
+  try{
+    return await new Promise((ok,no)=>{
+      const t=db.transaction('songs',mode),r=work(t.objectStore('songs'))
+      t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)
+    })
+  }finally{db.close()}
+}
+let shelf=[],urls=[]
+export async function own(){
+  try{shelf=await store('readonly',s=>s.getAll())??[]}catch{shelf=[]}
+  for(const u of urls)URL.revokeObjectURL(u)
+  urls=[]
+  const lists={}
+  for(const [kind] of KINDS){
+    const mine=shelf.filter(s=>s.kind===kind).map(s=>{const u=URL.createObjectURL(s.blob);urls.push(u);return u})
+    if(mine.length)lists[kind]=mine
+  }
+  return lists
+}
+
+const safe=text=>String(text).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
+export function songsPanel(changed){
+  const node=document.createElement('div');node.className='guide musicas';node.setAttribute('role','group');node.setAttribute('aria-labelledby','songs-title')
+  const file=document.createElement('input');file.type='file';file.accept='audio/*,.mp3,.m4a,.ogg,.wav';file.multiple=true;file.hidden=true
+  let back=()=>{},close=()=>{},direct=false,kind='cidade',said=''
+  function paint(){
+    node.innerHTML=head('songs-title','Músicas',direct)+
+      '<p class="note">Escolha músicas deste aparelho. Elas ficam só aqui.</p>'+
+      KINDS.map(([id,name,hint])=>{
+        const mine=shelf.filter(s=>s.kind===id)
+        return `<section><h3>${name}${hint?` <small>${hint}</small>`:''}</h3>`+
+          (mine.length?`<ul>${mine.map(s=>`<li><span>${safe(s.name)}</span><button type="button" data-drop="${s.id}" aria-label="Tirar ${safe(s.name)}">Tirar</button></li>`).join('')}</ul>`:'<p class="note">Tocando a do jogo.</p>')+
+          `<button type="button" class="add" data-add="${id}">Escolher música</button></section>`
+      }).join('')+`<p class="note" role="status">${safe(said)}</p>`
+    node.append(file)
+  }
+  async function refresh(){await changed(await own());paint()}
+  file.addEventListener('change',async()=>{
+    const files=[...file.files];file.value=''
+    if(!files.length)return
+    said='Guardando…';paint()
+    try{
+      for(const f of files)await store('readwrite',s=>s.add({kind,name:f.name.replace(/\.[^.]+$/,''),blob:new Blob([f],{type:f.type||'audio/mpeg'})}))
+      said=files.length>1?files.length+' músicas guardadas.':'Música guardada.'
+    }catch{said='Não deu pra guardar. Pode faltar espaço no aparelho.'}
+    await refresh()
+  })
+  node.addEventListener('click',async e=>{
+    const hit=e.target.closest('button');if(!hit)return
+    if(hit.dataset.act==='back')return back()
+    if(hit.dataset.act==='close')return close()
+    if(hit.dataset.add){kind=hit.dataset.add;file.multiple=kind==='cidade';file.click();return}
+    if(hit.dataset.drop){await store('readwrite',s=>s.delete(Number(hit.dataset.drop))).catch(()=>{});said='';await refresh()}
+  })
+  return {node,label:'Músicas',open(panel,done,from='menu',shut=done){
+    back=done;close=shut;direct=from==='play';said='';paint();panel.append(node)
+    own().then(()=>paint())
+    node.querySelector('[data-act]')?.focus({preventScroll:true})
+  }}
+}

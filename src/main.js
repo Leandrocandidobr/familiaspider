@@ -34,6 +34,7 @@ import {racePanel} from './game/routes/panel.js'
 import {usernameSection} from './game/routes/username.js'
 import {secondPad,pads,asks} from './game/duo/pad.js'
 import {songs,jukebox} from './game/tema.js'
+import {own,songsPanel} from './game/musicas.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
@@ -441,6 +442,8 @@ function realtime(ctx,game,wardrobe){
     if(tuner||params.has('songs'))songs().then(lists=>{
       ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting?'combate':'cidade'}})
       ui.menu.rename?.('toggleMusic','Music')
+      own().then(mine=>ctx.jukebox.change(mine))
+      ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')
     })
   }else import('./radio/index.js').then(m=>{
     radio=m.radio({sound,paused:()=>state.paused,
