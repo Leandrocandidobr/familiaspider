@@ -55,3 +55,10 @@ jobs:
         run: |
           gh release view baixar >/dev/null 2>&1 || gh release create baixar --title 'Família Spider para baixar' --notes 'Android: FamiliaSpider.apk. Xbox em modo dev: FamiliaSpider-Xbox.msix e os outros arquivos .appx, que são dependências.'
           gh release upload baixar --clobber $(find tudo -type f)
+      # The same files on a branch of their own, which a web page may read:
+      # the Xbox portal takes them from there.
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir p && cp $(find tudo -type f) p/ && cd p && git init -q -b pacotes && git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Pacotes $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" pacotes
