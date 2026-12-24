@@ -6,7 +6,7 @@ import { MAP_KEY } from './routes/plot.js'
 
 const shortcuts = {
   KeyP:'togglePause', Escape:'togglePause', Slash:'togglePause',
-  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyU:'openRadio', KeyG:'dance', KeyB:'robots', KeyY:'suit', Digit1:'suit1', Digit2:'suit2', Digit3:'suit3', KeyL:'turnSky', KeyI:'turnRain',
+  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyU:'openRadio', KeyG:'dance', KeyB:'robots', KeyY:'suit', Digit1:'suit1', Digit2:'suit2', Digit3:'suit3', Digit4:'suit4', KeyL:'turnSky', KeyI:'turnRain',
   [MAP_KEY]:'map'
 }
 const actions = {

@@ -253,7 +253,7 @@ function realtime(ctx,game,wardrobe){
     turnSky(){ui.say('Céu: '+climate[game.sky.turn()],1600);sync()},
     turnRain(){ui.say('Chuva: '+climate[game.sky.wet()],1600);sync()},
     suit(){game.suit.turn(1)},suitBack(){game.suit.turn(-1)},
-    suit1(){game.suit.wear('corda')},suit2(){game.suit.wear('forte')},suit3(){game.suit.wear('veloz')},
+    suit1(){game.suit.wear('corda')},suit2(){game.suit.wear('forte')},suit3(){game.suit.wear('veloz')},suit4(){game.suit.wear('covid')},
     togglePause(){
       // The course maker and a course's own cards hold the game until done.
       if(courses?.holds)return

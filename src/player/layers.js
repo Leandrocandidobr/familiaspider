@@ -258,7 +258,9 @@ void main(){
     c=dye*(.81+.27*lamp)+.15*bounce;
   }
   if(metal){
-    c+=vec3(1.,.68,.31)*(ss(.79,.86,spec)*.19+ss(.96,.98,spec)*.69)*hot;
+    // Slime, the metal that is bluer than it is red, shines cold.
+    float goo=step(dye.r*1.02,dye.b)*step(dye.b,.16);
+    c+=mix(vec3(1.,.68,.31),vec3(.34,.40,.72),goo)*(ss(.79,.86,spec)*.19*(1.-.45*goo)+ss(.96,.98,spec)*.69)*hot;
     c+=.21*vec3(.64,.82,1.)*ss(.74,.83,edge);
   }
   // A low, grazing sun draws a blade of light and one wider pink plane.

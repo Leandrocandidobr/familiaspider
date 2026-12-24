@@ -61,14 +61,42 @@ const robot=()=>({
   shoe:tint(all([block(.13,.075,.24,0,-.005,.045).toNonIndexed()]),0x43494f)
 })
 
+const none=()=>tint(new T.BoxGeometry(.001,.001,.001),0x2a2d31)
+// `voador`: a flying eye between two rotors, with little claws under it.
+const drone=()=>({
+  torso:all([tint(ball(.24,.19,.24,0,.10,0,18),white),tint(new T.TorusGeometry(.235,.022,8,24).rotateX(Math.PI/2).translate(0,.10,0),0x2b3036),
+    tint(new T.CylinderGeometry(.09,.13,.07,14).translate(0,-.08,0),0x2b3036)]),
+  head:all([tint(ball(.13,.13,.07,0,-.40,.205,16),0x14171b),tint(ball(.082,.082,.05,0,-.40,.245,16),0xff5a3c,.85),tint(ball(.03,.03,.02,.028,-.375,.288),0xfff2d8,.9)]),
+  hair:all([tint(new T.CylinderGeometry(.007,.007,.16,6).translate(0,-.14,-.08),0x3a3f45),tint(ball(.022,.022,.022,0,-.05,-.08),0xff5a3c,.7)]),
+  hips:none(),
+  upper:tint(new T.CylinderGeometry(.024,.032,.30,8).translate(0,-.16,0),0x4a5057),
+  fore:all([tint(new T.TorusGeometry(.19,.018,8,26).rotateY(0).rotateX(0).rotateY(Math.PI/2).translate(0,-.16,0),white),tint(ball(.036,.05,.036,0,-.16,0),0x2b3036)]),
+  hand:all([0,1,2].map(k=>tint(new T.BoxGeometry(.008,.17,.034).translate(0,.085,0).rotateX(k*2.094),0xd9dde0))),
+  thigh:tint(new T.CylinderGeometry(.013,.010,.16,6).translate(0,-.08,0),0x4a5057),shin:tint(new T.CylinderGeometry(.010,.004,.11,6).translate(0,-.05,0),0xc9ced2),shoe:none()
+})
+// `blindado`: slow and square, behind a shield as big as itself.
+const tank=()=>({
+  head:all([tint(block(.24,.17,.22,0,.09,.02),white),tint(block(.20,.045,.04,0,.10,.135),0x14171b),tint(block(.15,.022,.02,0,.10,.155),0x6fe3ff,.9),
+    tint(new T.CylinderGeometry(.05,.05,.05,10).translate(0,-.01,0),0x34383d)]),
+  hair:all([tint(block(.05,.10,.20,.0,.21,-.01),0xd9a441)]),
+  torso:all([tint(block(.50,.40,.34,0,.26,0),white),tint(block(.40,.14,.06,0,.34,.18),0x3b4046),...[-1,1].map(s=>tint(block(.17,.15,.26,s*.29,.42,0),0xd9a441)),
+    tint(new T.CylinderGeometry(.055,.055,.26,10).translate(-.13,.40,-.22),0x34383d),tint(new T.CylinderGeometry(.055,.055,.26,10).translate(.13,.40,-.22),0x34383d)]),
+  hips:tint(block(.32,.16,.24),0x3b4046),
+  upper:tint(limb(.068,.060,SIZE.upper),0x5a6067),fore:tint(block(.15,.27,.15,0,-.13,0),white),hand:tint(block(.17,.15,.17,0,-.07,0),0x43494f),
+  thigh:tint(limb(.085,.075,SIZE.thigh),0x5a6067),shin:tint(block(.17,.40,.18,0,-.21,0),white),shoe:tint(block(.20,.09,.32,0,-.005,.05),0x34383d)
+})
+export const shieldShape=()=>all([tint(block(.78,1.05,.05),white),tint(block(.62,.10,.03,0,.30,.035),0xd9a441),tint(block(.10,.82,.03,0,0,.035),0xd9a441),
+  ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>tint(ball(.035,.035,.03,a*.32,b*.45,.03),0x34383d))])
+const builds={robot,person,drone,tank}
+
 const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()
 
 export function puppets(ctx,kind,most){
-  const parts=(kind==='robot'?robot:person)(), meshes={}
-  const material=ctx.material({side:T.FrontSide,dynamic:true,name:kind==='robot'?'Scrap robots':'Passers-by'})
+  const parts=builds[kind](), meshes={}, title=kind==='person'?'Passers-by':'Robots · '+kind
+  const material=ctx.material({side:T.FrontSide,dynamic:true,name:title})
   const group=new T.Group()
-  group.name=kind==='robot'?'Scrap robots':'Passers-by'
+  group.name=title
   for(const name in parts){
     const count=most*(pairs.has(name)?2:1)
     const mesh=meshes[name]=new T.InstancedMesh(parts[name],material,count)

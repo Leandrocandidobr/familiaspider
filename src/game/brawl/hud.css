@@ -19,6 +19,8 @@
 .brawl .suits button[aria-pressed=true]{background:#fff3dc;color:#1d1730}
 .brawl .suits [data-suit=forte][aria-pressed=true]{background:#b7d27c}
 .brawl .suits [data-suit=veloz][aria-pressed=true]{background:#ffc65a}
+.brawl .suits [data-suit=covid][aria-pressed=true]{background:#f08bb8}
 .brawl .suits button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .brawl.touchy .combo{top:16%;right:calc(20px + env(safe-area-inset-right))}
-.brawl.touchy .suits{top:46%}
+.brawl.touchy .suits{top:44%;gap:4px}
+.brawl.touchy .suits button{height:38px;min-width:70px;padding:0 10px;font-size:12px}

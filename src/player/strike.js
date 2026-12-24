@@ -127,6 +127,16 @@ export function strikes(bones,root){
       spin('spine_02',l,(-.35*(1-k)+.75*k)*w);spin('spine_03',l,.35*k*w)
       arm(1,[.22,1-1.75*k,-.1+.8*k],[-.08,1-1.9*k,.1+.5*k],w);arm(-1,[.22,1-1.75*k,-.1+.8*k],[-.08,1-1.9*k,.1+.5*k],w)
       leg(1,[.45,-.6,.7],[.05,-1,-.5],k*w);leg(-1,[.4,-.8,-.1],[.05,-.6,-.85],k*w)
+    }else if(kind==='bite'){
+      // The whole upper body thrown at them, claws round the sides.
+      spin('spine_02',l,(-.45*cock+.55*hit)*w);spin('neck',l,(-.5*cock+.35*hit)*w)
+      const k=smooth(.2,.42,u)
+      arm(1,[1-.75*k,.25,-.2+1.1*k],[.8-1.1*k,.1,.5+.4*k],w);arm(-1,[1-.75*k,.25,-.2+1.1*k],[.8-1.1*k,.1,.5+.4*k],w)
+      leg(s,[.1,-.55,.8],[0,-1,-.2],.8*w);leg(-s,[.1,-.85,-.55],[0,-.7,-.7],.8*w)
+    }else if(kind==='burst'){
+      const k=smooth(.24,.44,u)
+      spin('spine_02',l,(.6*(1-k)-.35*k)*w);spin('neck',l,-.3*k*w)
+      for(const e of [1,-1]){arm(e,[.3+.7*k,-.5+.9*k,.6-.7*k],[-.4+1.3*k,.3+.3*k,.8-.8*k],w);leg(e,[.35,-.85,.2*e],[.1,-1,-.2],.7*w)}
     }else if(kind==='carry'){
       // A weight held overhead.
       spin('spine_02',l,-.12)

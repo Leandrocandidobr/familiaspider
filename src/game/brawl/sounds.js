@@ -1,6 +1,7 @@
 // The fight's sounds, made on the spot: no files. Each is (context, output),
 // played through the game's own effects channel (sound.js, effect).
 let grain=null
+export const hum=ac=>noise(ac)
 function noise(ac){
   if(!grain){
     grain=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate)
@@ -24,6 +25,23 @@ function tone(ac,out,{at=0,type='sine',from,to,gain,time}){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+time)
   o.connect(g).connect(out);o.start(t);o.stop(t+time+.02)
 }
+function voice(ac,out,{time,pitch,mouth,grit,gain,wobble=0}){
+  const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),n=noise(ac),ng=ac.createGain(),mix=ac.createGain(),bend=ac.createWaveShaper()
+  o.type=o2.type='sawtooth';o2.detune.value=-1190
+  pitch.forEach((f,i)=>{for(const x of [o,o2])i?x.frequency.exponentialRampToValueAtTime(f,t+time*i/(pitch.length-1)):x.frequency.setValueAtTime(f,t)})
+  if(wobble){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=wobble;lg.gain.value=22;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+time)}
+  const curve=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;curve[i]=Math.tanh(x*(1.5+6*grit))}
+  bend.curve=curve;ng.gain.value=.25*grit
+  o.connect(mix);o2.connect(mix);n.connect(ng).connect(mix);mix.gain.value=.5;mix.connect(bend)
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+time*.14);g.gain.setValueAtTime(gain,t+time*.55);g.gain.exponentialRampToValueAtTime(.0001,t+time)
+  for(let k=0;k<2;k++){
+    const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=k?5:3.5
+    mouth.forEach((m,i)=>i?f.frequency.linearRampToValueAtTime(m[k],t+time*i/(mouth.length-1)):f.frequency.setValueAtTime(m[k],t))
+    bend.connect(f).connect(g)
+  }
+  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=260;bend.connect(low).connect(g)
+  g.connect(out);for(const x of [o,o2]){x.start(t);x.stop(t+time+.02)}n.start(t);n.stop(t+time+.02)
+}
 export const sounds={
   swish:(k=1)=>(ac,out)=>burst(ac,out,{from:700,to:2400*k,q:1.4,gain:.16,time:.13}),
   // A body blow: a low thump, a slap over it, and a rattle of tin.
@@ -40,6 +58,27 @@ export const sounds={
     burst(ac,out,{at:.02,from:900,to:260,q:1,gain:.4,time:.24})
     tone(ac,out,{at:.01,type:'square',from:310,to:120,gain:.06,time:.2})
   },
+  dent:(k=1)=>(ac,out)=>{
+    tone(ac,out,{from:130,to:46,gain:.8*k,time:.2});burst(ac,out,{type:'lowpass',from:3000,to:300,q:.7,gain:.7*k,time:.13})
+    for(let i=0;i<4;i++)tone(ac,out,{at:.01+.03*i,type:'triangle',from:420+500*Math.random(),to:260,gain:.10*k,time:.22})
+  },
+  clang:()=>(ac,out)=>{for(const [f,g] of [[620,.2],[1370,.13],[2210,.09],[3350,.05]])tone(ac,out,{type:'triangle',from:f,to:f*.985,gain:g,time:.5});burst(ac,out,{from:3200,to:1800,q:2,gain:.4,time:.04})},
+  boom:(k=1)=>(ac,out)=>{
+    tone(ac,out,{from:110,to:22,gain:.7*k,time:1});burst(ac,out,{type:'lowpass',from:5200,to:120,q:.4,gain:.7*k,time:.6});burst(ac,out,{at:.05,type:'lowpass',from:900,to:60,q:.5,gain:.9*k,time:1.3})
+    for(let i=0;i<8;i++)burst(ac,out,{at:.25+.09*i+.05*Math.random(),from:1800+1800*Math.random(),to:900,q:5,gain:.13*k*(1-i*.1),time:.06})
+  },
+  zap:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:1500,to:260,gain:.09,time:.16});tone(ac,out,{type:'square',from:2300,to:500,gain:.03,time:.1})},
+  squelch:()=>(ac,out)=>{for(let i=0;i<6;i++)burst(ac,out,{at:.035*i,type:'bandpass',from:300+260*Math.random(),to:1100+900*Math.random(),q:6,gain:.5,time:.07});tone(ac,out,{from:240,to:60,gain:.5,time:.28})},
+  // Voices, from a buzz of the throat through the shape of a mouth.
+  roar:()=>(ac,out)=>voice(ac,out,{time:1.15,pitch:[78,122,96,52],mouth:[[560,880],[720,1080],[480,820]],grit:.75,gain:.6}),
+  gurgle:()=>(ac,out)=>{voice(ac,out,{time:.95,pitch:[150,64,118,48],mouth:[[380,1500],[260,700],[640,1900]],grit:1,gain:.5,wobble:27});for(let i=0;i<9;i++)burst(ac,out,{at:.08*i+.04*Math.random(),from:240+300*Math.random(),to:760,q:9,gain:.3,time:.06})},
+  zoom:()=>(ac,out)=>{voice(ac,out,{time:.42,pitch:[210,330,290],mouth:[[600,1150],[800,1300]],grit:.2,gain:.4});burst(ac,out,{from:500,to:5200,q:1.2,gain:.3,time:.3});burst(ac,out,{at:.06,type:'highpass',from:6000,to:2500,q:.7,gain:.14,time:.2})},
+  // The line leaving the hand: a snap, a hiss, and the catch.
+  teia:()=>(ac,out)=>{
+    burst(ac,out,{type:'highpass',from:5200,to:1700,q:.8,gain:.34,time:.05});burst(ac,out,{at:.02,from:1300,to:5600,q:2.6,gain:.3,time:.15})
+    tone(ac,out,{at:.12,type:'triangle',from:760,to:240,gain:.12,time:.12});tone(ac,out,{at:.15,from:170,to:90,gain:.25,time:.1})
+  },
+  gosma:()=>(ac,out)=>{for(let i=0;i<4;i++)burst(ac,out,{at:.03*i,from:260+200*Math.random(),to:1500,q:5,gain:.32,time:.09});tone(ac,out,{at:.02,from:180,to:420,gain:.22,time:.16});tone(ac,out,{at:.16,from:150,to:70,gain:.3,time:.1})},
   // Two great palms together: a crack, then the roll of it.
   thunder:()=>(ac,out)=>{
     burst(ac,out,{type:'highpass',from:1800,to:900,q:.4,gain:.8,time:.07})

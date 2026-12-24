@@ -16,7 +16,7 @@ import { figureShadows } from './shade.js'
 import { bounded } from './bounded.js'
 import { dance } from './dance.js'
 import { strikes } from './strike.js'
-import { giant, sculpture, suits } from './form.js'
+import { bodyOf, sculpture, sculpted, suits } from './form.js'
 
 const u = value => ({value})
 
@@ -103,20 +103,18 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   // first change keeps a copy of them; until then the figure is untouched.
   let worn = dusk, cut = null
   // `chosen` is the player's pick; a suit with powers (form) covers it.
-  let chosen = dusk, suit = null, stone = null
+  let chosen = dusk, suit = null
   const own = {geometry:actor.geometry}
   function form(id) {
     suit = id === 'corda' ? null : id
-    const h = look.height ?? 1
-    if (suit === 'forte') stone ??= giant(own.geometry,h < .8 ? .76 : .97)
-    const strong = suit === 'forte' && !!stone
-    if (suit === 'forte' && !stone) sculpture().then(ok => { if (ok && suit === 'forte') form('forte') })
+    const h = look.height ?? 1, tail = Math.max(0,(h-.62)/.38)
+    const body = sculpted(suit) ? bodyOf(suit) : null
+    if (sculpted(suit) && !body) sculpture(suit).then(ok => { if (ok && suit === id) form(id) })
     own.shadow ??= actor.userData.shadow
-    const next = strong ? stone : own
+    const next = body ?? own
     actor.geometry = next.geometry
     actor.userData.shadow = next.shadow
-    player.tall = strong ? 1.24+.26*Math.max(0,(h-.62)/.38) : h
-    player.giant = strong
+    player.tall = !body ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
     asset.scene.scale.setScalar(player.tall)
     paintAs(suits[suit] ?? chosen)
   }

@@ -463,7 +463,7 @@ function grow(mesh) {
     mesh.geometry.setAttribute(key,double(mesh.geometry.attributes[key]))
 }
 
-function colliders(cars,positions,sizes=dimensions,profiles=cabins) {
+function colliders(cars,positions,sizes=dimensions,profiles=cabins,junk=null) {
   const moving=cars.length, current=new Float32Array(moving*4),speed=new Float32Array(moving)
   const ids=[], nearby=[]
   function body(id,y,w,h,d){
@@ -499,6 +499,7 @@ function colliders(cars,positions,sizes=dimensions,profiles=cabins) {
     nearby.length=0
     for (let k=0;k<count;k++) {
       const i=position?ids[k]:k
+      if(junk?.has(i)) continue
       const j=4*i,x=current[j],z=current[j+1]
       const box=hoods[i]??hoodOf(i),type=cars[i].type,[w,,d]=sizes[type]
       const dx=current[j+2], dz=current[j+3], onX=dz===0, turning=!onX&&dx!==0
@@ -557,7 +558,11 @@ export function fleet(ctx,edges,lights) {
     sizes[type]=spec.size
     profiles[type]=spec.cabin
   }
-  const query=colliders(cars,positions,{...sizes,bus:dimensions.bus},profiles)
+  // Cars someone has picked up, thrown or blown up (game/brawl/cars.js), by
+  // number: each no longer in the traffic nor at its kerb, and drawn where
+  // its own matrix says, or not at all without one.
+  const junk=new Map()
+  const query=colliders(cars,positions,{...sizes,bus:dimensions.bus},profiles,junk)
   // The bridge supplies its own colliders and tangent along the deck. Keep
   // the IDs after both grids and before the parked cars for the light rig.
   const bridge=ctx.crossing && ctx.roadPoses && ctx.roadFleet
@@ -586,6 +591,22 @@ export function fleet(ctx,edges,lights) {
     cars.push({x:0,z:0,dx:0,dz:1,type:'truck',paint:haulColors[0]})
   parked(ctx,edges.filter(e=>e.mills),cars,kerbs,areas)
   let loaded=0
+  ctx.cars={junk,count:()=>cars.length,moving:()=>moving,
+    size:id=>sizes[cars[id].type],paint:id=>cars[id].paint,
+    at:(id,out)=>out.set(poses[4*id],asphalt,poses[4*id+1]),
+    heading:id=>Math.atan2(poses[4*id+2],poses[4*id+3]),
+    // The car nearest a point, no farther than reach from its middle.
+    nearest(x,z,reach){
+      let best=-1,least=reach*reach
+      const look=i=>{
+        if(junk.has(i)||onBridge(i)||!poses[4*i+2]&&!poses[4*i+3])return
+        const d=(poses[4*i]-x)**2+(poses[4*i+1]-z)**2
+        if(d<least){least=d;best=i}
+      }
+      for(const i of active)look(i)
+      for(let i=moving;i<cars.length;i++)look(i)
+      return best
+    }}
   const poses=new Float32Array(cars.length*4),meters=new Float32Array(moving)
   const motion=new Float32Array(2*moving)
   const speed=new Float32Array(moving), passing=[]
@@ -660,6 +681,7 @@ export function fleet(ctx,edges,lights) {
     let contacts=0
     for (let k=0;k<active.length;k++) {
       const i=active[k]
+      if(junk.has(i)) continue
       const car=cars[i], {type,paint}=car
       const j=i*4, idle=i>=moving
       const x=poses[j], z=poses[j+1]
@@ -691,6 +713,16 @@ export function fleet(ctx,edges,lights) {
       mesh.geometry.attributes.travel.setX(dst,idle?0:meters[i])
       mesh.geometry.attributes.movement.setXYZ(dst,idle?0:motion[2*i],idle?0:motion[2*i+1],i)
       mesh.geometry.attributes.coat.setXYZW(dst,(paint>>16)/255,((paint>>8)&255)/255,(paint&255)/255,idle?.13:1)
+    }
+    for(const [i,o] of junk) {
+      if(!o.matrix) continue
+      const mesh=models[cars[i].type].meshes[0], ink=o.paint??cars[i].paint
+      if(mesh.count===mesh.instanceMatrix.count)grow(mesh)
+      const dst=mesh.count++
+      mesh.setMatrixAt(dst,o.matrix)
+      mesh.geometry.attributes.travel.setX(dst,o.roll??0)
+      mesh.geometry.attributes.movement.setXYZ(dst,0,0,i)
+      mesh.geometry.attributes.coat.setXYZW(dst,(ink>>16)/255,((ink>>8)&255)/255,(ink&255)/255,.13)
     }
     spray.flush()
     shadows.instanceCount=contacts
