@@ -76,7 +76,7 @@ export function brawl(ctx,motor,options={}){
     document.body.append(page)
   }
   const HELP={
-    corda:['Original: balança pela cidade e prende os robôs','Golpe','Corda'],
+    corda:['Original: balança pela cidade · toque de novo pra trocar a roupa','Golpe','Corda'],
     forte:['Shape: golpe em combo · segure Pegar pra levantar robô ou pedra e solte pra jogar','Golpe','Pegar'],
     covid:['Covid: balança com o próprio slime, morde e solta espinhos','Golpe','Slime'],
     veloz:['Apressadinho: corre na parede e na água · Giro acerta todo mundo em volta','Golpe','Giro']}

@@ -16,7 +16,7 @@ import { figureShadows } from './shade.js'
 import { bounded } from './bounded.js'
 import { dance } from './dance.js'
 import { strikes } from './strike.js'
-import { bodyOf, sculpture, sculpted, suits } from './form.js'
+import { bodyOf, headed, sculpture, sculpted, suits } from './form.js'
 
 const u = value => ({value})
 
@@ -108,13 +108,16 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   function form(id) {
     suit = id === 'corda' ? null : id
     const h = look.height ?? 1, tail = Math.max(0,(h-.62)/.38)
-    const body = sculpted(suit) ? bodyOf(suit) : null
-    if (sculpted(suit) && !body) sculpture(suit).then(ok => { if (ok && suit === id) form(id) })
+    // The second suit is a body made for this person, under their own head.
+    const made = suit === 'traje' ? 'traje-'+look.traje : suit
+    if (suit === 'traje' && !look.traje) suit = null
+    const body = !suit || !sculpted(made) ? null : suit === 'traje' ? headed(made,own.geometry,actor.userData.parts,bones) : bodyOf(made)
+    if (suit && sculpted(made) && !body) sculpture(made).then(ok => { if (ok && suit === id) form(id) })
     own.shadow ??= actor.userData.shadow
     const next = body ?? own
     actor.geometry = next.geometry
     actor.userData.shadow = next.shadow
-    player.tall = !body ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
+    player.tall = !body || suit === 'traje' ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
     asset.scene.scale.setScalar(player.tall)
     paintAs(suits[suit] ?? chosen)
   }

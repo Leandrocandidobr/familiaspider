@@ -44,4 +44,4 @@ function hair(table) {
     }})
 }
 
-export const look = {face, hair, skin, shade, portrait, height:.62, accent:light, warm:true, energy:[.5,.66,.95]}
+export const look = {traje:'jose', face, hair, skin, shade, portrait, height:.62, accent:light, warm:true, energy:[.5,.66,.95]}

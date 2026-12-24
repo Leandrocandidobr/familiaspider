@@ -24,10 +24,15 @@ const up=V(0,1,0)
 export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   let on=list[0]
   try{on=list.find(p=>p.id===storage().getItem(key))??on}catch{/* The rope. */}
+  // The rope has two looks: their own clothes, and the family's suit.
+  let dressed=0
+  try{dressed=storage().getItem(key+'-traje')==='1'?1:0}catch{/* Their own clothes. */}
   const heard=new Set()
 
-  function wear(id,quiet=false){
+  // The rope asked for again changes its look.
+  function wear(id,quiet=false,as){
     const next=list.find(p=>p.id===id)??list[0]
+    if(next.id==='corda'&&(as!=null||on===next&&!quiet)){dressed=as??1-dressed;try{storage().setItem(key+'-traje',dressed)}catch{/* This page only. */}}
     on=next
     motor.power=next.motor??null
     dress(actor?.())
@@ -39,8 +44,12 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     for(const fn of heard)fn(next)
     return next
   }
-  function dress(who){who?.form?.(on.id)}
-  const turn=(by=1)=>wear(list[(list.indexOf(on)+by+list.length)%list.length].id)
+  function dress(who){who?.form?.(on.id==='corda'&&dressed?'traje':on.id)}
+  // Round all of them, the rope counting as two.
+  function turn(by=1){
+    const k=list.indexOf(on),at=k?k+1:dressed,n=list.length+1,to=(at+by+n)%n
+    return to<2?wear('corda',false,to):wear(list[to-1].id)
+  }
 
   // --- Lightning: strands through where the runner has just been -----------
   const strands=ctx.low?4:7,links=13

@@ -110,4 +110,4 @@ function hair(table) {
   glasses(table,skinAt,{rim:0x8f7f8c, arm:0xe0a848, thick:1.15})
 }
 
-export const look = {face, hair, skin, shade, portrait, height:.98, accent:light, warm:true, energy:[.95,.62,.74]}
+export const look = {traje:'bruna', face, hair, skin, shade, portrait, height:.98, accent:light, warm:true, energy:[.95,.62,.74]}

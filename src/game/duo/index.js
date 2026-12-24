@@ -23,7 +23,7 @@ export function duo(first,{id,model,look,input,standoff}){
   const motor=createMotor(ctx)
   ctx.action=motor.action
   const lens=createLens(eye,motor,ctx),fiber=createFiber(ctx)
-  const store={getItem:()=>localStorage.getItem('pulso-roupa-2'),setItem:(k,v)=>localStorage.setItem('pulso-roupa-2',v)}
+  const store={getItem:k=>localStorage.getItem(k.replace('pulso-roupa','pulso-roupa-2')),setItem:(k,v)=>localStorage.setItem(k.replace('pulso-roupa','pulso-roupa-2'),v)}
   const suit=powers(ctx,motor,{actor:()=>actor,storage:()=>store})
   // No buttons for suits here: the pad's Left and Right change them.
   const list=suit.list;suit.list=null

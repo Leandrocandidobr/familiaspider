@@ -7,7 +7,7 @@ WIDE=.20 if SLIME else .30      # how much the chest and shoulders spread
 OUT=.135 if SLIME else .175     # how far the arms stand off the ribs
 def spread(y):
     t=np.clip((y-1.06)/.28,0,1); 
-    return 1+WIDE*t*t*(3-2*t)+(.15 if not SLIME else .06)*np.exp(-((y-1.10)/.07)**2)
+    return 1+WIDE*t*t*(3-2*t)+(.15 if not SLIME else .06)*np.exp(-((y-1.10)/.09)**2)
 from skimage.measure import marching_cubes
 from scipy.spatial import cKDTree
 J={k:np.array(v[1:]) for k,v in json.load(open('/tmp/jose.json'))['J'].items()}
@@ -25,15 +25,15 @@ def ball(c,r,tag): # ellipsoid
     m=r.min(); prims.append((np.array(c,float),np.array(c,float),m,m,tag,m/r))
 # trunk (tag None: spine by height)
 T='trunk'
-ball((0,1.02,-.005),(.150,.115,.125),T); ball((0,1.12,.0),(.138,.12,.118),T)
-ball((0,1.24,.0),(.165,.13,.130),T); ball((0,1.35,-.02),(.235,.13,.160),T); ball((0,1.44,-.075),(.150,.085,.085),T)
+ball((0,.985,.004),(.138,.110,.108),T); ball((0,1.10,.004),(.165,.12,.122),T)
+ball((0,1.22,.0),(.178,.13,.130),T); ball((0,1.35,-.02),(.235,.13,.160),T); ball((0,1.44,-.075),(.150,.085,.085),T)
 for s in(1,-1):
     ball((s*.093,1.335,.085),(.122,.092,.078),T)            # chest
     ball((s*.165,1.29,-.03),(.092,.150,.112),T)              # lat
     cone((s*.02,1.50,-.03),(s*.165,1.435,-.02),.062,.070,'trap'+('l' if s>0 else 'r'))
     for k,y in enumerate((1.225,1.155,1.085)): ball((s*.040,y,.108-.012*k),(.044,.036,.034),T)  # abs
-    ball((s*.115,1.13,.045),(.045,.085,.065),T)
-    ball((s*.070,.955,-.050 if not SLIME else -.066),(.085,.095,.078),T)             # seat
+    ball((s*.118,1.13,.030),(.050,.095,.075),T); ball((s*.120,1.04,.010),(.042,.080,.070),T)
+    ball((s*.058,.965,-.030),(.074,.078,.068),T)             # seat
 cone((0,1.42,-.01),(0,1.515,.005),.088,.072,'neck')
 if not SLIME:
     for s in(1,-1): ball((s*.100,1.350,.110),(.115,.085,.070),T)
@@ -70,11 +70,11 @@ for k,s in(('l',1),('r',-1)):
         B=[f'{fg}_0{i}_{k}' for i in(1,2,3)]
         for i in range(3): cone(P[i],P[i+1],r*(1-.06*i),r*(.95-.06*i),B[i])
     hi,kn,an,bl=J['upperleg_'+k],J['lowerleg_'+k],J['foot_'+k],J['ball_'+k]
-    o=np.array([s*.036,0,0]); hi,kn,an,bl=hi+o,kn+o,an+o,bl+o
+    o=np.array([s*.014,0,0]); hi,kn,an,bl=hi+o,kn+o,an+o,bl+o
     q=(kn-hi)/np.linalg.norm(kn-hi); c=(an-kn)/np.linalg.norm(an-kn); U,L,F='upperleg_'+k,'lowerleg_'+k,'foot_'+k
-    cone(hi+q*.05-np.array([s*.014,0,0]),kn-q*.05,.112,.092,U)
-    cone(hi+q*.14+[s*.022,0,.042],kn-q*.09+[s*.018,0,.032],.070,.052,U); cone(hi+q*.16+[-s*.025,0,.03],kn-q*.05+[-s*.03,0,.03],.058,.048,U)
-    cone(hi+q*.12-z*.04,kn-q*.08-z*.026,.070,.050,U)
+    cone(hi+q*.06-np.array([s*.008,0,0]),kn-q*.05,.098,.092,U)
+    cone(hi+q*.17+[s*.016,0,.040],kn-q*.09+[s*.018,0,.032],.066,.056,U); cone(hi+q*.16+[-s*.025,0,.03],kn-q*.05+[-s*.03,0,.03],.058,.048,U)
+    cone(hi+q*.16-z*.030,kn-q*.08-z*.026,.062,.052,U)
     ball(kn+z*.022,(.080,.074,.076),L)
     if SLIME:
         ball(hi+q*.20+np.array([s*.055,0,.060]),(.050,.125,.048),U);ball(hi+q*.30+np.array([-s*.030,0,.066]),(.042,.075,.044),U);ball(kn+c*.13+np.array([s*.032,0,-.052]),(.040,.085,.040),L);ball(kn+c*.12+np.array([-s*.034,0,-.050]),(.038,.075,.038),L)
@@ -360,7 +360,7 @@ if not SLIME:
     h_=idx[:,0]==ID['head'];h_&=V2[:,1]>1.50;V2[h_]=(V2[h_]-[0,1.52,0])*1.17+[0,1.525,.008]
 print('total',n,len(T3))
 # order for the cache is left alone; pack
-q=lambda v:np.round(v*15000).astype('<i2')
+q=lambda v:np.clip(np.round(v*15000),-32767,32767).astype('<i2')
 blob=struct.pack('<4sII',b'GLM1',n,len(T3))+q(V2).tobytes()+np.round(c*255).astype('u1').tobytes()+np.round(occ*255).astype('u1').tobytes()+idx.astype('u1').tobytes()+wq.astype('u1').tobytes()+kind.astype('u1').tobytes()+wave.astype('u1').tobytes()
 if len(blob)%4: blob+=b'\0'*(4-len(blob)%4)
 blob+=T3.astype('<u2' if n<65536 else '<u4').tobytes()

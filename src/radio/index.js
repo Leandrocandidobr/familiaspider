@@ -49,7 +49,7 @@ const STALL = 8, TUNE = 15000, RETRY = 45000
 const MARK = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.4 9.6 21.4 8.8l-.3 11.4-18.5.5ZM11 14.8a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm3-2.6h4.6v1.4H14Zm0 3.2h4.6v1.4H14Z"/><path class="line" d="M5.6 8.8 17.8 2.6"/></svg>'
 const WORD = {off:'Off', waiting:'Ready', tuning:'Tuning', live:'Live', down:'No signal'}
 // The game's own score, as one more choice beside the stations.
-const SCORE = {id:'score', name:'Soundtrack', kind:'Swingverse', score:true}
+const SCORE = {id:'score', name:'Soundtrack', kind:'Família Spider', score:true}
 const mhz = value => value.toFixed(1)
 const at = value => (value-band.low)/(band.high-band.low)
 
