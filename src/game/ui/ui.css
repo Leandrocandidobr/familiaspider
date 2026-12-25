@@ -35,6 +35,8 @@ body.duo .bussola{width:min(440px,calc(100% - 90px))}
 .brawl.touchy .touch .b-cord{width:62px;height:62px;right:calc(env(safe-area-inset-right) + 116px);bottom:calc(env(safe-area-inset-bottom) + 176px)}
 .limpa .ink-controls .stick{opacity:.3;left:calc(env(safe-area-inset-left) + 26px);bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .limpa .ink-controls .stick.moving{opacity:.55}
+.ink-controls [data-hold=grip].ligado{background:#ffcc8dd9!important;color:#1d1730!important;box-shadow:0 0 0 4px #ffcc8d66;opacity:1!important}
+.ink-controls [data-hold=grip].ligado::after{content:'LIGADO';position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#1d1730;color:#ffcc8d;font:800 12px/1.3 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em}
 /* The colour of whoever plays, and of the suit. */
 .brawl .b-hit{--tom:#e0483f}
 body[data-heroi=jose] .brawl .b-hit{--tom:#3f86e8}
@@ -86,6 +88,28 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .elenco .preso{background:#dccfb4!important;color:#5d5140!important}
 .elenco .preso i{position:absolute;top:12px;right:12px;width:20px;height:20px;padding:6px;border-radius:50%;background:#fff3dc;color:#1d1730}
 .elenco .preso i .ic{display:block;width:20px;height:20px}
+/* The word of what was done is always in sight, at the foot of the page. */
+.elenco [role=status]:not(:empty){position:sticky;bottom:10px;z-index:2;margin:12px auto 0;width:fit-content;padding:9px 18px;border-radius:20px;background:#1d1730;color:#fff3dc}
+.elenco .roupas img{aspect-ratio:15/19!important}
+.elenco .roupas .preso img{filter:brightness(.35) saturate(.4)}
+.elenco .cartas i.ok{position:absolute;top:12px;right:12px;width:20px;height:20px;padding:6px;border-radius:50%;background:#14754f;color:#fff}
+.elenco i.ok .ic{display:block;width:20px;height:20px}
+.elenco .trocou{animation:trocou .45s ease-out}
+.elenco .nao{animation:nao .35s}
+@keyframes trocou{0%{transform:scale(.92)}45%{transform:scale(1.07)}100%{transform:none}}
+@keyframes nao{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.elenco :is(.trocou,.nao){animation:none}}
+.online ul{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.online li{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:16px;background:#f3dfbd}
+.online li img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.online li b{display:block;font-size:20px;line-height:1.1}
+.online li span{font:500 15px/1.3 'Barlow',system-ui,sans-serif}
+.online li .ir{width:auto;padding:0 16px}
+.online li .ir span{font:inherit}
+.online h2{margin:0;font-size:26px;font-style:italic;font-weight:800;line-height:1}
+.online .sinal{display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:600}
+.online .sinal i{width:10px;height:10px;border-radius:50%;background:#2f9a5b}
+.folha .grade .tem{background:#6cc4ff}
 .elenco .mascara{margin-top:18px}
 .elenco .mascara[aria-pressed=true]{background:#f3dfbd}
 .elenco .mascara:disabled{opacity:.4;cursor:default}

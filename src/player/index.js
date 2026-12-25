@@ -16,7 +16,7 @@ import { figureShadows } from './shade.js'
 import { bounded } from './bounded.js'
 import { dance } from './dance.js'
 import { strikes } from './strike.js'
-import { mascara, mascarado, lembrar, costura } from './mascara.js'
+import { mascara, gorro, mascarado, lembrar, costura } from './mascara.js'
 import { gracas } from './gracas.js'
 import { bodyOf, headed, sculpture, sculpted, suits } from './form.js'
 
@@ -116,10 +116,14 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   const own = {geometry:actor.geometry}
   // Their mask (mascara.js), as they last left it.
   const mask = mascara({actor,own:own.geometry,uniforms,id:look.traje})
-  if (mask && mascarado(look.traje)) mask.wear(true,true)
-  player.mask = mask && {get moving() { return mask.moving }, set at(v) { mask.at = v }, get on() { return mask.on }, wear(on,quick) { lembrar(look.traje,on); mask.wear(on,quick) }}
+  // `alheio`: someone else's figure (game/junto), whose mask is theirs to say.
+  if (mask && !look.alheio && mascarado(look.traje)) mask.wear(true,true)
+  player.mask = mask && {get moving() { return mask.moving }, set at(v) { mask.at = v }, get on() { return mask.on }, wear(on,quick) { if (!look.alheio) lembrar(look.traje,on); mask.wear(on,quick) }}
   const play = typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ && !globalThis.gracejar ? null : gracas({root,bones})
   player.play = play
+  player.quem = look.traje
+  const hat = gorro({actor,own:own.geometry,uniforms})
+  player.gorro = on => hat.wear(on)
   // One whose everyday clothes are a body of their own (look.casual) has the
   // jacket for a second suit instead.
   const swapped = {corda:'traje',traje:'corda'}
@@ -137,6 +141,7 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
     actor.geometry = next.geometry
     root.userData.fists = !body || suit === 'traje'
     mask?.show(!body || suit === 'traje')
+    hat.show(!body || suit === 'traje')
     actor.userData.shadow = next.shadow
     player.tall = !body || suit === 'traje' ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
     asset.scene.scale.setScalar(player.tall)

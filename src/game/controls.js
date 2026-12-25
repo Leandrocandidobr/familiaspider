@@ -61,7 +61,21 @@ export function controls(canvas, config) {
   let gripWins = false
   const held = {jump, grip, dive, hit, cord}
   const ui = overlay(on, state, invoke, !!config.haptics?.able)
-  const pointer = pointers(on, canvas, state, held, ui, invoke, role=>config.haptics?.tap(role))
+  // The great button can be left on with a tap, for whoever has only two
+  // thumbs: it runs, or swings from line to line, by itself, until tapped
+  // again. `config.auto` says when to hold and when to let go (main.js).
+  const great = ui.pad.querySelector('[data-hold="grip"]')
+  const latch = {on:false, turn(on) {
+    on = !!on && config.auto?.can !== false && !state.paused
+    if (on === latch.on) return
+    latch.on = on
+    if (!on) { grip.set('trava',false); jump.set('trava',false) }
+    great?.classList.toggle('ligado',on)
+    great?.setAttribute('aria-pressed',String(on))
+    config.haptics?.tap('grip')
+    config.latched?.(on)
+  }}
+  const pointer = pointers(on, canvas, state, held, ui, invoke, role=>config.haptics?.tap(role), latch)
   const pad = gamepad(on, state, held, ui, invoke, g=>!!config.reserved?.(g))
   // The pause menu offers Vibration to a gamepad that can rumble.
   ui.rumbles = pad.haptic
@@ -129,6 +143,7 @@ export function controls(canvas, config) {
   on(document,'freeze',reset)
 
   function reset() {
+    latch.turn(false)
     keys.clear()
     grip.reset()
     jump.reset()
@@ -165,6 +180,11 @@ export function controls(canvas, config) {
     const x = steering ? right - left : pointer.x + pad.x
     const y = steering ? forward - back : pointer.y + pad.y
     const length = Math.max(1, Math.hypot(x,y))
+    if (latch.on) {
+      const now = config.auto?.({x:x/length,y:y/length}) ?? {grip:true}
+      if (now.off) latch.turn(false)
+      else { grip.set('trava',!!now.grip); jump.set('trava',!!now.jump) }
+    }
     const jumped = jump.value, gripped = grip.value, diving = dive.value
     const swing = grip.tick(), plunge = dive.tick()
     // Overlap is normal when exchanging Q for E at the bottom of a
@@ -207,6 +227,6 @@ export function controls(canvas, config) {
     ui.dispose()
   }
 
-  return { read, look, reset, hold:(role,on)=>held[role]?.set('screen',on), sync, menu:ui, say:ui.say, rumble:pad.rumble, feel:pad.feel, pad,
+  return { read, look, reset, latch, hold:(role,on)=>held[role]?.set('screen',on), sync, menu:ui, say:ui.say, rumble:pad.rumble, feel:pad.feel, pad,
     get device(){return ui.device}, get hide() { return state.hide }, dispose }
 }

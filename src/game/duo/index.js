@@ -30,6 +30,7 @@ export function duo(first,{id,model,look,input,standoff}){
   const fight=brawl(ctx,motor,{actor:()=>actor,suit,host:first.fight,sound:play=>ctx.brawlSound?.(play),feel:h=>input.rumble?.(h)})
   suit.list=list
   first.fight.guests.push(fight)
+  suit.vestir=first.suit.vestir
   suit.wear(suit.id,true)
   const names={corda:'Original',forte:'Shape',veloz:'Apressadinho',covid:'Covid'}
   let hush=true

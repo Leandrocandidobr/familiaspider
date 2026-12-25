@@ -32,7 +32,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   // The rope asked for again changes its look.
   function wear(id,quiet=false,as){
     const next=list.find(p=>p.id===id)??list[0]
-    if(next.id==='corda'&&(as!=null||on===next&&!quiet)){dressed=as??1-dressed;try{storage().setItem(key+'-traje',dressed)}catch{/* This page only. */}}
+    if(!api.vestir&&next.id==='corda'&&(as!=null||on===next&&!quiet)){dressed=as??1-dressed;try{storage().setItem(key+'-traje',dressed)}catch{/* This page only. */}}
     on=next
     motor.power=next.motor??null
     dress(actor?.())
@@ -44,9 +44,12 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     for(const fn of heard)fn(next)
     return next
   }
-  function dress(who){who?.form?.(on.id==='corda'&&dressed?'traje':on.id)}
+  // Their clothes are the wardrobe's (roupas.js), under any power but the two
+  // that are a body of their own.
+  function dress(who){if(!who)return;if(api.vestir)api.vestir(who,on.id);else who.form?.(on.id==='corda'&&dressed?'traje':on.id)}
   // Round all of them, the rope counting as two.
   function turn(by=1){
+    if(api.vestir)return wear(list[(list.indexOf(on)+by+list.length)%list.length].id)
     const k=list.indexOf(on),at=k?k+1:dressed,n=list.length+1,to=(at+by+n)%n
     return to<2?wear('corda',false,to):wear(list[to-1].id)
   }

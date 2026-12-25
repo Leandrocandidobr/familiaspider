@@ -37,6 +37,10 @@ import {secondPad,pads,asks} from './game/duo/pad.js'
 import {songs,jukebox} from './game/tema.js'
 import {own,songsPanel} from './game/musicas.js'
 import {quickMenu} from './game/ui/menu.js'
+import {sounds as sons} from './game/brawl/sounds.js'
+import {chave} from './senha.js'
+import {online as quemOnline} from './game/ui/online.js'
+import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
 import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
 import {icone,poderes} from './game/ui/icones.js'
@@ -481,7 +485,7 @@ function realtime(ctx,game,wardrobe){
       if(wardrobe.person!==who)return wardrobe.person
       const next=game.swap(who.id,joined?.asset,joined?.look)
       // Their own outfit, unless the player has picked one.
-      next.wear(wardrobe.worn)
+      game.suit.dress(next)
       release(ctx,next.root)
       refresh=true
       return who
@@ -533,6 +537,28 @@ function realtime(ctx,game,wardrobe){
   }
   heroes.forEach((p,i)=>{actions['hero'+(i+1)]=()=>become(p.id)})
   actions.hero=()=>{const i=heroes.findIndex(p=>p.id===game.playing);if(heroes.length)become(heroes[(i+1)%heroes.length].id)}
+  // The great button left on: the runner runs; on the rope, one line after
+  // another, let go on the way up and thrown again on the way down.
+  let solto=0,noChao=0
+  actions.auto=stick=>{
+    const {action:a,velocity:v}=game.motor,id=game.suit.id
+    if(id==='forte')return {off:true}
+    if(id==='veloz')return {grip:true}
+    const T=1/60;solto-=T
+    if(a.mode==='ground'||a.mode==='land'){
+      noChao+=T;solto=0
+      const going=Math.hypot(stick.x,stick.y)>.35
+      return {grip:going,jump:going&&noChao>.45&&noChao<.6}
+    }
+    noChao=0
+    if(a.mode==='swing'){
+      const up=v.y>2&&a.age>.55
+      if(up&&(v.y>9||a.age>1.25)||a.age>2.6)solto=.24
+    }
+    return {grip:solto<=0&&(a.mode==='swing'||v.y<7)}
+  }
+  Object.defineProperty(actions.auto,'can',{get:()=>game.suit.id!=='forte'})
+  actions.latched=on=>{game.fight.tell(on?(game.suit.id==='veloz'?'Corrida ligada':'Balanço ligado'):(game.suit.id==='veloz'?'Corrida desligada':'Balanço desligado'),1.3);if(on)ctx.brawlSound?.(sons.suit())}
   // The screen in play: the compass, the thumbs' buttons and three dots.
   document.body.classList.add('limpa')
   for(const [role,name] of [['grip','balanco'],['jump','pulo'],['dive','mergulho']])document.querySelector(`[data-hold=${role}]`)?.insertAdjacentHTML('beforeend',icone(name))
@@ -566,10 +592,34 @@ function realtime(ctx,game,wardrobe){
   }
   actions.mascara=()=>{if(!state.paused)mascarar()}
   const vestido=()=>({mascara:!!game.actor.mask?.on,podeMascara:!!game.actor.mask&&!poder(),poder:game.suit.list.find(p=>p.id===game.suit.id)?.name})
-  const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido()}),act:{hero:id=>become(id),mascara:mascarar}})
+  // Clothes put on: seen at once on the page, and said out loud in play.
+  const trocar=id=>{
+    const r=escolher(game.playing,id);if(!r)return null
+    if(poder())game.suit.wear('corda')
+    game.suit.dress(game.actor);refresh=true
+    const p=game.motor.position
+    game.suit.ring(p.clone().setY(p.y+.1),2.4,.5,[1.4,1.1,.5]);game.suit.ring(p.clone().setY(p.y+1),1.8,.6,[1.2,1.2,1.4])
+    ctx.brawlSound?.(sons.suit())
+    game.fight.tell(wardrobe.person.name+' · '+r.name,1.8)
+    return r
+  }
+  const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
+    roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
+  // The family, on their own phones (game/junto): only behind the door, whose
+  // word opens the line between them.
+  let familia=null
+  const palavra=proof?null:chave()
+  const juntos=quemOnline({heroes,hold:still,state:()=>({pode:!!palavra,ligada:!!familia?.ligada,gente:familia?.gente??[]}),
+    act:{ate(id){if(familia?.ate(id))refresh=true}}})
+  if(palavra&&params.get('junto')!=='nao')setTimeout(()=>import('./game/junto/index.js').then(m=>{
+    const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&params.get('linha')
+    familia=ctx.familia=ctx.others=m.junto({ctx,game,word:palavra,people:heroes,model:id=>person(id),map:mapName,travel:travelTo,
+      houses:local?[local]:undefined,wear:{now:()=>roupaDe(game.playing).id,on:(actor,hero,power,id)=>vestir(actor,power,id)},
+      say(text){game.fight.tell(text,2.6)},onchange(){refresh=true}})
+  }).catch(e=>console.warn('Junto',e)),low?2500:1200)
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa(){game.suit.wear('corda');refresh=true},
+    state:()=>({...vestido(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{online:()=>juntos.open(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()
@@ -906,7 +956,7 @@ function realtime(ctx,game,wardrobe){
   const asked=params.get('crowd')
   let session=null
   function together(wait){
-    if(asked==='off'||lost||session||place)return
+    if(asked==='off'||lost||session||place||palavra)return
     const mine=session={on:true,people:null}
     const wanted=()=>mine.on&&!lost
     setTimeout(()=>{
@@ -1132,7 +1182,8 @@ async function start(){
   const game=play(ctx,asset,first)
   if(params.has('debug')){globalThis.game=game;game.sound=()=>sound;game.fleet=ctx.cars}
   // The outfit and rope color this browser chose, on before the first frame.
-  game.actor.wear(wardrobe.worn)
+  game.suit.vestir=vestir
+  game.suit.dress(game.actor)
   game.web(wardrobe.web)
   ctx.shapes.length=0
   if(!proof)game.summit()

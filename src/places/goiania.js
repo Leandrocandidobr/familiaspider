@@ -11,6 +11,7 @@ import {travelTo} from '../map.js'
 import {AVENUES} from './avenidas.js'
 import {sidewalk} from '../world/sidewalk.js'
 import {trocar} from '../letras.js'
+import {parados} from './parados.js'
 import {sheet,sign,wires,corners,pitdog,orelhao,front,wares,shelter,lamplight,PIT,NEWS} from './letreiros.js'
 
 const Y=STREET
@@ -254,8 +255,8 @@ export async function build(ctx,progress){
   lamplight(ctx,wires(ctx,street,{Y,gap,r:q2}),Y);corners(ctx,street,plaques,{Y,parks:PARKS.map(([x,z,R])=>[x,z,R-4]),ground:land})
   for(const [a,id,colour] of [[-2.5,PIT,0xd8302a],[-.62,PIT,0xe8a01f],[-2.02,NEWS,0x1f6f4a],[-1.12,NEWS,0x2a5fa8]]){const x=cx+57*Math.cos(a),z=cz+57*Math.sin(a);pitdog(ctx,street,plaques,x,Y+.06,z,Math.atan2(-Math.cos(a),-Math.sin(a)),id,colour)}
   pitdog(ctx,street,plaques,-34,Y+.08,-436,.5);pitdog(ctx,street,plaques,34,Y+.08,-436,-.5,PIT,0x2f8f55)
-  let stop=0
-  for(const [x,z,ux,uz,l,s] of ctx.pavements.lines)if(l>70){const t=l*(.3+.3*q2()),X=x+ux*t+uz*s*1.1,Z=z+uz*t-ux*s*1.1;shelter(ctx,street,plaques,stop++*9%53,X,Y+.1,Z,Math.atan2(uz*s,-ux*s))}
+  let stop=0;const stops=[]
+  for(const [x,z,ux,uz,l,s] of ctx.pavements.lines)if(l>70){const t=l*(.3+.3*q2()),X=x+ux*t+uz*s*1.1,Z=z+uz*t-ux*s*1.1;stops.push([X,Z,Math.atan2(uz*s,-ux*s)]);shelter(ctx,street,plaques,stop++*9%53,X,Y+.1,Z,Math.atan2(uz*s,-ux*s))}
   for(const [x,z,ux,uz,l,s] of ctx.pavements.lines)if(l>60&&q2()<.6){const t=12+q2()*(l-24);orelhao(ctx,street,x+ux*t+uz*s*1.7,Y+.1,z+uz*t-ux*s*1.7,Math.atan2(-uz*s,ux*s))}
   show(ctx,street,'Posts and wires',{side:T.DoubleSide})
 
@@ -283,6 +284,8 @@ export async function build(ctx,progress){
   // Those who walk are walkers.js's, in the clothes of the other city's.
   ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[5,14,30]:[8,26,64]
   sidewalk(ctx)
+  // Never waited for: they are there when they come.
+  parados(ctx,{stops,lines:ctx.pavements.lines,Y:Y+.1,low}).catch(e=>console.warn('Gente',e))
   return {bounds:[-540,-520,540,580],near:[-150,-60,150,240],top:150,sun:[38],
     start:{position:[21.5,Y+.05,38],yaw:.42,look:.42},
     portal:{at:[22,Y,cz-14],yaw:.5,tone:[.45,1.5,.3],beam:140,label:'Portal para MANHATTAN',near:18},

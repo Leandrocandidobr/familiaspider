@@ -12,7 +12,7 @@ const THROW = .82, SETTLE = .6
 // What keeps its own text selection, callout and drag on a long press.
 export const KEEPS = 'input,textarea,[contenteditable]:not([contenteditable="false"])'
 
-export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}) {
+export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}, latch=null) {
   const active = new Map()
   const holds = [...ui.pad.querySelectorAll('[data-hold]')]
   const gripButton = holds.find(button=>button.dataset.hold === 'grip')
@@ -202,10 +202,13 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}) {
     // drawn edge. It can slide from there onto the others.
     const buttons = touch ? cluster() : null
     const target = (touch ? land(buttons,e.clientX,e.clientY)?.button : e.target.closest('[data-hold]')) ?? canvas
-    const source = { target, id, x:e.clientX, y:e.clientY, ox:e.clientX, oy:e.clientY }
-    const action = target.dataset.hold
+    const source = { target, id, x:e.clientX, y:e.clientY, ox:e.clientX, oy:e.clientY, at:performance.now() }
+    let action = target.dataset.hold
+    // The great button left on (controls.js): the thumb on it is free to
+    // turn the view, and a tap turns it off.
+    if (touch && action === 'grip' && latch?.on) { source.unlatch = true; action = undefined }
     if (e.pointerType === 'mouse' && (captured() || action)) return
-    if (!action && (touch || e.button === 0) && onMap(source.x,source.y)) {
+    if (!action && !source.unlatch && (touch || e.button === 0) && onMap(source.x,source.y)) {
       // A press on the corner map: a click or tap opens the big map, and
       // dragged away it turns the view, as anywhere else.
       source.role = 'map'
@@ -222,11 +225,11 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}) {
     } else if (!touch) {
       source.role = 'mouse'
       canvas.classList.add('looking')
-    } else if (onTip(source.x,source.y)) {
+    } else if (!source.unlatch && onTip(source.x,source.y)) {
       // A tap on the arrow turns the view to its sphere, and is neither
       // a walk nor a look. Dragged away, it becomes an ordinary look.
       source.role = 'tip'
-    } else if (!move && source.x < innerWidth * .47 && source.y > innerHeight * .53) {
+    } else if (!source.unlatch && !move && source.x < innerWidth * .47 && source.y > innerHeight * .53) {
       move = source
       source.role = 'walk'
       ui.stick(source.x,source.y,0,0,false)
@@ -234,6 +237,7 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}) {
       if (pinch) return
       orbit(source)
     }
+    source.touch = touch
     prevent(e)
     active.set(id,source)
     if (e.isTrusted) target.setPointerCapture(id)
@@ -349,7 +353,9 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}) {
   function up(e) {
     const p = active.get(e.pointerId)
     if (!p) return
+    const tap = e.type === 'pointerup' && p.touch && performance.now()-p.at < 260 && still(p)
     release(p)
+    if (tap && (p.unlatch || p.role === 'grip')) latch?.turn(!p.unlatch)
     if (p.role === 'tip' && e.type === 'pointerup' && still(p)) invoke('face')
     if (p.role === 'map' && e.type === 'pointerup' && still(p)) invoke('map',e)
   }

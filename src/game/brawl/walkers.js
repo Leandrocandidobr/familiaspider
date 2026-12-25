@@ -17,12 +17,29 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
   const guests=ctx.sidewalkGuests,crowd=guests?null:puppets(ctx,'person',most),people=[]
   // Not the ones who only stand: the watchers, players and singers.
   const looks=cast.map((d,i)=>i).filter(i=>i!==21&&cast[i].prop!=='guitar'&&cast[i].prop!=='ticket')
+  // In the heat of Goiânia nobody goes out in a scarf or a wool hat.
+  const quente=[2,6,7,8,11,12,14,15,16,17,18,19,20,22,25]
+  if(ctx.pavements)looks.splice(0,looks.length,...quente)
   let turn=0
+  // Everyone their own colours: skin from the fairest to the darkest, hair,
+  // and light clothes for a hot place. Each list is gone through before it
+  // repeats, so that no two side by side are alike.
+  const bag=list=>{let left=[];return ()=>{if(!left.length)left=[...list].sort(()=>Math.random()-.5);return left.pop()}}
+  const pele=bag([0xffe9d6,0xffdcc2,0xffd2b0,0xf7c8a2,0xf2ba8e,0xe8ad82,0xdc9c6c,0xcf8d5c,0xc07c4c,0xad6b3f,0x965833,0x7d4628,0x64361f,0x4f2a19,0xeab38d,0xc98656,0x8a4f2e])
+  const cabelo=bag([0x17110f,0x1f1613,0x2a1c15,0x17110f,0x3b2519,0x523322,0x6d4527,0x8f5d30,0xc08a45,0xe0b668,0x9c3f22,0x8d8a86,0xd8d4cc,0x17110f,0x2a1c15,0xc2478a,0x3a6fb0])
+  const camisa=bag([0xf4f1e8,0xd8322a,0x1f6fc4,0xf2c21f,0x2f8f55,0xe2571c,0x7a3f9a,0x17181d,0xe86fa0,0x27b0a8,0xb9c4cc,0x8c1f2f,0xf0a24a,0x3d5a8a,0x9ad05a,0x5a4a3f])
+  const calca=bag([0x2f4a74,0x4a6a96,0x22252c,0x6b7f99,0x7b6a52,0xc9b896,0x3a3f35,0x86a0bd,0x54382c,0x1b2233])
   function dress(o){
     const design=looks[(turn=(turn+7)%looks.length)]
-    o.actor={design,role:'walk',x:o.p.x,y:o.p.y,z:o.p.z,yaw:0,scale:cast[design].height*(.96+.06*Math.random()),side:Math.random()<.5?1:-1,
-      stride:1.27,phase:Math.random(),seed:Math.random()*16,dyes:palette(design,Math.floor(Math.random()*4)),yield:0,aside:0,glance:0,distance:0,
+    o.actor={design,role:'walk',x:o.p.x,y:o.p.y,z:o.p.z,yaw:0,scale:cast[design].height*(.90+.14*Math.random()),side:Math.random()<.5?1:-1,
+      stride:1.27,phase:Math.random(),seed:Math.random()*16,dyes:tones(design),yield:0,aside:0,glance:0,distance:0,
       notice:0,lookSide:0,lookHeight:0,minZ:-1e5,maxZ:1e5}
+  }
+  // Coat, collar, trousers, second cloth, bag and boots, skin, hair, sole.
+  function tones(design){
+    const d=palette(design,Math.floor(Math.random()*4)),top=camisa()
+    d[1]=top;d[2]=Math.random()<.5?camisa():d[2];d[3]=calca();d[4]=Math.random()<.4?0xf4f1e8:camisa();d[5]=camisa();d[7]=pele();d[8]=cabelo()
+    return d
   }
   const from=new T.Vector3(),to=new T.Vector3(),near=[]
   const pick=list=>list[Math.floor(Math.random()*list.length)]

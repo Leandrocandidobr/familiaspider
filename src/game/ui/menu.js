@@ -18,7 +18,8 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
       <h2>Poder</h2>
       <div class="grade quatro" role="group" aria-label="Poder">${suits.map(p=>`<button type="button" data-suit="${p.id}" aria-pressed="${p.id===s.suit}">${icone(poderes[p.id][0])}<span>${p.name}</span></button>`).join('')}</div>
       <div class="grade tres-col">
-        ${tile('roupa','roupa','Trocar roupa',s.suit==='corda'?'':'disabled')}
+        ${tile('roupa','roupa','Roupas')}
+        ${tile('online','online',s.online?'Online: '+s.online:'Online',s.online?'class="tem"':'')}
         ${tile('dois','dois',s.duo?'Só 1 jogador':'2 jogadores',`aria-pressed="${s.duo}"`)}
         ${tile('guia','ajuda','O que é?')}
         ${tile('mapa','mapa','Mapas')}
@@ -43,7 +44,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     if(ui==='fechar')return close()
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
-    if(['elenco','mascara'].includes(ui)){close();return act[ui]()}
+    if(['elenco','mascara','roupa','online'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })

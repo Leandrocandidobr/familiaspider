@@ -60,7 +60,10 @@ export async function songs(){
 }
 // The game's own, for when nothing else will play.
 const OURS={cidade:passeio,combate,chefe}
-const LEVEL={cidade:.62,combate:.6,chefe:.64}
+// The family's song opens the game loud, for two minutes of play, then
+// comes down to where the game's own sounds are over it.
+const OPENING={level:.74,time:120,down:10}
+const LEVEL={cidade:.32,combate:.34,chefe:.38}
 // moment(): 'cidade', 'combate' or 'chefe'.
 export function jukebox(lists,{sound,paused,moment}){
   const decks={}
@@ -78,15 +81,17 @@ export function jukebox(lists,{sound,paused,moment}){
   // first touch opens all three.
   const wake=()=>{for(const name in decks){const {a}=decks[name];if(a.paused)a.play().then(()=>{if(decks[name].v===0&&name!==now)a.pause()}).catch(()=>{})}}
   for(const type of ['pointerup','keydown','touchend'])addEventListener(type,wake,{once:true,capture:true})
-  let last=performance.now(),now='cidade',hold=0
+  let last=performance.now(),now='cidade',hold=0,played=0
   function step(){
     const t=performance.now(),dt=Math.min(.25,(t-last)/1000);last=t
     const on=sound.on&&sound.music&&!document.hidden,quiet=paused()?.4:1,want=moment()
     // A fight's song stays a moment after the last robot falls.
     if(want===now)hold=want==='cidade'?0:3.5
     else if(now==='cidade'||want==='chefe'||(hold-=dt)<=0){now=want;hold=3.5;if(want!=='cidade')decks[want].a.currentTime=0}
+    if(on&&now==='cidade'&&!decks.cidade.a.paused)played+=dt
+    const loud=lists.familia?.length?Math.max(0,Math.min(1,(OPENING.time+OPENING.down-played)/OPENING.down)):0
     for(const name in decks){
-      const d=decks[name],level=on&&name===now?LEVEL[name]*quiet:0
+      const d=decks[name],full=name==='cidade'?LEVEL.cidade+(OPENING.level-LEVEL.cidade)*loud:LEVEL[name],level=on&&name===now?full*quiet:0
       d.v+=(level-d.v)*Math.min(1,dt*(level>d.v?2.6:1.9));if(level===0&&d.v<.008)d.v=0
       d.a.volume=Math.min(1,d.v)
       if(level>0&&d.a.paused)d.a.play().catch(()=>{})

@@ -48,6 +48,7 @@ varying vec4 swatch;
 uniform vec4 mask, maskBox;
 uniform vec3 maskA, maskB;
 uniform vec2 maskLook;
+uniform float gorroY;
 varying vec2 mark, tex, polish;
 varying vec3 rest, toEye, surface;
 const int CLOTH = 0, INK = 1, METAL = 2, RIB = 3, COIL = 4, STROKE = 5;
@@ -200,9 +201,11 @@ void main(){
       dye=mix(dye,vec3(.035,.035,.05),border);
       eyeShine=ss(-.10,.22,e.y)*.5+.5;
     }
-  }else if(mask.y>.5&&rest.y>mask.x&&kind!=JACKET&&kind!=HOOD&&kind!=PRINT&&kind!=GLOW){
+  }else if(mask.y>.5&&rest.y>mask.x&&kind!=JACKET&&kind!=HOOD&&kind!=PRINT&&kind!=GLOW&&swatch.w>-.15){
     if(kind==FACE||kind==COIL||kind==STROKE||kind==METAL||rest.y>mask.z) discard;
   }
+  // Under a hat: the hair and a cap are not drawn above its band.
+  if(gorroY>0.&&rest.y>gorroY&&!masked&&(kind==COIL||kind==STROKE||kind==CLOTH&&swatch.w>-.15)) discard;
   bool skin=kind==FACE||kind==HAND;
   bool hair=kind==COIL;
   bool metal=kind==METAL;
