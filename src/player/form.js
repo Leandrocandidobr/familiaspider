@@ -24,7 +24,7 @@ export function sculpture(id){
   if(!coming.has(id))coming.set(id,fetch(files[id]()).then(r=>{
     if(!r.ok)throw Error(id+' '+r.status)
     return r.arrayBuffer()
-  }).then(b=>{made.set(id,build(b));return true}).catch(error=>{coming.delete(id);console.warn(id,error)}))
+  }).then(b=>{made.set(id,build(b,/miguel|hicaro/.test(id)));return true}).catch(error=>{coming.delete(id);console.warn(id,error)}))
   return coming.get(id)
 }
 export const bodyOf=id=>made.get(id)??null
@@ -65,7 +65,8 @@ export function headed(id,own,parts,bones,hands=false){
   return whole
 }
 
-function build(b){
+// `bare`: arms and legs out of their clothes, shaded as skin of their own.
+function build(b,bare=false){
   const v=new DataView(b),n=v.getUint32(4,true),m=v.getUint32(8,true)
   let at=12
   const take=(Type,count)=>{const a=new Type(b.slice(at,at+count*Type.BYTES_PER_ELEMENT));at+=count*Type.BYTES_PER_ELEMENT;return a}
@@ -73,7 +74,7 @@ function build(b){
   at=Math.ceil(at/4)*4
   const index=take(Uint16Array,3*m),out=new T.BufferGeometry()
   const P=Float32Array.from(place,x=>x/15000),N=new Float32Array(3*n),C=new Float32Array(4*n)
-  for(let i=0;i<n;i++){for(let k=0;k<3;k++)C[4*i+k]=colour[3*i+k]/255;C[4*i+3]=kind[i]}
+  for(let i=0;i<n;i++){for(let k=0;k<3;k++)C[4*i+k]=colour[3*i+k]/255;C[4*i+3]=bare&&kind[i]===7?7.3:kind[i]}
   // How far each point of a tentacle sways, told apart from cloth by the ten
   // added to it, and its own time (layers.js).
   const sway=new Float32Array(2*n)

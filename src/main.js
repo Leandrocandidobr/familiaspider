@@ -37,6 +37,7 @@ import {secondPad,pads,asks} from './game/duo/pad.js'
 import {songs,jukebox} from './game/tema.js'
 import {own,songsPanel} from './game/musicas.js'
 import {quickMenu} from './game/ui/menu.js'
+import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
 import {icone,poderes} from './game/ui/icones.js'
 import {marks} from './game/ui/bussola.js'
@@ -401,7 +402,7 @@ function realtime(ctx,game,wardrobe){
     if(alone)ui.pad.yield()
     remembered(alone||mine===undefined?'keys':'pads')
     try{
-      const order=['jose','leandro','bruna'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&p.id!==game.playing&&(!p.look||__PEOPLE__[p.id]))
+      const order=['jose','leandro','bruna','hicaro','miguel'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&p.id!==game.playing&&(!p.look||__PEOPLE__[p.id]))
       const joined=who?.look?await join(who):null
       if(who&&joined)await game.castLater(joined.id,joined.asset,joined.look)
       const id=joined?.id??(game.playing==='rook'?'jose':'rook')
@@ -495,7 +496,7 @@ function realtime(ctx,game,wardrobe){
   const character=outfitPanel({name:usernameSection({board}),wardrobe:wearing})
   // The family's faces beside the suits: anyone, at any time. The one the
   // second player has changes places with the first's.
-  const heroes=['jose','bruna','leandro'].map(id=>wearing.people.find(p=>p.id===id)).filter(Boolean)
+  const heroes=['jose','bruna','leandro','miguel','hicaro'].map(id=>wearing.people.find(p=>p.id===id)).filter(Boolean)
   let turning=false
   async function become(id){
     if(turning||id===game.playing||trip)return
@@ -543,9 +544,32 @@ function realtime(ctx,game,wardrobe){
   })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
   const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n}})
+  // The mask on or off, seen from in front where there is ground to stand on.
+  const poder=()=>['forte','covid'].includes(game.suit.id)
+  let perto=false
+  const mascarar=()=>{
+    const m=game.actor.mask;if(!m||poder()||trip)return
+    m.wear(!m.on)
+    // A close look at the face while it goes on, then back as it was.
+    if(game.motor.action.mode==='ground'&&!game.fight.fighting&&!game.second&&!perto){
+      const {lens,motor}=game,was={yaw:lens.yaw,pitch:lens.pitch,zoom:lens.zoom??5.24},from=motor.position.clone()
+      perto=true
+      lens.reset({yaw:motor.yaw+.3,pitch:.02,zoom:1.3})
+      const back=()=>{
+        const walked=motor.position.distanceTo(from)>1
+        if(m.moving&&!walked)return setTimeout(back,120)
+        setTimeout(()=>{perto=false;lens.reset(walked||motor.position.distanceTo(from)>1?{...was,yaw:motor.yaw+Math.PI}:was)},walked?0:900)
+      }
+      back()
+    }
+    refresh=true
+  }
+  actions.mascara=()=>{if(!state.paused)mascarar()}
+  const vestido=()=>({mascara:!!game.actor.mask?.on,podeMascara:!!game.actor.mask&&!poder(),poder:game.suit.list.find(p=>p.id===game.suit.id)?.name})
+  const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido()}),act:{hero:id=>become(id),mascara:mascarar}})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{hero:id=>become(id),suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa(){game.suit.wear('corda');refresh=true},
+    state:()=>({...vestido(),hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa(){game.suit.wear('corda');refresh=true},
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()

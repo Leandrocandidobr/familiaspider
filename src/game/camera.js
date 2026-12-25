@@ -66,7 +66,7 @@ export function createLens(camera,motor,ctx={}){
   let rush,plunge,curl,previousProbe,tip,following,override,reframe,stepHeight
   let sag,ease,grab,line,lineAge,heed,regard,slack,bend,duck,roof,roofed,span,below,aloft
   // `assist` is the player's choice to have the view follow by itself.
-  const lens={look,reset,update,yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false}
+  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0

@@ -45,6 +45,9 @@ varying float pocket;
 uniform vec3 sun, flow, curlLag, recognition;
 uniform vec4 motion, look;
 varying vec4 swatch;
+uniform vec4 mask, maskBox;
+uniform vec3 maskA, maskB;
+uniform vec2 maskLook;
 varying vec2 mark, tex, polish;
 varying vec3 rest, toEye, surface;
 const int CLOTH = 0, INK = 1, METAL = 2, RIB = 3, COIL = 4, STROKE = 5;
@@ -162,6 +165,44 @@ void main(){
   vec3 V=normalize(toEye);
   if(kind!=COIL && dot(V,N)<0.) N=-N;
   vec3 dye=swatch.rgb;
+  // The mask (mascara.js): there as far down as it has been pulled, and in
+  // place of the head and the hair that it covers.
+  bool masked=kind==CLOTH&&swatch.w>.15;
+  float eyeLens=0.,eyeShine=0.;
+  if(masked){
+    if(rest.y<mask.x||mask.y<.5) discard;
+    vec2 h=vec2(rest.x/maskBox.y,(rest.y-maskBox.x)/maskBox.z);
+    float aa=fwidth(h.y)+.004;
+    dye=maskA;
+    // A bolt from the crown down to the brow.
+    float run=rest.z>maskBox.w-20.?1.:0.;
+    float fall=clamp((1.05-h.y)/.95,0.,1.);
+    float zig=.16*(abs(fract(fall*1.5+.25)-.5)*4.-1.)*(1.-.5*fall);
+    float wide=.25*(1.-fall)+.012;
+    float bolt=ss(aa,-aa,abs(h.x-zig)-wide)*run*step(fall,.985);
+    float rim=ss(aa,-aa,abs(h.x-zig)-wide-.045)*run*step(fall,.999);
+    dye=mix(dye,maskA*.45,rim*.8);dye=mix(dye,maskB,bolt);
+    // The hem, rolled at the edge.
+    float hem=rest.y-mask.x;
+    dye=mix(dye,maskB,ss(9.,8.,hem));dye*=1.-.45*ss(11.,9.,hem)*ss(7.,9.,hem);
+    // The eyes: great, white and swept up, narrowing with speed.
+    if(rest.z>maskBox.w){
+      vec2 e=vec2(abs(h.x)-.475,h.y+.02);
+      e=mat2(.94,.34,-.34,.94)*e;
+      float open=1.-.93*maskLook.x,lid=mix(.33,.10,maskLook.y);
+      float swell=.235+.16*clamp(e.x/.36,-1.,1.);
+      float d=length(vec2(e.x/.362,e.y/max(.02,swell*open)))-1.;
+      d=max(d,(e.y-lid*open)/.24);
+      float fa=fwidth(d)+.01;
+      float border=ss(fa,-fa,d-.24);
+      dye=mix(dye,maskB,ss(fa,-fa,d-.40));
+      eyeLens=ss(fa,-fa,d);
+      dye=mix(dye,vec3(.035,.035,.05),border);
+      eyeShine=ss(-.10,.22,e.y)*.5+.5;
+    }
+  }else if(mask.y>.5&&rest.y>mask.x&&kind!=JACKET&&kind!=HOOD&&kind!=PRINT&&kind!=GLOW){
+    if(kind==FACE||kind==COIL||kind==STROKE||kind==METAL||rest.y>mask.z) discard;
+  }
   bool skin=kind==FACE||kind==HAND;
   bool hair=kind==COIL;
   bool metal=kind==METAL;
@@ -191,8 +232,10 @@ void main(){
     ao=1.-.37*ss(745.,908.,rest.y)-.17*ss(59.,5.,abs(rest.x));
   }else if(kind==HAND){
     float shade=luma(texture2D(scan,tex).rgb);
-    dye*=.86+.7*shade;
-    ao=.52+.48*ss(1040.,993.,rest.y);
+    // An arm or a leg bare of clothes (form.js) has no scan of its own.
+    bool bare=swatch.w>7.15;
+    dye*=bare?1.12:.86+.7*shade;
+    ao=bare?1.:.52+.48*ss(1040.,993.,rest.y);
   }else if(kind==FACE){
     ao=(.48+.52*ss(1500.,1545.,mark.y))*(1.-.29*ss(51.,73.,abs(mark.x)));
   }else if(hair){
@@ -478,6 +521,7 @@ void main(){
   // Slime is black in any light: only its shine is left of the hour's colours.
   if(metal&&dye.r*1.02<dye.b&&dye.b<.22){float v=dot(c,vec3(.27,.6,.13));v=v*(.42+1.05*smoothstep(.02,.34,v));float gloss=ss(.80,.88,spec)*.10+ss(.93,.975,spec)*.34;v+=gloss*(.35+.65*hot)+.055*ss(.62,.95,edge)*(.4+.6*N.y);v+=(.010+.026*ss(-.1,.9,N.y)+.036*ss(.2,.9,dot(N,normalize(vec3(-.5,.45,.74)))))*(.35+.65*dye.g/.14)*(1.-.75*night);v*=1.-.72*pocket;c=mix(vec3(v)*vec3(.95,.99,1.05),c,.04);}
   c*=1.-.16*mist.w;
+  if(eyeLens>0.) c=mix(c,vec3(.93,.96,1.)*mix(.80,1.06,eyeShine)*(1.-.16*night),eyeLens);
   // The opaque figure leaves a coverage mask for the final ink pass.
   gl_FragColor=vec4(max(c,vec3(.005)),0.);
 }

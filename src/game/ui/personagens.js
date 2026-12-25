@@ -1,0 +1,48 @@
+// Who plays: everyone on one page, which scrolls as the family grows, with
+// the mask of whoever is playing, and those still to come, in the dark.
+import {icone} from './icones.js'
+
+// Not here yet: a name and a shape. Someone who arrives moves to
+// people/index.js and leaves this list.
+const BLOQUEADOS=[
+  {name:'Higor',hair:'M35 47c-3-20 9-31 26-30 17 0 26 12 23 31-3-9-8-14-15-15-11 4-25 3-34 14z'},
+  {name:'Juan',hair:'M34 50c-6-9-3-16 1-19-1-6 5-11 10-10 4-6 14-7 19-2 7-2 14 3 13 9 6 4 7 14 2 22-4-12-11-15-22-15s-19 4-23 15z'},
+  {name:'Thiago',hair:'M33 40c0-15 11-24 27-24s27 9 27 24l12 3c1 3-1 5-4 5H34c-1-2-1-5-1-8z'}
+]
+const vulto=hair=>`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#1a1622"/><g fill="#050408"><path d="M12 120c2-23 17-34 36-36V72h24v12c19 2 34 13 36 36z"/><ellipse cx="60" cy="50" rx="23" ry="29"/><path d="${hair}"/></g></svg>`
+
+export function personagens({heroes,state,act,hold}){
+  const page=document.createElement('dialog');page.className='guia elenco';page.setAttribute('aria-labelledby','elenco-titulo')
+  document.body.append(page)
+  let busy=false
+  function paint(said=''){
+    const s=state(),now=heroes.find(h=>h.id===s.hero)
+    page.innerHTML=`<div class="corpo"><header><h2 id="elenco-titulo">Personagens</h2><button type="button" data-ui="fechar" class="x" aria-label="Fechar">${icone('fechar')}</button></header>
+      <div class="cartas" role="group" aria-label="Personagem">${heroes.map(h=>`<button type="button" data-hero="${h.id}" aria-pressed="${h.id===s.hero}"><img src="${h.picture}" alt="" width="112" height="112"><span>${h.name}</span></button>`).join('')}</div>
+      ${now?`<button type="button" class="ir mascara" data-ui="mascara" aria-pressed="${s.mascara}" ${s.podeMascara?'':'disabled'}>${icone('mascara')}<span>${s.mascara?'Tirar a máscara':'Colocar a máscara'}</span></button>${s.podeMascara?'':'<p>Com o poder '+s.poder+' não dá pra usar máscara.</p>'}`:''}
+      <h3>Bloqueados</h3>
+      <div class="cartas" role="group" aria-label="Bloqueados">${BLOQUEADOS.map(b=>`<button type="button" class="preso" data-preso="${b.name}" aria-label="${b.name}, bloqueado">${vulto(b.hair)}<i>${icone('cadeado')}</i><span>${b.name}</span></button>`).join('')}</div>
+      <p role="status">${said}</p></div>`
+  }
+  const open=()=>{if(page.open)return;paint();hold(true);page.showModal();page.querySelector('.x').focus({preventScroll:true})}
+  const close=()=>{if(page.open)page.close()}
+  page.addEventListener('close',()=>hold(false))
+  page.addEventListener('click',async e=>{
+    if(e.target===page)return close()
+    const b=e.target.closest('button');if(!b||busy)return
+    if(b.dataset.preso){
+      paint(b.dataset.preso+' ainda está bloqueado. Em breve!')
+      page.querySelector(`[data-preso="${b.dataset.preso}"]`)?.focus({preventScroll:true});page.querySelector('[role=status]').scrollIntoView({block:'nearest'});return
+    }
+    if(b.dataset.hero){
+      busy=true;b.classList.add('vindo')
+      try{await act.hero(b.dataset.hero)}finally{busy=false}
+      paint();page.querySelector(`[data-hero="${b.dataset.hero}"]`)?.focus({preventScroll:true});return
+    }
+    if(b.dataset.ui==='fechar')return close()
+    // The mask goes on in sight: the page steps aside for it.
+    if(b.dataset.ui==='mascara'){close();act.mascara()}
+  })
+  for(const type of ['keydown','keyup'])page.addEventListener(type,e=>{if(e.key!=='Escape')e.stopPropagation()})
+  return {open,close,get isOpen(){return page.open}}
+}

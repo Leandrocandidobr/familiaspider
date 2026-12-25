@@ -6,7 +6,7 @@ import * as T from 'three'
 
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // Blows struck with an open hand.
-const OPEN=new Set(['cast','clap','bite','burst','hurt'])
+const OPEN=new Set(['tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 
 // How far each joint of a finger folds in a fist, in degrees.
@@ -200,6 +200,56 @@ export function strikes(bones,root,bind){
         leg(i,[.05,-1+.35*Math.max(0,h),.95*h],[0,-1+.8*Math.max(0,g),-.15-1.1*Math.max(0,g)],k)
         arm(i,[.22,-.8,-.95*h],[-.12,.15+.35*Math.max(0,-h),.9-.4*Math.max(0,h)],k)
       }
+    }else if(kind==='tchau'){
+      // Goodbye, with the free hand, half turned to whoever is behind.
+      const k=state.w,q=Math.sin(u*Math.PI*9)*smooth(.1,.2,u)*(1-smooth(.85,.97,u))
+      spin('spine_03',up,s*.55*k);spin('neck',up,s*.75*k)
+      arm(s,[.78,.62,-.12],[.18+.55*q,1,-.10],k)
+    }else if(kind==='pirueta'){
+      // Once round the line, the arm that holds it still on it.
+      const k=state.w,c=2*Math.PI*smooth(.04,.94,u)
+      spin('hip',up,s*c)
+      const x=Math.sin(c)*s,z=Math.cos(c),af=f.clone(),al=l.clone(),n=Math.hypot(aim.x,aim.y,aim.z)||1
+      f.set(0,0,1);l.set(1,0,0)
+      arm(s,[s*aim.x/n,aim.y/n,aim.z/n],[s*aim.x/n,aim.y/n,aim.z/n],1)
+      f.copy(af).multiplyScalar(z).addScaledVector(al,x);l.set(f.z,0,-f.x)
+      arm(-s,[.95,.25,-.1],[.85,.45,.1],k)
+      leg(s,[.06,-1,.12],[.02,-1,-.1],k);leg(-s,[.20,-.55,.8],[-.12,-.75,-.65],k)
+      f.copy(af);l.copy(al)
+    }else if(kind==='giro'){
+      // A spin like a top's, arms and legs drawn in, then thrown open.
+      const c=4*Math.PI*smooth(0,.92,u),k=state.w*(1-smooth(.86,1,u)),wide=smooth(.62,.82,u)
+      spin('hip',up,s*c)
+      const x=Math.sin(c)*s,z=Math.cos(c),af=f.clone(),al=l.clone()
+      f.multiplyScalar(z).addScaledVector(al,x);l.set(f.z,0,-f.x)
+      for(const e of [1,-1]){
+        arm(e,[.15+.85*wide,-.45+.65*wide,.65-.6*wide],[-.85+1.7*wide,.45-.1*wide,.35],k)
+        leg(e,[.06+.42*wide,-1+.2*wide,e*.12*wide],[-.02+.3*wide,-1,-.12],k)
+      }
+      f.copy(af);l.copy(al)
+    }else if(kind==='mortal'){
+      // Heels over head, tucked, and out of it like a star.
+      const c=2*Math.PI*smooth(.02,.9,u),k=state.w*(1-smooth(.88,1,u)),tuck=smooth(.02,.18,u)*(1-smooth(.62,.82,u)),wide=1-tuck
+      spin('hip',l,-c)
+      const af=f.clone(),au=up.clone(),x=Math.sin(c),z=Math.cos(c)
+      f.copy(af).multiplyScalar(z).addScaledVector(au,x);up.copy(au).multiplyScalar(z).addScaledVector(af,-x)
+      for(const e of [1,-1]){
+        arm(e,[.18+.75*wide,-.35+.75*wide,.75-.6*wide],[-.25+1.1*wide,-.45+.95*wide,.7-.6*wide],k)
+        leg(e,[.10+.4*wide,-.05-.8*wide,1-.9*wide],[.02+.3*wide,-.75-.2*wide,-.75+.7*wide],k)
+      }
+      f.copy(af);up.copy(au)
+    }else if(kind==='celular'){
+      // Down a long way, at ease: an arm behind the head, the phone in the
+      // other hand, a leg over the other.
+      const k=state.w,q=Math.sin((state.t??0)*2.3)*.05
+      spin('hip',l,-.55*k);spin('neck',l,.42*k)
+      arm(1,[.16,-.30,.85],[-.52,.62,.42+q],k);arm(-1,[.80,.62,-.10],[-.80,.35,-.42],k)
+      leg(1,[.10,-.30,.95],[-.42,-.55,.55+q],k);leg(-1,[.10,-.45,.85],[.02,-.95,-.10-q],k)
+    }else if(kind==='mascara'){
+      // Both hands on the hem, from over the crown down to the chin.
+      const k=state.w,d=u,mid=4*d*(1-d)
+      spin('neck',l,(.22*(1-d)-.10*d)*k)
+      for(const e of [1,-1])arm(e,[.62+.25*mid,.72-1.00*d,.10+.40*d],[-.62-.10*mid,.62-.06*d,.12+.36*d],k)
     }else if(kind==='hurt'){
       spin('spine_02',l,-.55*w);spin('neck',l,-.3*w)
       arm(1,[.8,-.2,.5],[.4,.1,.8],w);arm(-1,[.8,-.2,.5],[.4,.1,.8],w)

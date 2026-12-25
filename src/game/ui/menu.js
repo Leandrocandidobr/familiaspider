@@ -11,9 +11,10 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
   const sheet=document.createElement('dialog');sheet.className='folha';sheet.setAttribute('aria-label','Menu')
   document.body.append(dots,sheet)
   function paint(){
-    const s=state()
+    const s=state(),now=heroes.find(h=>h.id===s.hero)
     sheet.innerHTML=`<div class="corpo"><header><h2>Quem joga</h2><button type="button" data-ui="fechar" class="x" aria-label="Fechar">${icone('fechar')}</button></header>
-      <div class="gente" role="group" aria-label="Personagem">${heroes.map(h=>`<button type="button" data-hero="${h.id}" aria-pressed="${h.id===s.hero}"><img src="${h.picture}" alt="" width="68" height="68"><span>${h.name}</span></button>`).join('')}</div>
+      <div class="quem"><button type="button" data-ui="elenco"><img src="${now?.picture??''}" alt="" width="64" height="64"><span><b>${now?.name??''}</b>Trocar personagem</span>${icone('gente')}</button>
+        <button type="button" data-ui="mascara" aria-pressed="${s.mascara}" ${s.podeMascara?'':'disabled'}>${icone('mascara')}<span>${s.mascara?'Tirar máscara':'Pôr máscara'}</span></button></div>
       <h2>Poder</h2>
       <div class="grade quatro" role="group" aria-label="Poder">${suits.map(p=>`<button type="button" data-suit="${p.id}" aria-pressed="${p.id===s.suit}">${icone(poderes[p.id][0])}<span>${p.name}</span></button>`).join('')}</div>
       <div class="grade tres-col">
@@ -34,15 +35,15 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
   function open(){if(sheet.open)return;paint();hold(true);sheet.showModal();dots.setAttribute('aria-expanded','true');sheet.querySelector('.x').focus({preventScroll:true})}
   function close(){if(sheet.open)sheet.close()}
   sheet.addEventListener('close',()=>{hold(false);dots.setAttribute('aria-expanded','false')})
-  sheet.addEventListener('click',async e=>{
+  sheet.addEventListener('click',e=>{
     if(e.target===sheet)return close()
     const b=e.target.closest('button');if(!b)return
-    const {hero,suit,ui}=b.dataset
-    if(hero){await act.hero(hero);return paint()}
+    const {suit,ui}=b.dataset
     if(suit){act.suit(suit);return paint()}
     if(ui==='fechar')return close()
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
+    if(['elenco','mascara'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })

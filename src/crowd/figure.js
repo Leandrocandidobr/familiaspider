@@ -162,7 +162,7 @@ export function figures(ctx,P,{pigments,denim,stances,limit,cut=null}){
   const frames=nearest(new T.DataTexture(posed,plan.n*3,stances.frames,T.RGBAFormat,T.FloatType))
 
   const u=value=>({value})
-  const uniforms={...m.uniforms,time:u(0),look:u(new T.Vector4()),motion:u(new T.Vector4()),recognition:u(new T.Vector3()),
+  const uniforms={...m.uniforms,time:u(0),mask:u(new T.Vector4()),look:u(new T.Vector4()),motion:u(new T.Vector4()),recognition:u(new T.Vector3()),
     flow:u(new T.Vector3()),curlLag:u(new T.Vector3()),damp:u(new T.Vector2(-1e4,0)),
     mist:ctx.u?.mist??u(new T.Vector4()),tones:u(tones),stances:u(frames),denim:u(denim)}
   delete uniforms.twill

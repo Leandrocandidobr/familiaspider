@@ -38,7 +38,9 @@ var outfits = [
   { id: "pulso", name: "Pulso", jacket: 2830395, lining: 1620140, trousers: 2303535, shoes: 2083259 },
   { id: "jose", name: "Jos\xE9", jacket: 11024698, lining: 3822979, trousers: 3887224, shoes: 11553352 },
   { id: "leandro", name: "Leandro", jacket: 2500396, lining: 8664122, trousers: 2895413, shoes: 8664122 },
-  { id: "bruna", name: "Bruna", jacket: 14209740, lining: 13209504, trousers: 4936549, shoes: 13209504 }
+  { id: "bruna", name: "Bruna", jacket: 14209740, lining: 13209504, trousers: 4936549, shoes: 13209504 },
+  { id: "miguel", name: "J. Miguel", jacket: 2376319, lining: 11131482, trousers: 2830392, shoes: 9426490 },
+  { id: "hicaro", name: "Hicaro", jacket: 15328730, lining: 2369068, trousers: 4876950, shoes: 15328730 }
 ];
 var dusk = outfits[0];
 var filter = [1, 0.31 / 0.57, 0.58 / 0.57];
@@ -60,7 +62,7 @@ var plain = web("white");
 
 // src/game/look.js
 var looks = {
-  person: ["rook", "tam", "nia", "kai", "caio", "jose", "leandro", "bruna"],
+  person: ["rook", "tam", "nia", "kai", "caio", "jose", "leandro", "bruna", "miguel", "hicaro"],
   outfit: outfits.map((set) => set.id),
   rope: webs.map((r) => r.id)
 };

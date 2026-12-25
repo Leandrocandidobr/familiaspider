@@ -16,6 +16,8 @@ import { figureShadows } from './shade.js'
 import { bounded } from './bounded.js'
 import { dance } from './dance.js'
 import { strikes } from './strike.js'
+import { mascara, mascarado, lembrar, costura } from './mascara.js'
+import { gracas } from './gracas.js'
 import { bodyOf, headed, sculpture, sculpted, suits } from './form.js'
 
 const u = value => ({value})
@@ -73,6 +75,7 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
     sun:u(new T.Vector3(.26,.225,-.94).normalize()), paint:u(1), wind:u(.65),
     night:u(0), mist:u(new T.Vector4()), lit:u(1), time:u(0), ...shared,
     art:u(print()), twill:u(denim()),
+    ...costura(),
     look:u(new T.Vector4()), motion:u(new T.Vector4()), recognition:u(new T.Vector3()),
     flow:u(new T.Vector3()), curlLag:u(new T.Vector3()), damp:u(new T.Vector2(-1e4,0))
   }
@@ -98,7 +101,7 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   })
   const where = new T.Vector3()
   const draft = new T.Vector3()
-  const up = new T.Vector3(0,1,0)
+  const up = new T.Vector3(0,1,0), nowhere = {x:0,y:0,z:0}
   let spray
   const player={blow:null,energy:look.energy,tall:look.height??1,rig:bones,root,update,wear,form,get suit(){return suit},feet,eyes,wrists,action:null,limits:null,wallContacts:wallContacts(table),cadence,pace:hold.pace,
     get outfit(){return chosen},
@@ -111,6 +114,12 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   // `chosen` is the player's pick; a suit with powers (form) covers it.
   let chosen = dusk, suit = null
   const own = {geometry:actor.geometry}
+  // Their mask (mascara.js), as they last left it.
+  const mask = mascara({actor,own:own.geometry,uniforms,id:look.traje})
+  if (mask && mascarado(look.traje)) mask.wear(true,true)
+  player.mask = mask && {get moving() { return mask.moving }, set at(v) { mask.at = v }, get on() { return mask.on }, wear(on,quick) { lembrar(look.traje,on); mask.wear(on,quick) }}
+  const play = typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ && !globalThis.gracejar ? null : gracas({root,bones})
+  player.play = play
   // One whose everyday clothes are a body of their own (look.casual) has the
   // jacket for a second suit instead.
   const swapped = {corda:'traje',traje:'corda'}
@@ -127,6 +136,7 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
     const next = body ?? own
     actor.geometry = next.geometry
     root.userData.fists = !body || suit === 'traje'
+    mask?.show(!body || suit === 'traje')
     actor.userData.shadow = next.shadow
     player.tall = !body || suit === 'traje' ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
     asset.scene.scale.setScalar(player.tall)
@@ -187,7 +197,11 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
     // Last, so whatever pose was drawn or held, it stays out of the walls.
     if(player.limits) bounds.apply(dt,reset,action,player.limits)
     // A blow or the weight on a rope, over everything else (brawl/).
-    if(player.blow) blows.apply(player.blow)
+    const fun=reset || !play ? null : play.step(dt,player.action,!!player.blow || !!dancing || suit==='covid')
+    mask?.step(dt,action?.velocity?.length() ?? speed)
+    const pose=player.blow ?? mask?.pose ?? fun
+    if(pose) blows.apply(pose.aim ? pose : {...pose,aim:nowhere})
+    play?.hold()
     const velocity = action?.velocity || where.set(0,0,speed).applyAxisAngle(up,root.rotation.y)
     draft.lerp(velocity,reset ? 1 : 1-Math.exp(-dt*13))
     uniforms.flow.value.copy(draft).applyAxisAngle(up,-root.rotation.y)
