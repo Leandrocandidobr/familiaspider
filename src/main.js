@@ -614,7 +614,7 @@ function realtime(ctx,game,wardrobe){
   }
   // The view turned to something worth seeing, from where the hero stands.
   ctx.olha=(x,z,pitch=0,zoom=6)=>{const p=game.motor.position;game.lens.reset({yaw:Math.atan2(x-p.x,z-p.z)+Math.PI,pitch,zoom})}
-  if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa()
+  if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa();if(params.has('debug'))Object.defineProperty(globalThis,'familia',{configurable:true,get:()=>ctx.familia})
   ctx.vestirNatal=()=>trocar('natal')
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})

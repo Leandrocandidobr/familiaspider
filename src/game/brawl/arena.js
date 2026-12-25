@@ -32,8 +32,9 @@ export function arena(all){
     kinds.forEach((kind,i)=>free.length&&open(free[i%Math.min(free.length,kinds.length+1)].clone().add(V((i%3-1)*.4,0,(i%2)*.5)),kind))
   }
   let santa=null
-  const giant=()=>santa??=noelzao(ctx,{motor,suit,play,tell,flash,pop,feel:h=>options.feel?.(h),heroes:()=>all.heroes(),call:n=>enter(Array(n).fill('noel')),won:thanks,
+  const giant=()=>santa??=noelzao(ctx,{motor,suit,play,tell,flash,pop,feel:h=>options.feel?.(h),heroes:()=>all.heroes(),call:n=>enter(Array(n).fill('noel')),won:thanks,rede:all.rede,
     seen(k){if(bar)bar.querySelector('i').style.width=(100*k).toFixed(1)+'%'}})
+  let segue=false,dita=-1
   function crown(){
     const [x,z]=ctx.arena.throne,y=motor.below(x,motor.street(x,z)+1.4,z,2.2)?.y??motor.street(x,z)
     ctx.arena.abrir?.(x,z,y);giant().start(x,y,z);boss=santa
@@ -47,7 +48,7 @@ export function arena(all){
   function thanks(){
     over=true;wait=.2;if(bar)bar.hidden=true
     for(const f of foes)if(!f.giant&&alive(f)){f.mode='gone';f.age=0}
-    play('cheer');play('sinos');ctx.jukebox?.festa?.();ctx.nevar?.(70);tell('VOCÊS SALVARAM O NATAL!',5);{const [x,z]=ctx.arena.throne;ctx.olha?.(x,z,-.06,7.5)}
+    boss??=santa;play('cheer');play('sinos');ctx.jukebox?.festa?.();ctx.nevar?.(70);tell('VOCÊS SALVARAM O NATAL!',5);{const [x,z]=ctx.arena.throne;ctx.olha?.(x,z,-.06,7.5)}
     if(!page)ctx.arena.won?.()
     const nova=premiar('natal')
     if(page)fala('Papai Noel',['Ho ho ho! Muito obrigado, heróis!','Aquele vírus tinha pegado em mim e nos meus ajudantes. Agora estou curado!','Feliz Natal pra toda a família! Trouxe um presente pra vocês.'],{then:Object.assign([{label:'Vestir agora',act:()=>ctx.vestirNatal?.()},{label:'Depois'}],{text:nova?'Roupa de Natal liberada!':'A roupa de Natal já é sua. Quer vestir?'})}).then(()=>ctx.arena.won?.())
@@ -114,6 +115,7 @@ export function arena(all){
       return
     }
     if(boss){if(!santa&&!alive(boss))win();return}
+    if(segue)return
     if(foes.some(alive))return
     if((wait-=dt)>0)return
     round++
@@ -128,5 +130,17 @@ export function arena(all){
     tell('VITÓRIA! O portal abriu!',7);ctx.arena.won?.()
   }
   function reset(){if(boss&&!over){santa?.off();for(let i=foes.length-1;i>=0;i--)if(foes[i].giant)foes.splice(i,1);boss=null;called=0;round=ROUNDS.length-1;if(bar){bar.hidden=true;bar.querySelector('i').style.width='100%'}}wait=3}
-  return {step,rule,wounded,reset,get over(){return over},get round(){return round},get boss(){return boss},get santa(){return santa},giant,skip(n){round=n-1;foes.length=0;wait=0},bar(on,k){if(bar){bar.hidden=!on;bar.querySelector('i').style.width=(100*k).toFixed(1)+'%'}},get waves(){return ROUNDS.length}}
+  // Along with whoever began first: the waves are theirs, and the great one.
+  function seguir(x){segue=x;giant();santa.segue=x;if(!x)wait=Math.max(wait,1.5)}
+  function ouve(n){if(n>round){round=n;if(n<ROUNDS.length&&n>=0&&n!==dita){dita=n;tell(`Onda ${n+1} de ${ROUNDS.length} · ${SAY[n]}`,2.8);play(n%2?'hohoho':'sinos')}}}
+  function gigante(m){
+    if(over)return
+    if(m&&!giant().on){
+      const [x,y,z]=m[0];ctx.arena.abrir?.(x,z,y);round=ROUNDS.length;santa.take(m);boss=santa
+      for(const f of santa.foes)if(!foes.includes(f))foes.push(f)
+      const me=all.heroes()[0];d.subVectors(me.motor.position,V(x,y,z)).setY(0);if(d.length()<4.6){d.normalize();me.motor.fling(d.x*13,8,d.z*13||9)}
+      if(bar)bar.hidden=false;ctx.olha?.(x,z,-.04,8)
+    }else if(m||santa?.on)m&&santa.take(m)
+  }
+  return {seguir,ouve,gigante,get segue(){return segue},step,rule,wounded,reset,get over(){return over},get round(){return round},get boss(){return boss},get santa(){return santa},giant,skip(n){round=n-1;foes.length=0;wait=0},bar(on,k){if(bar){bar.hidden=!on;bar.querySelector('i').style.width=(100*k).toFixed(1)+'%'}},get waves(){return ROUNDS.length}}
 }

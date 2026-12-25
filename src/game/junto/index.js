@@ -38,9 +38,9 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     if(!line?.ligada)return
     if(now-lastMap>2500){lastMap=now;line.send('gente',{i:me,h:game.playing,m:map,e:born})}
     if(![...others.values()].some(o=>o.map===map&&now-o.heard<GONE))return
-    const m=game.motor,calm=m.velocity.lengthSq()<.01&&!game.actor.blow&&m.action.mode==='ground'
+    const m=game.motor,calm=m.velocity.lengthSq()<.01&&!game.actor.blow&&m.action.mode==='ground'&&!fight.quente
     if(now-sent<(calm?SLOW:FAST))return
-    sent=now;const s=mine();s.f=fight.say();line.send(map,s)
+    sent=now;const s=mine();s.f=fight.say(now);line.send(map,s)
   }
 
   // --- Hearing the others ---------------------------------------------------

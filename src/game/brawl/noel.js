@@ -42,7 +42,7 @@ export const noel=()=>({
 
 // The great one. Everything is in metres round his middle, at the floor.
 const HP=95,ARM=[2.9,2.8]
-export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won,seen=()=>{}}){
+export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won,rede=null,seen=()=>{}}){
   const material=ctx.material({side:T.DoubleSide,dynamic:true,name:'Papai Noel gigante'}),group=new T.Group();group.name='Papai Noel gigante';group.visible=false;ctx.scene.add(group)
   const mesh=(geo,parent=group)=>{const m=new T.Mesh(geo,material);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;parent.add(m);return m}
   const body=new T.Group(),head=new T.Group();group.add(body);body.add(head);head.position.set(0,4.85,.35)
@@ -81,7 +81,10 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
   // The parts a hero can strike, as foes of the fight's own.
   const part=(kind,size)=>({giant:kind,boss:true,kind:'noel',p:V(0,-90,0),v:V(),yaw:0,turn:new T.Quaternion(),tumble:V(),spin:0,wall:null,fly:false,guard:0,hp:1,size,big:true,mode:'gone',age:0,wait:9,phase:0,wraps:0,free:0,air:false,flip:1,fresh:0,daze:0,slow:0,colours:null})
   const mao=part('mao',1.5),cabeca=part('cabeca',2.2)
+  // Kept on another phone, he does here what is said of him (take).
+  let segue=false,ganhou=false
   function start(x,y,z){
+    ganhou=false
     on=true;base.set(x,y,z);ground=y;group.position.copy(base);group.visible=true;mode='rise';age=0;rise=0;hp=HP;daze=0;turn=0;calls=0;cured=false;dizzy=0;busy=null
     for(const m of [sickHead,sickBody])m.visible=true;wellHead.visible=false;for(const k of arms){k.sick.visible=true;k.well.visible=false;k.at.set(k.s*2.4,-3,1.6);k.to.copy(k.at)}
     play('quake');play('boom',.8);feel(true);tell('O chão está quebrando!',2.4)
@@ -94,10 +97,12 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
     suit.ring(a.clone().setY(ground+.12),5.4,.5,[2.4,1.2,.4]);suit.ring(a.clone().setY(ground+.2),3.2,.35,[2.4,2,1]);suit.shatter(a.clone(),14,8,ground);play('quake',1.2);play('heavy');feel(true)
     for(const h of heroes()){const p=h.motor.position;b.subVectors(p,a);const far=Math.hypot(b.x,b.z);if(far<3.1&&p.y<ground+1.7)h.harm(9,b.setY(0).normalize().clone())}
   }
+  const nota=(f,heavy)=>{a.copy(f.p).y+=1;flash(a,heavy?1.1:.7);pop(a,['POW!','TUM!','AI!','BLAM!','HO!'][Math.floor(Math.random()*5)]);play(heavy?'heavy':'hit',1);feel(heavy)}
+  function toque(f,hurt,heavy){if(!on||cured||mode==='rise')return;nota(f,heavy);rede?.gigante?.(f.giant,hurt,heavy)}
   // Struck on the hand or the head. `hurt`: how hard.
-  function struck(f,hurt,heavy){
+  function struck(f,hurt,heavy,fora=false){
     if(!on||cured||mode==='rise')return
-    const head_=f.giant==='cabeca',d=hurt*(head_?1.7:1);hp-=d;a.copy(f.p).y+=1;flash(a,heavy?1.1:.7);pop(a,['POW!','TUM!','AI!','BLAM!','HO!'][Math.floor(Math.random()*5)]);play(heavy?'heavy':'hit',1);feel(heavy)
+    const head_=f.giant==='cabeca',d=hurt*(head_?1.7:1);hp-=d;a.copy(f.p).y+=1;if(!fora)nota(f,heavy)
     if(!head_){daze+=hurt;if(daze>8.5){daze=0;mode='dizzy';age=0;dizzy=5.4;busy=null;mark.visible=false;pop(a,'TONTO!');tell('Ele ficou tonto! Bate na cabeça!',2.4);play('scrap');play('tonto')}}
     if(hp<=0)return beaten()
     if(calls<(hp<HP*.34?2:hp<HP*.67?1:0)){calls++;tell('Ho ho ho! Venham, ajudantes!',2);play('hohoho');call(calls===1?3:4)}
@@ -122,36 +127,36 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
       for(const k of arms)k.to.set(k.s*(3.2+.5*Math.sin(age*3)),age<1.3?.5:5.4+.5*Math.sin(age*9+k.s),1.4)
       if(Math.floor(age*4)!==Math.floor((age-dt)*4)&&age<2.6){suit.shatter(base.clone(),7,8,ground);play('quake',.5);feel(false)}
       if(age>2.7&&age-dt<=2.7){play('hohoho');pop(world(V(0,7.6,1),a).clone(),'HO HO HO!');tell('PAPAI NOEL COVID! Desvie das mãos e bata nelas!',4)}
-      if(age>4.4){mode='idle';age=0}
+      if(!segue&&age>4.4){mode='idle';age=0}
     }else if(mode==='idle'){
       for(const k of arms)k.to.set(k.s*3.3,2.6+.35*Math.sin(t*1.7+k.s),2.5)
-      if(age>1.1+.5*Math.sin(turn*2.1)){mode='raise';age=0;turn++;const l=local(p,c);busy=turn%4===0?'both':l.x>0?L:R;play('hohoho');pop(world(V(0,7.4,1.4),a).clone(),'HO HO HO!')}
+      if(!segue&&age>1.1+.5*Math.sin(turn*2.1)){mode='raise';age=0;turn++;const l=local(p,c);busy=turn%4===0?'both':l.x>0?L:R;play('hohoho');pop(world(V(0,7.4,1.4),a).clone(),'HO HO HO!')}
     }else if(mode==='raise'){
       // The hands follow whoever is hunted, and stop a moment before they fall.
       const l=local(p,c),reach=Math.hypot(l.x,l.z),far=Math.min(7.6,Math.max(3.7,reach));l.multiplyScalar(far/(reach||1))
-      if(age<.95){step.at=(step.at??V()).copy(l);if(busy==='both')step.at.set(0,0,Math.max(4.2,Math.min(6.8,l.z)))}
-      const at=step.at;for(const k of arms)if(busy===k||busy==='both')k.to.set(at.x+(busy==='both'?k.s*1.7:0),6.4,at.z-.5);else k.to.set(k.s*3.3,2.8,2.3)
+      if(!segue&&age<.95){step.at=(step.at??V()).copy(l);if(busy==='both')step.at.set(0,0,Math.max(4.2,Math.min(6.8,l.z)))}
+      const at=step.at??=V(0,0,4);for(const k of arms)if(busy===k||busy==='both')k.to.set(at.x+(busy==='both'?k.s*1.7:0),6.4,at.z-.5);else k.to.set(k.s*3.3,2.8,2.3)
       mark.visible=true;world(at,a);mark.position.set(a.x,ground+.09,a.z);mark.scale.setScalar(busy==='both'?4.3:3.1);mark.material.uniforms.k.value=Math.min(1,age/1.3);lean=-.16
-      if(age>1.3){mode='slap';age=0;mark.visible=false;play('swish',.5)}
+      if(!segue&&age>1.3){mode='slap';age=0;mark.visible=false;play('swish',.5)}
     }else if(mode==='slap'){
       for(const k of arms)if(busy===k||busy==='both')k.to.set(step.at.x+(busy==='both'?k.s*1.7:0),.02,step.at.z);lean=.22
       if(age>.17&&!step.hit){step.hit=true;for(const k of arms)if(busy===k||busy==='both'){k.at.copy(k.to);slam(k)}}
-      if(age>.2){mode='hold';age=0;step.hit=false}
+      if(!segue&&age>.2){mode='hold';age=0;step.hit=false}
     }else if(mode==='hold'){
       // The hand rests where it fell: now is the time.
       const k=busy==='both'?(local(p,c).x>0?L:R):busy;lean=.18
       world(k.at,a);mao.p.set(a.x,ground,a.z);mao.mode='stand'
-      if(age>2.7){mode='idle';age=0;busy=null}
+      if(!segue&&age>2.7){mode='idle';age=0;busy=null}
     }else if(mode==='dizzy'){
       dizzy-=dt;wob=Math.sin(t*3)*.12;lean=.62;nod=.35
       for(const k of arms)k.to.set(k.s*3.0,.1,3.4)
       if(age>.5){world(V(0,.1,5.0),a);cabeca.p.set(a.x,ground+.2,a.z);cabeca.mode='stand'}
-      if(dizzy<=0){mode='idle';age=0;daze=0;tell('Ele acordou!',1.4)}
+      if(!segue&&dizzy<=0){mode='idle';age=0;daze=0;tell('Ele acordou!',1.4)}
     }else if(mode==='burst'){
       wob=Math.sin(age*31)*.05*Math.max(0,1-age/3.6);lean=-.1;for(const k of arms)k.to.set(k.s*3.4,5.6+.4*Math.sin(age*17+k.s),1.2)
       if((blast-=dt)<=0&&age<3.3){blast=.22;world(V((Math.random()-.5)*5,1+5.5*Math.random(),1.5+Math.random()),a);flash(a,1.6);suit.ring(a,3.4,.4,[2.6,1.3,.4],false,V(0,0,1));suit.shatter(a.clone(),6,8,ground);play('boom',.7);feel(true)}
       if(age>3.4&&!cured)cure()
-      if(age>4.6){mode='thanks';age=0;won()}
+      if(age>4.6){mode='thanks';age=0;if(!ganhou){ganhou=true;won()}}
     }else if(mode==='thanks'){
       nod=.10*Math.sin(t*2);L.to.set(2.6,1.9,2.9);R.to.set(-3.0,5.6+.3*Math.sin(t*2),1.9);R.tilt=1.2+.5*Math.sin(t*7);L.tilt=0
     }
@@ -179,8 +184,22 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
   function take(m){
     if(!m){if(on)off();return}
     if(!on)start(...m[0])
-    const was=mode;mode=m[1];if(was!==mode||Math.abs(age-m[2])>.5)age=m[2];yaw+=Math.atan2(Math.sin(m[3]-yaw),Math.cos(m[3]-yaw))*.4;hp=m[4];turn=m[5];busy=m[6]===2?'both':m[6]?arms[m[6]>0?0:1]:null;step.at=(step.at??V()).fromArray(m[7]);dizzy=m[8]
+    if(ganhou||mode==='thanks')return
+    const was=mode;mode=m[1];if(was!==mode||Math.abs(age-m[2])>.5)age=m[2]
+    step.at=(step.at??V()).fromArray(m[7]);busy=m[6]===2?'both':m[6]?arms[m[6]>0?0:1]:null
+    if(was!==mode){
+      mark.visible=false
+      if(mode==='raise'){play('hohoho');pop(world(V(0,7.4,1.4),a).clone(),'HO HO HO!')}
+      if(mode==='slap')play('swish',.5)
+      // The clap itself may have come and gone between two sayings.
+      if(mode==='hold'&&!step.hit)for(const k of arms)if(busy===k||busy==='both'){k.at.set(step.at.x+(busy==='both'?k.s*1.7:0),.02,step.at.z);slam(k)}
+      if(mode==='dizzy'){play('scrap');play('tonto');tell('Ele ficou tonto! Bate na cabeça!',2.4)}
+      if(mode==='burst'){play('grito');tell('O vírus está saindo!',2.6)}
+      if(mode!=='slap')step.hit=false
+    }
+    yaw+=Math.atan2(Math.sin(m[3]-yaw),Math.cos(m[3]-yaw))*.4;hp=m[4];turn=m[5];dizzy=m[8]
     if((mode==='burst'&&age>3.4||mode==='thanks')&&!cured)cure()
+    if(mode==='thanks'){ganhou=true;won()}
   }
-  return {start,step,struck,off,pack,take,foes:[mao,cabeca],get on(){return on},get mode(){return mode},get hp(){return hp},hurt(n){hp=Math.max(1,hp-n)},get base(){return base}}
+  return {start,step,struck,toque,off,pack,take,set segue(x){segue=x;for(const f of [mao,cabeca])f.remote=x||null},get segue(){return segue},foes:[mao,cabeca],get on(){return on},get mode(){return mode},get hp(){return hp},hurt(n){hp=Math.max(1,hp-n)},get base(){return base}}
 }

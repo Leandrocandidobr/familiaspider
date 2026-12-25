@@ -53,6 +53,10 @@ export function brawl(ctx,motor,options={}){
   const host=options.host??null
   const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{noel:puppets(ctx,'noel',16)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
   const guests=[]
+  // Friends on other phones (junto/luta.js): their heroes, whom the robots
+  // go for too, and a word to whoever keeps the robot that is struck here.
+  const rede=host?.rede??{amigos:[],golpe(){},laco(){},toma(){}}
+  let calado=false,quem=null
   const state={score:0,combo:0,best:0,enabled:options.enabled!==false}
   let blow=null,queued=0,chain=0,chainAge=9,last='',calm=5,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
   let view=0,hitWas=false,cordWas=false,t=0,wave=0,told=0
@@ -60,7 +64,7 @@ export function brawl(ctx,motor,options={}){
   // What the suit of the moment can do (powers/).
   const suit=options.suit??{id:'corda',boulders:[],ring(){},shatter(){},pose:()=>null}
   const strong=()=>suit.id==='forte',slimy=()=>suit.id==='covid',roped=()=>suit.id==='corda'||slimy(),quick=()=>suit.id==='veloz'
-  const play=(name,...args)=>options.sound?.(sounds[name](...args))
+  const play=(name,...args)=>calado?undefined:options.sound?.(sounds[name](...args))
   motor.clock=0
 
   const cars=host?.cars??wreckage(ctx,motor,{suit,play:(...x)=>play(...x),feel:h=>options.feel?.(h),hurt:(at,reach)=>{
@@ -107,7 +111,7 @@ export function brawl(ctx,motor,options={}){
   }
 
   // The arena, in a place that is one (arena.js).
-  const arena=host?.arena??(ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),prey:p=>prey(p),heroes:()=>[self,...guests.map(g=>g.self)],tell,flash:(...x)=>flash(...x),pop,
+  const arena=host?.arena??(ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),prey:p=>prey(p),heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],rede,tell,flash:(...x)=>flash(...x),pop,
 harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}):null)
   // --- Ropes, coils and flashes -----------------------------------------
   const white=(g,hex,glow=.12)=>{
@@ -163,6 +167,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       kind,fly:kind==='voador',guard:kind==='blindado'?4:0,shot:2+2*Math.random(),orbit:Math.random()*6.28,
       hp:kind==='blindado'?10:kind==='voador'?3.4:noel?big?7:3.2:big?9:4.5,size:kind==='blindado'?1.3:kind==='voador'?1.3:noel?big?1.42:.92+.2*Math.random():big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
       colours:{skin:new T.Color(k),hair:new T.Color(noel?0xffffff:0xc65a3c),top:new T.Color(noel?k:big?0xa8553c:k),legs:new T.Color(m),shoes:new T.Color(0xffffff)}})
+    return foes.at(-1)
   }
   function gather(){
     const q=motor.position,want=Math.min(5,3+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall
@@ -234,10 +239,23 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   // --- Landing blows ------------------------------------------------------
   let clashed=-99
-  function score(n){clashed=t;state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
+  function score(n){if(calado)return;clashed=t;state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
+  // One kept on another phone falls here at once, and is told of there.
   function strike(f,kind,dir){
+    if(f.remote){rede.golpe(f,kind,dir,1+Math.min(.6,state.combo*.02),!!hero?.air);f.prev=.5}
+    bate(f,kind,dir)
+    if(f.remote)f.hp=Math.max(.3,f.hp)
+  }
+  // A blow, a turn of rope struck elsewhere at a robot that is kept here.
+  function deFora(f,what,at){
+    if(!alive(f)&&f.mode!=='tied')return
+    const s=stop,h=hero,c0=casting;calado=true;quem=at.p??null;hero={air:!!at.air}
+    try{if(what==='golpe'){if(BLOWS[at.kind]){bate(f,at.kind,at.dir);f.hp-=BLOWS[at.kind].hurt*(at.k-1)}}else if(what==='laco')wrap(f)}
+    finally{calado=false;quem=null;stop=s;hero=h;casting=c0}
+  }
+  function bate(f,kind,dir){
     const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
-    if(f.giant){arena?.santa?.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=heavy?.085:.045;score(1);return}
+    if(f.giant){if(f.remote)return void(stop=heavy?.085:.045,score(1),arena?.santa?.toque(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy));arena?.santa?.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=heavy?.085:.045;score(1);return}
     if(f.boss){
       if(!alive(f))return
       f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));middle(f,a);a.addScaledVector(c.subVectors(motor.position,f.p).setY(0).normalize(),.55*f.size);a.y=Math.min(a.y,motor.position.y+1.6)
@@ -261,7 +279,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));f.age=0
     middle(f,a);flash(a,heavy?.82:.5)
     if(heavy||Math.random()<.4)pop(a,words[Math.floor(Math.random()*words.length)])
-    play(heavy?'heavy':'hit',1);options.feel?.(heavy)
+    play(heavy?'heavy':'hit',1);if(!calado)options.feel?.(heavy)
     stop=heavy?.085:.045
     score(1)
     f.v.copy(dir).multiplyScalar(k.push/(f.big?1.7:1))
@@ -457,7 +475,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   // Hauled in on the line, to land at the feet, shield or no shield.
   function reel(f){
     if(!f||!alive(f))return
-    middle(f,a);score(1);play('wrap');options.feel?.(false)
+    meu(f);middle(f,a);score(1);play('wrap');options.feel?.(false)
     if(f.guard>0){f.guard=0;play('scrap');suit.shatter(a,8,6,f.p.y);pop(a,'QUEBROU!')}else pop(a,'VEM CÁ!')
     if(f.fly){f.fly=false;f.fell=true}
     d.subVectors(motor.position,f.p);const flat=Math.hypot(d.x,d.z),time=clamp(flat/26,.16,.5),go=Math.max(0,flat-1.35)/time
@@ -465,19 +483,23 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     f.v.set(d.x/(flat||1)*go,d.y/time+.5*G*time,d.z/(flat||1)*go);f.air=true;f.mode='reel';f.age=0;f.wait=.9;f.spin=0;f.hauled=time
   }
   // --- The rope -----------------------------------------------------------
+  // Taken in hand here, it is kept here from now on.
+  function meu(f){if(f.remote&&!f.giant){rede.toma(f);f.remote=null;f.rid=null;f.prev=0}}
   function wrap(f){
+    if(f.remote&&!f.giant){rede.laco(f);f.prev=.6}
+    if(f.giant&&f.remote){casting=.22;play('rope');score(1);arena?.santa?.toque(f,1.2,false);return}
     if(f.giant){casting=.22;play('rope');arena?.santa?.struck(f,1.2,false);return}
     if(f.boss){casting=.22;play('rope');play('wrap');f.daze+=2.5;f.slow=2.2;middle(f,a);pop(a,'ZUP!');return}
     casting=.22;f.wraps++;f.free=6;f.age=0;play('rope');play('wrap');score(1)
     f.v.multiplyScalar(.2)
     // The line hauls a flier down to the feet of whoever threw it.
-    if(f.kind==='voador'&&(f.fly||f.air)){f.fly=false;f.fell=true;d.subVectors(motor.position,f.p);const far=d.length();f.v.copy(d).setY(0).normalize().multiplyScalar(Math.min(15,far*1.2)).setY(-6);f.air=true}
+    if(f.kind==='voador'&&(f.fly||f.air)){f.fly=false;f.fell=true;d.subVectors(quem??motor.position,f.p);const far=d.length();f.v.copy(d).setY(0).normalize().multiplyScalar(Math.min(15,far*1.2)).setY(-6);f.air=true}
     f.guard=0
     middle(f,a)
     if(f.wraps>=3){f.mode='tied';f.age=0;state.score+=150;pop(a,'PRESO!');play('cheer')}
     else {f.mode='bound';pop(a,'ZUP!')}
   }
-  function grab(f){if(f.boss)return wrap(f);f.fly=false;f.fell=f.kind==='voador';f.guard=0;held=f;f.by=self;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
+  function grab(f){if(f.boss)return wrap(f);meu(f);f.fly=false;f.fell=f.kind==='voador';f.guard=0;held=f;f.by=self;f.mode='held';f.wall=null;f.air=true;f.wraps=Math.max(1,f.wraps);f.line=clamp(f.p.distanceTo(motor.position),2.2,20);whirl=0;play('rope');score(1)}
   function letGo(){
     const f=held
     held=null
@@ -629,8 +651,25 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     },
     singed(){if(blow||hurt>0||strong()||motor.action.mode==='swing')return;hurt=.6;chain=0;state.combo=0;count()},
     harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}
-  const prey=p=>{let best=self,least=motor.position.distanceToSquared(p);for(const g of guests){const far=g.self.motor.position.distanceToSquared(p);if(far<least){least=far;best=g.self}}return best}
+  const prey=p=>{let best=self,least=motor.position.distanceToSquared(p);for(const g of guests){const far=g.self.motor.position.distanceToSquared(p);if(far<least){least=far;best=g.self}}for(const g of rede.amigos){const far=g.motor.position.distanceToSquared(p);if(far<least){least=far;best=g}}return best}
+  // One kept on another phone: where it is said to be, and between two
+  // sayings as it was going; just struck here, it falls on its own.
+  function longe(f,dt){
+    f.age+=dt;f.fresh-=dt;f.dita=(f.dita??0)+dt
+    if(f.prev>0){
+      f.prev-=dt
+      if(f.wall){f.v.multiplyScalar(Math.exp(-6*dt));return}
+      if(f.air)f.v.y-=G*dt
+      if(slide(f,dt).floor){f.v.x*=Math.exp(-7*dt);f.v.z*=Math.exp(-7*dt)}
+      return
+    }
+    f.v.copy(f.vai);a.copy(f.vai);if(f.mode==='reel'&&f.air)a.y-=G*.5*f.dita
+    a.multiplyScalar(Math.min(.35,f.dita)).add(f.ali)
+    if(f.p.distanceToSquared(a)>64)f.p.copy(a);else f.p.lerp(a,1-Math.exp(-11*dt))
+    f.yaw+=Math.atan2(Math.sin(f.rumo-f.yaw),Math.cos(f.rumo-f.yaw))*(1-Math.exp(-9*dt))
+  }
   function mind(f,dt,striker){
+    if(f.remote&&!f.giant){longe(f,dt);return}
     const hunted=prey(f.p),q=hunted.motor.position
     if(f.giant)return
     if(f.boss){if(f.mode==='gone')f.age+=dt;else arena.rule(f,dt);return}
@@ -799,7 +838,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       const o=sparks[i];o.age+=dt
       b.copy(o.p).addScaledVector(o.v,dt)
       const l=o.v.length()*dt,wall=motor.geo.cast(o.p,b,.12,false)<l-1e-3
-      o.p.copy(b);const at=prey(o.p);c.copy(at.motor.position).y+=1
+      o.p.copy(b);if(o.remote){if(wall||o.age>4||[self,...rede.amigos].some(h=>h.motor.position.distanceToSquared(o.p)<2))sparks.splice(i,1);continue}const at=prey(o.p);c.copy(at.motor.position).y+=1
       const met=o.p.distanceTo(c)<.95
       if(met)at.singed()
       if(met||wall||o.age>4){flash(o.p,.35);play('hit',.4);sparks.splice(i,1)}
@@ -858,7 +897,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         step.mark=null
       }
       if(!host){
-      const ready=foes.filter(f=>!f.fly&&!f.boss&&f.kind!=='voador').filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
+      const ready=foes.filter(f=>!f.remote&&!f.fly&&!f.boss&&f.kind!=='voador').filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
       const busy=ready.find(f=>f.mode==='wind'||f.mode==='punch')
       const striker=busy??ready.reduce((m,f)=>!m||f.wait+.2*f.p.distanceTo(prey(f.p).motor.position)<m.wait+.2*m.p.distanceTo(prey(m.p).motor.position)?f:m,null)
       for(const f of foes)mind(f,dt,striker)
@@ -1086,5 +1125,5 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
   function dispose(){page?.remove();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}}
-  return {self,guests,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get fighting(){return state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
+  return {self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get fighting(){return state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
 }
