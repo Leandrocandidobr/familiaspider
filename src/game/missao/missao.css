@@ -1,0 +1,4 @@
+.missao-faixa{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:99px;background:#1d1730d9;color:#fff3dc;font:800 14px/1 "Barlow",system-ui,sans-serif;pointer-events:none;z-index:5}
+.missao-faixa[hidden]{display:none}
+.missao-faixa .ic{width:19px;height:19px;color:#ffcc3d}
+body.capa .missao-faixa,body.duo .missao-faixa{top:calc(64px + env(safe-area-inset-top))}

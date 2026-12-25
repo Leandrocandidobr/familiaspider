@@ -7,14 +7,15 @@ const PROPRIA={
 }
 // The two whose first clothes are a tee have the jacket for a second.
 const TEE=new Set(['miguel','hicaro'])
-export const PREMIOS={natal:'Vença o Papai Noel gigante na Arena'}
+export const PREMIOS={natal:'Vença o Papai Noel gigante na Arena',ouro:'Complete a missão O resgate dos presentes'}
 export function roupasDe(who){
   const names=PROPRIA[who]??['Original','Casual'],coat=TEE.has(who)?1:0
   return [
     {id:'original',name:names[0],form:0},
     {id:'segunda',name:names[1],form:1},
     {id:'noite',name:'Noturna',form:coat,set:'noite'},
-    {id:'natal',name:'Natal',form:coat,set:'natal',gorro:true,premio:'natal'}
+    {id:'natal',name:'Natal',form:coat,set:'natal',gorro:true,premio:'natal'},
+    {id:'ouro',name:'Dourada',form:coat,set:'ouro',premio:'ouro'}
   ]
 }
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)??'{}')??{}}catch{return {}}}

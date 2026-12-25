@@ -124,6 +124,20 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
       if(o.gone>3){o.gone=0;o.dir=[sx,sz];o.side=[-dx,-dz]}
     } else {o.gone=0;o.drift=Math.max(-.35,Math.min(.35,(d-o.keep)*.4))}
   }
+  // Someone who stays where they are, turned to the hero, and waves.
+  function fixa(p,size=1,design=null,dyes={}){
+    arrive({p:p.clone(),side:[1,0],dir:[0,-1],turn:1,keep:0,fixo:true,size})
+    const o=people.at(-1);if(o.actor){if(design!=null){o.actor.design=design;o.actor.dyes=tones(design)}for(const k in dyes)o.actor.dyes[k]=dyes[k];o.actor.scale=cast[o.actor.design].height*size;o.actor.y=p.y}
+    return o
+  }
+  function espera(o,dt,q,away){
+    const want=away<40?Math.atan2(q.x-o.p.x,q.z-o.p.z):o.yaw,e=Math.atan2(Math.sin(want-o.yaw),Math.cos(want-o.yaw))
+    o.yaw+=e*Math.min(1,5*dt);o.wave+=((away<16?1:0)-o.wave)*Math.min(1,5*dt);stride(o.pose,o.phase,.02)
+    const w=o.wave,s=o.pose;for(const part of [s.legL,s.legR,s.armL])part[0]*=.1
+    s.armR[0]=.25;s.armR[1]=.1+2.35*w;s.armR[2]=.25+(.55+.35*Math.sin(motor.clock*9+o.phase*6))*w
+    o.turnq.setFromAxisAngle(up,o.yaw)
+    const a=o.actor;if(a){a.x=o.p.x;a.y=o.p.y;a.z=o.p.z;a.yaw=o.yaw;a.role='wait';a.notice+=((away<13?1:0)-a.notice)*Math.min(1,5*dt)}
+  }
   // `fight`: where a fight is going on, or null.
   function step(dt,fight){
     const q=motor.position,high=q.y-Math.max(-60,motor.street(q.x,q.z))
@@ -131,6 +145,7 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
     if(high<(ways?130:75)&&people.length<most&&wait<=0){for(let i=0;i<(ways?6:3);i++)join(q);wait=.05}
     for(let i=people.length-1;i>=0;i--){
       const o=people[i],away=Math.hypot(o.p.x-q.x,o.p.z-q.z)
+      if(o.fixo){espera(o,dt,q,away);continue}
       if(away>far||high>(ways?170:110)){people.splice(i,1);continue}
       if(fight&&o.p.distanceToSquared(fight)<144&&o.flee<=0){
         o.flee=4
@@ -188,5 +203,5 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
   }
   function clear(){people.length=0}
   if(guests)guests.push((t,dt,camera,player,out)=>{for(const o of people)if(!inTheWay(o.p,camera.position))out.push(o.actor)})
-  return {step,draw,clear,people}
+  return {step,draw,clear,people,fixa}
 }

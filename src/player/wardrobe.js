@@ -28,6 +28,7 @@ export const outfits = [
   {id:'miguel', name:'J. Miguel', jacket:0x24427f, lining:0xa9d85a, trousers:0x2b3038, shoes:0x8fd63a},
   {id:'noite', name:'Noturna', jacket:0x1a1b2e, lining:0x6cc4ff, trousers:0x20212b, shoes:0x6cc4ff},
   {id:'natal', name:'Natal', jacket:0xb81f26, lining:0xf4f0e6, trousers:0x8c1a20, shoes:0x24211f},
+  {id:'ouro', name:'Dourada', jacket:0xe0a32a, lining:0xfff0c4, trousers:0x2a2440, shoes:0xf2c21f},
   {id:'hicaro', name:'Hicaro', jacket:0xe9e5da, lining:0x24262c, trousers:0x4a6a96, shoes:0xe9e5da},
 ]
 export const dusk = outfits[0]

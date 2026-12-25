@@ -39,6 +39,7 @@ body.duo .bussola{width:min(440px,calc(100% - 90px))}
 .ink-controls [data-hold=grip].ligado::after{content:'LIGADO';position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#1d1730;color:#ffcc8d;font:800 12px/1.3 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em}
 /* Someone speaks. */
 body:has(.fala) .portal-note{visibility:hidden}
+body.em-missao .brawl .say{top:calc(100px + env(safe-area-inset-top))}
 .brawl:has(.boss:not([hidden])) .say{top:calc(128px + env(safe-area-inset-top))!important}
 .fala{pointer-events:auto;position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:24px 20px 18px;border-radius:18px;background:#fff3dc;color:#1d1730;font:600 19px/1.35 'Barlow',system-ui,sans-serif;box-shadow:0 8px 40px #120c2680;animation:sobe .25s ease-out}
 .fala b{position:absolute;left:18px;top:-17px;padding:6px 16px;border-radius:17px;background:var(--fala);color:#fff;font:800 19px/1.1 'Barlow Condensed',system-ui,sans-serif}
@@ -213,3 +214,7 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .limpa .ink-controls .settings :is([data-do=toggleSound],[data-do=turnSky],[data-do=turnRain],[data-do=toggleMusic]),
 .limpa .ink-controls.touch .actions [data-panel=controls]{display:none!important}
 .limpa .ink-controls .actions:not(.make){grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.guia .missoes section{display:grid;justify-items:center;padding:18px 16px;margin-bottom:12px;border-radius:18px;background:#fff8ea;width:100%;box-sizing:border-box}
+.guia .missoes section>.ic{width:58px;height:58px;color:#c98a00;margin-bottom:6px}
+.guia .missoes .onde{font-size:14px;opacity:.75;margin:2px 0 12px}
+.guia .missoes .fraco{margin-top:8px;height:42px;background:#f3dfbd}

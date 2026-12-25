@@ -1,1 +1,0 @@
-import{a as s,b as r}from"./webs-rAa5wQ_w.js";const e={person:["rook","tam","nia","kai","caio","jose","leandro","bruna","miguel","hicaro"],outfit:r.map(o=>o.id),rope:s.map(o=>o.id)},p=({person:o,worn:a,web:i})=>({person:o.id,outfit:a.id,rope:i.id});export{e as a,p as l};

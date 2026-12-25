@@ -921,7 +921,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     else if(!foes.some(alive)){
       if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=9;tell('Tudo limpo!',1.8);play('cheer')}
       calm-=dt
-      if(state.enabled&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
+      if(state.enabled&&!state.paz&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
     }else calm=0
     const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
     street.step(dt,fight)

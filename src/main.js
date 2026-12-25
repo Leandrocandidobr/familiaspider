@@ -578,7 +578,7 @@ function realtime(ctx,game,wardrobe){
     b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
   })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
-  const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n}})
+  const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao})
   // The mask on or off, seen from in front where there is ground to stand on.
   const poder=()=>['forte','covid'].includes(game.suit.id)
   let perto=false
@@ -615,7 +615,8 @@ function realtime(ctx,game,wardrobe){
   // The view turned to something worth seeing, from where the hero stands.
   ctx.olha=(x,z,pitch=0,zoom=6)=>{const p=game.motor.position;game.lens.reset({yaw:Math.atan2(x-p.x,z-p.z)+Math.PI,pitch,zoom})}
   if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa();if(params.has('debug'))Object.defineProperty(globalThis,'familia',{configurable:true,get:()=>ctx.familia})
-  ctx.vestirNatal=()=>trocar('natal')
+  ctx.vestirNatal=()=>trocar('natal');ctx.vestir=trocar
+  if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
   // The family, on their own phones (game/junto): only behind the door, whose
@@ -648,7 +649,7 @@ function realtime(ctx,game,wardrobe){
     if(from==='map')ui.menu.openPanel('menu','map')
     else ui.menu.view('menu')
   }
-  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,friend:game.second?.motor.position,online:ctx.others}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
+  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
     motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel}})
 
   // Going somewhere from the big map (routes/travel.js), at any time in

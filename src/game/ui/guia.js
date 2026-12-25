@@ -2,6 +2,7 @@
 // in the game stands for.
 import {icone,poderes,cores,pinta} from './icones.js'
 import {AVENUES} from '../../places/avenidas.js'
+import {MISSOES,feitas,marcar} from '../missao/index.js'
 
 const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''}">${icone(icon)}</i><div><b>${name}</b><span>${text}</span></div></li>`
 const LEGEND=[
@@ -12,7 +13,7 @@ const LEGEND=[
 const MAPS=[
   {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal]]},
   {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e motoboys.',goes:[['Manhattan',cores.portal],['Arena',cores.arena]]},
-  {id:'bistro',name:'Arena',text:'Três rodadas de robôs e o chefe.',goes:[['Manhattan',cores.portal]],boss:true}
+  {id:'bistro',name:'Arena',text:'Cinco ondas de Papais Noéis e o gigante.',goes:[['Manhattan',cores.portal]],boss:true}
 ]
 function plan(canvas,id,others=[]){
   const w=300,h=170,c=canvas.getContext('2d'),r=Math.min(2,devicePixelRatio||1)
@@ -34,13 +35,13 @@ function plan(canvas,id,others=[]){
     mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)
   }
 }
-export function guide({hold,go,here,bigMap,online=()=>null}){
+export function guide({hold,go,here,bigMap,online=()=>null,missao=()=>null}){
   const node=document.createElement('dialog');node.className='guia';node.setAttribute('aria-label','Guia');document.body.append(node)
   let tab='mapas'
   function paint(){
     node.innerHTML=`<div class="corpo"><header><div class="abas" role="tablist">${[['mapas','mapa','Mapas'],['missoes','missao','Missões'],['icones','ajuda','O que é?']].map(([id,i,n])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${icone(i)}<span>${n}</span></button>`).join('')}</div><button type="button" class="x" data-x aria-label="Fechar">${icone('fechar')}</button></header>`+
       (tab==='mapas'?`<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p><ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
-      tab==='missoes'?`<div class="missoes">${icone('missao')}<h3>Missões em breve</h3><p>Elas vão aparecer aqui e na bússola, com esta estrela.</p><ol>${[1,2,3].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
+      tab==='missoes'?`<div class="missoes">${MISSOES.map(m=>{const n=feitas(m.id),on=missao()?.state&&missao().state!=='livre'&&m.where===here;return `<section>${icone('missao')}<h3>${m.name}</h3><p>${m.text}</p><p class="onde">${m.place} · Prêmio: ${m.prize}${n?' · Feita!':''}</p>${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-larga><span>Desistir</span></button>':`<button type="button" class="ir" data-missao="${m.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar'}</span></button>`}</section>`}).join('')}<p>Mais missões vêm aí. A estrela na bússola mostra onde ir.</p><ol>${[1,2].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
       `<div class="legenda">${LEGEND.map(([t,l])=>`<section><h3>${t}</h3><ul>${l.map(x=>item(...x)).join('')}</ul></section>`).join('')}</div>`)+'</div>'
     node.querySelectorAll('[data-plan]').forEach(x=>plan(x,x.dataset.plan))
   }
@@ -51,6 +52,8 @@ export function guide({hold,go,here,bigMap,online=()=>null}){
     const b=e.target.closest('button');if(!b)return
     if('x' in b.dataset)return node.close()
     if(b.dataset.tab){tab=b.dataset.tab;paint();return node.querySelector('[aria-selected=true]').focus({preventScroll:true})}
+    if(b.dataset.missao){const m=MISSOES.find(m=>m.id===b.dataset.missao);node.close();if(m.where===here)return missao()?.begin();marcar(m.id);return go(m.where)}
+    if('larga' in b.dataset){missao()?.stop();return node.close()}
     if(b.dataset.go){node.close();return go(b.dataset.go)}
     if('big' in b.dataset){node.close();bigMap()}
   })
