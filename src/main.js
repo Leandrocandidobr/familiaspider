@@ -434,7 +434,16 @@ function realtime(ctx,game,wardrobe){
   let gone=0,halted=false,stilled=0
   const ui=controls(canvas,actions)
   // The fight's sounds and screen buttons (game/brawl/).
-  ctx.brawlSound=play=>{if(sound.enabled)sound.effect(play)}
+  // Louder than the music, and held together so that a big fight never tears.
+  let mesa=null
+  ctx.brawlSound=play=>{if(sound.enabled)sound.effect((ac,out)=>{
+    if(mesa?.out!==out){
+      const boost=ac.createGain(),squash=ac.createDynamicsCompressor();boost.gain.value=1.75
+      squash.threshold.value=-12;squash.knee.value=10;squash.ratio.value=5;squash.attack.value=.002;squash.release.value=.14
+      boost.connect(squash).connect(out);mesa={out,boost}
+    }
+    play(ac,mesa.boost)
+  })}
   ctx.brawlFeel=heavy=>ui.rumble?.(heavy?.7:.3,heavy?.5:.35,heavy?110:60)
   if(matchMedia('(pointer:coarse)').matches)game.fight.page?.classList.add('touchy')
   game.fight.page?.querySelectorAll('[data-brawl]').forEach(b=>{
@@ -603,6 +612,10 @@ function realtime(ctx,game,wardrobe){
     game.fight.tell(wardrobe.person.name+' · '+r.name,1.8)
     return r
   }
+  // The view turned to something worth seeing, from where the hero stands.
+  ctx.olha=(x,z,pitch=0,zoom=6)=>{const p=game.motor.position;game.lens.reset({yaw:Math.atan2(x-p.x,z-p.z)+Math.PI,pitch,zoom})}
+  if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa()
+  ctx.vestirNatal=()=>trocar('natal')
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
   // The family, on their own phones (game/junto): only behind the door, whose

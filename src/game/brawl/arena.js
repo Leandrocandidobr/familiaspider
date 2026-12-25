@@ -1,9 +1,14 @@
-// The arena: rounds of weak robots, then Rei Sucata, and the way out opens.
+// The arena: five waves of Santas with the virus, then the great one, who
+// comes up through the floor (noel.js); he is cured, and the way out opens.
 // Everything is made easy on purpose: the heroes cannot lose, only be sent
 // flying for a moment.
 import * as T from 'three'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const ROUNDS=[['sucata','sucata','sucata'],['sucata','voador','sucata','voador'],['blindado','sucata','voador','sucata']]
+import {noelzao} from './noel.js'
+import {fala} from '../ui/fala.js'
+import {premiar} from '../roupas.js'
+const ROUNDS=[5,6,7,8,10].map(n=>Array(n).fill('noel'))
+const SAY=['Papais Noéis com covid! Derrube todos!','Tem mais vindo!','Eles estão bravos!','Quase lá!','Última onda!']
 const BOSS=70
 
 export function arena(all){
@@ -14,11 +19,11 @@ export function arena(all){
   state.arena=true
   if(page){
     bar=document.createElement('div');bar.className='boss';bar.hidden=true
-    bar.innerHTML='<b>Rei Sucata</b><span><i></i></span>';page.append(bar)
+    bar.innerHTML='<b>Papai Noel Covid</b><span><i></i></span>';page.append(bar)
   }
   function open(at,kind){
     suit.ring(at.clone().setY(at.y+.08),2.2,.45,[.5,1.1,1.5]);suit.ring(at.clone().setY(at.y+1),1.6,.4,[.5,1.1,1.5],true)
-    recruit(kind==='voador'?at.clone().setY(at.y+4):at,null,false,kind)
+    recruit(kind==='voador'?at.clone().setY(at.y+4):at,null,kind==='noel'&&Math.random()<.16,kind)
   }
   function enter(kinds){
     // The openings nearest the hero, but not on top of them.
@@ -26,7 +31,28 @@ export function arena(all){
       .filter(p=>p&&p.distanceTo(q)>4.5&&motor.clear(p.x,p.y+.02,p.z)).sort((m,n)=>m.distanceTo(q)-n.distanceTo(q))
     kinds.forEach((kind,i)=>free.length&&open(free[i%Math.min(free.length,kinds.length+1)].clone().add(V((i%3-1)*.4,0,(i%2)*.5)),kind))
   }
+  let santa=null
+  const giant=()=>santa??=noelzao(ctx,{motor,suit,play,tell,flash,pop,feel:h=>options.feel?.(h),heroes:()=>all.heroes(),call:n=>enter(Array(n).fill('noel')),won:thanks,
+    seen(k){if(bar)bar.querySelector('i').style.width=(100*k).toFixed(1)+'%'}})
   function crown(){
+    const [x,z]=ctx.arena.throne,y=motor.below(x,motor.street(x,z)+1.4,z,2.2)?.y??motor.street(x,z)
+    ctx.arena.abrir?.(x,z,y);giant().start(x,y,z);boss=santa
+    for(const f of santa.foes)if(!foes.includes(f))foes.push(f)
+    // No one stands where he comes out.
+    for(const h of all.heroes()){d.subVectors(h.motor.position,V(x,y,z)).setY(0);const far=d.length();if(far<4.6){d.normalize();if(!far)d.set(0,0,1);h.motor.fling(d.x*13,8,d.z*13)}}
+    if(bar)bar.hidden=false
+    ctx.olha?.(x,z,-.04,8)
+  }
+  // Cured: he says so, and gives what he has.
+  function thanks(){
+    over=true;wait=.2;if(bar)bar.hidden=true
+    for(const f of foes)if(!f.giant&&alive(f)){f.mode='gone';f.age=0}
+    play('cheer');play('sinos');ctx.jukebox?.festa?.();ctx.nevar?.(70);tell('VOCÊS SALVARAM O NATAL!',5);{const [x,z]=ctx.arena.throne;ctx.olha?.(x,z,-.06,7.5)}
+    if(!page)ctx.arena.won?.()
+    const nova=premiar('natal')
+    if(page)fala('Papai Noel',['Ho ho ho! Muito obrigado, heróis!','Aquele vírus tinha pegado em mim e nos meus ajudantes. Agora estou curado!','Feliz Natal pra toda a família! Trouxe um presente pra vocês.'],{then:Object.assign([{label:'Vestir agora',act:()=>ctx.vestirNatal?.()},{label:'Depois'}],{text:nova?'Roupa de Natal liberada!':'A roupa de Natal já é sua. Quer vestir?'})}).then(()=>ctx.arena.won?.())
+  }
+  function crownOld(){
     const [x,z]=ctx.arena.throne,y=motor.below(x,motor.street(x,z)+1.4,z,2.2)?.y??motor.street(x,z)
     recruit(V(x,y+9,z),null,true,'chefe')
     boss=foes.at(-1);Object.assign(boss,{boss:true,size:2.5,hp:BOSS,daze:0,slow:0,wait:2.4,turnOf:0,air:true,guard:0})
@@ -35,6 +61,7 @@ export function arena(all){
   }
   // The king: walks up, slams the ground, now and then spits embers.
   function rule(f,dt){
+    if(f.giant)return
     f.age+=dt;f.fresh-=dt;f.slow=Math.max(0,f.slow-dt);f.free=0;f.wraps=0
     const hunted=prey(f.p),q=hunted.motor.position,ground=motor.below(f.p.x,f.p.y+2,f.p.z,60)?.y??motor.street(f.p.x,f.p.z)
     f.v.y=f.air?f.v.y-24*dt:0;f.p.y+=f.v.y*dt
@@ -80,16 +107,17 @@ export function arena(all){
   }
   function step(dt){
     t+=dt
+    santa?.step(dt)
     if(over){
       // Fireworks over the square.
       if(puffs<14&&(wait-=dt)<=0){puffs++;wait=.35;const [x,z]=spots[puffs%spots.length];suit.ring(V(x,motor.position.y+9+5*Math.random(),z),4,.7,[[2.2,.7,.4],[.5,1.6,2.2],[2.1,1.7,.4],[1.6,.5,2]][puffs%4],true);play('boom',.25)}
       return
     }
-    if(boss){if(!alive(boss)){win();}return}
+    if(boss){if(!santa&&!alive(boss))win();return}
     if(foes.some(alive))return
     if((wait-=dt)>0)return
     round++
-    if(round<ROUNDS.length){tell(`Rodada ${round+1} de ${ROUNDS.length}`,2.2);play('alert');enter(ROUNDS[round]);wait=2.4}
+    if(round<ROUNDS.length){tell(`Onda ${round+1} de ${ROUNDS.length} · ${SAY[round]}`,2.8);play(round%2?'hohoho':'sinos');play('alert');enter(ROUNDS[round]);wait=2.4}
     else crown()
   }
   function win(){
@@ -99,6 +127,6 @@ export function arena(all){
     for(const f of foes)if(f!==boss&&alive(f)){f.mode='gone';f.age=0}
     tell('VITÓRIA! O portal abriu!',7);ctx.arena.won?.()
   }
-  function reset(){if(boss&&!over){const i=foes.indexOf(boss);if(i>=0)foes.splice(i,1);boss=null;called=0;round=ROUNDS.length-1;if(bar){bar.hidden=true;bar.querySelector('i').style.width='100%'}}wait=3}
-  return {step,rule,wounded,reset,get over(){return over},get round(){return round},get boss(){return boss},skip(n){round=n-1;foes.length=0;wait=0}}
+  function reset(){if(boss&&!over){santa?.off();for(let i=foes.length-1;i>=0;i--)if(foes[i].giant)foes.splice(i,1);boss=null;called=0;round=ROUNDS.length-1;if(bar){bar.hidden=true;bar.querySelector('i').style.width='100%'}}wait=3}
+  return {step,rule,wounded,reset,get over(){return over},get round(){return round},get boss(){return boss},get santa(){return santa},giant,skip(n){round=n-1;foes.length=0;wait=0},bar(on,k){if(bar){bar.hidden=!on;bar.querySelector('i').style.width=(100*k).toFixed(1)+'%'}},get waves(){return ROUNDS.length}}
 }

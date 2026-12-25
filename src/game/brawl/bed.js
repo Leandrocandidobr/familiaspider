@@ -22,7 +22,10 @@ export function bed(){
     o.w1=loop('bandpass',500,.6,o.wind);o.w2=loop('bandpass',1500,7,o.whistle);o.c1=loop('lowpass',150,.4,o.city);o.c2=loop('bandpass',420,.5,gain(o.city,.28))
     o.motor=gain(out);o.pan=ac.createStereoPanner?.()??null;if(o.pan){o.motor.disconnect();o.motor.connect(o.pan).connect(out)}
     o.m1=loop('lowpass',210,1.2,o.motor);o.hum=ac.createOscillator();o.hum.type='sawtooth';o.hum.frequency.value=58;{const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=190;o.hum.connect(l).connect(gain(o.motor,.5));o.hum.start()}
-    o.made=[o.m1.s,o.hum,o.w1.s,o.w2.s,o.c1.s,o.c2.s]
+    // The runner: a whine that climbs, the air torn past, and a crackle.
+    o.raio=gain(out);o.r1=ac.createOscillator();o.r1.type='sawtooth';o.r2=ac.createOscillator();o.r2.type='square';o.rf=ac.createBiquadFilter();o.rf.type='bandpass';o.rf.Q.value=2.2;o.r1.connect(o.rf);o.r2.connect(gain(o.rf,.35));o.rf.connect(gain(o.raio,.5));o.r1.start();o.r2.start()
+    o.r3=loop('bandpass',2400,.8,gain(o.raio,.9));o.rt=ac.createOscillator();o.rt.type='square';o.rt.frequency.value=21;o.rg=gain(o.raio.gain,0);o.rt.connect(o.rg);o.rt.start()
+    o.made=[o.r1,o.r2,o.r3.s,o.rt,o.m1.s,o.hum,o.w1.s,o.w2.s,o.c1.s,o.c2.s]
     o.squash=ac.createDynamicsCompressor();o.squash.connect(o.music)
     return o
   }
@@ -47,13 +50,15 @@ export function bed(){
     if(heat>.85){const l=LEAD[bar][k];if(l!==-1){hit(o,at,{type:'square',from:note(l+12+12*turn),gain:.07,time:.30,filter:['lowpass',3200,1100]});hit(o,at+STEP*3,{type:'square',from:note(l+12+12*turn),gain:.025,time:.26,filter:['lowpass',2000,800]})}}
   }
   // {speed,street (0 up high to 1 down in it),heat (0 quiet to 1 arena)}
-  return function(ac,out,{speed,street,heat,dt,car}){
+  return function(ac,out,{speed,street,heat,dt,car,raio=0}){
     if(on?.out!==out){for(const s of on?.made??[])try{s.stop()}catch{/* Gone with its context. */}on=build(ac,out)}
     const o=on,t=ac.currentTime,fast=Math.min(1,Math.max(0,(speed-9)/45)),set=(p,v,k=.15)=>p.setTargetAtTime(v,t,k)
     set(o.wind.gain,.34*fast**1.3);set(o.w1.b.frequency,360+1500*fast+120*Math.sin(t*2.1))
     set(o.whistle.gain,.10*Math.max(0,fast-.35));set(o.w2.b.frequency,1100+1500*fast+260*Math.sin(t*1.3)+140*Math.sin(t*3.7))
-    set(o.city.gain,.05+.34*street,.6)
-    const close=car?1/(1+(car.far/6.5)**2):0;set(o.motor.gain,.5*close,.09);set(o.hum.frequency,52+34*close,.2);if(o.pan&&car)set(o.pan.pan,car.pan,.12)
+    const z=Math.min(1,Math.max(0,(raio-7)/38))
+    set(o.raio.gain,.62*z**.8,.12);set(o.rg.gain,.16*z,.1);set(o.r1.frequency,70+420*z+30*Math.sin(t*9),.12);set(o.r2.frequency,35+212*z,.12);set(o.rf.frequency,320+2500*z,.12);set(o.r3.b.frequency,900+4200*z,.12);set(o.rt.frequency,14+26*z,.1)
+    set(o.city.gain,.07+.42*street,.6)
+    const close=car?1/(1+(car.far/6.5)**2):0;set(o.motor.gain,.75*close,.09);set(o.hum.frequency,52+34*close,.2);if(o.pan&&car)set(o.pan.pan,car.pan,.12)
     // Cars going by, one side or the other, and now and then a horn.
     if((o.pass-=dt)<=0&&street>.15){
       o.pass=1.6+4*Math.random()
@@ -64,10 +69,10 @@ export function bed(){
       s.start(t);s.stop(t+len+.05)
     }
     if((o.horn-=dt)<=0&&street>.1){
-      o.horn=9+16*Math.random();const f0=330+120*Math.random(),n=Math.random()<.5?2:1
+      o.horn=5+9*Math.random();const f0=330+120*Math.random(),n=Math.random()<.5?2:1
       for(let i=0;i<n;i++)for(const r of [1,1.26]){
         const q=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter(),at=t+.24*i;q.type='sawtooth';q.frequency.value=f0*r;l.type='lowpass';l.frequency.value=1100
-        g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.028*street,at+.02);g.gain.setValueAtTime(.028*street,at+.14+.2*(n-1-i));g.gain.linearRampToValueAtTime(.0001,at+.2+.2*(n-1-i))
+        g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.07*street,at+.02);g.gain.setValueAtTime(.07*street,at+.14+.2*(n-1-i));g.gain.linearRampToValueAtTime(.0001,at+.2+.2*(n-1-i))
         q.connect(l).connect(g).connect(out);q.start(at);q.stop(at+.5)
       }
     }

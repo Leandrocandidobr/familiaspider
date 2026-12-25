@@ -191,4 +191,121 @@ def estrada():
             else:s.put(string(n-12,l,s,.8,1.,.5,.1),a,.16,-.2,.2)
     s.master(OUT+'estrada.mp3')
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../art/music/')
+# --- Christmas: tunes older than anyone's rights to them (Jingle Bells, 1857;
+# We Wish You a Merry Christmas and Deck the Halls, traditional; Silent Night,
+# 1818; Shchedryk, 1916), arranged and played here.
+def sino(n0,d=.9,p=1):
+    n=int(d*1.6*SR);t=np.arange(n)/SR;f=hz(n0);return p*sum(g*np.sin(2*np.pi*f*k*t)*np.exp(-t/(d*q)) for k,g,q in((1,.7,1),(2.76,.32,.5),(5.4,.16,.25),(.5,.12,1.2)))
+def guizo():
+    n=int(.13*SR);t=np.arange(n)/SR;return sum(np.sin(2*np.pi*f*t+rng.random()*6) for f in(5210,6170,7330,8290))*.25*np.exp(-t/.035)+.3*filt(rng.normal(size=n),'high',8000)*np.exp(-t/.02)
+def tocar(s,tune,at,fn,g,pan=0,send=.35,oct=0,k=1):
+    t=0
+    for n,l in tune:
+        if n:s.put(fn(n+oct,l*k),at+t*k,g,pan,send)
+        t+=l
+    return at+t*k
+JB=[(76,4),(76,4),(76,8)]*2+[(76,4),(79,4),(72,6),(74,2),(76,16),(77,4),(77,4),(77,6),(77,2),(77,4),(76,4),(76,4),(76,2),(76,2)]
+JINGLE=JB+[(76,4),(74,4),(74,4),(76,4),(74,8),(79,8)]+JB+[(79,4),(79,4),(77,4),(74,4),(72,16)]
+JC=[36,36,36,36,41,36,38,43,36,36,36,36,41,36,43,36]
+MAJ,MIN=(0,4,7),(0,3,7)
+def acorde(r):return MIN if r in(38,45,40) else MAJ
+def jingle():
+    s=Song(188,48)
+    for v in range(3):
+        o=v*256
+        for b,r in enumerate(JC):
+            at=o+b*16;c=acorde(r)
+            for k in(0,8):s.put(bass(r,3,s,1.6,700),at+k,.40);s.put(bass(r+7 if k==0 else r+12,2.4,s,1.6,700),at+k+4,.26)
+            for k in(4,12):
+                for j,x in enumerate(c):s.put(spic(r+24+x,s,2.4),at+k,.26,(-.4,0,.4)[j],.3)
+            for k in range(0,16,2):s.put(guizo(),at+k,.34 if k%4==0 else .20,.3 if k%4 else -.3,.15)
+            if v:
+                for k in(0,8):s.put(kick(.8),at+k,.6)
+                for k in(4,12):s.put(snare(),at+k,.30,.05,.25)
+            if v==2:
+                for x in c:s.put(choir(r+24+x,15,s),at,.13,rng.uniform(-.6,.6),.5)
+        tocar(s,JINGLE,o,lambda n,l:sino(n+12,.5),.34,.15,.45)
+        if v!=1:tocar(s,JINGLE,o,lambda n,l:brass(n-12,l*.92,s,3000),.34,-.2,.35)
+        else:tocar(s,JINGLE,o,lambda n,l:lead(n,l*.92,s),.24,-.1,.35)
+        if v==2:tocar(s,JINGLE,o,lambda n,l:brass(n-8,l*.92,s,2400),.16,.4,.35)
+        s.put(crash(),o,.22,0,.3)
+    s.master(OUT+'jingle.mp3')
+WW=[(67,4),(72,4),(72,2),(74,2),(72,2),(71,2),(69,4),(69,4),(69,4),(74,4),(74,2),(76,2),(74,2),(72,2),(71,4),(67,4),(67,4),(76,4),(76,2),(77,2),(76,2),(74,2),(72,4),(69,4),(67,2),(67,2),(69,4),(74,4),(71,4),(72,8),
+    (67,4),(72,4),(72,4),(72,4),(71,8),(71,4),(72,4),(71,4),(69,4),(67,8),(74,4),(76,4),(74,4),(72,4),(79,4),(67,4),(67,2),(67,2),(69,4),(74,4),(71,4),(72,8)]
+WC=[36,41,38,43,40,45,43,36, 36,43,45,43,36,43,43,36]
+SN=[(67,6),(69,2),(67,4),(64,12)]*2+[(74,8),(74,4),(71,12),(72,8),(72,4),(67,12)]+[(69,8),(69,4),(72,6),(71,2),(69,4),(67,6),(69,2),(67,4),(64,12)]*2+[(74,8),(74,4),(77,6),(74,2),(71,4),(72,12),(76,12),(72,4),(67,4),(64,4),(67,6),(65,2),(62,4),(60,24)]
+SC=[36,36,36,36,43,43,36,36,41,41,36,36,41,41,36,36,43,43,36,36,36,43,36,36]
+def noite():
+    # We Wish You twice round, then Silent Night at half the pace.
+    a=2*16*12+16;b=24*12*2;total=-(-(a+b+16)//16);s=Song(176,total)
+    for v in range(2):
+        o=12+v*192
+        for i,r in enumerate(WC):
+            at=o+i*12;c=acorde(r)
+            s.put(bass(r,3.4,s,1.5,650),at,.42)
+            for k in(4,8):
+                for j,x in enumerate(c):s.put(spic(r+24+x,s,2.2),at+k,.26,(-.4,0,.4)[j],.3)
+            for k in range(0,12,2):s.put(guizo(),at+k,.32 if k%4==0 else .16,.3 if k%4 else -.3,.15)
+            if v:s.put(kick(.8),at,.55);s.put(snare(),at+8,.22,0,.25)
+        tocar(s,WW,o-4,lambda n,l:sino(n+12,.5),.34,.15,.45);tocar(s,WW,o-4,(lambda n,l:brass(n,l*.92,s,3000)) if v else (lambda n,l:lead(n,l*.92,s)),.27,-.15,.35)
+    o=a
+    for i,r in enumerate(SC):
+        at=o+i*24;c=acorde(r)
+        for x in(*c,12):s.put(choir(r+12+x,24,s),at,.20,rng.uniform(-.6,.6),.55)
+        for k,x in enumerate((0,c[1],7,12,7,c[1])):s.put(sino(r+24+x,.7),at+k*4,.13,.4*np.sin(k),.5)
+        s.put(bass(r,20,s,1.1,380),at,.20)
+    tocar(s,SN,o,lambda n,l:sino(n+12,1.5),.34,.05,.6,k=2);tocar(s,SN,o,lambda n,l:choir(n,l,s,(480,1200,2700)),.30,-.1,.5,k=2)
+    s.master(OUT+'noite.mp3')
+DH=[(79,6),(77,2),(76,4),(74,4),(72,4),(74,4),(76,4),(72,4),(74,2),(76,2),(77,2),(74,2),(76,6),(74,2),(72,4),(71,4),(72,8)]
+DECK=DH*2+[(74,6),(76,2),(77,4),(74,4),(76,6),(77,2),(79,4),(74,4),(76,2),(78,2),(79,4),(81,2),(83,2),(84,4),(83,4),(81,4),(79,8),(79,6),(77,2),(76,4),(74,4),(72,4),(74,4),(76,4),(72,4),(81,2),(81,2),(81,2),(81,2),(79,6),(77,2),(76,4),(74,4),(72,8)]
+DC=[(36,36),(36,36),(43,36),(43,36)]*2+[(43,43),(36,43),(36,38),(43,43),(36,36),(36,36),(41,36),(43,36)]
+def natalluta():
+    # Deck the Halls with everything turned up, for the waves in the arena.
+    s=Song(172,48)
+    for v in range(3):
+        o=v*256
+        for b,(r1,r2) in enumerate(DC):
+            at=o+b*16
+            for k in((0,3,6,8,11,14) if b%2 else(0,3,8,10)):s.put(kick(),at+k,.9)
+            for k in(4,12):s.put(snare(),at+k,.60,.05,.25)
+            if b%8==7:
+                for i,k in enumerate((10,11,13,14,15)):s.put(snare(),at+k,.3+.08*i,-.2+.1*i,.2)
+            for k in range(0,16,2):s.put(guizo(),at+k,.30 if k%4==0 else .20,.35,.1);s.put(hat(.03),at+k,.10,-.3)
+            for k in range(16):
+                r=r1 if k<8 else r2
+                if k%4!=3:s.put(bass(r,1,s,3.6,1000),at+k,.38)
+            for h,r in((0,r1),(8,r2)):
+                for j,x in enumerate((0,7,12)):s.put(brass(r+12+x,(3,7)[v==1],s,2200),at+h,.24,(-.4,0,.4)[j],.3)
+            if v==2:
+                for k in range(16):s.put(spic((r1 if k<8 else r2)+24+(0,7,12,16)[k%4],s),at+k,.22,-.45,.3)
+        tocar(s,DECK,o,lambda n,l:lead(n,l*.95,s),.27,0,.35);tocar(s,DECK,o,lambda n,l:sino(n+12,.35),.26,.25,.35)
+        if v:tocar(s,DECK,o,lambda n,l:lead(n-(5 if v==2 else 12),l*.95,s),.16,-.35,.35)
+        s.put(crash(),o,.26,0,.3);s.put(crash(),o+128,.2,0,.3)
+    s.master(OUT+'natalluta.mp3')
+def natalchefe():
+    # Shchedryk, the bells of it, heavy: for the great Santa.
+    M=[(82,4),(81,2),(82,2),(79,4)];s=Song(168,54);B=864//12;low=[43,43,41,41,39,39,38,38]
+    for b in range(B):
+        at=b*12;r=low[b%8];sec=b//8;hard=sec not in(0,4)
+        t=at
+        for n,l in M:
+            s.put(sino(n+12,.45),t,.36,.2,.45)
+            if sec:s.put(spic(n,s,l*.8),t,.42,-.35,.35);s.put(spic(n-12,s,l*.8),t,.36,.35,.35)
+            t+=l
+        for k,g in((0,1),(4,.55),(8,.7),(10,.5)):s.put(taiko(56 if k==0 else 76,.4),at+k,.85*g,rng.uniform(-.3,.3),.3)
+        if hard:
+            s.put(kick(1.1),at,.95);s.put(kick(),at+6,.6);s.put(snare(),at+8,.75,0,.4)
+            for k in(0,2,3,4,6,7,8,10):s.put(bass(r,1.2,s,4.4,1150),at+k,.44)
+            for x in(0,7,12):s.put(brass(r+x,3.4,s,2300),at,.30,rng.uniform(-.4,.4),.35)
+        if sec in(2,3,6,7,8):
+            hi=[(86,4),(86,2),(86,2),(84,2),(82,2)] if b%4<2 else [(81,4),(81,2),(81,2),(79,2),(77,2)]
+            t=at
+            for n,l in hi:s.put(lead(n,l*.95,s),t,.25,.1,.4);s.put(lead(n-12,l*.95,s),t,.15,-.3,.35);t+=l
+        if sec in(3,5,7,8):
+            for x in(0,3 if r in(43,38) else 4,7,12):s.put(choir(r+24+x,12,s),at,.20,rng.uniform(-.6,.6),.5)
+        if sec==5:
+            for k in range(6):s.put(spic((67,69,70,72,74,76)[k]+(b%4)*2,s,2),at+k*2,.40,0,.35);s.put(brass((55,57,58,60,62,64)[k]+(b%4)*2,1.9,s),at+k*2,.24,0,.3)
+        if b%8==0:s.put(crash(),at,.28,0,.3);s.put(taiko(48,.8),at,1,0,.35)
+    s.master(OUT+'natalchefe.mp3')
+
 for name in sys.argv[1:] or('combate','chefe','passeio','moda','estrada'):globals()[name]()

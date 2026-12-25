@@ -13,6 +13,10 @@ import combate from '../../art/music/combate.mp3?url'
 import moda from '../../art/music/moda.mp3?url'
 import estrada from '../../art/music/estrada.mp3?url'
 import chefe from '../../art/music/chefe.mp3?url'
+import jingle from '../../art/music/jingle.mp3?url'
+import noite from '../../art/music/noite.mp3?url'
+import natalluta from '../../art/music/natalluta.mp3?url'
+import natalchefe from '../../art/music/natalchefe.mp3?url'
 
 const MOST=12
 // The game's own songs for going about, Goiânia's first in Goiânia.
@@ -20,10 +24,20 @@ const ours=()=>mapName==='goiania'?[moda,estrada,passeio]:[passeio,estrada,moda]
 // All of them take turns, round and round. The family's first song always
 // opens and the second follows it; each of the others comes after one of the
 // game's.
+// Christmas comes round now and then, in between: never two together, and
+// drawn anew each time the game is opened.
+const NATAL=new Set([jingle,noite,natalluta,natalchefe]),sorte=Math.random()<.5,giro=Math.floor(Math.random()*3)
+const festivo=list=>{
+  const [a,b]=sorte?[jingle,noite]:[noite,jingle],out=[...list]
+  // After the two that open; then again farther on.
+  out.splice(Math.min(2,out.length),0,a);out.splice(Math.min(6,out.length),0,b)
+  return out
+}
+const NOSSAS=mapName==='bistro'?{combate:[natalluta,combate],chefe:[natalchefe]}:{combate:[combate],chefe:[chefe]}
 const mixed=mine=>{
-  const local=ours(),list=mine.slice(0,2),rest=mine.slice(2)
+  const all=ours(),local=mapName==='goiania'?all:all.map((_,i)=>all[(i+giro)%all.length]),list=mine.slice(0,2),rest=[...mine.slice(2),...mine.slice(0,2)]
   for(let i=0;i<Math.max(rest.length,local.length);i++){if(local[i])list.push(local[i]);if(rest[i])list.push(rest[i])}
-  return list
+  return festivo(list)
 }
 const folder=()=>{
   try{const at=new URL(new URLSearchParams(location.search).get('songs'));if(at.protocol==='https:'&&at.hostname.endsWith('.local'))return at.href}catch{/* The page's own. */}
@@ -46,7 +60,7 @@ if(chave()){
 export const tocavel=()=>primeira??Promise.resolve()
 export async function songs(){
   const um=await primeira
-  if(um)return {familia:[um],cidade:mixed([um]),combate:[combate],chefe:[chefe],depois:segunda.then(dois=>dois&&{familia:[um,dois],cidade:mixed([um,dois])})}
+  if(um)return {familia:[um],cidade:mixed([um]),combate:NOSSAS.combate,chefe:NOSSAS.chefe,depois:segunda.then(dois=>dois&&{familia:[um,dois],cidade:mixed([um,dois])})}
   const at=folder()
   const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&(/^(audio|application\/octet)/.test(r.headers.get('content-type')??'')||at.includes('.local/')&&Number(r.headers.get('content-length'))>9999)?at+name:null}catch{return null}}
   const city=[]
@@ -56,7 +70,7 @@ export async function songs(){
     for(let i=2;i<=MOST;i++){const next=await has(`tema${i}.mp3`);if(!next)break;city.push(next)}
   }
   const [a,b]=first?await Promise.all([has('combate.mp3'),has('chefe.mp3')]):[]
-  return {familia:city,cidade:mixed(city),combate:[a??combate],chefe:[b??chefe]}
+  return {familia:city,cidade:mixed(city),combate:a?[a]:NOSSAS.combate,chefe:b?[b]:NOSSAS.chefe}
 }
 // The game's own, for when nothing else will play.
 const OURS={cidade:passeio,combate,chefe}
@@ -117,5 +131,12 @@ export function jukebox(lists,{sound,paused,moment}){
     d.list.splice(0,d.list.length,...list);d.at=Math.max(0,list.indexOf(on));d.a.loop=false
   })
   setInterval(step,60)
-  return {change,decks,get now(){return now}}
+  // A Christmas song at once, whatever was on; then the round goes on.
+  function festa(){
+    const d=decks.cidade;d.list.splice(d.at+1,0,jingle);d.at++;d.a.loop=false;d.a.src=jingle
+    now='cidade';hold=0;d.a.play().catch(()=>{})
+  }
+  return {change,festa,
+    // While a Christmas song is heard, it snows (weather.js).
+    get natal(){const d=decks[now];return !d.a.paused&&NATAL.has(d.list[d.at])},decks,get now(){return now}}
 }

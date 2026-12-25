@@ -25,6 +25,14 @@ export async function build(ctx,progress){
   const mats=[material('Bistro',false),material('Bistro leaves',true)]
   let at=4+size
   const take=(Type,n)=>{const a=new Type(file,at,n);at+=Math.ceil(a.byteLength/4)*4;return a}
+  const pieces=[]
+  // What stands where the great one comes up goes with the floor: leaves
+  // well round him, posts and hedges close by.
+  const abrir=(x,z,y)=>{for(const [mesh,cut] of pieces){
+    const g=mesh.geometry,P=g.attributes.position,I=g.index.array,out=[],r=cut?8.5:4.3,low=y+(cut?.2:.16);let gone=false
+    for(let i=0;i<I.length;i+=3){let near=0;for(let k=0;k<3;k++){const v=I[i+k],q=!cut&&P.getY(v)>y+2.6?7:r;if(P.getY(v)>low&&P.getY(v)<y+18&&(P.getX(v)-x)**2+(P.getZ(v)-z)**2<q*q)near++}if(near===3)gone=true;else out.push(I[i],I[i+1],I[i+2])}
+    if(gone)g.setIndex(new T.BufferAttribute(new I.constructor(out),1))
+  }}
   for(const p of head.parts){
     const place=take(Int16Array,4*p.n),normal=take(Int8Array,4*p.n),uv=take(Uint16Array,2*p.n),index=take(p.wide?Uint32Array:Uint16Array,p.m)
     const pos=new Float32Array(3*p.n),surface=new Float32Array(3*p.n),layer=new Float32Array(4*p.n),color=new Uint8Array(3*p.n).fill(255)
@@ -37,7 +45,7 @@ export async function build(ctx,progress){
     g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(normal,4),3,0,true))
     g.setAttribute('uv',new T.Float16BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(color,3,true));g.setAttribute('surface',new T.BufferAttribute(surface,3));g.setAttribute('place',new T.BufferAttribute(layer,4))
     g.setIndex(new T.BufferAttribute(index,1));g.computeBoundingSphere()
-    const mesh=new T.Mesh(g,mats[p.cut]);mesh.name=p.cut?'Bistro leaves':'Bistro';mesh.castShadow=!p.cut;mesh.receiveShadow=true;ctx.scene.add(mesh)
+    const mesh=new T.Mesh(g,mats[p.cut]);mesh.name=p.cut?'Bistro leaves':'Bistro';mesh.castShadow=!p.cut;mesh.receiveShadow=true;ctx.scene.add(mesh);pieces.push([mesh,p.cut])
   }
   // Past the model, plain stone out to the haze.
   const floor=new T.PlaneGeometry(900,900).rotateX(-Math.PI/2).translate(0,STREET-.12,0),n=floor.attributes.position.count
@@ -47,7 +55,7 @@ export async function build(ctx,progress){
   for(const [x0,z0,x1,z1,h] of solids.walk){const y=h-.2;if(y>.03)ctx.solid((x0+x1)/2,STREET+y/2,(z0+z1)/2,x1-x0,y,z1-z0,{tag:'kerb',grip:false,camera:false})}
   await progress?.(.8)
   // The square past the arch, round its tree.
-  ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[41.5,33.5]}
+  ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[36,37],abrir}
   return {sun:[56],bounds:[-44,-40,52,60],near:[4,14,58,62],top:32,
     start:{position:[26.5,STREET+.1,34.2],yaw:-Math.PI/2,look:-Math.PI/2},
     portal:{at:[27.8,STREET,38.8],yaw:1.1,open:false,beam:60,tone:[1.5,.9,.25],label:'Portal aberto! Entre para voltar a Manhattan'},

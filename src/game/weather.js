@@ -95,7 +95,35 @@ export function weather(ctx,{storage=()=>localStorage,sound}={}){
   mesh.name='Rain';mesh.frustumCulled=false;mesh.renderOrder=4;mesh.visible=false
   mesh.userData.dynamic=true
   ctx.scene.add(mesh)
+  // Snow: soft flakes, slow and swaying, while a Christmas song is on.
+  const flakes=ctx.low?3600:6000,fg=new T.InstancedBufferGeometry(),fs=new Float32Array(flakes*4)
+  for(let i=0;i<fs.length;i++)fs[i]=Math.random()
+  fg.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));fg.setIndex([0,1,2,2,1,3]);fg.setAttribute('seed',new T.InstancedBufferAttribute(fs,4))
+  const nu={time:ctx.u.time,night:ctx.u.dusk,mist:ctx.u.mist,much:{value:0}}
+  const snow=new T.Mesh(fg,new T.ShaderMaterial({name:'Snow',uniforms:nu,transparent:true,depthWrite:false,
+    vertexShader:`attribute vec4 seed;uniform float time;varying vec2 q;varying float fade;
+      void main(){
+        vec3 fall=vec3(.5,-1.5-1.1*seed.w,.35),box=vec3(24.,16.,24.);
+        vec3 sway=vec3(sin(time*(.7+seed.w)+seed.x*40.),0.,cos(time*(.6+seed.y*.7)+seed.z*40.))*.45;
+        vec3 cell=mod(seed.xyz*box+fall*time+sway-cameraPosition,box)-box*.5;
+        float far=length(cell);vec4 v=viewMatrix*vec4(cell+cameraPosition,1.);
+        v.xy+=position.xy*(.034+.040*seed.w)*(1.+.035*far);
+        q=position.xy;fade=smoothstep(.7,2.4,far)*(1.-smoothstep(9.5,12.,far));
+        gl_Position=projectionMatrix*v;
+      }`,
+    fragmentShader:`uniform float night,much;uniform vec4 mist;varying vec2 q;varying float fade;
+      void main(){float r=dot(q,q);if(r>1.)discard;float a=(1.-r)*(1.25-.4*r)*fade*much;
+        gl_FragColor=vec4(mix(vec3(1.),vec3(.78,.86,1.),night*(1.-mist.z)),min(1.,a)*.95);if(gl_FragColor.a<.01)discard;}`}))
+  snow.name='Snow';snow.frustumCulled=false;snow.renderOrder=4;snow.visible=false;snow.userData.dynamic=true;ctx.scene.add(snow)
+  let nevada=0,ultima=0
+  ctx.nevar=time=>{nevada=Math.max(nevada,time)}
+  function neve(){
+    const t=performance.now(),dt=Math.min(1,(t-ultima)/1000);ultima=t;nevada-=dt
+    const want=nevada>0||ctx.jukebox?.natal?1:0;nu.much.value+=Math.max(-dt/4,Math.min(dt/4,want-nu.much.value))
+    snow.visible=nu.much.value>.01;fg.instanceCount=Math.max(1,Math.round(flakes*Math.min(1,nu.much.value*1.3)))
+  }
   function draw(velocity){
+    neve()
     mesh.visible=now.rain>.01
     geo.instanceCount=Math.max(1,Math.round(most*Math.min(1,now.rain*1.2)))
     if(velocity)uniforms.drift.value.copy(velocity).multiplyScalar(.8)
@@ -118,6 +146,6 @@ const patter=k=>(ac,out)=>{
   }
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime
   s.buffer=grain;s.loop=true;f.type='bandpass';f.frequency.value=2300;f.Q.value=.35
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.075*k,t+.5);g.gain.setValueAtTime(.075*k,t+1.5);g.gain.linearRampToValueAtTime(0,t+2)
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.21*k,t+.5);g.gain.setValueAtTime(.21*k,t+1.5);g.gain.linearRampToValueAtTime(0,t+2)
   s.connect(f).connect(g).connect(out);s.start(t,Math.random());s.stop(t+2.05)
 }

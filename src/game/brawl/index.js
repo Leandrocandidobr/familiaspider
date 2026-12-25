@@ -43,6 +43,7 @@ const CHAINS={
   veloz:{ground:['flurry','kick','flurry','cyclone'],air:['flurry','kick','slam'],wall:['flurry','kick','dive']}
 }
 const GROUND=['jab','jab','yank','kick','whip','upper'], AIR=['jab','kick','yank','slam'], WALL=['jab','kick','jab','dive']
+const NEVE=[0xffffff,0xffffff,0xe8f2ff,0xb81f26,0x2f8f55,0xe0a92e].map(c=>new T.Color(c))
 const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
@@ -50,7 +51,7 @@ export function brawl(ctx,motor,options={}){
   // A second hero fights the same robots: the first one's fight (`host`)
   // keeps them, moves them and draws them, and this one only strikes.
   const host=options.host??null
-  const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{chefe:puppets(ctx,'king',1)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
+  const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{noel:puppets(ctx,'noel',16)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
   const guests=[]
   const state={score:0,combo:0,best:0,enabled:options.enabled!==false}
   let blow=null,queued=0,chain=0,chainAge=9,last='',calm=5,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
@@ -66,7 +67,7 @@ export function brawl(ctx,motor,options={}){
     for(const f of foes)if(alive(f)&&f.mode!=='held'&&f.p.distanceTo(at)<reach){d.subVectors(f.p,at).setY(0).normalize();f.guard=0;strike(f,'dive',d.clone());f.v.y=7;f.air=true;f.hp-=3}}})
   // Each suit has a voice of its own (sounds.js).
   let voiced=0
-  function shout(){if(t-voiced<1.1)return;voiced=t;if(strong())play('roar');else if(slimy())play('gurgle');else if(quick())play('zoom')}
+  function shout(){if(t-voiced<1.1)return;voiced=t;if(strong())play(Math.random()<.4?'grito':'roar');else if(slimy())play('gurgle');else if(quick())play('zoom')}
   // --- What the fight shows on the screen -------------------------------
   const page=typeof document!=='undefined'&&options.hud!==false?document.createElement('div'):null
   const pops=[]
@@ -143,7 +144,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       shards.push({p:f.p.clone().add(V((Math.random()-.5)*.5,.4+1.1*Math.random(),(Math.random()-.5)*.5)),
         v:V((Math.random()-.5)*7,3+6*Math.random(),(Math.random()-.5)*7).addScaledVector(f.v,.25),s:V(s,s*(.5+Math.random()),s*1.4),
         q:new T.Quaternion().random(),w:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),age:0,
-        floor:motor.below(f.p.x,f.p.y+1,f.p.z,30)?.y??-1e3,color:Math.random()<.6?f.colours.top:f.colours.legs})
+        floor:motor.below(f.p.x,f.p.y+1,f.p.z,30)?.y??-1e3,color:f.kind==='noel'?NEVE[Math.floor(Math.random()*NEVE.length)]:Math.random()<.6?f.colours.top:f.colours.legs})
     }
     if(shards.length>90)shards.splice(0,shards.length-90)
   }
@@ -154,12 +155,14 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     const far=motor.geo.cast(a,b,.1,false)
     return far<reach-.02?far:null
   }
+  // Not all alike: some darker, some greener with it.
+  const doente=[0xffffff,0xc9b8c4,0x9fa0ae,0xd6f0c0,0xffffff,0x8b7f8a]
   function recruit(p,wall=null,big=false,kind='sucata'){
-    const [k,m]=paint[Math.floor(Math.random()*paint.length)]
+    const noel=kind==='noel',k0=paint[Math.floor(Math.random()*paint.length)],k=noel?doente[Math.floor(Math.random()*doente.length)]:k0[0],m=noel?k:k0[1]
     foes.push({p:p.clone(),v:V(),yaw:Math.random()*6.28,turn:new T.Quaternion(),tumble:V(),spin:0,pose:rest(),wall:wall&&wall.clone(),
       kind,fly:kind==='voador',guard:kind==='blindado'?4:0,shot:2+2*Math.random(),orbit:Math.random()*6.28,
-      hp:kind==='blindado'?10:kind==='voador'?3.4:big?9:4.5,size:kind==='blindado'?1.3:kind==='voador'?1.3:big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
-      colours:{skin:new T.Color(k),hair:new T.Color(0xc65a3c),top:new T.Color(big?0xa8553c:k),legs:new T.Color(m),shoes:new T.Color(0xffffff)}})
+      hp:kind==='blindado'?10:kind==='voador'?3.4:noel?big?7:3.2:big?9:4.5,size:kind==='blindado'?1.3:kind==='voador'?1.3:noel?big?1.42:.92+.2*Math.random():big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
+      colours:{skin:new T.Color(k),hair:new T.Color(noel?0xffffff:0xc65a3c),top:new T.Color(noel?k:big?0xa8553c:k),legs:new T.Color(m),shoes:new T.Color(0xffffff)}})
   }
   function gather(){
     const q=motor.position,want=Math.min(5,3+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall
@@ -234,6 +237,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   function score(n){clashed=t;state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;count()}
   function strike(f,kind,dir){
     const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
+    if(f.giant){arena?.santa?.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=heavy?.085:.045;score(1);return}
     if(f.boss){
       if(!alive(f))return
       f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));middle(f,a);a.addScaledVector(c.subVectors(motor.position,f.p).setY(0).normalize(),.55*f.size);a.y=Math.min(a.y,motor.position.y+1.6)
@@ -270,7 +274,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   function finish(f){
     if(f.mode==='gone')return
-    f.mode='gone';scatter(f);if(f.kind!=='sucata'){middle(f,a);play('boom',.5);suit.ring(a,2.6,.3,[2.2,1.2,.4],false,V(0,0,1))};play('scrap');state.score+=f.big?300:100
+    f.mode='gone';scatter(f);if(f.kind==='noel'){play('neve');middle(f,a);suit.ring(a,2.2,.35,[1.6,1.8,2.2],false,V(0,0,1))}else if(f.kind!=='sucata'){middle(f,a);play('boom',.5);suit.ring(a,2.6,.3,[2.2,1.2,.4],false,V(0,0,1))};play('scrap');state.score+=f.big?300:100
     middle(f,a);flash(a,.95)
   }
   function begin(){
@@ -462,6 +466,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   // --- The rope -----------------------------------------------------------
   function wrap(f){
+    if(f.giant){casting=.22;play('rope');arena?.santa?.struck(f,1.2,false);return}
     if(f.boss){casting=.22;play('rope');play('wrap');f.daze+=2.5;f.slow=2.2;middle(f,a);pop(a,'ZUP!');return}
     casting=.22;f.wraps++;f.free=6;f.age=0;play('rope');play('wrap');score(1)
     f.v.multiplyScalar(.2)
@@ -627,6 +632,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   const prey=p=>{let best=self,least=motor.position.distanceToSquared(p);for(const g of guests){const far=g.self.motor.position.distanceToSquared(p);if(far<least){least=far;best=g.self}}return best}
   function mind(f,dt,striker){
     const hunted=prey(f.p),q=hunted.motor.position
+    if(f.giant)return
     if(f.boss){if(f.mode==='gone')f.age+=dt;else arena.rule(f,dt);return}
     f.age+=dt;f.fresh-=dt
     if(f.mode==='gone')return
@@ -863,9 +869,10 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }
     if(held&&!foes.includes(held))held=null
     if(!host){
-    for(const f of foes)carry(f,dt)
+    for(const f of foes)if(!f.giant)carry(f,dt)
     for(let i=foes.length-1;i>=0;i--){
       const f=foes[i]
+      if(f.giant)continue
       if(f.mode==='gone'||!f.boss&&f.p.distanceToSquared(prey(f.p).motor.position)>95*95){if(f===held)held=null;foes.splice(i,1)}
     }
     // More turn up once the hero has stood or hung somewhere a while.
@@ -940,10 +947,40 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   function strings(){
     const x=motor.action.mode==='swing'?motor.action.anchor:null
     if(x&&(!strung||strung.distanceToSquared(x)>1))play(slimy()?'gosma':'teia')
+    if(!x&&strung)play('solta')
     strung=x?(strung??V()).copy(x):null
   }
+  // Feet and hands: down on the ground, up a wall, round in the air.
+  let modo='',subida=0,truque=null,povo=2,motorista=3
+  function corpo(dt){
+    const m=motor.action,mode=m.mode
+    if((mode==='land'||mode==='ground')&&modo!=='land'&&modo!=='ground'&&modo){const k=clamp((m.impact??0)/26,.12,1.3);play('pouso',k);if(k>.95&&!strong())play('quake',.5)}
+    if(mode==='wall'||m.runWall){subida+=motor.velocity.length()*dt;if(subida>1.15){subida=0;play('mao')}}
+    modo=mode
+    const now=options.actor?.()?.play?.now??null
+    if(now!==truque&&(now==='giro'||now==='mortal'||now==='pirueta'))play('giro')
+    truque=now
+  }
+  // The street has its say: it talks, cheers a hero who comes near, and
+  // shouts at a fight. The nearest car pulls away now and then.
+  function rua(dt){
+    const q=motor.position
+    if((povo-=dt)<=0&&street.people?.length){
+      povo=.5
+      let best=null,least=26*26
+      for(const o of street.people){const r=(o.p.x-q.x)**2+(o.p.z-q.z)**2+(o.p.y-q.y)**2;if(r<least&&Math.random()<.6){least=r;best=o}}
+      if(best){
+        const x=best.p.x-q.x,z=best.p.z-q.z,far=Math.sqrt(least),pan=clamp((x*Math.cos(view)-z*Math.sin(view))/Math.max(5,far),-1,1),g=clamp(1.15-far/26,.12,1)
+        if(best.flee>0){play('susto',pan,g);povo=.7+.9*Math.random()}
+        else if(far<15&&(motor.velocity.length()>9||motor.action.mode==='swing')){play('viva',pan,g);povo=1.1+1.6*Math.random()}
+        else if(best.wave>.4){play('viva',pan,g*.8);povo=2.4+3*Math.random()}
+        else{play('conversa',pan,g*.42);povo=1.6+2.4*Math.random()}
+      }
+    }
+    if((motorista-=dt)<=0&&heard>=0&&ctx.cars&&q.y<20){ctx.cars.at(heard,a);const x=a.x-q.x,z=a.z-q.z,far=Math.hypot(x,z);if(far<28)play('acelera',clamp((x*Math.cos(view)-z*Math.sin(view))/Math.max(5,far),-1,1),clamp(1-far/30,.1,.9));motorista=3.5+5*Math.random()}
+  }
   function ambience(dt){
-    strings()
+    strings();corpo(dt);rua(dt)
     const near=foes.reduce((n,f)=>n+(f.mode!=='gone'&&f.p.distanceToSquared(motor.position)<900),0)
     const want=state.enabled&&near?state.arena?1:Math.min(.8,.25+.12*near):state.arena?.35:0
     heat+=(want-heat)*Math.min(1,dt*(want>heat?1.6:.45));if(heat<.03&&!want)heat=0
@@ -976,7 +1013,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         car={far:Math.hypot(far,d.y),pan:clamp((d.x*Math.cos(view)-d.z*Math.sin(view))/Math.max(6,far),-1,1)}
       }
     }
-    options.sound?.((ac,out)=>under(ac,out,{dt,car,heat:ctx.themed?0:heat,speed:motor.velocity.length(),street:clamp(1-(motor.position.y+19)/70,0,1)}))
+    options.sound?.((ac,out)=>under(ac,out,{dt,car,heat:ctx.themed?0:heat,speed:motor.velocity.length(),raio:quick()?motor.velocity.length():0,street:clamp(1-(motor.position.y+19)/70,0,1)}))
   }
   function draw(dt,camera,actor,hide){
     if(!host)ambience(dt);else strings()
@@ -984,6 +1021,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     let shields=0
     let n=0,m=0
     if(!host)for(const f of foes){
+      if(f.giant)continue
       if(f.guard>0){
         a.set(-.05,.95*f.size,.52*f.size).applyQuaternion(f.turn).add(f.p)
         shield.setMatrixAt(shields,mat.compose(a,f.turn,screen.setScalar(f.size)));shield.setColorAt(shields++,f.colours.top)

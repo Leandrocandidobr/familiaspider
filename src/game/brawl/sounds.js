@@ -42,7 +42,43 @@ function voice(ac,out,{time,pitch,mouth,grit,gain,wobble=0}){
   const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=260;bend.connect(low).connect(g)
   g.connect(out);for(const x of [o,o2]){x.start(t);x.stop(t+time+.02)}n.start(t);n.stop(t+time+.02)
 }
+// Someone far off or near: placed left or right, and softer with distance.
+const from=(ac,out,pan,gain)=>{const g=ac.createGain();g.gain.value=gain;const p=ac.createStereoPanner?.();if(p){p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p).connect(out)}else g.connect(out);return g}
+// A short sung or shouted sound out of a mouth, from `at`.
+function ah(ac,out,{at=0,time,pitch,mouth,gain,type='sawtooth',vib=0}){
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type
+  pitch.forEach((f,i)=>i?o.frequency.linearRampToValueAtTime(f,t+time*i/(pitch.length-1)):o.frequency.setValueAtTime(f,t))
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6.5;lg.gain.value=vib;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+time)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+Math.min(.05,time*.25));g.gain.setValueAtTime(gain,t+time*.6);g.gain.exponentialRampToValueAtTime(.0001,t+time)
+  mouth.forEach(([f,q,k])=>{const b=ac.createBiquadFilter(),m=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;m.gain.value=k;o.connect(b).connect(m).connect(g)})
+  g.connect(out);o.start(t);o.stop(t+time+.03)
+}
+const A=[[780,6,1],[1250,8,.6],[2700,9,.25]],E=[[520,7,1],[1900,9,.5],[2600,9,.25]],O=[[460,6,1],[860,8,.7],[2500,9,.12]],U=[[330,7,1],[760,8,.5]]
 export const sounds={
+  hohoho:()=>(ac,out)=>[0,.42,.84].forEach((at,i)=>{ah(ac,out,{at,time:.36,pitch:[118-6*i,98-8*i,70-6*i],mouth:[[430,4,1.5],[800,6,.9],[190,2,1.6]],gain:1.5});burst(ac,out,{at,from:900,to:420,q:1,gain:.16,time:.09})}),
+  sinos:()=>(ac,out)=>{for(let i=0;i<9;i++)for(const [f,g] of [[2637,.10],[3951,.06],[5274,.04]])tone(ac,out,{at:i*.13,type:'sine',from:f*(1+.004*(i%2)),to:f,gain:g*(i%2?.7:1),time:.22})
+    ;[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((f,i)=>f&&tone(ac,out,{at:i*.17,type:'triangle',from:f*2,to:f*2,gain:.13,time:.2}))},
+  neve:()=>(ac,out)=>{burst(ac,out,{type:'highpass',from:2400,to:5200,q:.6,gain:.32,time:.22});burst(ac,out,{type:'lowpass',from:1200,to:200,q:.5,gain:.6,time:.16});[1568,2093,2637].forEach((f,i)=>tone(ac,out,{at:.03+.05*i,type:'triangle',from:f,to:f,gain:.09,time:.18}))},
+  tonto:()=>(ac,out)=>{for(let i=0;i<8;i++)tone(ac,out,{at:i*.14,type:'sine',from:i%2?880:1175,to:i%2?1175:880,gain:.12,time:.15})},
+  // The line let go: a twang, and the air past it.
+  solta:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:330,to:96,gain:.34,time:.22});tone(ac,out,{type:'sawtooth',from:660,to:190,gain:.06,time:.14});burst(ac,out,{at:.02,from:600,to:3000,q:1.2,gain:.34,time:.3})},
+  // Round and round in the air.
+  giro:()=>(ac,out)=>{for(let i=0;i<4;i++)burst(ac,out,{at:i*.15,from:500+160*i,to:1700+260*i,q:1.6,gain:.36,time:.17})},
+  // Down on the ground, as hard as `k` says; on a wall, hands and feet.
+  pouso:(k=1)=>(ac,out)=>{tone(ac,out,{from:130,to:38,gain:.8*k,time:.22});burst(ac,out,{type:'lowpass',from:1500,to:160,q:.5,gain:.7*k,time:.16});burst(ac,out,{at:.03,from:2600,to:900,q:.8,gain:.16*k,time:.2})},
+  mao:()=>(ac,out)=>{const v=.85+.3*Math.random();tone(ac,out,{from:210*v,to:90,gain:.34,time:.07});burst(ac,out,{from:1700*v,to:700,q:1.2,gain:.26,time:.06})},
+  // Someone in the street: glad to see a hero, frightened, or only talking.
+  viva:(pan=0,g=1)=>(ac,out)=>{const o=from(ac,out,pan,g),h=Math.random()<.5?1:.55,p=(330+90*Math.random())*h,k=Math.random()
+    if(k<.5){ah(ac,o,{time:.2,pitch:[p,p*1.15],mouth:E,gain:.7});ah(ac,o,{at:.2,time:.62,pitch:[p*1.25,p*1.5,p*1.1],mouth:A,gain:.95,vib:7})}
+    else ah(ac,o,{time:.75,pitch:[p*.95,p*1.6,p*1.45],mouth:U,gain:.95,vib:6})},
+  susto:(pan=0,g=1)=>(ac,out)=>{const o=from(ac,out,pan,g),p=(520+240*Math.random())*(Math.random()<.65?1:.5);ah(ac,o,{time:.85,pitch:[p*.8,p*1.45,p*1.3,p*.9],mouth:A,gain:.95,vib:14})},
+  conversa:(pan=0,g=1)=>(ac,out)=>{const o=from(ac,out,pan,g),h=Math.random()<.5?1:.56,p=215*h*(1+.25*Math.random());let at=0;for(let i=0,n=4+Math.floor(5*Math.random());i<n;i++){const d=.09+.10*Math.random();ah(ac,o,{at,time:d,pitch:[p*(1+.2*Math.random()),p*(.85+.3*Math.random())],mouth:[A,E,O,U][Math.floor(Math.random()*4)],gain:.6});at+=d+.03+(Math.random()<.2?.14:0)}},
+  // A car pulling away.
+  acelera:(pan=0,g=1)=>(ac,out)=>{const o=from(ac,out,pan,g),t=ac.currentTime,s=ac.createOscillator(),s2=ac.createOscillator(),l=ac.createBiquadFilter(),a=ac.createGain();s.type=s2.type='sawtooth'
+    for(const [x,r] of [[s,1],[s2,.503]]){x.frequency.setValueAtTime(62*r,t);x.frequency.linearRampToValueAtTime(150*r,t+.75);x.frequency.setValueAtTime(98*r,t+.8);x.frequency.linearRampToValueAtTime(190*r,t+1.9);x.connect(l)}
+    l.type='lowpass';l.frequency.setValueAtTime(420,t);l.frequency.linearRampToValueAtTime(1300,t+1.8);l.Q.value=1.4;a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(.4,t+.15);a.gain.setValueAtTime(.4,t+1.3);a.gain.exponentialRampToValueAtTime(.0001,t+2.1);l.connect(a).connect(o);for(const x of [s,s2]){x.start(t);x.stop(t+2.15)}burst(ac,o,{type:'lowpass',from:500,to:1400,q:.6,gain:.25,time:1.6})},
+  // A great shout with the whole chest behind it.
+  grito:()=>(ac,out)=>{voice(ac,out,{time:1.7,pitch:[70,150,132,120,58],mouth:[[620,980],[820,1240],[760,1150],[430,760]],grit:1,gain:.95,wobble:18});tone(ac,out,{from:64,to:30,gain:.7,time:1.3});burst(ac,out,{at:.1,type:'lowpass',from:900,to:120,q:.5,gain:.5,time:1.2})},
   swish:(k=1)=>(ac,out)=>burst(ac,out,{from:700,to:2400*k,q:1.4,gain:.16,time:.13}),
   // A body blow: a low thump, a slap over it, and a rattle of tin.
   hit:(k=1)=>(ac,out)=>{
@@ -70,7 +106,7 @@ export const sounds={
   zap:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:1500,to:260,gain:.09,time:.16});tone(ac,out,{type:'square',from:2300,to:500,gain:.03,time:.1})},
   squelch:()=>(ac,out)=>{for(let i=0;i<6;i++)burst(ac,out,{at:.035*i,type:'bandpass',from:300+260*Math.random(),to:1100+900*Math.random(),q:6,gain:.5,time:.07});tone(ac,out,{from:240,to:60,gain:.5,time:.28})},
   // Voices, from a buzz of the throat through the shape of a mouth.
-  roar:()=>(ac,out)=>voice(ac,out,{time:1.15,pitch:[78,122,96,52],mouth:[[560,880],[720,1080],[480,820]],grit:.75,gain:.6}),
+  roar:()=>(ac,out)=>{voice(ac,out,{time:1.35,pitch:[74,138,118,50],mouth:[[560,880],[800,1180],[480,820]],grit:.95,gain:.9,wobble:12});tone(ac,out,{from:70,to:32,gain:.6,time:1})},
   gurgle:()=>(ac,out)=>{voice(ac,out,{time:.95,pitch:[150,64,118,48],mouth:[[380,1500],[260,700],[640,1900]],grit:1,gain:.5,wobble:27});for(let i=0;i<9;i++)burst(ac,out,{at:.08*i+.04*Math.random(),from:240+300*Math.random(),to:760,q:9,gain:.3,time:.06})},
   zoom:()=>(ac,out)=>{voice(ac,out,{time:.42,pitch:[210,330,290],mouth:[[600,1150],[800,1300]],grit:.2,gain:.4});burst(ac,out,{from:500,to:5200,q:1.2,gain:.3,time:.3});burst(ac,out,{at:.06,type:'highpass',from:6000,to:2500,q:.7,gain:.14,time:.2})},
   // The line leaving the hand: a snap, a hiss, and the catch.
@@ -140,4 +176,11 @@ export const sounds={
     tone(ac,out,{at:.09,type:'triangle',from:1320,to:1330,gain:.1,time:.1})
   },
   cheer:()=>(ac,out)=>[523,659,784,1047].forEach((f,i)=>tone(ac,out,{at:i*.085,type:'triangle',from:f,to:f,gain:.15,time:.24}))
+}
+// Evened out by measure: the soft ones up to where they are heard over the
+// music, the great voices a little down.
+const VOLUME={swish:4.5,giro:4,rope:3.2,wrap:4,whirl:2.6,teia:1.7,solta:1.8,viva:2.2,conversa:1.7,bibi:2,buzina:1.6,cheer:2,alert:1.8,scrap:2.2,suit:1.8,sinos:2,zap:2.5,tonto:2,mao:1.4,hohoho:.6,grito:.75,roar:.75}
+for(const name in VOLUME){
+  const made=sounds[name],k=VOLUME[name]
+  sounds[name]=(...args)=>{const go=made(...args);return (ac,out)=>{const g=ac.createGain();g.gain.value=k;g.connect(out);go(ac,g)}}
 }

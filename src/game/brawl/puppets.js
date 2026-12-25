@@ -3,6 +3,7 @@
 // of people costs a dozen draws. A figure is a plain record; `pose` says how
 // its joints stand, in radians, and `set` writes its parts for the frame.
 import * as T from 'three'
+import {noel} from './noel.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -99,7 +100,7 @@ const king=()=>({
 })
 export const shieldShape=()=>all([tint(block(.78,1.05,.05),white),tint(block(.62,.10,.03,0,.30,.035),0xd9a441),tint(block(.10,.82,.03,0,0,.035),0xd9a441),
   ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>tint(ball(.035,.035,.03,a*.32,b*.45,.03),0x34383d))])
-const builds={robot,person,drone,tank,king}
+const builds={robot,person,drone,tank,king,noel}
 
 const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()
