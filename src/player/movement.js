@@ -1123,7 +1123,7 @@ export function movement({table,root,uniforms,feet,eyes}) {
     const bob=move*cos(phase*2-(.54+1.34*run-1.08*dash))
     const hipTilt=.058*weight+.047*sway-.023*steer+.19*(slope?.bank||0)
     const hipYaw=-(.091+.047*dash)*twist-.109*steer-.066*brace
-    const hip=aim(.036+.082*run+.076*dash+.28*sink,hipYaw-.13*lead*sink,hipTilt-.065*lead*sink)
+    const hip=aim(.036+.10*run+.12*dash+.28*sink,hipYaw-.13*lead*sink,hipTilt-.065*lead*sink)
     const center=V(.051*weight+.006*sin(.98*t)+sway*(.034-.019*run)+steer*(.014+.036*run),
       .923-.024*move-.058*run-.011*dash-bob*(.021+.025*run-.005*dash)+.0029*breath-.011*settle,
       -.025+.025*move-.049*run-.033*dash+.004*sin(phase*2)*move)

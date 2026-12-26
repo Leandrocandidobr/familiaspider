@@ -17,27 +17,36 @@ const ball=(rx,ry,rz,x=0,y=0,z=0,n=14)=>new T.SphereGeometry(1,n,Math.round(n*.7
 const block=(w,h,d,x=0,y=0,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y,z)
 const limb=(r0,r1,l,n=10)=>mergeGeometries([new T.CylinderGeometry(r0,r1,l,n,1,true).translate(0,-l/2,0).toNonIndexed(),ball(r0,r0*.9,r0,0,0,0,n).toNonIndexed(),ball(r1,r1*.9,r1,0,-l,0,n).toNonIndexed()])
 const spike=(r,l,x,y,z,dx,dy,dz)=>new T.ConeGeometry(r,l,6).translate(0,l/2,0).applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),V(dx,dy,dz).normalize())).translate(x,y,z)
-const RED=0xa8161c,FUR=0xf1ece0,BLACK=0x141018,BELT=0x1c181f,GOLD=0xe0a92e,SICK=0xb8ff3c,BEARD=0xcfcbc4,SKIN=0xf0b48e
-// The hat: a band of fur, the cone bent over, the pompom.
-const hat=(k,y,z)=>[tint(new T.TorusGeometry(.112*k,.032*k,8,20).rotateX(Math.PI/2).translate(0,y,z),FUR),
-  tint(new T.CylinderGeometry(.07*k,.112*k,.13*k,14).translate(0,y+.07*k,z),RED),tint(new T.CylinderGeometry(.034*k,.072*k,.12*k,12).rotateZ(-.7).translate(.045*k,y+.17*k,z-.01*k),RED),
-  tint(ball(.040*k,.040*k,.040*k,.105*k,y+.19*k,z-.02*k),FUR)]
-const beard=(k,y,z,hex)=>[tint(ball(.098*k,.12*k,.062*k,0,y,z),hex),tint(ball(.066*k,.09*k,.05*k,0,y-.075*k,z-.005*k),hex),
-  ...[-1,1].map(s=>tint(ball(.05*k,.024*k,.03*k,s*.036*k,y+.085*k,z+.045*k),hex))]
-const angry=(k,y,z,glow)=>[-1,1].flatMap(s=>[tint(new T.SphereGeometry(1,12,8).scale(.036*k,.026*k,.014*k).rotateZ(s*.35).translate(s*.043*k,y,z),SICK,glow),tint(ball(.009*k,.015*k,.006*k,s*.038*k,y-.001*k,z+.012*k),0x101408)])
-const teeth=(k,y,z)=>[tint(ball(.056*k,.026*k,.02*k,0,y,z),0x3a0610),...[-3,-2,-1,0,1,2,3].flatMap(i=>[tint(new T.ConeGeometry(.0085*k,.028*k,5).rotateX(Math.PI).translate(i*.0145*k,y+.012*k,z+.015*k),0xfffbee),...(i%2?[tint(new T.ConeGeometry(.0075*k,.022*k,5).translate(i*.0145*k,y-.016*k,z+.015*k),0xfffbee)]:[])])]
-
+const RED=0xa3141b,FUR=0xf1ece0,BLACK=0x141018,BELT=0x1c181f,GOLD=0xe0a92e,SICK=0xb8ff3c,BEARD=0xcfcbc4,SKIN=0xf0b48e
+// Sculpted by scripts/people/noel.py, and read before the arena opens
+// (places/bistro.js). A name with _ after it is the light one, for a crowd.
+let G=null
+export async function esculturas(){
+  if(G)return
+  const r=await fetch(new URL('../../../art/people/noel.bin',import.meta.url));if(!r.ok)throw Error('Noel '+r.status)
+  const file=await r.arrayBuffer(),size=new DataView(file).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,size))),lin=Float32Array.from({length:256},(_,i)=>(i/255)**2.2)
+  let at=4+size;const out={}
+  for(const h of head){
+    const v=new Int16Array(file,at,h.n*4);at+=h.n*8;const n=new Int8Array(file,at,h.n*4);at+=h.n*4;const c=new Uint8Array(file,at,h.n*4);at+=h.n*4;const t=new Uint16Array(file,at,h.m);at+=Math.ceil(h.m/2)*4
+    const P=new Float32Array(3*h.n),N=new Float32Array(3*h.n),C=new Float32Array(3*h.n),S=new Float32Array(3*h.n),k=h.s/32767
+    for(let i=0;i<h.n;i++){for(let j=0;j<3;j++){P[3*i+j]=v[4*i+j]*k;N[3*i+j]=n[4*i+j]/127;C[3*i+j]=lin[c[4*i+j]]}S[3*i+1]=c[4*i+3]/255;S[3*i+2]=1}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*h.n),2));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('surface',new T.BufferAttribute(S,3));g.setIndex(new T.BufferAttribute(t,1));out[h.name]=g
+  }
+  G=out
+}
+const peca=(name,k=1,x=0,y=0,z=0)=>G[name].clone().scale(k,k,k).translate(x,y,z).toNonIndexed()
+// A knob of the virus, standing at a point and pointing away.
+const botao=(name,k,x,y,z,dx,dy,dz)=>G[name].clone().scale(k,k,k).applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),V(dx,dy,dz).normalize())).translate(x,y,z).toNonIndexed()
+const M=1/9.4
 export const noel=()=>({
-  head:all([tint(ball(.108,.128,.114,0,.165,.008,16),BLACK),...angry(1,.186,.108,.9),...teeth(1,.098,.113),tint(ball(.02,.018,.02,0,.142,.124),0x7a1420),
-    ...[[-.09,.24,-.04,-.8,.6,-.3],[.09,.22,-.05,.9,.4,-.3],[.0,.12,-.10,0,.1,-1]].map(a=>tint(spike(.02,.10,...a),BLACK))]),
-  hair:all([...beard(1,.028,.072,BEARD),...hat(1,.246,-.004)]),
-  torso:all([tint(ball(.235,.215,.205,0,.19,.03,18),RED),tint(ball(.205,.14,.145,0,.405,0,16),RED),tint(new T.TorusGeometry(.105,.036,8,18).rotateX(Math.PI/2).translate(0,.485,0),FUR),
-    tint(ball(.034,.219,.211,0,.19,.031,18),FUR),tint(ball(.032,.144,.150,0,.405,0,16),FUR),tint(new T.TorusGeometry(.215,.026,8,24).rotateX(Math.PI/2).scale(1.02,1,.92).translate(0,.075,.025),BELT),tint(block(.08,.065,.03,0,.075,.232),GOLD),
-    ...[[-.18,.44,-.06,-1,.7,-.4],[.18,.44,-.06,1,.7,-.4],[-.1,.3,-.17,-.4,.3,-1],[.1,.2,-.18,.4,.2,-1],[.02,.42,-.13,.1,.7,-1]].map(a=>tint(spike(.032,.17,...a),BLACK))]),
-  hips:tint(ball(.17,.12,.15,0,0,.01,14),RED),
-  upper:tint(limb(.066,.056,.27),RED),fore:all([tint(limb(.056,.05,.25),RED),tint(new T.TorusGeometry(.055,.024,8,16).rotateX(Math.PI/2).translate(0,-.225,0),FUR)]),
-  hand:all([tint(ball(.052,.06,.042,0,-.05,0),BLACK),...[-1,0,1].map(i=>tint(spike(.013,.085,i*.026,-.085,.01,i*.25,-1,.25),BLACK))]),
-  thigh:tint(limb(.088,.07,.43),RED),shin:all([tint(limb(.07,.062,.42),BELT),tint(new T.TorusGeometry(.074,.022,8,16).rotateX(Math.PI/2).translate(0,-.10,0),FUR)]),shoe:tint(ball(.062,.052,.128,0,-.005,.045),BELT)
+  head:all([peca('ill_',1,0,.045,0),peca('olhoill_',1,0,.045,0),...[[-.10,.18,-.03,-1,.3,-.3],[.10,.17,-.04,1,.25,-.3],[0,.14,-.10,0,.1,-1]].map(a=>botao('knob_',.085,...a))]),
+  hair:peca('hat_',1,0,.045,0),
+  torso:all([peca('body_',M,0,.045,0),...[[-.17,.44,-.07,-1,.8,-.5],[.17,.44,-.07,1,.8,-.5],[-.1,.32,-.17,-.4,.3,-1],[.1,.22,-.2,.4,.2,-1],[.02,.43,-.14,.1,.7,-1]].map(a=>botao('knob_',.13,...a))]),
+  hips:tint(ball(.19,.13,.165,0,0,.01,14),RED),
+  upper:tint(limb(.070,.060,.27),RED),fore:tint(limb(.060,.054,.25),RED),
+  hand:G.handill_.clone().scale(.062,.062,.062).translate(0,0,.01).rotateX(Math.PI/2).toNonIndexed(),
+  thigh:tint(limb(.092,.074,.43),RED),shin:all([tint(limb(.074,.066,.42),BELT),tint(new T.TorusGeometry(.078,.026,8,16).rotateX(Math.PI/2).translate(0,-.10,0),FUR)]),
+  shoe:all([tint(ball(.064,.056,.12,0,.0,.045),BELT),tint(block(.12,.022,.22,0,-.045,.045),0x0e0c10)])
 })
 
 // The great one. Everything is in metres round his middle, at the floor.
@@ -46,23 +55,22 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
   const material=ctx.material({side:T.DoubleSide,dynamic:true,name:'Papai Noel gigante'}),group=new T.Group();group.name='Papai Noel gigante';group.visible=false;ctx.scene.add(group)
   const mesh=(geo,parent=group)=>{const m=new T.Mesh(geo,material);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;parent.add(m);return m}
   const body=new T.Group(),head=new T.Group();group.add(body);body.add(head);head.position.set(0,4.85,.35)
-  mesh(all([tint(ball(2.35,2.15,2.05,0,1.35,.15,26),RED),tint(ball(2.05,1.45,1.5,0,3.55,0,24),RED),tint(new T.TorusGeometry(1.05,.34,10,28).rotateX(Math.PI/2).translate(0,4.55,.1),FUR),
-    tint(ball(.32,2.19,2.10,0,1.35,.15,26),FUR),tint(ball(.30,1.49,1.55,0,3.55,0,24),FUR),tint(new T.TorusGeometry(2.22,.24,10,36).rotateX(Math.PI/2).scale(1,1.3,.94).translate(0,.72,.13),BELT),tint(block(.95,.78,.3,0,.75,2.22),GOLD),tint(block(.55,.40,.34,0,.75,2.23),BELT)]),body)
-  const sickBody=mesh(all([[-1.7,4.1,-.6,-1,.8,-.4],[1.7,4.1,-.6,1,.8,-.4],[-1,3.2,-1.4,-.5,.4,-1],[1,2.8,-1.5,.5,.3,-1],[0,4.2,-1.2,0,.8,-1],[-2.1,2.3,-.3,-1,.2,-.2],[2.1,2.3,-.3,1,.2,-.2]].map(a=>tint(spike(.27,1.5,...a),BLACK))),body)
   const K=9.4
-  const sickHead=mesh(all([tint(ball(.108*K,.128*K,.114*K,0,.12*K,.008*K,24),BLACK),...angry(K,.142*K,.108*K,1.1),...teeth(K,.060*K,.113*K),tint(ball(.024*K,.021*K,.023*K,0,.098*K,.124*K),0x8a1420),
-    ...beard(K,-.012*K,.070*K,0x9a968f),...[[-.09,.20,-.04,-.8,.6,-.3],[.09,.18,-.05,.9,.4,-.3],[-.10,.08,-.03,-1,0,-.2],[.10,.08,-.03,1,0,-.2]].map(a=>tint(spike(.02*K,.10*K,a[0]*K,a[1]*K,a[2]*K,a[3],a[4],a[5]),BLACK))]),head)
-  const wellHead=mesh(all([tint(ball(.108*K,.128*K,.114*K,0,.12*K,.008*K,24),SKIN),...[-1,1].flatMap(s=>[tint(ball(.02*K,.025*K,.012*K,s*.04*K,.142*K,.108*K),0xffffff),tint(ball(.012*K,.017*K,.008*K,s*.038*K,.142*K,.117*K),0x2a5fa8),tint(ball(.03*K,.022*K,.02*K,s*.058*K,.098*K,.096*K),0xe88a78),tint(ball(.034*K,.012*K,.014*K,s*.042*K,.178*K,.104*K),0xffffff)]),
-    tint(ball(.024*K,.021*K,.023*K,0,.108*K,.124*K),0xe58270),tint(ball(.034*K,.014*K,.02*K,0,.052*K,.122*K),0x9a2f33),...beard(K,-.012*K,.070*K,0xffffff)]),head)
-  mesh(all([...hat(K,.204*K,-.004*K)]),head)
+  // Lighter than the paint: he stands with his back to the sun.
+  const claro=g=>{const c=g.attributes.color.array,s=g.attributes.surface.array;for(let i=0;i<c.length;i++)c[i]=Math.min(1,c[i]*1.45+.006);for(let i=1;i<s.length;i+=3)s[i]=Math.max(s[i],.07);return g}
+  const geo=(name,k=1)=>claro(G[name].clone().scale(k,k,k))
+  mesh(geo('body'),body)
+  const sickBody=mesh(all([[-1.75,4.35,-.45,-1,1,-.4,1.5],[1.75,4.35,-.45,1,1,-.4,1.5],[-2.2,3.6,-.4,-1,.25,-.3,1.2],[2.2,3.6,-.4,1,.25,-.3,1.2],[-1,3.4,-1.35,-.5,.5,-1,1.5],[1,3.1,-1.4,.5,.4,-1,1.6],[0,4.3,-1.0,0,.9,-1,1.5],[-2.35,1.9,-.6,-1,.2,-.4,1.6],[2.35,1.9,-.6,1,.2,-.4,1.6],[-1.55,2.6,1.55,-.7,.3,.8,1.0],[1.7,2.1,1.65,.7,.2,.8,1.1]].map(a=>botao('knob',a[6],a[0],a[1],a[2],a[3],a[4],a[5]))),body)
+  const sickHead=mesh(all([geo('ill',K).toNonIndexed(),geo('olhoill',K).toNonIndexed(),...[[-.098,.165,-.02,-1,.35,-.2],[.098,.155,-.03,1,.3,-.2],[-.10,.10,-.045,-1,-.1,-.4],[.10,.09,-.05,1,0,-.4]].map(a=>botao('knob',.95,a[0]*K,a[1]*K,a[2]*K,a[3],a[4],a[5]))]),head)
+  const wellHead=mesh(all([geo('well',K).toNonIndexed(),geo('olhowell',K).toNonIndexed()]),head)
+  mesh(geo('hat',K),head)
   wellHead.visible=false
-  // The arms reach from the shoulders to wherever the hands are.
-  const palm=(skin,claw)=>all([tint(ball(.95,.30,.90,0,.30,0,20),skin),...[-1.5,-.5,.5,1.5].flatMap((i,k)=>[tint(new T.CapsuleGeometry(.20,.75,5,10).rotateX(Math.PI/2).rotateY(i*.16).translate(i*.40,.26,1.15-.10*Math.abs(i)),skin),...(claw?[tint(spike(.15,.45,i*.44+i*.13,.24,1.62-.14*Math.abs(i),i*.2,-.1,1),0x2b2230)]:[])]),
-    tint(new T.CapsuleGeometry(.22,.55,5,10).rotateX(Math.PI/2).rotateY(1.0).translate(.98,.26,.30),skin)])
+  // The arms reach from the shoulders to the wrists. Each hand is the left
+  // one, and the other its mirror; it lies along `F` (see below).
   const arms=[1,-1].map(s=>{
-    const upper=mesh(tint(new T.CylinderGeometry(.52,.70,1,14).translate(0,.5,0),RED)),fore=mesh(tint(new T.CylinderGeometry(.44,.54,1,14).translate(0,.5,0),RED)),elbow=mesh(tint(ball(.56,.56,.56),RED)),cuff=mesh(tint(new T.TorusGeometry(.50,.20,8,20).rotateX(Math.PI/2),FUR))
-    const hand=new T.Group();group.add(hand);const sick=mesh(palm(BLACK,true),hand),well=mesh(palm(0xffffff,false),hand);well.visible=false;hand.scale.x=s
-    return {s,upper,fore,elbow,cuff,hand,sick,well,at:V(s*3,1.4,2.2),to:V(s*3,1.4,2.2),tilt:0}
+    const upper=mesh(geo('upper')),fore=mesh(geo('fore')),elbow=mesh(tint(ball(.70,.70,.70,0,0,0,18),RED))
+    const hand=new T.Group();group.add(hand);const sick=mesh(geo('handill'),hand),well=mesh(geo('handwell'),hand);well.visible=false
+    return {s,upper,fore,elbow,hand,sick,well,at:V(s*3,1.4,2.2),to:V(s*3,1.4,2.2),tilt:0,roll:0}
   })
   // What is left of the floor about him.
   const slabs=[];let r=7
@@ -77,7 +85,7 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
   for(const s of stars)s.visible=false
 
   let on=false,mode='',age=0,t=0,hp=HP,daze=0,turn=0,busy=null,calls=0,base=V(),yaw=0,rise=0,cured=false,ground=0,dizzy=0
-  const a=V(),b=V(),c=V(),q=new T.Quaternion(),up=V(0,1,0)
+  const a=V(),b=V(),c=V(),pose=new T.Matrix4(),up=V(0,1,0)
   // The parts a hero can strike, as foes of the fight's own.
   const part=(kind,size)=>({giant:kind,boss:true,kind:'noel',p:V(0,-90,0),v:V(),yaw:0,turn:new T.Quaternion(),tumble:V(),spin:0,wall:null,fly:false,guard:0,hp:1,size,big:true,mode:'gone',age:0,wait:9,phase:0,wraps:0,free:0,air:false,flip:1,fresh:0,daze:0,slow:0,colours:null})
   const mao=part('mao',1.5),cabeca=part('cabeca',2.2)
@@ -158,21 +166,26 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
       if(age>3.4&&!cured)cure()
       if(age>4.6){mode='thanks';age=0;if(!ganhou){ganhou=true;won()}}
     }else if(mode==='thanks'){
-      nod=.10*Math.sin(t*2);L.to.set(2.6,1.9,2.9);R.to.set(-3.0,5.6+.3*Math.sin(t*2),1.9);R.tilt=1.2+.5*Math.sin(t*7);L.tilt=0
+      nod=.10*Math.sin(t*2);L.to.set(2.6,1.9,2.9);R.to.set(-3.0,5.6+.3*Math.sin(t*2),1.9);R.tilt=-1.45;R.roll=.42*Math.sin(t*6);L.tilt=-.25
     }
-    if(mode!=='thanks'&&mode!=='rise'&&mode!=='burst')for(const k of arms)k.tilt+=((busy===k||busy==='both')&&mode==='raise'?-.55-k.tilt:-k.tilt)*Math.min(1,9*dt)
+    if(mode!=='thanks'&&mode!=='rise'&&mode!=='burst')for(const k of arms)k.tilt+=((busy===k||busy==='both')&&mode==='raise'?-.75-k.tilt:(mode==='slap'||mode==='hold'?0:mode==='dizzy'?.02:-.30)-k.tilt)*Math.min(1,9*dt)
     const s=1-(1-rise)**2;body.position.set(0,-6.8*(1-s),0)
     body.rotation.x+=(lean-body.rotation.x)*Math.min(1,(mode==='slap'?16:4)*dt);body.rotation.z=wob+.03*Math.sin(t*1.3);head.rotation.x+=(nod-head.rotation.x)*Math.min(1,5*dt);head.rotation.z=.05*Math.sin(t*1.9)+wob*1.6
     body.updateMatrixWorld(true)
     for(const k of arms){
       k.at.lerp(k.to,Math.min(1,(mode==='slap'?24:mode==='raise'?7:4.5)*dt))
-      k.hand.position.copy(k.at);k.hand.rotation.set(k.tilt,Math.atan2(k.at.x-k.s*1.2,k.at.z+.5)*.6,0)
-      const from=a.set(k.s*1.85,3.85,.2).applyEuler(body.rotation).add(body.position),to=b.copy(k.at).add(c.set(0,.45,-.75))
+      // The way the fingers lie, and the back of the hand; the palm's middle
+      // is where the hand is said to be, and the wrist a palm behind it.
+      const h=V(k.at.x-k.s*.9,0,k.at.z+.8).normalize(),e=-k.tilt,F=h.clone().multiplyScalar(Math.cos(e)).addScaledVector(up,Math.sin(e)),Y=up.clone().multiplyScalar(Math.cos(e)).addScaledVector(h,-Math.sin(e))
+      if(k.roll)F.applyAxisAngle(Y,k.roll)
+      const X=V().crossVectors(Y,F);k.hand.quaternion.setFromRotationMatrix(pose.makeBasis(X,Y,F));k.hand.scale.set(k.s,1,1)
+      k.hand.position.copy(k.at).addScaledVector(F,-1.05);k.hand.position.y+=.40*Math.max(0,Math.cos(e))
+      const from=a.set(k.s*1.75,3.80,.1).applyEuler(body.rotation).add(body.position),to=b.copy(k.hand.position).addScaledVector(F,-.12)
       // Two bones of a set length: the elbow goes out to the side.
       const l=Math.min(from.distanceTo(to),ARM[0]+ARM[1]-.02),x=(ARM[0]**2-ARM[1]**2+l*l)/(2*l),y=Math.sqrt(Math.max(0,ARM[0]**2-x*x)),dir=to.clone().sub(from).normalize(),out=V(k.s,.35,-.25);out.addScaledVector(dir,-out.dot(dir)).normalize()
       const mid=from.clone().addScaledVector(dir,x).addScaledVector(out,y)
       for(const [m,p0,p1] of [[k.upper,from,mid],[k.fore,mid,to]]){m.position.copy(p0);c.subVectors(p1,p0);const n=c.length();m.quaternion.setFromUnitVectors(up,c.divideScalar(n||1));m.scale.set(1,n,1)}
-      k.elbow.position.copy(mid);k.cuff.position.copy(to);k.cuff.quaternion.copy(k.fore.quaternion)
+      k.elbow.position.copy(mid)
     }
     const spin=mode==='dizzy';stars.forEach((m,i)=>{m.visible=spin;if(spin){head.getWorldPosition(a);group.worldToLocal(a);const w=t*3+i*1.047;m.position.set(a.x+1.7*Math.cos(w),a.y+3.0+.2*Math.sin(w*2),a.z+1.7*Math.sin(w));m.rotation.y=w*2}})
     seen(Math.max(0,hp/HP))

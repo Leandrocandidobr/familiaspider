@@ -308,7 +308,11 @@ export function createSound({act = null} = {}) {
       master = ctx.createGain()
       master.gain.value = 0
       master.gain.setTargetAtTime(1,now,.068)
-      master.connect(ctx.destination)
+      // Nothing goes out broken up: the peaks are held under the ceiling.
+      const lid = ctx.createDynamicsCompressor()
+      lid.threshold.value = -9; lid.knee.value = 6; lid.ratio.value = 16; lid.attack.value = .003; lid.release.value = .16
+      master.connect(lid)
+      lid.connect(ctx.destination)
       mix = {}
       for (const part in on) {
         const level = ctx.createGain(), pair = ctx.createChannelMerger(2)

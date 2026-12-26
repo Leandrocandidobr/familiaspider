@@ -111,7 +111,7 @@ export function brawl(ctx,motor,options={}){
   }
 
   // The arena, in a place that is one (arena.js).
-  const arena=host?.arena??(ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),prey:p=>prey(p),heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],rede,tell,flash:(...x)=>flash(...x),pop,
+  const arena=host?.arena??(ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),prey:p=>prey(p),heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],daqui:()=>[self,...guests.map(g=>g.self)],rede,tell,flash:(...x)=>flash(...x),pop,
 harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}):null)
   // --- Ropes, coils and flashes -----------------------------------------
   const white=(g,hex,glow=.12)=>{
@@ -997,7 +997,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(mode==='wall'||m.runWall){subida+=motor.velocity.length()*dt;if(subida>1.15){subida=0;play('mao')}}
     modo=mode
     const now=options.actor?.()?.play?.now??null
-    if(now!==truque&&(now==='giro'||now==='mortal'||now==='pirueta'))play('giro')
+    if(now!==truque&&(['giro','mortal','pirueta','parafuso'].includes(now)))play('giro')
     truque=now
   }
   // The street has its say: it talks, cheers a hero who comes near, and

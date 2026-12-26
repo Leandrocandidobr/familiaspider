@@ -53,8 +53,8 @@ export function bed(){
   return function(ac,out,{speed,street,heat,dt,car,raio=0}){
     if(on?.out!==out){for(const s of on?.made??[])try{s.stop()}catch{/* Gone with its context. */}on=build(ac,out)}
     const o=on,t=ac.currentTime,fast=Math.min(1,Math.max(0,(speed-9)/45)),set=(p,v,k=.15)=>p.setTargetAtTime(v,t,k)
-    set(o.wind.gain,.34*fast**1.3);set(o.w1.b.frequency,360+1500*fast+120*Math.sin(t*2.1))
-    set(o.whistle.gain,.10*Math.max(0,fast-.35));set(o.w2.b.frequency,1100+1500*fast+260*Math.sin(t*1.3)+140*Math.sin(t*3.7))
+    const airy=1-.55*street;set(o.wind.gain,.13*airy*fast**1.3);set(o.w1.b.frequency,360+1500*fast+120*Math.sin(t*2.1))
+    set(o.whistle.gain,.04*airy*Math.max(0,fast-.35));set(o.w2.b.frequency,1100+1500*fast+260*Math.sin(t*1.3)+140*Math.sin(t*3.7))
     const z=Math.min(1,Math.max(0,(raio-7)/38))
     set(o.raio.gain,.62*z**.8,.12);set(o.rg.gain,.16*z,.1);set(o.r1.frequency,70+420*z+30*Math.sin(t*9),.12);set(o.r2.frequency,35+212*z,.12);set(o.rf.frequency,320+2500*z,.12);set(o.r3.b.frequency,900+4200*z,.12);set(o.rt.frequency,14+26*z,.1)
     set(o.city.gain,.07+.42*street,.6)

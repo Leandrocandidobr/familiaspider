@@ -4,12 +4,13 @@
 import * as T from 'three'
 import {STREET} from './index.js'
 import solids from './bistro-solids.json'
+import {esculturas} from '../game/brawl/noel.js'
 
 const LIFT=STREET-.2
 export async function build(ctx,progress){
   const [file,sheet]=await Promise.all([
     fetch(new URL('../../art/places/bistro.bin',import.meta.url)).then(r=>{if(!r.ok)throw Error('Bistro '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}),
-    fetch(new URL('../../art/places/bistro.webp',import.meta.url)).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}))])
+    fetch(new URL('../../art/places/bistro.webp',import.meta.url)).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})),esculturas()])
   await progress?.(.4)
   const size=new DataView(file).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,size)))
   const atlas=layers(sheet,head.layers,ctx.renderer)
@@ -55,7 +56,9 @@ export async function build(ctx,progress){
   for(const [x0,z0,x1,z1,h] of solids.walk){const y=h-.2;if(y>.03)ctx.solid((x0+x1)/2,STREET+y/2,(z0+z1)/2,x1-x0,y,z1-z0,{tag:'kerb',grip:false,camera:false})}
   await progress?.(.8)
   // The square past the arch, round its tree.
-  ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[36,37],abrir}
+  ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[36,37],abrir,
+    // The square, within its walls: no one leaves it while there is a fight.
+    cerca:[[24.5,25.6],[29,23],[34.5,22.2],[40,23.5],[46,27.5],[49.6,31.4],[47.4,38],[44.3,51],[41,53.6],[31.5,54],[25.8,50.4],[21.2,45.4],[18.6,38.4],[19.4,33.6]],teto:24}
   return {sun:[56],bounds:[-44,-40,52,60],near:[4,14,58,62],top:32,
     start:{position:[26.5,STREET+.1,34.2],yaw:-Math.PI/2,look:-Math.PI/2},
     portal:{at:[27.8,STREET,38.8],yaw:1.1,open:false,beam:60,tone:[1.5,.9,.25],label:'Portal aberto! Entre para voltar a Manhattan'},

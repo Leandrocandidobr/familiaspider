@@ -501,12 +501,14 @@ export function createScene() {
     const dive = clamp(-vy/92)
     const tug = swing?clamp(tension):0
     const load = tug*near(vy,24)*plunge
-    const flow = .261*fast+.173*plunge
+    // Softer down in the street, among everything else there is to hear.
+    const airy = .30+.30*clamp((y+19)/60)
+    const flow = (.261*fast+.173*plunge)*airy
     pan('windL','rush',t,flow,-.69,.76+.26*fast+.34*plunge-.29*load,true)
-    pan('windR','rush',t+3.515,flow+.079*dive,.65,.81+.31*fast+.49*plunge-.35*load,true)
+    pan('windR','rush',t+3.515,flow+.079*dive*airy,.65,.81+.31*fast+.49*plunge-.35*load,true)
     if (plunge>0) {
-      pan('pressure','rush',t+5.28,.205*plunge+.35*load,.17*hand,.66-.18*load,true)
-      pan('shear','rush',t+1.76,.237*plunge*dive,-.37*sin,1.33+.66*plunge,true)
+      pan('pressure','rush',t+5.28,.5*airy*(.205*plunge+.35*load),.17*hand,.66-.18*load,true)
+      pan('shear','rush',t+1.76,.5*airy*.237*plunge*dive,-.37*sin,1.33+.66*plunge,true)
     }
     pan('pull','tension',t,.146*tug+.126*load,-.28*hand,.85+.35*tug+.33*load,true)
     const target = clamp(fast*1.42+.15*tug)

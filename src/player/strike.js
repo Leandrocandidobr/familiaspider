@@ -6,7 +6,7 @@ import * as T from 'three'
 
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // Blows struck with an open hand.
-const OPEN=new Set(['tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
+const OPEN=new Set(['parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 
 // How far each joint of a finger folds in a fist, in degrees.
@@ -237,6 +237,63 @@ export function strikes(bones,root,bind){
         arm(e,[.18+.75*wide,-.35+.75*wide,.75-.6*wide],[-.25+1.1*wide,-.45+.95*wide,.7-.6*wide],k)
         leg(e,[.10+.4*wide,-.05-.8*wide,1-.9*wide],[.02+.3*wide,-.75-.2*wide,-.75+.7*wide],k)
       }
+      f.copy(af);up.copy(au)
+    }else if(kind==='parafuso'){
+      // Laid out straight and turning about its own length, like a screw.
+      const c=2*Math.PI*smooth(.04,.92,u),k=state.w*(1-smooth(.86,1,u)),flat=smooth(.0,.22,u)*(1-smooth(.72,.95,u))
+      spin('hip',l,1.15*flat*k)
+      const along=up.clone().applyAxisAngle(l,1.15*flat*k)
+      spin('hip',along,s*c)
+      const af=f.clone(),al=l.clone(),au=up.clone()
+      f.applyAxisAngle(l,1.15*flat*k);up.copy(along);f.applyAxisAngle(along,s*c);l.applyAxisAngle(along,s*c)
+      for(const e of [1,-1]){
+        arm(e,[.22+.5*(1-flat),.9*flat-.1,.25],[-.25+.7*(1-flat),.95*flat,.25],k)
+        leg(e,[.05+.2*(1-flat),-1,.05*e],[.0,-1,-.10-.25*(e*s>0?1:0)],k)
+      }
+      f.copy(af);l.copy(al);up.copy(au)
+    }else if(kind==='estrela'){
+      // Thrown wide open at the top of the flight, chest to the sky, then
+      // gathered for the next line.
+      const k=state.w*smooth(0,.16,u)*(1-smooth(.78,1,u)),q=Math.sin(u*Math.PI*2)
+      spin('spine_02',l,-.42*k);spin('neck',l,-.30*k);spin('hip',l,(-.35+.25*q)*k);spin('hip',f,s*.35*q*k)
+      arm(1,[.86,.50+.10*q,-.22],[.80,.62,-.15],k);arm(-1,[.86,.50-.10*q,-.22],[.80,.62,-.15],k)
+      leg(s,[.42,-.80,.35],[.20,-.85,-.40],k);leg(-s,[.38,-.80,-.42],[.25,-.80,-.55],k)
+    }else if(kind==='sentado'){
+      // At home on the line: sat back in the air, one ankle on the other
+      // knee, the free arm behind the head.
+      const k=state.w,q=Math.sin((state.t??0)*3)*.06
+      spin('hip',l,-.42*k);spin('neck',l,.25*k)
+      arm(-s,[.80,.55,-.18],[-.82,.42,-.30],k)
+      leg(s,[.10,.10+q,1],[.02,-1,.12+q],k);leg(-s,[.52,.02+q,.85],[-.92,-.18,.30],k)
+    }else if(kind==='estica'){
+      // Reaching out along the arc: one arm, one leg and the back in a line.
+      const k=state.w*smooth(0,.2,u),q=Math.sin(u*Math.PI)
+      spin('spine_02',l,-.30*q*k);spin('spine_03',up,s*.45*q*k);spin('neck',up,s*.35*k)
+      arm(s,[.55,.10-.35*q,-.80],[.45,.05-.30*q,-.88],k)
+      leg(s,[.10,-.62,-.78],[.05,-.50,-.86],k);leg(-s,[.10,-.45,.90],[.02,-.95,-.32],k)
+    }else if(kind==='pedalada'){
+      // Running on the air under the line.
+      const k=state.w,c=u*Math.PI*6
+      spin('hip',l,.18*k)
+      for(const e of [1,-1]){
+        const q=Math.sin(c)*e,v=Math.cos(c)*e
+        leg(e,[.05,-.80+.35*Math.max(0,q),.85*q],[0,-1+.55*Math.max(0,v),-.15-.95*Math.max(0,v)],k)
+        if(e===-s)arm(e,[.22,-.80,-.85*q],[-.12,.05,.95],k)
+      }
+    }else if(kind==='aviao'){
+      // Flat on the air, arms out, banking one way and the other.
+      const k=state.w,q=Math.sin((state.t??0)*1.7)
+      spin('hip',l,1.15*k);spin('hip',f,.32*q*k);spin('neck',l,-.75*k)
+      const af=f.clone(),au=up.clone();f.applyAxisAngle(l,1.15*k);up.applyAxisAngle(l,1.15*k)
+      arm(1,[1,.10+.12*q,-.12],[.98,.14,-.10],k);arm(-1,[1,.10-.12*q,-.12],[.98,.14,-.10],k)
+      leg(1,[.14,-1,-.08],[.06,-.92,-.36],k);leg(-1,[.14,-1,.04],[.06,-1,-.14],k)
+      f.copy(af);up.copy(au)
+    }else if(kind==='flecha'){
+      // Head first, arms along the sides, straight as an arrow.
+      const k=state.w,q=Math.sin((state.t??0)*5)*.04
+      spin('hip',l,2.35*k);spin('neck',l,-.55*k)
+      const af=f.clone(),au=up.clone();f.applyAxisAngle(l,2.35*k);up.applyAxisAngle(l,2.35*k)
+      for(const e of [1,-1]){arm(e,[.24,-.95,-.22+q*e],[.12,-1,-.12],k);leg(e,[.05,-1,.04*e],[.02,-1,-.10],k)}
       f.copy(af);up.copy(au)
     }else if(kind==='celular'){
       // Down a long way, at ease: an arm behind the head, the phone in the

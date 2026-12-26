@@ -9,7 +9,7 @@
 import * as T from 'three'
 
 const COLOURS={
-  jose:{a:0x2450a8,b:0xd22f2b,lens:0xffffff},
+  jose:{a:0xd22f2b,b:0x2450a8,lens:0xffffff},
   leandro:{a:0x1b1c22,b:0xc4262b,lens:0xffffff},
   bruna:{a:0xf0ebe2,b:0xe2508f,lens:0xffffff},
   miguel:{a:0x1d3a78,b:0x9be02f,lens:0xffffff},

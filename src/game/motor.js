@@ -12,6 +12,7 @@ import { zipline, ZIP } from './motion/zip.js'
 import { tether } from './motion/tether.js'
 import { stance } from './motion/stance.js'
 import { wallRun } from './motion/wallrun.js'
+import { borda } from './motion/borda.js'
 
 // Bumped whenever a change to the movement would alter a timed run. Each
 // leaderboard row records the version it was set on; boards carry over.
@@ -73,6 +74,7 @@ export function createMotor(ctx) {
   const zip = zipline(geo,feet,p,v,action)
   const corner = tether(geo,feet,p,v,action)
   const runner = wallRun(geo,feet,p,v,action,G)
+  const ledge = borda(geo,feet,p,v)
   const intent = new Vector3(), heading = new Vector3(), forward = new Vector3(), backward = new Vector3()
   const course = new Vector3(), delta = new Vector3()
   const launch = new Vector3(), deck = new Vector3()
@@ -126,7 +128,26 @@ export function createMotor(ctx) {
     action.age = 0
   }
 
+  // Stopped under something that stands out from the wall: over it, in a
+  // somersault, if there is a way.
+  function overhang(normal) {
+    if (!normal || !ledge.plan(normal)) return false
+    ascent.clear()
+    rope.release()
+    endLine()
+    runner.clear()
+    coast = blocked = false
+    support = null
+    braced = pushing = grace = buffer = cling = crest = 0
+    motor.yaw = Math.atan2(-ledge.normal.x,-ledge.normal.z)
+    mode('air')
+    move('mortal')
+    action.stunt = ledge.time
+    return true
+  }
+
   function reset(position=home,yaw=Math.PI,start=0) {
+    ledge.reset()
     if (Array.isArray(position)) p.fromArray(position)
     else p.copy(position)
     v.set(0,0,0)
@@ -533,6 +554,8 @@ export function createMotor(ctx) {
         heldDive = !!input.dive
         return
       }
+      // Something low overhead, a marquee or a balcony: up over it.
+      if (facing && pushing > .3 && !input.dive && hit.s.maxY > p.y+2.4 && !feet.clear(p.x,p.y+2.2,p.z) && overhang(into.set(hit.nx,0,hit.nz))) return
     } else braced = pushing = 0
     // Quick enough, the river holds.
     if (!support && power?.water && action.water != null && flat(v) > 10 && Math.abs(p.y-action.water) < .7) {
@@ -859,6 +882,7 @@ export function createMotor(ctx) {
     if (shoulder || pushOff && side && !grip) v.x = v.z = 0
     toe = !!side && side.s.maxY-p.y < 1.2
     if (side || head) rope.cancel()
+    if (head && !dive && (rising || coast || side) && overhang(action.ascent ?? (side && into.set(side.nx,0,side.nz)))) return
     if (grip && head) {
       blocked = true
       overhead.copy(p)
@@ -1154,6 +1178,7 @@ export function createMotor(ctx) {
       wallWait = .12
     } else if (walls.canVault()) mode('vault')
     else if (!walls.ascend(dt,intent,input.dive ? 0 : G)) {
+      if (overhang(walls.normal)) return
       mode('air')
       wallWait = .19
     }
@@ -1324,6 +1349,25 @@ export function createMotor(ctx) {
     zip.tick(dt)
     action.moveAge += dt
     lastGrip = pressed
+    ledge.tick(dt)
+    if (ledge.on) {
+      const done = ledge.step(dt)
+      if (done) {
+        move(null)
+        support = done === 'chao' ? feet.below(p.x,p.y+.25,p.z,.6) : null
+        if (support) {
+          p.y = support.y
+          v.y = 0
+          mode('ground')
+        } else {
+          walls.reset()
+          mode('air')
+          wallWait = .02
+        }
+      }
+      platform()
+      return
+    }
     if (action.anchor || action.mode === 'swim') runner.rest()
     if (action.mode === 'swim') {
       swim(dt,input,grip,cast)

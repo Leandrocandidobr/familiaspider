@@ -546,28 +546,6 @@ function realtime(ctx,game,wardrobe){
   }
   heroes.forEach((p,i)=>{actions['hero'+(i+1)]=()=>become(p.id)})
   actions.hero=()=>{const i=heroes.findIndex(p=>p.id===game.playing);if(heroes.length)become(heroes[(i+1)%heroes.length].id)}
-  // The great button left on: the runner runs; on the rope, one line after
-  // another, let go on the way up and thrown again on the way down.
-  let solto=0,noChao=0
-  actions.auto=stick=>{
-    const {action:a,velocity:v}=game.motor,id=game.suit.id
-    if(id==='forte')return {off:true}
-    if(id==='veloz')return {grip:true}
-    const T=1/60;solto-=T
-    if(a.mode==='ground'||a.mode==='land'){
-      noChao+=T;solto=0
-      const going=Math.hypot(stick.x,stick.y)>.35
-      return {grip:going,jump:going&&noChao>.45&&noChao<.6}
-    }
-    noChao=0
-    if(a.mode==='swing'){
-      const up=v.y>2&&a.age>.55
-      if(up&&(v.y>9||a.age>1.25)||a.age>2.6)solto=.24
-    }
-    return {grip:solto<=0&&(a.mode==='swing'||v.y<7)}
-  }
-  Object.defineProperty(actions.auto,'can',{get:()=>game.suit.id!=='forte'})
-  actions.latched=on=>{game.fight.tell(on?(game.suit.id==='veloz'?'Corrida ligada':'Balanço ligado'):(game.suit.id==='veloz'?'Corrida desligada':'Balanço desligado'),1.3);if(on)ctx.brawlSound?.(sons.suit())}
   // The screen in play: the compass, the thumbs' buttons and three dots.
   document.body.classList.add('limpa')
   for(const [role,name] of [['grip','balanco'],['jump','pulo'],['dive','mergulho']])document.querySelector(`[data-hold=${role}]`)?.insertAdjacentHTML('beforeend',icone(name))
@@ -889,7 +867,7 @@ function realtime(ctx,game,wardrobe){
       courses.frame(elapsed,again)
       return
     }
-    if(!state.paused&&!halted)pending+=Math.min(elapsed,12*beat)
+    if(!state.paused&&!halted&&!ctx.parado)pending+=Math.min(elapsed,12*beat)
     // Rounded timestamps can alternate missed and double ticks at 60 Hz.
     // Within 1 ms of a tick, favour a regular cadence and carry the error.
     const span=(now-lastStep)*.001
@@ -1194,6 +1172,7 @@ async function start(){
   const first=await joining
   if(!first&&wardrobe.person.look)wardrobe.cast('rook')
   const game=play(ctx,asset,first)
+  if(params.has('debug'))globalThis.ESTUDIO={parar(on=true){ctx.parado=on},passo(n=1,input={}){for(let i=0;i<n;i++)game.step({x:0,y:0,...input,...(typeof input.f==='function'?input.f(i):{})},{dx:0,dy:0,zoom:0,span:1})},pinta(){game.render(1/60,true);game.render(1/60,true)}}
   if(params.has('debug')){globalThis.game=game;game.sound=()=>sound;game.fleet=ctx.cars}
   // The outfit and rope color this browser chose, on before the first frame.
   game.suit.vestir=vestir

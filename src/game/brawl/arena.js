@@ -108,6 +108,7 @@ export function arena(all){
   }
   function step(dt){
     t+=dt
+    if(!over)cercar(dt)
     santa?.step(dt)
     if(over){
       // Fireworks over the square.
@@ -121,6 +122,25 @@ export function arena(all){
     round++
     if(round<ROUNDS.length){tell(`Onda ${round+1} de ${ROUNDS.length} · ${SAY[round]}`,2.8);play(round%2?'hohoho':'sinos');play('alert');enter(ROUNDS[round]);wait=2.4}
     else crown()
+  }
+  // Walls that are not seen, round the square and over it.
+  const cerca=(ctx.arena.cerca??[]).map(([x,z],i,l)=>{const [X,Z]=l[(i+1)%l.length],n=Math.hypot(X-x,Z-z);return {x,z,nx:-(Z-z)/n,nz:(X-x)/n}})
+  let aviso=0
+  function segura(p,v,rope){
+    let hit=null
+    for(const e of cerca){
+      const far=(p.x-e.x)*e.nx+(p.z-e.z)*e.nz
+      if(far>=.4)continue
+      p.x+=e.nx*(.4-far);p.z+=e.nz*(.4-far);const out=v.x*e.nx+v.z*e.nz
+      if(out<0){v.x-=e.nx*out*1.25;v.z-=e.nz*out*1.25;if(out<-3)hit=e}
+    }
+    const lid=motor.street(p.x,p.z)+(ctx.arena.teto??30);if(p.y>lid){p.y=lid;if(v.y>0)v.y=0}
+    if(hit&&rope&&aviso<=0){aviso=.5;suit.ring(V(p.x-hit.nx*.5,p.y+1,p.z-hit.nz*.5),1.9,.4,[.5,1.3,1.9],false,V(hit.nx,0,hit.nz));play('swish',.4)}
+  }
+  function cercar(dt){
+    aviso-=dt
+    for(const h of all.daqui())segura(h.motor.position,h.motor.velocity,true)
+    for(const f of foes)if(!f.giant&&!f.remote)segura(f.p,f.v,false)
   }
   function win(){
     over=true;wait=.2;if(bar)bar.hidden=true

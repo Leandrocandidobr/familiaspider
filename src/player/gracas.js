@@ -4,15 +4,30 @@
 // anything that matters: a dive, a blow, a wall, the ground.
 import * as T from 'three'
 
-const LONG={tchau:1.9,pirueta:1.05,giro:.8,mortal:.85}
+const LONG={tchau:1.9,pirueta:1.05,giro:.8,mortal:.85,parafuso:.95,estrela:1.05,sentado:1.7,estica:1.5,pedalada:1.6}
+// Played on the line, played falling; and those that turn right round.
+const ROPE=new Set(['tchau','pirueta','sentado','estica','pedalada']),FALL=new Set(['celular','aviao','flecha']),SPIN=new Set(['giro','mortal','parafuso'])
 const ease=(from,to,dt,s)=>from+(to-from)*(1-Math.exp(-dt*s))
 
 export function gracas({root,bones}){
   let now=null,rest=1.2,air=0,swing=0,was='',turn=0,phone=null,w=0
   const find=n=>bones.find(b=>b.name===n),head=find('head')??find('neck')
   const start=(kind,side=1,aim=null)=>{now={kind,u:0,side,aim:aim??{x:0,y:0,z:0},w:0,t:0}}
+  // One after another in an order that is dealt again each time round.
+  const bags={}
+  function deal(name,kinds){
+    let bag=bags[name];if(!bag?.length){bag=bags[name]=[...kinds];for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+    return bag.pop()
+  }
   function step(dt,action,busy){
     const a=action,mode=a?.mode,v=a?.velocity
+    // Over a ledge (motion/borda.js): as long as the way over it takes.
+    if(a?.move==='mortal'){
+      if(now?.ledge!==true){start('mortal',1);now.ledge=true;now.w=.6}
+      now.t+=dt;now.u=Math.min(.999,now.t/(a.stunt||.7));now.w=ease(now.w,1,dt,24);was=mode;rest=.35
+      return now
+    }
+    if(now?.ledge){now=null;rest=.3}
     if(mode==='swing'&&was!=='swing')swing=0
     if(mode==='air'&&was==='swing'||mode==='jump'&&was==='swing')air=0
     const let_go=was==='swing'&&(mode==='air'||mode==='jump')
@@ -22,13 +37,13 @@ export function gracas({root,bones}){
     const free=!!v&&!busy&&!a.dive&&!a.runWall&&!a.wall&&!a.move
     if(now){
       const k=now.kind,over=!free||
-        (k==='tchau'||k==='pirueta'?mode!=='swing'||!a.anchor:mode!=='air'&&mode!=='jump')||
-        k==='celular'&&(a.clearance<20||v.y>-3)
+        (ROPE.has(k)?mode!=='swing'||!a.anchor:mode!=='air'&&mode!=='jump')||
+        FALL.has(k)&&(a.clearance<20||v.y>-3)
       now.t+=dt
-      now.over||=over&&!((k==='giro'||k==='mortal')&&mode==='swing'&&now.u>.8)
-      if(k!=='celular'){now.u=Math.min(1,now.t/LONG[k]);if(now.u>=1)now=null}
+      now.over||=over&&!(SPIN.has(k)&&mode==='swing'&&now.u>.8)
+      if(!FALL.has(k)){now.u=Math.min(1,now.t/LONG[k]);if(now.u>=1)now=null}
       if(now){
-        now.w=ease(now.w,now.over?0:1,dt,now.over?16:k==='celular'?7:12)
+        now.w=ease(now.w,now.over?0:1,dt,now.over?16:FALL.has(k)?6:k==='sentado'||k==='estica'?8:12)
         if(now.over&&now.w<.04)now=null
         else if(k==='pirueta'&&a.anchor){const p=root.position;now.aim={x:a.anchor.x-p.x,y:a.anchor.y-p.y-1.5,z:a.anchor.z-p.z}}
       }
@@ -37,11 +52,11 @@ export function gracas({root,bones}){
     if(!now&&free&&rest<=0){
       if(mode==='swing'&&a.anchor&&a.hand&&swing>.35&&swing<.8){
         turn++
-        if(turn%3===1)start('tchau',-a.hand)
-        else if(turn%3===2&&a.clearance>9)start('pirueta',a.hand)
-        else rest=.7
-      }else if(let_go&&a.clearance>15&&v.y>-6)start(turn%2?'giro':'mortal',turn%4<2?1:-1)
-      else if(mode==='air'&&air>.75&&v.y<-13&&a.clearance>46)start('celular',1)
+        const k=deal('corda',['tchau','pirueta','sentado','','estica','pedalada','','tchau'])
+        if(k==='pirueta'&&a.clearance<9||!k)rest=.7
+        else start(k,k==='tchau'||k==='estica'?-a.hand:a.hand)
+      }else if(let_go&&a.clearance>15&&v.y>-6)start(deal('solta',['giro','mortal','parafuso','estrela','mortal','parafuso']),Math.random()<.5?1:-1)
+      else if(mode==='air'&&air>.75&&v.y<-13&&a.clearance>46)start(deal('queda',['celular','aviao','celular','flecha']),1)
     }
     return now&&now.w>.01?now:null
   }
