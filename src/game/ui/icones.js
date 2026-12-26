@@ -28,6 +28,7 @@ export const icons={
   voador:{f:'M12 7.400a6.200 6.200 0 1 0 0 12.400 6.200 6.200 0 0 0 0-12.400zM12 10.600a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'+o(12,13.600,1.300)+bar(.8,3.600,8.400,2.200,1.100)+bar(14.800,3.600,8.400,2.200,1.100),s:'M5 5l2.600 5M19 5l-2.600 5',e:1},
   escudo:{f:'M12 1.800l8.800 3v6.400c0 5.600-3.600 9.300-8.800 11.200-5.200-1.900-8.800-5.600-8.800-11.200V4.800zM12 5v14.200c3.500-1.500 5.800-4.200 5.800-8V6.900z',e:1},
   chefe:{f:'M2.600 5.400l5 4.200L12 2.600l4.400 7 5-4.200-1.800 11.200H4.400z'+bar(4.200,18,15.600,3.400,1.200)},
+  casa:{f:'M12 2.400L1.800 11.200h2.800v9.600h5.200v-6h4.400v6h5.200v-9.600h2.800z'},
   portal:{s:'M12 12a1.600 1.600 0 0 1 3.200.200c0 2.200-1.700 3.800-3.900 3.800-2.900 0-4.700-2.100-4.700-4.700C6.600 8 9.100 5.900 12.200 5.900c3.700 0 6.300 2.700 6.300 6.300 0 4.100-3.100 7-7.200 7C6.600 19.200 3 15.900 3 11.400 3 6.400 6.900 2.800 12 2.800'},
   missao:{f:star(12,12.600,10.600)},
   estrela:{f:star(12,12.600,10.600)},
@@ -72,4 +73,4 @@ export function pinta(c,name,x,y,size,colour){
 // button does in it.
 export const poderes={corda:['teia','teia','Teia','soco','balanco','Balançar'],forte:['peso','pegar','Pegar','impacto','salto','Super salto'],veloz:['raio','giro','Giro','rajada','correr','Correr'],covid:['virus','gosma','Gosma','garra','balanco','Balançar']}
 // Colours that go with what a mark stands for, wherever it is seen.
-export const cores={portal:'#7fe08a',arena:'#ff7ac0',missao:'#ffcf4a',robo:'#ff8a5c',chefe:'#ff4b4b',amigo:'#6cc4ff'}
+export const cores={portal:'#7fe08a',arena:'#ff7ac0',missao:'#ffcf4a',robo:'#ff8a5c',chefe:'#ff4b4b',amigo:'#6cc4ff',casa:'#ffcc3d'}

@@ -55,6 +55,9 @@ function ah(ac,out,{at=0,time,pitch,mouth,gain,type='sawtooth',vib=0}){
 }
 const A=[[780,6,1],[1250,8,.6],[2700,9,.25]],E=[[520,7,1],[1900,9,.5],[2600,9,.25]],O=[[460,6,1],[860,8,.7],[2500,9,.12]],U=[[330,7,1],[760,8,.5]]
 export const sounds={
+  // Down on a cushion; the lift's two notes and its door.
+  senta:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:900,to:180,q:.7,gain:.30,time:.22});tone(ac,out,{from:150,to:70,gain:.22,time:.14})},
+  elevador:()=>(ac,out)=>{burst(ac,out,{type:'bandpass',from:300,to:900,q:.8,gain:.10,time:.55});tone(ac,out,{at:.42,from:784,to:780,gain:.20,time:.5});tone(ac,out,{at:.62,from:1047,to:1040,gain:.20,time:.8})},
   hohoho:()=>(ac,out)=>[0,.42,.84].forEach((at,i)=>{ah(ac,out,{at,time:.36,pitch:[118-6*i,98-8*i,70-6*i],mouth:[[430,4,1.5],[800,6,.9],[190,2,1.6]],gain:1.5});burst(ac,out,{at,from:900,to:420,q:1,gain:.16,time:.09})}),
   sinos:()=>(ac,out)=>{for(let i=0;i<9;i++)for(const [f,g] of [[2637,.10],[3951,.06],[5274,.04]])tone(ac,out,{at:i*.13,type:'sine',from:f*(1+.004*(i%2)),to:f,gain:g*(i%2?.7:1),time:.22})
     ;[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((f,i)=>f&&tone(ac,out,{at:i*.17,type:'triangle',from:f*2,to:f*2,gain:.13,time:.2}))},

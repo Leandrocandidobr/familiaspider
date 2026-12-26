@@ -6,7 +6,7 @@ import * as T from 'three'
 
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // Blows struck with an open hand.
-const OPEN=new Set(['parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
+const OPEN=new Set(['cadeira','deitado','parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 
 // How far each joint of a finger folds in a fist, in degrees.
@@ -294,6 +294,21 @@ export function strikes(bones,root,bind){
       spin('hip',l,2.35*k);spin('neck',l,-.55*k)
       const af=f.clone(),au=up.clone();f.applyAxisAngle(l,2.35*k);up.applyAxisAngle(l,2.35*k)
       for(const e of [1,-1]){arm(e,[.24,-.95,-.22+q*e],[.12,-1,-.12],k);leg(e,[.05,-1,.04*e],[.02,-1,-.10],k)}
+      f.copy(af);up.copy(au)
+    }else if(kind==='cadeira'){
+      // On a chair: thighs level, shins down, hands on the knees; a look
+      // about now and then, and a foot that swings.
+      const k=state.w??1,t=state.t??performance.now()/1000,q=Math.sin(t*1.1)*.05,v=Math.sin(t*.43)
+      spin('spine_02',l,(-.06+.02*Math.sin(t*1.6))*k);spin('neck',up,.42*v*Math.abs(v)*k)
+      arm(1,[.26,-.86,.42],[-.10,-.36,.92],k);arm(-1,[.26,-.86,.42],[-.10,-.36,.92],k)
+      leg(1,[.16,-.06,1],[.02,-1,.06+Math.max(0,q)*4],k);leg(-1,[.16,-.06,1],[.02,-1,.06+Math.max(0,-q)*4],k)
+    }else if(kind==='deitado'){
+      // On the back, hands behind the head, one ankle over the other.
+      const k=state.w??1,t=state.t??performance.now()/1000,q=Math.sin(t*1.3)*.02
+      spin('hip',l,-1.53*k);spin('neck',l,.22*k)
+      const af=f.clone(),au=up.clone();f.applyAxisAngle(l,-1.53*k);up.applyAxisAngle(l,-1.53*k)
+      for(const e of [1,-1])arm(e,[.86,.48,-.02+q],[-.88,.44,-.16],k)
+      leg(1,[.07,-1,.02],[.0,-1,-.02],k);leg(-1,[.05,-1,.10],[-.16,-1,.02],k)
       f.copy(af);up.copy(au)
     }else if(kind==='celular'){
       // Down a long way, at ease: an arm behind the head, the phone in the

@@ -13,7 +13,8 @@ import * as T from 'three'
 export const skies=['ciclo','dia','tarde','noite']
 export const rains=['passa','sim','nao']
 export const names={ciclo:'Ciclo',dia:'Dia',tarde:'Pôr do sol',noite:'Noite',passa:'Às vezes',sim:'Sempre',nao:'Nunca'}
-const key='pulso-clima'
+// A new name: what was chosen before is let go, and the round goes on.
+const key='familia-clima'
 const {smoothstep}=T.MathUtils
 const next=(list,x)=>list[(list.indexOf(x)+1)%list.length]
 
@@ -44,7 +45,8 @@ export function weather(ctx,{storage=()=>localStorage,sound}={}){
   }catch{/* This page only. */}
   const keep=()=>{try{storage().setItem(key,JSON.stringify({sky,rain}))}catch{/* This page only. */}}
   const now={night:0,day:0,rain:0}
-  let clock=0,shower=95,wet=false,hum=0
+  // By the clock on the wall, so that everyone playing sees the same sky.
+  let clock=typeof __CAPTURE__!=='undefined'&&__CAPTURE__?0:Date.now()/1000%ROUND,shower=95,wet=false,hum=0
   const ease=(from,to,most)=>from+Math.max(-most,Math.min(most,to-from))
 
   function step(dt,settle=false){
@@ -129,7 +131,7 @@ export function weather(ctx,{storage=()=>localStorage,sound}={}){
     if(velocity)uniforms.drift.value.copy(velocity).multiplyScalar(.8)
   }
   // Rook's page of tests and pictures keeps the sunset it was made for.
-  return {step,draw,now,
+  return {step,draw,now,hora(t){clock=t;step(0,true)},
     get sky(){return sky},get rain(){return rain},
     set(o){if(o.sky)sky=o.sky;if(o.rain)rain=o.rain},
     turn(){sky=next(skies,sky);keep();return sky},

@@ -594,6 +594,7 @@ function realtime(ctx,game,wardrobe){
   ctx.olha=(x,z,pitch=0,zoom=6)=>{const p=game.motor.position;game.lens.reset({yaw:Math.atan2(x-p.x,z-p.z)+Math.PI,pitch,zoom})}
   if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa();if(params.has('debug'))Object.defineProperty(globalThis,'familia',{configurable:true,get:()=>ctx.familia})
   ctx.vestirNatal=()=>trocar('natal');ctx.vestir=trocar
+  if(ctx.casas&&!proof)import('./game/casa/index.js').then(m=>{ctx.casa=m.casa({ctx,game});if(params.has('debug'))globalThis.CASA=ctx.casa}).catch(e=>console.warn('Casa',e))
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
@@ -627,7 +628,7 @@ function realtime(ctx,game,wardrobe){
     if(from==='map')ui.menu.openPanel('menu','map')
     else ui.menu.view('menu')
   }
-  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
+  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others,casas:ctx.casas?.portas}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
     motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel}})
 
   // Going somewhere from the big map (routes/travel.js), at any time in
@@ -1172,7 +1173,7 @@ async function start(){
   const first=await joining
   if(!first&&wardrobe.person.look)wardrobe.cast('rook')
   const game=play(ctx,asset,first)
-  if(params.has('debug'))globalThis.ESTUDIO={parar(on=true){ctx.parado=on},passo(n=1,input={}){for(let i=0;i<n;i++)game.step({x:0,y:0,...input,...(typeof input.f==='function'?input.f(i):{})},{dx:0,dy:0,zoom:0,span:1})},pinta(){game.render(1/60,true);game.render(1/60,true)}}
+  if(params.has('debug'))globalThis.ESTUDIO={parar(on=true){ctx.parado=on},ctx,passo(n=1,input={}){for(let i=0;i<n;i++)game.step({x:0,y:0,...input,...(typeof input.f==='function'?input.f(i):{})},{dx:0,dy:0,zoom:0,span:1})},pinta(){game.render(1/60,true);game.render(1/60,true)}}
   if(params.has('debug')){globalThis.game=game;game.sound=()=>sound;game.fleet=ctx.cars}
   // The outfit and rope color this browser chose, on before the first frame.
   game.suit.vestir=vestir

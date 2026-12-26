@@ -6,13 +6,13 @@ import {MISSOES,feitas,marcar} from '../missao/index.js'
 
 const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''}">${icone(icon)}</i><div><b>${name}</b><span>${text}</span></div></li>`
 const LEGEND=[
-  ['Na bússola',[['portal','Portal','Leva pra outro mapa',cores.portal],['missao','Missão','Onde tem coisa pra fazer',cores.missao],['robo','Robô','Bate nele!',cores.robo],['voador','Robô voador','Com a teia você sobe até ele',cores.robo],['escudo','Robô de escudo','Puxa com a teia pra tirar o escudo',cores.robo],['chefe','Chefe','O mais forte de todos',cores.chefe],['amigo','Outro jogador','Quem joga com você',cores.amigo]]],
+  ['Na bússola',[['portal','Portal','Leva pra outro mapa',cores.portal],['missao','Missão','Onde tem coisa pra fazer',cores.missao],['casa','Casa da família','Pisa no círculo amarelo da porta, ou entra pela varanda',cores.casa],['robo','Robô','Bate nele!',cores.robo],['voador','Robô voador','Com a teia você sobe até ele',cores.robo],['escudo','Robô de escudo','Puxa com a teia pra tirar o escudo',cores.robo],['chefe','Chefe','O mais forte de todos',cores.chefe],['amigo','Outro jogador','Quem joga com você',cores.amigo]]],
   ['Botões',[['soco','Bater','Aperta várias vezes: vai sozinho até o robô'],['teia','Teia','Um toque amarra. Segura pra pegar e solta pra jogar'],['balanco','Balançar','Segura pra balançar pela cidade'],['pulo','Pular','Pra cima!'],['mergulho','Mergulhar','Desce rápido']]],
   ['Poderes',[[poderes.corda[0],'Original','Balança e luta com teia'],[poderes.forte[0],'Shape','Muito forte: levanta robô, pedra e carro'],[poderes.veloz[0],'Apressadinho','Corre na parede e na água'],[poderes.covid[0],'Covid','Gosma, mordida e tentáculos']]]
 ]
 const MAPS=[
   {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal]]},
-  {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e motoboys.',goes:[['Manhattan',cores.portal],['Arena',cores.arena]]},
+  {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e a casa da família.',goes:[['Manhattan',cores.portal],['Arena',cores.arena]]},
   {id:'bistro',name:'Arena',text:'Cinco ondas de Papais Noéis e o gigante.',goes:[['Manhattan',cores.portal]],boss:true}
 ]
 function plan(canvas,id,others=[]){
@@ -29,7 +29,7 @@ function plan(canvas,id,others=[]){
     c.fillStyle='#a9bd86';c.fillRect(0,0,w,h);const k=h/1010,X=x=>w/2+x*k*1.35,Z=z=>h*.52+z*k
     c.lineCap='round';for(const [,x0,z0,x1,z1,wide] of AVENUES){c.strokeStyle='#5b5a63';c.lineWidth=Math.max(3,wide*.36);c.beginPath();c.moveTo(X(x0),Z(z0));c.lineTo(X(x1),Z(z1));c.stroke()}
     c.fillStyle='#d8a78c';c.beginPath();c.arc(X(0),Z(124),13,0,7);c.fill();c.fillStyle='#4f93cf';for(const [x,z,q] of [[-250,62,9],[318,330,12]]){c.beginPath();c.ellipse(X(x),Z(z),q*1.4,q,0,0,7);c.fill()}
-    mark(X(75),Z(96),'portal',cores.portal);mark(X(-75),Z(96),'portal',cores.arena)
+    mark(X(60),Z(-6),'casa',cores.casa,24);mark(X(75),Z(96),'portal',cores.portal);mark(X(-75),Z(96),'portal',cores.arena)
   }else{
     c.fillStyle='#6d5a66';c.fillRect(0,0,w,h);c.fillStyle='#8f8692';c.beginPath();c.ellipse(w/2,h/2,96,62,0,0,7);c.fill();c.fillStyle='#4e7a45';c.beginPath();c.ellipse(w/2,h/2,24,16,0,0,7);c.fill()
     mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)

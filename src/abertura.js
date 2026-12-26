@@ -20,6 +20,8 @@ async function plain(){
   return r.blob()
 }
 const opened=()=>aberto(new URL('../art/abertura.bin',import.meta.url),'image/webp')
+// The picture itself, for the frame on their wall (game/casa).
+export const foto=()=>chave()?opened().catch(plain):plain()
 
 let page=null,bar,number,line
 if(!skip){

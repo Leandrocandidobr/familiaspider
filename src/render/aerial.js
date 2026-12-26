@@ -1,5 +1,8 @@
 // Fog follows the light around the compass. Low Brooklyn streets keep their
 // blue fill while the upper stories dissolve into the rose sky.
+import {mapName} from '../map.js'
+// In Goiânia the air is dry and clear: the city is seen a long way off.
+const CLEAR=mapName==='goiania'?'.52':'1.'
 export const aerial = /* glsl */`
 uniform vec4 mist;
 vec3 air(vec3 rgb, vec3 worldPoint){
@@ -59,7 +62,7 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   float distanceB = columnB*(1.-towerB*(.41+.24*diveB));
   float horizonB = smoothstep(42.,510.,reachB);
   float depthB=distanceB*(.00357+lowerB*.00228+sunsetB*.00104)/(1.+distanceB*.00129);
-  float hazeB = 1.-exp(-depthB*(1.-.235*towerB));
+  float hazeB = 1.-exp(-depthB*${CLEAR}*(1.-.235*towerB));
   hazeB = 1.-(1.-hazeB)*(1.-.55*mist.x*shelfB*sqrt(shelfB));
   float acrossB=smoothstep(-.46,.64,rayB.x);
   vec3 eastB = mix(vec3(.286,.483,.628),vec3(.383,.36,.639),acrossB);

@@ -11,10 +11,10 @@ const legs=[0x2e3442,0x3d4a5e,0x59503f,0x26262b,0x7a705c]
 const shoes=[0x2b2320,0xd8d2c6,0x4a382b]
 const up=new T.Vector3(0,1,0)
 
-export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough?10:ctx.low?18:44){
+export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough?16:ctx.low?18:44){
   // Where the city draws its own tailored figures (world/sidewalk), these
   // people wear them too, handed over as its guests.
-  const guests=ctx.sidewalkGuests,crowd=guests?null:puppets(ctx,'person',most),people=[]
+  const guests=ctx.sidewalkGuests??=[],crowd=guests?null:puppets(ctx,'person',most),people=[]
   // Not the ones who only stand: the watchers, players and singers.
   const looks=cast.map((d,i)=>i).filter(i=>i!==21&&cast[i].prop!=='guitar'&&cast[i].prop!=='ticket')
   // In the heat of Goiânia nobody goes out in a scarf or a wool hat.

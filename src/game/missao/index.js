@@ -146,7 +146,7 @@ export function missoes({ctx,game,map}){
   function tick(time,dt){
     if(!(dt>0))return
     // No robots turn up by the way while someone is talking.
-    fight.state.paz=talking||state==='festa'||flat(...LUCIA)<22&&state!=='lider'
+    fight.state.paz=!!ctx.casa?.dentro||talking||state==='festa'||flat(...LUCIA)<22&&state!=='lider'
     dt=Math.min(dt,.05);t+=dt;light.uniforms.t.value=t
     if(!folk||fight.street&&folk.some(o=>!fight.street.people.includes(o)))gather()
     if(state==='livre'){

@@ -103,12 +103,12 @@ export function play(ctx,asset,first){
     u.dusk.value=phase
     u.night.value=phase+(1-phase)*key*(1-.62*sky.now.day)
     u.mist.value.z=sky.now.day*(1-phase)
-    u.mist.value.w=sky.now.rain
+    u.mist.value.w=sky.now.rain*(1-(ctx.casa?.abrigo??0))
     actor.root.rotation.y=motor.yaw
     // The solids the drawn figure may not enter, as the motor sees them now.
     motor.limits.gather(p)
     actor.limits=motor.limits
-    actor.blow=first?null:fight.pose()
+    actor.blow=first?null:ctx.casa?.pose()??fight.pose()
     actor.update(t,first?0:beat,motor.runSpeed,first,motor.action)
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)
       ctx.footfall?.(actor.feet,Math.min(1.,.3+motor.runSpeed*.113),t)
@@ -133,6 +133,13 @@ export function play(ctx,asset,first){
     second?.reset(t)
   }
 
+  // Put down somewhere else in the same place, everything else going on.
+  function leva({position,heading=motor.yaw,view}){
+    motor.reset(position,heading,t)
+    actor.root.position.copy(motor.position).add(standoff(motor.position,motor.action,0));actor.root.rotation.y=motor.yaw
+    lens.reset(view);fiber.reset();animate(true)
+  }
+
   function step(input,look){
     if(state.paused)return
     t=origin+(++frame)*beat
@@ -148,7 +155,10 @@ export function play(ctx,asset,first){
         motor.yaw+=actor.flipDance()
       }
     }
-    motor.step(t,beat,input,lens.yaw,lens.pitch)
+    // Sat down, or in a lift (game/casa), the body stays where it is.
+    const quieto=ctx.casa?.step(beat,input)
+    if(quieto)input={...input,x:0,y:0,hit:false,cord:false,quiet:true}
+    else motor.step(t,beat,input,lens.yaw,lens.pitch)
     // A thrown corner swing asks the view to come round with it.
     if(motor.action.swivel)lens.look({dx:motor.action.swivel,locked:look?.locked})
     fight.step(beat,state.summit&&ctx.summit&&motor.position.y>ctx.summit.position[1]-6?{...input,quiet:true}:input,lens.yaw)
@@ -245,6 +255,6 @@ export function play(ctx,asset,first){
   // A person built as the player is, without playing them: for others
   // drawn as the game's own character. The same one when they do play.
   const castOf=(id,model,look)=>build(id,model||asset,look)
-  return {join,part,get second(){return second},fight,sky,suit,lens,get actor(){return actor},get playing(){return playing},swap,cast:castOf,castLater:later,uncast,motor,step,render,reset,summit,state,listen,race:own,web:fiber.dye,
+  return {leva,join,part,get second(){return second},fight,sky,suit,lens,get actor(){return actor},get playing(){return playing},swap,cast:castOf,castLater:later,uncast,motor,step,render,reset,summit,state,listen,race:own,web:fiber.dye,
     course,get routes(){return routes},get t(){return t},get challengeOn(){return own.active},get finished(){return own.finished}}
 }

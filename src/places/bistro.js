@@ -3,6 +3,7 @@
 // scripts/places. Its solids are read off the same model.
 import * as T from 'three'
 import {STREET} from './index.js'
+import {sidewalk} from '../world/sidewalk.js'
 import solids from './bistro-solids.json'
 import {esculturas} from '../game/brawl/noel.js'
 
@@ -55,6 +56,9 @@ export async function build(ctx,progress){
   for(const [x0,z0,x1,z1,h] of solids.solid)ctx.solid((x0+x1)/2,STREET+h/2,(z0+z1)/2,x1-x0,h,z1-z0,{tag:h>3?'building':'prop',grip:h>3})
   for(const [x0,z0,x1,z1,h] of solids.walk){const y=h-.2;if(y>.03)ctx.solid((x0+x1)/2,STREET+y/2,(z0+z1)/2,x1-x0,y,z1-z0,{tag:'kerb',grip:false,camera:false})}
   await progress?.(.8)
+  // Those who walk by wear what the city's tailor makes.
+  ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[3,8,8]:[4,12,12]
+  sidewalk(ctx)
   // The square past the arch, round its tree.
   ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[36,37],abrir,
     // The square, within its walls: no one leaves it while there is a fight.

@@ -63,7 +63,7 @@ const SHOPS=[
   ['Banca do Goiás','revistas · figurinhas','#1f6f4a','#ffffff','#ffd21f','faixa']]
 export const PIT=1,NEWS=53
 const plate=name=>/^\d+$/.test(name)?'Av. '+name:/^Rua/.test(name)?name:'Av. '+name
-const COLS=4,ROWS=16
+const COLS=4,ROWS=17
 
 // All of them on one sheet, 4 by 16.
 export async function sheet(ctx){
@@ -98,12 +98,15 @@ export async function sheet(ctx){
     g.fillStyle='#f4f4f0';g.fillRect(0,0,512,128);g.fillStyle='#17489a';g.fillRect(7,7,498,114)
     write(plate(name),'800 $px '+face,72,256,56,460,'#ffffff');write('Goiânia','600 $px '+face,24,256,103,300,'#cfe0ff');g.restore()
   })
+  // The family's building, in the last cell.
+  {const [x,y]=cell(COLS*ROWS-1);g.save();g.translate(x,y);g.scale(u,u);g.fillStyle='#1d3f78';g.fillRect(0,0,512,128);g.fillStyle='#f2c21f';g.fillRect(0,112,512,16);write('EDIFÍCIO BIG JOSÉ','800 $px '+face,62,256,60,470,'#ffffff');g.restore()}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=ctx.low?2:4
   return t
 }
 // A sign's face, `w` wide about (x, y, z), looking along yaw (0: +z), with
 // its edges when it stands out by `deep`.
 export function sign(b,i,x,y,z,yaw,w,deep=0,h=w/4){
+  if(i==='edificio')i=COLS*ROWS-1
   const e=.006,u0=(i%COLS+e)/COLS,u1=(i%COLS+1-e)/COLS,v1=1-(Math.floor(i/COLS)+e*3)/ROWS,v0=1-(Math.floor(i/COLS)+1-e*3)/ROWS
   const ink={color:0xffffff,kind:'paint',glow:.14},a=w/2,c=h/2,um=u0+.004,vm=v1-.002
   b.push(x,y,z,yaw)

@@ -12,6 +12,8 @@ import {AVENUES} from './avenidas.js'
 import {sidewalk} from '../world/sidewalk.js'
 import {trocar} from '../letras.js'
 import {parados} from './parados.js'
+import {casas,LUGARES} from './casas.js'
+import {plantar} from './verde.js'
 import {sheet,sign,wires,corners,pitdog,orelhao,front,wares,shelter,lamplight,PIT,NEWS} from './letreiros.js'
 
 const Y=STREET
@@ -33,9 +35,11 @@ function show(ctx,batch,name,{shadow=true,side=T.FrontSide}={}){
   const g=deepen(batch.geometry(true));g.computeBoundingSphere()
   const m=new T.Mesh(g,ctx.material({name,side}));m.name=name;m.castShadow=shadow;ctx.scene.add(m);return m
 }
+// Kept for the houses that can be gone into (casas.js): x, z, width, depth, turn.
+const RESERVA=[...LUGARES.map(l=>[l.x,l.z,l.w,l.d,l.yaw]),[-44,162,36,17],[44,162,36,17],[0,212,60,18]]
 export async function build(ctx,progress){
   const r=rng(1933),pick=a=>a[Math.floor(r()*a.length)]
-  const cells=new Map(),cell=(x,z)=>{const k=Math.floor(x/180)+','+Math.floor(z/180);if(!cells.has(k))cells.set(k,{walls:new Batch(),trim:new Batch(),signs:new Batch(),face:[]});return cells.get(k)}
+  const cells=new Map(),cell=(x,z)=>{const k=Math.floor(x/180)+','+Math.floor(z/180);if(!cells.has(k))cells.set(k,{walls:new Batch(),trim:new Batch(),fino:new Batch(),signs:new Batch(),face:[]});return cells.get(k)}
   const land=new Batch(),low=ctx.low,lettering=sheet(ctx)
   trocar({BROOKLYN:'GOIÂNIA','NEW YORK':'GOIÁS',NYC:'GYN','N Y C':'G Y N',NY:'GO'})
 
@@ -79,20 +83,37 @@ export async function build(ctx,progress){
   const stone={color:0xa89c8c,kind:'stone'},lawn={color:0x5f8a40,kind:'leaf'}
 
   // --- Trees: ipês in flower, mango trees, palms -----------------------------
-  const trees=[[],[],[],[]],tree=(kind,x,z,s=1)=>{trees[kind].push([x,Y+.1,z,s*(.85+.4*r()),r()*6.28]);if(kind<3)ctx.solid(x,Y+1.4,z,.5*s,2.8,.5*s,{r:.28*s,tag:'prop',grip:false,roof:false,camera:false})}
+  const flores=[],trees=[[],[],[],[]],tree=(kind,x,z,s=1)=>{trees[kind].push([x,Y+.1,z,s*(.85+.4*r()),r()*6.28]);if(kind<3)ctx.solid(x,Y+1.4,z,.5*s,2.8,.5*s,{r:.28*s,tag:'prop',grip:false,roof:false,camera:false})}
   for(const a of AVENUES){
     const [,x0,z0,x1,z1,w,mid]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l
     for(let t=18;t<l-14;t+=mid?(low?9.5:7.6):low?13:9.6){
       const x=x0+ux*t,z=z0+uz*t
       const other=AVENUES.some(b=>b!==a&&along(x,z,b)<b[5]+3)||PARKS.some(([px,pz,R])=>Math.hypot(x-px,z-pz)<R+1)
       if(other)continue
-      if(mid){if(Math.round(t/7.6)%4===2)tree(3,x,z,.95);else tree(r()<.34?1:r()<.5?2:0,x+(r()-.5)*mid,z,.9+.3*r());if(!low||r()<.5){const [fx,fz]=[x+ux*3.4,z+uz*3.4];land.box(fx,Y+.34,fz,1.3,.34,1.3,{color:[0xe0567f,0xf2b81f,0xe2571c,0xf4f1e8,0x9a4fb0][Math.floor(r()*5)],kind:'leaf'},r()*3)}}
+      if(mid){if(Math.round(t/7.6)%4===2)tree(3,x,z,.95);else tree(r()<.34?1:r()<.5?2:0,x+(r()-.5)*mid,z,.9+.3*r());if(!low||r()<.5){const [fx,fz]=[x+ux*3.4,z+uz*3.4];flores.push([fx,Y+.16,fz,1.05,r()*3,[0xe0567f,0xf2b81f,0xe2571c,0xf4f1e8,0x9a4fb0][Math.floor(r()*5)]])}}
       else for(const s of [-1,1])if(r()<.78)tree(r()<.24?1:r()<.3?2:0,x-uz*s*(w+1.7),z+ux*s*(w+1.7),.8)
     }
   }
 
   // --- The blocks -------------------------------------------------------------
   const PITCH=58,LOT=22
+  // Every footprint so far, so that no two stand in each other.
+  const rects=RESERVA.map(([x,z,w,d,yaw=0])=>({x,z,w,d,yaw}));ctx.planta=rects
+  const free=(x,z,w,d,yaw,room=.6)=>{
+    const c=Math.cos(yaw),s=Math.sin(yaw),R=Math.hypot(w,d)/2
+    for(const r of rects){
+      const dx=r.x-x,dz=r.z-z,Q=Math.hypot(r.w,r.d)/2;if(dx*dx+dz*dz>(R+Q+room)**2)continue
+      const C=Math.cos(r.yaw),S=Math.sin(r.yaw);let apart=false
+      for(const [ax,az] of [[c,-s],[s,c],[C,-S],[S,C]]){
+        const mine=Math.abs(ax*c-az*s)*w/2+Math.abs(ax*s+az*c)*d/2,theirs=Math.abs(ax*C-az*S)*r.w/2+Math.abs(ax*S+az*C)*r.d/2
+        if(Math.abs(dx*ax+dz*az)>mine+theirs+room){apart=true;break}
+      }
+      if(!apart)return false
+    }
+    return true
+  }
+  // What the mission needs left open (game/missao).
+  const open=(x,z,R)=>[[20,-20],[-60,124],[60,124],[0,150],[9,84],[21.5,38]].every(([a,b])=>Math.hypot(x-a,z-b)>R)
   const put=(x,z,w,d,h,yaw,style,color,seed)=>{
     // A face carries its own metres, for the windows (facade below).
     const c=cell(x,z),b=c.walls,bay=[3.3,2.9,1.7][style]*(.92+.16*seed)
@@ -104,12 +125,13 @@ export async function build(ctx,progress){
       for(let i=0;i<4;i++)c.face.push(style,seed,h,len)
     }
     b.pop()
+    rects.push({x,z,w,d,yaw})
     c.trim.push(x,Y,z,yaw).box(0,h+.02,0,w,.06,d,{color:style===1?0xa89a88:0x8d8f92,kind:'tar'})
     ctx.solid(x,Y+h/2,z,w,h,d,{yaw})
     return c.trim
   }
-  const crown=(t,w,d,h,color,tower,x,z)=>{
-    if(x!=null)ctx.solid(x+w*.12,Y+h+1.6,z-d*.1,w*.34,3.2,d*.3,{})
+  const crown=(t,w,d,h,color,tower,x,z,yaw=0)=>{
+    if(x!=null){const c=Math.cos(yaw),s=Math.sin(yaw),X=w*.12,Z=-d*.1;ctx.solid(x+X*c+Z*s,Y+h+1.6,z-X*s+Z*c,w*.34,3.2,d*.3,{yaw})}
     // Parapet, lift house, the blue water tanks of every roof here.
     const rim={color,kind:'paint'}
     for(const s of [-1,1]){t.box(0,h+.5,s*(d/2-.12),w,1,.24,rim);t.box(s*(w/2-.12),h+.5,0,.24,1,d-.48,rim)}
@@ -118,14 +140,14 @@ export async function build(ctx,progress){
     else for(let i=0;i<2;i++)t.rod([-w*.25+i*2.4,h,d*.22],[-w*.25+i*2.4,h+1.5,d*.22],.95,{color:0x3f7fb8,kind:'paint'},12,.8)
   }
   // Gives the width and depth of its street floor.
-  const block=(x,z,w,d,h,style)=>{
+  const block=(x,z,w,d,h,style,yaw=0)=>{
     let foot=[w,d]
-    const seed=r(),color=pick(style===1?deco:walls),yaw=0,accent=pick(accents)
+    const seed=r(),color=pick(style===1?deco:walls),accent=pick(accents)
     if(style===1){
       // Art déco: a stepped crown, fins over the door, a streamlined band.
       const t=put(x,z,w,d,h,yaw,1,color,seed),k=.74,h2=h+3.4
       for(const y of [h-.5,h-1.3,4.2])t.box(0,y,0,w+.35,.28,d+.35,{color:accent,kind:'paint'})
-      put(x,z,w*k,d*k,h2,yaw,1,color,seed).pop()
+      t.pop();put(x,z,w*k,d*k,h2,yaw,1,color,seed).pop();t.push(x,Y,z,yaw)
       for(let i=-1;i<=1;i++)for(const s of [-1,1])t.box(i*1.5,h*.5+2.6,s*(d/2+.22),.5,h+5.2-Math.abs(i)*1.6,.44,{color:0xf3ead6,kind:'paint'})
       t.pop();cell(x,z).trim.push(x,Y,z).rod([0,h2,0],[0,h2+6,0],.12,{color:0xd9d4c8,kind:'iron'},6,.03).pop()
     }else if(h>30){
@@ -139,10 +161,10 @@ export async function build(ctx,progress){
           t.box(0,y+.62,s*(d/2+1.56),w*.62,1.0,.07,seed<.5?{color:0x8fb3bd,kind:'glass'}:{color:accent,kind:'paint'})
         }
       }
-      ctx.solid(x,Y+(base+h)/2,z,w*.62,h-base,d+3.2,{})
+      ctx.solid(x,Y+(base+h)/2,z,w*.62,h-base,d+3.2,{yaw})
       for(const s of [-1,1])t.box(s*(w/2+.06),h/2,0,.14,h,d*.28,{color:accent,kind:'paint'})
-      crown(t,w,d,h,color,h>70,x,z);t.pop()
-    }else{const t=put(x,z,w,d,h,yaw,style,color,seed);crown(t,w,d,h,color,false,x,z);if(r()<.6)t.box(0,2.9,d/2+.8,w*.9,.14,1.6,{color:accent,kind:'cloth'});t.pop()}
+      crown(t,w,d,h,color,h>70,x,z,yaw);t.pop()
+    }else{const t=put(x,z,w,d,h,yaw,style,color,seed);crown(t,w,d,h,color,false,x,z,yaw);if(r()<.6)t.box(0,2.9,d/2+.8,w*.9,.14,1.6,{color:accent,kind:'cloth'});t.pop()}
     return foot
   }
   // Shops in shuffled turns, so none stands by its twin.
@@ -153,7 +175,7 @@ export async function build(ctx,progress){
     const x=i*PITCH+a*(LOT/2+.6),z=20+j*PITCH+b*(LOT/2+.6)
     if(Math.abs(x)>535||z<-520||z>560)continue
     const room=Math.min(gap(x,z),gap(x-9,z-9),gap(x+9,z-9),gap(x-9,z+9),gap(x+9,z+9))
-    if(room<4.5)continue
+    if(room<4.5||!free(x,z,LOT,LOT,0,0))continue
     land.box(x,Y+.03,z,LOT+3.6,.2,LOT+3.6,{color:0xb9b0a2,kind:'stone'})
     const centre=z<60&&Math.abs(x)<300,lake=Math.hypot(x-VACA[0],z-VACA[1])<190,south=z>190,edge=Math.max(Math.abs(x)/535,Math.abs(z-20)/540)
     let h,style
@@ -176,12 +198,91 @@ export async function build(ctx,progress){
         if(q2()>(road?.9:low?.3:.5))continue
         const o=(k-(units-1)/2)*W,wide=Math.min(W*.95,6.2)*(kind===1?.9:1),id=shop()
         const wx=x+fx*(fx?foot[0]:foot[1])/2+(fx?0:o),wz=z+fz*(fx?foot[0]:foot[1])/2+(fx?o:0),face=Math.atan2(fx,fz),deep=out-(fx?foot[0]:foot[1])/2
-        if(road||!low&&q2()<.55)front(cell(x,z).trim,id,wx,Y+.13,wz,face,wide,deep-.02,q2()<(road?.42:.25))
-        if(road&&q2()<(low?.22:.4))wares(cell(x,z).trim,Math.floor(q2()*4),wx+fx*(deep+.7),Y+.13,wz+fz*(deep+.7),face,q2)
+        if(road||!low&&q2()<.55)front(cell(x,z).fino,id,wx,Y+.13,wz,face,wide,deep-.02,q2()<(road?.42:.25))
+        if(road&&q2()<(low?.22:.4))wares(cell(x,z).fino,Math.floor(q2()*4),wx+fx*(deep+.7),Y+.13,wz+fz*(deep+.7),face,q2)
         sign(cell(x,z).signs,id,X+(fx?0:o),Y+3.05+wide*.125,Z+(fx?o:0),Math.atan2(fx,fz),wide,road&&!low?.18:0)
       }
     }
   }
+  // --- The avenues' own fronts --------------------------------------------------
+  // Shoulder to shoulder along both pavements, squared to the avenue however
+  // it runs, wherever the blocks leave room.
+  const q3=rng(712),any=a=>a[Math.floor(q3()*a.length)]
+  for(const a of AVENUES)for(const s of [-1,1]){
+    const [,x0,z0,x1,z1,w]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,nx=-uz*s,nz=ux*s,yaw=Math.atan2(-nx,-nz)
+    for(let t=8;t<l-8;){
+      const W=10+7*q3();let done=false
+      for(const D of [15,12,9]){
+        const o=w+10+D/2,x=x0+ux*(t+W/2)+nx*o,z=z0+uz*(t+W/2)+nz*o
+        if(Math.abs(x)>560||z<-545||z>585)break
+        let room=1e9;for(const i of [-1,0,1])for(const j of [-1,1])room=Math.min(room,gap(x+ux*i*W/2+nx*j*D/2,z+uz*i*W/2+nz*j*D/2))
+        if(room<8.6||!open(x,z,11)||!free(x,z,W,D,yaw,.25))continue
+        const centre=z<60&&Math.abs(x)<300,q=q3(),tall=W>12&&D>11&&q<(z>190?.34:centre?.24:.14),h=tall?34+44*q3():q<.66?5.6+4*q3():11+13*q3(),kind=tall?0:q3()<(centre?.55:.25)?1:0
+        land.push(x,Y,z,yaw).box(0,.03,0,W+.6,.2,D+1.4,{color:0xb9b0a2,kind:'stone'}).pop()
+        block(x,z,tall?W-1.5:W-.3,tall?D-1.5:D,h,kind,yaw);n++
+        const units=Math.max(1,Math.round(W/6)),deep=kind===1?.52:.2
+        for(let k=0;k<units;k++){
+          if(q3()<.08)continue
+          const e=(k-(units-1)/2)*(W/units),fx=x+ux*e*1-nx*(D/2),fz=z+uz*e*1-nz*(D/2),wide=Math.min(W/units*.95,6.2)*(kind===1?.9:1),id=shop()
+          front(cell(x,z).fino,id,fx,Y+.13,fz,yaw,wide,deep-.02,q3()<.45)
+          if(q3()<(low?.2:.42))wares(cell(x,z).fino,Math.floor(q3()*4),fx-nx*(deep+.7),Y+.13,fz-nz*(deep+.7),yaw,q3)
+          sign(cell(x,z).signs,id,fx-nx*deep,Y+3.05+wide*.125,fz-nz*deep,yaw,wide,low?0:.18)
+        }
+        done=true;break
+      }
+      t+=done?W+.35:3.5
+    }
+  }
+  // --- Houses ---------------------------------------------------------------------
+  // Low ones under red tiles, each behind its wall and gate, in what is left.
+  const tile=[0xb5532f,0xa8492a,0xc0603a,0x9c4a33],wallc=[0xf1ead8,0xf3d9a4,0xbfd8d0,0xf0c0a0,0xe4e4dc,0xd9c3e0,0xcfe0b4,0xf5efe2]
+  const casa=(x,z,W,D,yaw)=>{
+    const t=cell(x,z).trim,c={color:any(wallc),kind:'paint'},roof={color:any(tile),kind:'stone'},white={color:0xf6f2e8,kind:'paint'},wood={color:any([0x6b4226,0x3f5f7a,0x4d6b4a,0x8a5a33]),kind:'wood'},h=3.3+.3*q3(),w=W-1.8,d=D*.62,z0=-D/2+d/2+.3
+    rects.push({x,z,w:W,d:D,yaw});t.push(x,Y+.1,z,yaw)
+    t.box(0,h/2,z0,w,h,d,c)
+    // A hipped roof with wide eaves.
+    const e=.7,a=w/2+e,b=d/2+e,rh=1.5+.5*q3(),r0=Math.max(.4,a-b),y=h-.02,A=[-a,y,z0+b],B=[a,y,z0+b],C=[a,y,z0-b],E=[-a,y,z0-b],P=[-r0,y+rh,z0],Q=[r0,y+rh,z0]
+    t.quad(A,B,Q,P,roof).quad(C,E,P,Q,roof).tri(B,C,Q,roof).tri(E,A,P,roof).quad(E,C,B,A,white)
+    t.box(0,y+rh+.05,z0,2*r0+.2,.16,.26,{color:0x8c3f26,kind:'stone'})
+    const fz=z0+d/2;t.box(-w*.22,1.05,fz+.03,.95,2.1,.08,wood)
+    for(const X of [w*.2,-w*.42]){t.box(X,1.75,fz+.02,1.35,1.1,.06,{color:0x35515e,kind:'glass'}).box(X,1.12,fz+.08,1.6,.1,.18,white);for(let k=-2;k<=2;k++)t.box(X+k*.27,1.75,fz+.09,.03,1.1,.03,white)}
+    // The front yard: grass, a path, a shrub or two, the wall, the gate.
+    const f=D/2;t.box(0,.06,(fz+f)/2,W-.3,.1,f-fz-.1,{color:0x5f8a40,kind:'leaf'}).box(-w*.22,.1,(fz+f)/2,1.1,.08,f-fz,{color:0xb8ab98,kind:'stone'})
+    const m={color:q3()<.5?c.color:0xefe8da,kind:'paint'},gx=-w*.22,hy=1.5+.7*q3()
+    for(const [p,q] of [[-W/2,gx-.75],[gx+.75,W/2-3]])if(q-p>.3)t.box((p+q)/2,hy/2,f,q-p,hy,.18,m).box((p+q)/2,hy+.04,f,q-p+.08,.09,.28,roof)
+    for(const s of [-1,1])t.box(s*W/2,hy/2,0,.18,hy,D,m)
+    t.box(0,hy/2,-f,W,hy,.18,m)
+    const iron={color:any([0x24262b,0xf1efe8,0x5a3a26]),kind:'iron'};for(let k=0;k<9;k++)t.box(W/2-2.85+k*.34,hy/2,f,.05,hy,.05,iron);t.box(W/2-1.5,hy-.1,f,2.9,.07,.06,iron).box(W/2-1.5,.2,f,2.9,.07,.06,iron)
+    for(let k=0;k<4;k++)t.box(gx-.55+k*.36,.9,f,.05,1.8,.05,iron)
+    t.rod([w*.3,h,z0-d*.2],[w*.3,h+1.9,z0-d*.2],.55,{color:0x3f7fb8,kind:'paint'},10,.5)
+    for(let k=0;k<2;k++)t.sphere(W/2-.9-k*1.6,.55,f-1.2-k*.4,.6,.5,.6,{color:any([0x4f7f35,0xd84f88,0x6f9d44,0xe2571c]),kind:'leaf'},7,5)
+    t.pop()
+    const cc=Math.cos(yaw),ss=Math.sin(yaw),at=(X,Z)=>[x+X*cc+Z*ss,z-X*ss+Z*cc]
+    let p=at(0,z0);ctx.solid(p[0],Y+.1+h/2,p[1],w,h,d,{yaw});ctx.solid(p[0],Y+.1+h+rh*.35,p[1],w*.7,rh*.7,d*.5,{yaw,grip:false})
+    for(const [X,Z,ww,dd] of [[(-W/2+gx-.75)/2,f,gx-.75+W/2,.2],[(gx+.75+W/2-3)/2,f,W/2-3-gx-.75,.2],[-W/2,0,.2,D],[W/2,0,.2,D],[0,-f,W,.2]])if(ww>.15){p=at(X,Z);ctx.solid(p[0],Y+hy/2,p[1],ww,hy,dd,{yaw,tag:'prop',grip:false})}
+    p=at(W/2-1.5,f);ctx.solid(p[0],Y+hy/2,p[1],2.9,hy,.12,{yaw,tag:'prop',grip:false,camera:false})
+    if(q3()<.6){p=at(W/2-1.2,-f+1.2);if(gap(...p)>2)tree(q3()<.4?1:q3()<.5?2:0,p[0],p[1],.6)}
+  }
+  // A tower's walls between two heights, with the same windows as the rest.
+  const facade=({x,z,yaw},w,d,y0,y1,color,seed)=>{
+    const c=cell(x,z),b=c.walls,bay=3.3*(.92+.16*seed);b.push(x,Y+.1,z,yaw)
+    for(const [ax,az,bx,bz] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]]){const len=ax===bx?d:w,k=Math.max(1,Math.round(len/bay));b.quad([ax*w/2,y0,az*d/2],[bx*w/2,y0,bz*d/2],[bx*w/2,y1,bz*d/2],[ax*w/2,y1,az*d/2],{color,kind:'paint'},[[0,y0],[k,y0],[k,y1],[0,y1]]);for(let i=0;i<4;i++)c.face.push(0,seed,y1,len)}
+    b.pop()
+  }
+  for(const l of LUGARES)land.push(l.x,Y,l.z,l.yaw).box(0,.02,0,l.w+1.2,.16,l.d+1.2,{color:0xb9b0a2,kind:'stone'}).pop()
+  casas(ctx,{cell,sign,facade})
+  let homes=0
+  for(let x=-548;x<=548;x+=6)for(let z=-530;z<=574;z+=6){
+    // The lanes between the blocks stay lanes.
+    const mx=((x%PITCH)+PITCH)%PITCH,mz=(((z-20)%PITCH)+PITCH)%PITCH
+    const W=10.5+2.5*q3(),D=13
+    if(mx>PITCH/2-6.4-W/2+5&&mx<PITCH/2+6.4+W/2-5||mz>PITCH/2-6.4-D/2+5&&mz<PITCH/2+6.4+D/2-5)continue
+    const yaw=[0,Math.PI,Math.PI/2,-Math.PI/2][Math.floor(q3()*4)],[ww,dd]=Math.abs(Math.sin(yaw))>.5?[D,W]:[W,D]
+    let room=1e9;for(const i of [-1,1])for(const j of [-1,1])room=Math.min(room,gap(x+i*ww/2,z+j*dd/2));room=Math.min(room,gap(x,z))
+    if(room<10||!open(x,z,12)||!free(x,z,W,D,yaw,.5))continue
+    casa(x,z,W,D,yaw);homes++
+  }
+  ctx.contagem={blocos:n,casas:homes}
   await progress?.(.35)
 
   // --- Praça Cívica --------------------------------------------------------------
@@ -240,10 +341,14 @@ export async function build(ctx,progress){
    for(let i=0;i<20;i++){c.beam(p[i],p[i+1],2.1,2.1,red);if(i>1&&i<18)c.rod(p[i],[x+(i-10)*1.3,Y+.2,z],.06,wire,4)
     const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;ctx.solid(mx,my,z,Math.abs(p[i][0]-p[i+1][0])+1.6,Math.abs(p[i][1]-p[i+1][1])+1.6,2.4,{tag:'bridge',camera:false})}}
   // --- Out past the map: low roofs, towers in the haze, the Morro do Mendanha -----------
-  const far=new Batch()
+  const far=new Batch(),longe=new Batch(),janelas=[]
   for(let i=0;i<520;i++){
     const a=r()*6.283,q=720+1500*r()**1.4,x=q*Math.cos(a),z=40+q*Math.sin(a),tall=r()<.2,h=tall?30+80*r():5+12*r(),w=tall?16:24+30*r()
-    far.box(x,Y+h/2,z,w,h,w*(.7+.6*r()),{color:tall?pick(walls):pick([0xb9a08a,0xc7b49c,0xa9654a,0xd2c7b4]),kind:'paint'})
+    const d=w*(.7+.6*r()),cor=tall?pick(walls):pick([0xb9a08a,0xc7b49c,0xa9654a,0xd2c7b4])
+    if(!tall){far.box(x,Y+h/2,z,w,h,d,{color:cor,kind:'paint'});continue}
+    const semente=r();longe.push(x,Y,z,r()*3)
+    for(const [ax,az,bx,bz] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]]){const l=ax===bx?d:w,k=Math.max(1,Math.round(l/3.3));longe.quad([ax*w/2,0,az*d/2],[bx*w/2,0,bz*d/2],[bx*w/2,h,bz*d/2],[ax*w/2,h,az*d/2],{color:cor,kind:'paint'},[[0,0],[k,0],[k,h],[0,h]]);for(let i=0;i<4;i++)janelas.push(0,semente,h,l)}
+    longe.pop();far.box(x,Y+h+1.4,z,w*.4,2.8,w*.3,{color:cor,kind:'paint'})
   }
   const hill=(x,z,R,h)=>{for(let k=0;k<7;k++)far.rod([x,Y-1+h*k/7,z],[x,Y+h*(k+1)/7,z],R*(1-k/7.6),{color:[0x5d7a3e,0x64823f,0x6c8944][k%3],kind:'leaf'},26,R*(1-(k+1)/7.6),true)}
   hill(-1250,-330,430,130);hill(-1650,60,380,90);hill(1700,-700,520,80);hill(900,1500,480,60)
@@ -268,6 +373,8 @@ export async function build(ctx,progress){
   paper.fragmentShader=paper.fragmentShader.replace('float glow=vSurface.y;','float glow=vSurface.y*(1.+3.6*night);')
   const signed=batch=>{if(!batch.indexCount)return;const g=batch.geometry(true);g.computeBoundingSphere();const m=new T.Mesh(g,paper);m.name='Letreiros';m.castShadow=false;ctx.scene.add(m)}
   signed(plaques)
+  {const g=deepen(longe.geometry(true));g.setAttribute('place',new T.BufferAttribute(new Float32Array(janelas),4));g.computeBoundingSphere();const m=new T.Mesh(g,facing);m.name='Horizon towers';m.castShadow=false;ctx.scene.add(m)}
+  const finos=[];ctx.tick(()=>{const e=ctx.camera?.position;if(e)for(const [m,c,R] of finos)m.visible=c.distanceToSquared(e)<R*R})
   for(const c of cells.values()){
     signed(c.signs)
     if(c.face.length){
@@ -275,9 +382,20 @@ export async function build(ctx,progress){
       const m=new T.Mesh(g,facing);m.name='Goiânia walls';m.castShadow=m.receiveShadow=true;ctx.scene.add(m)
     }
     if(c.trim.indexCount)show(ctx,c.trim,'Goiânia trim',{side:T.DoubleSide})
+    // Shop fronts, goods and furniture, only from as near as they can be made out.
+    if(c.fino.indexCount){const m=show(ctx,c.fino,'Goiânia detail',{side:T.DoubleSide}),s=m.geometry.boundingSphere;finos.push([m,s.center,s.radius+(low?95:210)])}
   }
   show(ctx,land,'Goiânia ground',{shadow:false});show(ctx,far,'Horizon',{shadow:false});show(ctx,water,'Lakes',{shadow:false})
-  plant(ctx,trees,low)
+  // Where grass stands, and how high the ground is there.
+  const meios=AVENUES.filter(a=>a[6]).map(([,x0,z0,x1,z1,,mid])=>{const l=Math.hypot(x1-x0,z1-z0);return {x0,z0,l,mid:mid-.65,ux:(x1-x0)/l,uz:(z1-z0)/l}}),canteiros=[]
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8,x=cx+42*Math.cos(a),z=cz+42*Math.sin(a);if(!(Math.abs(x-cx)<17&&z<cz))canteiros.push([x,z,10.6,.24])}
+  for(const [x,z,R] of [BURITIS,VACA])canteiros.push([x,z,R-.5,.10,R*.52+.5]);canteiros.push([SEBBA[0],SEBBA[1],SEBBA[2]-13.4,.12])
+  const gramado=(x,z)=>{
+    for(const [a,b,R,h,dentro=0] of canteiros){const d=(x-a)**2+(z-b)**2;if(d<R*R&&d>dentro*dentro)return Y+h}
+    for(const m of meios){const dx=x-m.x0,dz=z-m.z0,t=dx*m.ux+dz*m.uz;if(t>14&&t<m.l-14&&Math.abs(dx*m.uz-dz*m.ux)<m.mid)return Y+.19}
+    return null
+  }
+  plantar(ctx,trees,{low,gramado,flores})
   spray(ctx,jets)
   await progress?.(.75)
   cars(ctx,AVENUES,PARKS,r)
@@ -327,47 +445,6 @@ float band(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)*(1.-smo
   change('float glow=vSurface.y;','float glow=max(vSurface.y,lamp*night*.95);base=mix(base,mix(vec3(1.,.72,.38),vec3(.75,.88,1.),step(.86,dice(floor(vCard)))),lamp*night*.9);')
   change('float glass=k==8?1.:0.;','float glass=max(k==8?1.:0.,pane*.42);')
   return m
-}
-
-// Four trees, planted by the hundred: mango green, ipê-rosa, ipê-amarelo, buriti.
-function plant(ctx,lists,low){
-  const crowns=[[0x4f7f35,0x5f9140,0x3f6c2e],[0xe07fae,0xf09cc2,0xc9608f],[0xf2c22e,0xffd84f,0xdca51c],null]
-  const groves=[],reach=(low?75:135)**2
-  // The same tree in a few flat facets.
-  const plain=([A,B,C],bark)=>{
-    const b=new Batch(),r=rng(9);b.rod([0,-.1,0],[.1,3.6,0],.19,bark,4,.11)
-    for(let i=0;i<5;i++){const a=i*1.257,q=i?1.25:0,g=new T.IcosahedronGeometry(1.45+.3*r(),0);g.scale(1,.82,1);b.mesh(g,{color:[A,B,C][i%3],kind:'leaf'},new T.Matrix4().makeTranslation(.1+q*Math.cos(a),i?4.5+.5*r():5.5,q*Math.sin(a)))}
-    return b.geometry(true)
-  }
-  ctx.tick(()=>{const e=ctx.camera?.position;if(e)for(const [[near,far],[x,z]] of groves){const close=(x-e.x)**2+(z-e.z)**2+(e.y-STREET)**2<reach;if(near.visible!==close){near.visible=close;far.visible=!close}}})
-  lists.forEach((list,k)=>{
-    if(!list.length)return
-    const b=new Batch(),r=rng(71+k),bark={color:0x6b5443,kind:'wood'}
-    if(k<3){
-      b.rod([0,-.1,0],[.1,2.6,0],.21,bark,7,.15);for(let i=0;i<4;i++){const a=i*1.57+.4;b.rod([.1,2.4,0],[.1+1.3*Math.cos(a),4.1,1.3*Math.sin(a)],.11,bark,5,.05)}
-      const [A,B,C]=crowns[k]
-      for(let i=0;i<9;i++){
-        const a=i*2.4,q=i?1.0+.75*r():0,y=i?4+1.3*r():5.4,s=1.05+.5*r(),g=new T.IcosahedronGeometry(s,low?1:2),p=g.attributes.position
-        for(let j=0;j<p.count;j++){const x=p.getX(j),yy=p.getY(j),z=p.getZ(j),n=1+.16*Math.sin(x*5.1+i)*Math.cos(z*4.7-i)+.09*Math.sin(yy*9.+x*7.);p.setXYZ(j,x*n,yy*n*.82,z*n)}
-        const N=g.attributes.normal,v=new T.Vector3();for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j).normalize();v.y+=.25;v.normalize();N.setXYZ(j,v.x,v.y,v.z)}
-        b.mesh(g,{color:[A,B,C][i%3],kind:'leaf'},new T.Matrix4().makeTranslation(.1+q*Math.cos(a),y,q*Math.sin(a)))
-      }
-    }else{
-      b.rod([0,-.1,0],[0,9.5,0],.24,{color:0x8a7660,kind:'wood'},8,.17)
-      for(let i=0;i<15;i++){const a=i*2.4,up=.9-.11*i,c=Math.cos(a),s=Math.sin(a);let p=[0,9.4,0];for(let j=1;j<=4;j++){const q=j*.72,y=9.4+up*q-.20*q*q,n=[c*q,y,s*q],w=[.34,.42,.32,.05][j-1];b.quad([p[0]-s*w,p[1],p[2]+c*w],[p[0]+s*w,p[1],p[2]-c*w],[n[0]+s*w*.8,n[1],n[2]-c*w*.8],[n[0]-s*w*.8,n[1],n[2]+c*w*.8],{color:i%2?0x5c8a3a:0x6f9d44,kind:'leaf'});p=n}}
-    }
-    // By the block: full crowns near, plainer ones past them.
-    const g=deepen(b.geometry(true),1.5,1),far=k<3?deepen(plain(crowns[k],bark),1.5,1):g,mat=ctx.material({name:'Trees',side:k===3?T.DoubleSide:T.FrontSide}),m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),plots=new Map()
-    for(const o of list){const key=Math.floor(o[0]/110)+','+Math.floor(o[2]/110);if(!plots.has(key))plots.set(key,[]);plots.get(key).push(o)}
-    for(const plot of plots.values()){
-      const pair=[g,far].slice(0,k<3?2:1).map(shape=>{
-        const mesh=new T.InstancedMesh(shape,mat,plot.length)
-        plot.forEach(([x,y,z,s,a],i)=>mesh.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,a),new T.Vector3(s,s,s))))
-        mesh.name='Trees';mesh.castShadow=true;mesh.computeBoundingSphere();ctx.scene.add(mesh);return mesh
-      })
-      if(pair.length>1){pair[0].visible=false;groves.push([pair,plot.reduce((c,o)=>[c[0]+o[0]/plot.length,c[1]+o[2]/plot.length],[0,0])])}
-    }
-  })
 }
 
 // The lakes' jets.

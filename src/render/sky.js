@@ -1,6 +1,9 @@
 import * as T from 'three'
+import {mapName} from '../map.js'
+import {cerrado} from './cerrado.js'
 
 export function firmament(ctx,sky){
+  if(mapName==='goiania')return cerrado(ctx)
   const mat=new T.ShaderMaterial({
     name:'Hour of the swifts',
     uniforms:{...ctx.u,night:ctx.u.dusk,mist:ctx.u.mist,dye:{value:sky},leeward:{value:ctx.art.east??sky}},

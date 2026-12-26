@@ -1109,7 +1109,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(page){
       page.style.display=hide?'none':''
       ctx.brawling=!!blow||t-clashed<1.2
-      if(!hide)way?.(performance.now(),view,motor.position,marks({foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,friend:(host??guests[0])?.self.motor.position}))
+      if(!hide)way?.(performance.now(),view,motor.position,marks({foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,friend:(host??guests[0])?.self.motor.position}))
       const w=page.clientWidth||innerWidth,h=page.clientHeight||innerHeight
       for(const o of pops){
         o.age+=dt
