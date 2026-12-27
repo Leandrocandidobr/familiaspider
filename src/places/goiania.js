@@ -29,6 +29,7 @@ import {parados} from './parados.js'
 import {casas,CORES} from './casas.js'
 import {sheet,sign,nomes} from './letreiros.js'
 import {travelTo} from '../map.js'
+import pisos from './goiania/pisos.json'
 
 const Y=STREET
 // Colours here are picked as seen; the wash takes them deeper.
@@ -39,7 +40,7 @@ export async function build(ctx,progress){
   trocar({BROOKLYN:'GOIÂNIA','NEW YORK':'GOIÁS',NYC:'GYN','N Y C':'G Y N',NY:'GO'})
   const letras=sheet(ctx),d=await abre(new URL('../../art/places/goiania.bin',import.meta.url));await progress?.(.25)
   const [x0,z0,x1,z1]=d.limites,K=1/d.k,low=ctx.low,LT=lotes(ctx,d,{Y}),r=rng(1933)
-  const {mat}=predios(ctx,d,{Y,brasil:true,lado:260,perto:low?220:340,mais:LT.faz,base:[x0-70,z0-70,x1+70,z1+70],terra:[],ladrilho:520,meio:0xf0ece2,
+  const {mat}=predios(ctx,d,{Y,brasil:true,lado:260,perto:low?220:340,mais:LT.faz,base:[x0-70,z0-70,x1+70,z1+70],terra:[],pisa:[x0,z0,x1,z1],ladrilho:520,meio:0xf0ece2,
     camadas:[[0x4d4e54,12,.012,20],[0xc9bfae,2,.055,30],[0xcfc9bb,2,.06,17],[0x5f8a40,10,.05,23],[0x3f8496,0,.03,24],[0xb07a52,13,.04,25],[0xe8c02c,3,.075,26],[0xf1efe8,3,.016,27],[0xf2b820,3,.018,28],[0xa89d8b,2,.045,34],[0xd9cbb4,2,.065,33]]})
   pinturas(ctx,d,{Y,mat});await progress?.(.45)
   verde(ctx,d,{Y,...PLANTIO});await progress?.(.55)
@@ -55,6 +56,8 @@ export async function build(ctx,progress){
   murais(ctx,{Y,lista:LT.lista});const P=praca(ctx,d,{Y,brilha});dentro(ctx,d,{mat,papel})
   for(const [x,z,yaw] of d.paradas){const c=Math.cos(yaw),s=Math.sin(yaw);ctx.solid(x-s*.6,Y+1.36,z-c*.6,4.4,2.6,.2,{yaw,tag:'prop',grip:false});ctx.solid(x,Y+2.66,z,4.8,.14,1.9,{yaw,tag:'prop',grip:false})}
   const detalhes=perto(ctx,d,{Y,lista:LT.lista,filas,papel,placas,nome})
+  // What the landmarks show to be stood on and no wall of theirs holds.
+  for(const [x,y,z,w,h,q,yaw,slope] of pisos)ctx.solid(x,y,z,w,h,q,slope?{yaw,slope,grip:false}:{yaw,tag:'prop',grip:false})
   await progress?.(.75)
 
   // --- On the road: they drive on the right, the long red buses in lanes of their own ---

@@ -4,6 +4,7 @@
 // own (scripts/cidades/goiania); what stands on them is made up here, the same
 // every time. What is only made out from near is in perto.js.
 import {funda3} from '../cidade/predios.js'
+import {forra} from '../cidade/forro.js'
 import {rng} from '../../world/batch.js'
 
 export const LOJA=0,DECO=1,MEDIO=2,TORRE=3,VIDRO=4,CASA=5,GALPAO=6,VAGA=7,FUNDO=8,POSTO=9
@@ -36,9 +37,23 @@ export function lotes(ctx,d,{Y}){
       }
       if(teto!=null){const i=L.n,t=cor(teto);for(const [k,[X,Z]] of q.entries())L.v(X,Y+y1,Z,0,127,0,tipoTeto===16?X:[-w/2,w/2,w/2,-w/2][k],tipoTeto===16?Z:[p/2,p/2,-p/2,-p/2][k],t,tipoTeto===16?7:5,tipoTeto,s,0,0);L.tri(i,i+1,i+2);L.tri(i,i+2,i+3)}
     }
+    // Where a sloping roof is stood on: as much of it as lies over the walls
+    // under it (`corpo`, half its width and half its depth), and not the eaves,
+    // which would be in the way of whoever climbs up.
+    let dono=null,corpo=null
+    function piso(x,z,yaw,pts){
+      let q=pts;for(const [k,s,l] of [[0,1,corpo[0]],[0,-1,corpo[0]],[2,1,corpo[1]],[2,-1,corpo[1]]]){
+        const out=[];for(let i=0;i<q.length;i++){const A=q[i],B=q[(i+1)%q.length],a=l-s*A[k],b=l-s*B[k];if(a>=0)out.push(A);if(a>=0!==b>=0){const t=a/(a-b);out.push(A.map((e,j)=>e+(B[j]-e)*t))}}
+        q=out;if(q.length<3)return
+      }
+      const co=Math.cos(yaw),si=Math.sin(yaw),P=q.map(([a,y,b])=>[x+a*co+b*si,Y+y,z-a*si+b*co]),tris=[];for(let k=2;k<P.length;k++)tris.push(...P[0],...P[k-1],...P[k])
+      forra((...a)=>{const o=a.pop();dono.lote.ids.push(ctx.shapes.length);ctx.solid(...a,{...o,grip:false});ctx.shapes.at(-1).lote=dono.lote},tris,{passo:.8})
+    }
     // Sloping sheets or tiles: `f(a, b)` a corner at (a, b) in the lot, `y` up.
     function agua(x,z,yaw,pts,c,tipo,s){
-      const co=Math.cos(yaw),si=Math.sin(yaw),L=C.paredes,P=pts.map(([a,y,b])=>[x+a*co+b*si,Y+y,z-a*si+b*co]),u=[P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]],v=[P[2][0]-P[0][0],P[2][1]-P[0][1],P[2][2]-P[0][2]]
+      if(corpo&&tipo!==7)piso(x,z,yaw,pts)
+      const co=Math.cos(yaw),si=Math.sin(yaw),L=C.paredes,P=pts.map(([a,y,b])=>[x+a*co+b*si,Y+y,z-a*si+b*co]);if(corpo&&tipo!==7)ctx.laje(P,{lote:dono.lote})
+      const u=[P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]],v=[P[2][0]-P[0][0],P[2][1]-P[0][1],P[2][2]-P[0][2]]
       const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,t=cor(c),m=n.map(e=>e/l*127),h=Math.hypot(u[0],u[1],u[2])||1,e=u.map(q=>q/h);L.cabe(P.length,3*P.length-6);const i=L.n
       for(const p of P){const q=[p[0]-P[0][0],p[1]-P[0][1],p[2]-P[0][2]],a=q[0]*e[0]+q[1]*e[1]+q[2]*e[2],b=Math.sqrt(Math.max(0,q[0]**2+q[1]**2+q[2]**2-a*a));L.v(...p,...m,a,b,t,tipo===7?3:tipo===31?2:5,tipo,s,Math.max(...pts.map(o=>o[1])),3)}
       for(let k=2;k<P.length;k++)L.tri(i,i+k-1,i+k)
@@ -65,7 +80,7 @@ export function lotes(ctx,d,{Y}){
 
     for(let i=0;i<N;i++){
       const r=rng(9001+i*31),um=a=>a[Math.floor(r()*a.length)],l={i,t:d.lt[i],x:d.lp[2*i]*K,z:d.lp[2*i+1]*K,yaw:d.la[i]/1e4,w:d.ld[2*i]/50,p:d.ld[2*i+1]/50,h:d.lh[i]/50,s:d.ls[3*i]/255,lados:d.ls[3*i+1],zona:d.ls[3*i+2]&7,eixo:d.ls[3*i+2]>>3}
-      const {x,z,yaw,w,p,h,s,lados}=l,rua=(m,b,outro)=>lados&b?m:outro;C=celula(x,z);l.lote={id:'l'+i,x,z,w,d:p,yaw,h,fill:1,ids:[]};l.acento=um(ACENTOS);lista.push(l)
+      const {x,z,yaw,w,p,h,s,lados}=l,rua=(m,b,outro)=>lados&b?m:outro;C=celula(x,z);l.lote={id:'l'+i,x,z,w,d:p,yaw,h,fill:1,ids:[]};dono=l;corpo=[w/2,p/2];l.acento=um(ACENTOS);lista.push(l)
       const altura=(a,b,W,P,y0,y1,modos,c,o)=>{const [X,Z]=em(l,a,b);caixa(X,Z,yaw,W,P,y0,y1,modos,c,s,l.andar??3.05,o);solido(l,X,Z,W,y1,P,y0)}
       if(l.t===LOJA){
         l.cor=r()<.5?um(CLAROS):um(VIVOS);l.andar=3.5;const alta=h>6.9,m=alta?8+um([0,3,0,1]):15,c=um([true,l.acento,0xf2efe6]);l.m=m
@@ -94,10 +109,14 @@ export function lotes(ctx,d,{Y}){
         const [X,Z]=em(l,0,b-P*.06);peca(x,z,yaw,0,b-P*.06,W*.46,P*.42,h,h+4.2,l.cor);solido(l,X,Z,W*.46,h+4.2,P*.42,h);if(!vidro)peca(x,z,yaw,0,b-P*.06,W*.26,P*.26,h+4.2,h+6.4,0xc9c6bf);else peca(x,z,yaw,W*.3,b,.14,.14,h,h+9,0xc23b2e)
         l.lote.w=w;l.lote.d=p;l.lote.fill=base?1:.8
         if(!base)l.jardim=true
+        // Its balconies (perto.js), and at its gate the railing and the lodge.
+        if(!vidro){const n=Math.floor((h-base-1)/3);if(n>0)for(const o of [1,-1]){const e=b+o*(P/2+.62);ctx.laje([[-W*.3,-.62],[W*.3,-.62],[W*.3,.62],[-W*.3,.62]].map(([u,q])=>{const [X,Z]=em(l,u,e+q);return [X,Y+base+3.08,Z]}),{n,passo:3,lote:l.lote})}}
+        if(l.jardim){const f=p/2-.15;for(const [u,v] of [[-w/2,w*.3-2],[w*.3+2,w/2]])if(v-u>.4){const [X,Z]=em(l,(u+v)/2,f);ctx.solid(X,Y+1.1,Z,v-u,2.2,.12,{yaw,tag:'prop',grip:false,camera:false})}
+          const [X,Z]=em(l,w*.3-3.2,f-1.4);ctx.solid(X,Y+1.48,Z,2.6,2.96,2.6,{yaw,tag:'prop',grip:false})}
       }else if(l.t===CASA){
         const W=w-1.5,P=Math.min(p*.60,12),b=-p/2+P/2+.5;l.cor=um(CASAS);l.telha=um(TELHAS);l.andar=3;l.corpo={b,W,P};const [X,Z]=em(l,0,b)
-        caixa(X,Z,yaw,W,P,0,h,[5,5,5,5],l.cor,s,3,{teto:null,copa:false});quatroAguas(X,Z,yaw,W,P,h-.05,1.4+.5*r(),l.telha,s,.65)
-        solido(l,X,Z,W,h,P);solido(l,X,Z,W*.72,h+1.05,P*.62,h,{grip:false})
+        caixa(X,Z,yaw,W,P,0,h,[5,5,5,5],l.cor,s,3,{teto:null,copa:false});corpo=[W/2,P/2];quatroAguas(X,Z,yaw,W,P,h-.05,1.4+.5*r(),l.telha,s,.65)
+        solido(l,X,Z,W,h,P)
         // The wall round it, with a way in for the car and one for people.
         const m=r()<.55?l.cor:um([0xefe8da,0xd9cdb8,0xcfd6d2]),hy=1.9+.6*r(),f=p/2-.12;l.muro={h:hy,cor:m,portao:w/2-1.75,porta:-w*.18}
         for(const [u,v] of [[-w/2,l.muro.porta-.6],[l.muro.porta+.6,w/2-3.3]])if(v-u>.4){const [X,Z]=em(l,(u+v)/2,f);caixa(X,Z,yaw,v-u,.18,0,hy,[7,7,7,7],m,s,3,{teto:l.telha,copa:false});ctx.solid(X,Y+hy/2,Z,v-u,hy,.2,{yaw,tag:'prop',grip:false})}
@@ -108,11 +127,11 @@ export function lotes(ctx,d,{Y}){
         altura(0,0,w-.04,p-.06,0,h,[l.m,rua(l.m,1,7),7,rua(l.m,2,7)],l.cor,{teto:null,copa:false})
         agua(x,z,yaw,[[a,h,b],[a,h,-b],[0,h+k,-b],[0,h+k,b]],c,32,s);agua(x,z,yaw,[[-a,h,-b],[-a,h,b],[0,h+k,b],[0,h+k,-b]],c,32,s)
         for(const o of [1,-1])agua(x,z,yaw,o>0?[[-w/2,h,p/2-.03],[w/2,h,p/2-.03],[0,h+k,p/2-.03]]:[[w/2,h,-p/2+.03],[-w/2,h,-p/2+.03],[0,h+k,-p/2+.03]],l.cor,7,s)
-        solido(l,x,z,w*.5,h+k*.8,p,h,{grip:false});l.cume=h+k
+        l.cume=h+k
       }else if(l.t===FUNDO){
         l.cor=um(CLAROS);const c=r()<.55?um(TELHAS):um(ZINCOS),t=c<0xc00000&&c>0x980000&&TELHAS.includes(c)?31:32
         caixa(x,z,yaw,w,p,0,h,[5,7,7,7],l.cor,s,3,{teto:null,copa:false});agua(x,z,yaw,[[-w/2-.3,h-.05,p/2+.4],[w/2+.3,h-.05,p/2+.4],[w/2+.3,h+.75,-p/2-.1],[-w/2-.3,h+.75,-p/2-.1]],c,t,s);agua(x,z,yaw,[[w/2,h,-p/2+.02],[-w/2,h,-p/2+.02],[-w/2,h+.72,-p/2+.02],[w/2,h+.72,-p/2+.02]],l.cor,7,s)
-        solido(l,x,z,w,h+.35,p)
+        solido(l,x,z,w,h,p)
       }else if(l.t===VAGA){
         // A car park: gravel, a low wall, and a hut by the way in.
         l.cor=0xd9d2c4;const L=C.paredes,co=Math.cos(yaw),si=Math.sin(yaw),t=cor(0xa79c8c);L.cabe(4,6);const q=L.n;for(const [a,b] of [[-w/2,p/2],[w/2,p/2],[w/2,-p/2],[-w/2,-p/2]])L.v(x+a*co+b*si,Y+.062,z-a*si+b*co,0,127,0,x+a*co+b*si,z-a*si+b*co,t,2,29,0,0,0);L.tri(q,q+1,q+2);L.tri(q,q+2,q+3)

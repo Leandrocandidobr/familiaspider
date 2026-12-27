@@ -13,7 +13,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export function voo(ctx,geo,feet,p,v,action,waterAt){
   let empurra=0,quer=false,alto=0,arranca=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
   const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
-  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,ar:null,reset,sai,entra}
+  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,caiu:0,ar:null,reset,sai,entra}
   // Falling from high up they lie on the air, over the city, and dive head
   // first only for the last of it: `ar`, the way they seem to go.
   const plana=new Vector3();let deita=0
@@ -73,6 +73,8 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     if(passa){
       const go=Math.min(passa.left,passa.speed*dt)
       p.addScaledVector(passa.dir,go);v.copy(passa.dir).multiplyScalar(passa.speed);passa.left-=go
+      // The street is no solid: what is flown through never leads under it.
+      const rua=feet.street(p.x,p.z)+.05;if(p.y<rua){p.y=rua;passa.dir.y=0;passa.dir.normalize();v.y=0}
       ctx.quebra?.dentro(p,passa.dir,go)
       if(passa.left<=1e-3){ctx.quebra?.saiu(at.copy(p).setY(p.y+.9),passa.dir,passa.speed);passa=null;depois=.32}
       turbo=1;return true
@@ -106,7 +108,10 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     // Never into the ground by the way: only when asked down.
     const floor=feet.below(p.x,p.y+.5,p.z,7),gap=floor?p.y-floor.y:9
     if(!input.dive&&folga<=0&&gap<1.3&&v.y<1.2&&v.length()>5)v.y+=(1.3-gap)*14*dt+Math.max(0,-v.y)*Math.min(1,10*dt)
-    const met=anda(dt)
+    const ax=p.x,ay=p.y,az=p.z;let met=anda(dt)
+    const laje=!passa&&geo.pousa?.(ax,ay,az,p.x,p.y,p.z);if(laje){if(v.y<-34)estado.caiu=-v.y;p.set(laje.x,laje.y,laje.z);v.y=Math.max(0,v.y);met??=laje}
+    // Nor does any speed carry them through it, however far one tick takes them.
+    const rua=feet.street(p.x,p.z);if(p.y<rua){if(v.y<-34)estado.caiu=-v.y;p.y=rua;v.y=Math.max(0,v.y)}
     const under=feet.below(p.x,p.y+.6,p.z,.75)
     if(under&&p.y<=under.y+.05||met){
       if(under)p.y=Math.max(p.y,under.y)

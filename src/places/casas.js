@@ -32,6 +32,8 @@ export function casas(ctx,{cell,sign,facade,lugares,outras}){
       solid(X,y,Z,w,h,d,opt={}){const p=at(X,Z);ctx.solid(p[0],Y+y,p[1],w,h,d,{yaw:yaw+(opt.turn??0),tag:'movel',grip:false,...opt})},
       // Something with a body, seen and felt.
       bloco(X,y,Z,w,h,d,style,opt={}){b.box(X,y,Z,w,h,d,style,opt.turn??0);if(opt.solid!==false)o.solid(X,y,Z,w,h,d,{camera:false,...opt})},
+      // An awning and the like: held from above alone.
+      laje(pts){ctx.laje?.(pts.map(([X,y,Z])=>{const p=at(X,Z);return [p[0],Y+y,p[1]]}))},
       luz(X,y,Z,r=8,k=1,c=0xffd9a0){const p=at(X,Z);ctx.light?.(p[0],Y+y,p[1],r,c,k)},
       assento(X,y,Z,turn,tipo='sentar',nome='Sentar'){const p=at(X,Z);out.assentos.push({x:p[0],y:Y+y,z:p[1],yaw:yaw+turn,tipo,nome})},
       porta(X,y,Z,extra={}){const p=at(X,Z);const q={x:p[0],y:Y+y,z:p[1],yaw:yaw+(extra.turn??0),...extra};out.portas.push(q);return q},
@@ -272,6 +274,7 @@ export function casas(ctx,{cell,sign,facade,lugares,outras}){
     o.parede(-X,Z,X,Z,.12,H,[dentro,fora],[[X*.72,3.6,0,2.9],[X*1.62,2.6,.6,2.9]],{t:.24,tag:'casa'});o.parede(-X,-Z,X,-Z,.12,H,[B,dentro],[],{t:.2,tag:'casa'});o.parede(-X,-Z,-X,Z,.12,H,[B,dentro],[],{t:.2,tag:'casa'});o.parede(X,-Z,X,Z,.12,H,[dentro,B],[],{t:.2,tag:'casa'})
     b.box(0,H+.35,0,2*X+.3,.4,2*Z+.3,B).box(0,H+.95,Z+.02,2*X+.3,1.2,.22,fora);for(const s of [-1,1])b.box(s*X,H+.8,0,.2,.9,2*Z,B);b.box(0,H+.8,-Z,2*X,.9,.2,B);o.solid(0,H+.35,0,2*X+.3,.4,2*Z+.3,{tag:'building',grip:true});o.solid(0,H+1,Z,2*X+.3,1,.3,{tag:'parapet',grip:false})
     for(let k=0;k<14;k++){const a=-X+k*2*X/14,c=a+2*X/14,q=pano(k%2?0xf4f0e6:0xe0a040);b.quad([a,2.75,Z+1.7],[c,2.75,Z+1.7],[c,3.25,Z+.12],[a,3.25,Z+.12],q).quad([c,2.74,Z+1.7],[a,2.74,Z+1.7],[a,3.24,Z+.12],[c,3.24,Z+.12],q).quad([a,2.5,Z+1.71],[c,2.5,Z+1.71],[c,2.76,Z+1.71],[a,2.76,Z+1.71],q)}
+    o.laje([[-X,3.25,Z+.12],[X,3.25,Z+.12],[X,2.75,Z+1.7],[-X,2.75,Z+1.7]])
     // The counter, with the day's baking under glass, and shelves of bread.
     const pao={color:0xd9954a,kind:'paint',glow:.12},cz=-Z+2.3
     b.box(-.6,.62,cz,7.4,1.0,.8,madeira(0x8a5a33)).box(-.6,1.15,cz,7.5,.06,.9,{color:0xf4efe4,kind:'stone',glow:.08}).box(-.6,1.48,cz+.36,7.4,.6,.03,vidro).box(-.6,1.80,cz+.1,7.4,.04,.55,vidro);o.solid(-.6,.95,cz,7.4,1.7,.85,{camera:false})

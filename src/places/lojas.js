@@ -17,6 +17,7 @@ export function comum({obra,mobilia,tinta,madeira,pano,metal,vidro,out,cell,sign
     b.box(0,H+F,0,2*X,.03,2*Z,tinta(0xfaf7ee,.46));o.solid(0,.06,0,2*X+.2,.12,2*Z+.2,{tag:'kerb'})
     o.parede(-X,Z,X,Z,F,H,[D,A],[[X*.72,3.6,0,2.9],[X*1.62,2.6,.6,2.9]],{t:.24,tag:'casa'});o.parede(-X,-Z,X,-Z,F,H,[B,D],[],{t:.2,tag:'casa'});o.parede(-X,-Z,-X,Z,F,H,[B,D],[],{t:.2,tag:'casa'});o.parede(X,-Z,X,Z,F,H,[D,B],[],{t:.2,tag:'casa'})
     b.box(0,H+.35,0,2*X+.3,.4,2*Z+.3,B).box(0,H+.95,Z+.02,2*X+.3,1.2,.22,A);for(const s of [-1,1])b.box(s*X,H+.8,0,.2,.9,2*Z,B);b.box(0,H+.8,-Z,2*X,.9,.2,B);o.solid(0,H+.35,0,2*X+.3,.4,2*Z+.3,{tag:'building',grip:true});o.solid(0,H+1,Z,2*X+.3,1,.3,{tag:'parapet',grip:false})
+    o.laje([[-X,3.25,Z+.12],[X,3.25,Z+.12],[X,2.75,Z+1.7],[-X,2.75,Z+1.7]])
     for(let k=0;k<14;k++){const a=-X+k*2*X/14,c=a+2*X/14,q=pano(toldo[k%2]);b.quad([a,2.75,Z+1.7],[c,2.75,Z+1.7],[c,3.25,Z+.12],[a,3.25,Z+.12],q).quad([c,2.74,Z+1.7],[a,2.74,Z+1.7],[a,3.24,Z+.12],[c,3.24,Z+.12],q).quad([a,2.5,Z+1.71],[c,2.5,Z+1.71],[c,2.76,Z+1.71],[a,2.76,Z+1.71],q)}
     return {o,b,f:o.fino,m,X,Z,fim(){
       o.end();sign(cell(lugar.x,lugar.z).signs,placa,...(([x,z])=>[x,STREET+H+1.05,z])(o.at(0,Z+.16)),lugar.yaw,4.6,.10)

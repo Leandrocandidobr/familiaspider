@@ -177,6 +177,8 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   function solar(){
     const f=motor.voo,p=motor.position,q=motor.velocity.length();if(!f)return
     if(f.saltou){f.saltou=false;const y=motor.below(p.x,p.y+.5,p.z,3)?.y;if(y!=null){racha(V(p.x,y,p.z),1.7,up,8);break_(V(p.x,y,p.z),9,5.5,y);ring(V(p.x,y+.08,p.z),3.4,.5,[2,1.25,.45])}dita('salto')}
+    // Down on the street at full speed: it feels it.
+    if(f.caiu){const k=Math.min(1,f.caiu/90),y=motor.below(p.x,p.y+.5,p.z,3)?.y??p.y;f.caiu=0;racha(V(p.x,y,p.z),1.6+1.6*k,up,8);break_(V(p.x,y,p.z),12,6,y);ring(V(p.x,y+.08,p.z),4+4*k,.5,[2,1.25,.45]);dita('pouso')}
     if(!f.on)sol.rapido=false
     else if(q>34&&!sol.rapido){sol.rapido=true;ring(a.copy(p).setY(p.y+.9*(actor?.()?.tall??1)),2.6,.38,[2.1,1.5,.7],false,b.copy(motor.velocity).normalize());dita('voa')}
     else if(q<24)sol.rapido=false

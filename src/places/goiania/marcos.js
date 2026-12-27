@@ -85,6 +85,7 @@ export function marcos(ctx,d,{Y,lista,papel,placas,nome}){
    for(let k=-4;k<=4;k++){const a=-Math.PI/2+k*.32;b.push(x+10.24*Math.cos(a),Y+5.7,z+10.24*Math.sin(a),Math.PI/2-a).box(0,0,0,1.9,2.9,.12,glass).pop()}
    b.push(x,Y,z-10.4,Math.PI).box(0,3.3,1.2,8.6,.34,3.4,teal).box(0,1.5,.2,5.6,3,.2,{color:0x6b4226,kind:'wood'}).pop();placas.placa(p,placas.casa(d.letreiros.length),x,Y+alto+2.9,z-7.12,Math.PI,8.6,2.0)
    for(let k=0;k<7;k++){const s=k%2?1:-1,q=Math.floor(k/2);b.box(-379.5+s*(17.6-q*.2),Y+6,-484-q*9,.5,8,1.3,teal)}
+   for(let i=0;i<t.p.length;i++){const [a,c]=t.p[i],[e,f]=t.p[(i+1)%t.p.length];if(Math.abs((a+380)*(f+500)-(e+380)*(c+500))>.5)ctx.laje([[-380,Y+alto,-500],[a,Y+alto,c],[e,Y+alto,f]])}
    solid(-379.6,alto/2,-490,36,alto,28);solid(-380.5,alto/2,-509,24,alto,12);solid(x,(alto+4.8)/2,z,20,alto+4.8,20,{r:9.6})}
 
   // --- The old railway station, and the engine on show ---------------------------------------
@@ -109,7 +110,8 @@ export function marcos(ctx,d,{Y,lista,papel,placas,nome}){
       // Felt in three steps, and its roof.
       const yaw=Math.atan2(at(k,1)[0]-at(k,0)[0],at(k,1)[1]-at(k,0)[1])
       for(let j=0;j<4;j++){const m=at(k,(j+.5)/4),n=at(k+1,(j+.5)/4),y=1.2+(2*j+2)*1.5,w=Math.hypot(n[0]-m[0],n[1]-m[1])+1.2,p2=Math.hypot(at(k,1)[0]-at(k,0)[0],at(k,1)[1]-at(k,0)[1])/4+.2;solid((m[0]+n[0])/2,y/2,(m[1]+n[1])/2,w,y,p2,{yaw,tag:'casa'})}
-      {const m=at(k,.55),n=at(k+1,.55),w=Math.hypot(n[0]-m[0],n[1]-m[1])+2;solid((m[0]+n[0])/2,18.7,(m[1]+n[1])/2,w,1.2,Math.hypot(at(k,.9)[0],at(k,.9)[1])?Math.hypot(at(k,1)[0]-at(k,.1)[0],at(k,1)[1]-at(k,.1)[1]):8,{yaw,tag:'casa'})}
+      {const m=at(k,.55),n=at(k+1,.55),w=Math.hypot(n[0]-m[0],n[1]-m[1])+2;const fundo=Math.hypot(at(k,1)[0]-at(k,.1)[0],at(k,1)[1]-at(k,.1)[1]);solid((m[0]+n[0])/2,18.58,(m[1]+n[1])/2,w,.24,fundo,{yaw,slope:3/fundo,grip:false});ctx.laje([e,p,q,f].map(([X,Z],i)=>[X,Y+(i%3?20.2:17.2),Z]))
+       if(k%2===0){const g=at(k,.12),l=Math.hypot(p[0]-g[0],p[1]-g[1]),ux=-.3*(p[1]-g[1])/l,uz=.3*(p[0]-g[0])/l;ctx.laje([[g[0]+ux,Y+17.65,g[1]+uz],[p[0]+ux,Y+20.25,p[1]+uz],[p[0]-ux,Y+20.25,p[1]-uz],[g[0]-ux,Y+17.65,g[1]-uz]])}}
     }
     // The track round the pitch, in lanes.
     const [ex,ez,el,ew,eyaw]=d.campos.reduce((a,c)=>c[2]*c[3]>a[2]*a[3]?c:a),reta=42,R0=ew/2+1.5,R1=R0+8.6,volta=[];for(let i=0;i<=20;i++)volta.push([Math.sin(-Math.PI/2+i*Math.PI/20),Math.cos(-Math.PI/2+i*Math.PI/20),1]);for(let i=0;i<=20;i++)volta.push([Math.sin(Math.PI/2+i*Math.PI/20),Math.cos(Math.PI/2+i*Math.PI/20),-1]);volta.push(volta[0])

@@ -1389,7 +1389,8 @@ export function createMotor(ctx) {
     action.support = action.grade = action.sample = action.beam = action.beamAxis = null
     action.dive = action.windup = action.boundary = false
     action.touchdown = Infinity
-    const segue = r.passo(dt,input,p,v,viewYaw)
+    let segue = r.passo(dt,input,p,v,viewYaw)
+    if (p.y < feet.street(p.x,p.z)+1) { p.y = feet.street(p.x,p.z)+1; segue = false }
     action.age += dt; action.speed = v.length(); action.drop = 0; action.clearance = 150
     motor.runSpeed = 0; apex = p.y
     if (flat(v) > 5) face(v.x,v.z,dt); else face(-Math.sin(viewYaw),-Math.cos(viewYaw),dt)

@@ -8,6 +8,8 @@ const SLOPE_UP = 1 / Math.sqrt(1 + GRADE*GRADE)
 const clamp = (x,l,h) => Math.min(Math.max(x,l),h)
 const cell = x => Math.floor(x/CELL)
 
+import {lajes} from './lajes.js'
+
 export function prepare(s, raw, id, dynamic) {
   // A traffic slot can hold a different vehicle after its route wraps.
   // Refresh optional fields too, including velocities omitted on trains.
@@ -521,5 +523,6 @@ export function geometry(ctx,initialPosition) {
   }
 
   update(0,initialPosition)
-  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded})
+  const L = lajes(ctx)
+  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded,laje:L?.acha,pousa:L?.pousa})
 }

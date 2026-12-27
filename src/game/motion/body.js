@@ -60,7 +60,7 @@ export function body(geo,waterAt=null,leaving=null,pond=null) {
       if (h > y || h < y-drop || (best && h <= best.y) || !geo.overlap(s,x,z,r)) continue
       best = {s,y:h,vx:s.vx+s.omega*(z-s.z),vz:s.vz-s.omega*(x-s.x)}
     }
-    return best
+    return geo.laje?.(x,z,best ? Math.max(best.y,y-drop) : y-drop,y,Math.min(r,.2)) ?? best
   }
 
   function clear(x,y,z,margin=SKIN) {
@@ -332,6 +332,14 @@ export function body(geo,waterAt=null,leaving=null,pond=null) {
       floor = true
       p.y = STREET
       v.y = Math.max(0,v.y)
+    }
+    // An eave or a balcony, come down upon (lajes.js).
+    const laje = !walking && !floor && !grip && v.y <= 0 && geo.pousa?.(x,y,z,p.x,p.y,p.z)
+    if (laje) {
+      impact = Math.max(impact,-v.y)
+      floor = true
+      p.set(laje.x,laje.y,laje.z)
+      v.y = 0
     }
     const snap = walking || floor
     const drop = step+Math.max(stride(walking?.s),step)+.015

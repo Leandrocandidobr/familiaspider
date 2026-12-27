@@ -57,6 +57,8 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=n
     solid(x,y,z,w,h,d,{yaw=0,r=0,slope=0,tag='building',grip=true,roof=true,camera=true,player=true}={}){
       shapes.push({x,y,z,w,h,d,yaw,r,tag,grip,roof,camera,player,slope})
     },
+    // Held only from above (game/motion/lajes).
+    lajes:[],laje(pts,o={}){ctx.lajes.push({pts,...o})},
     movers:()=>[],
     box:(x,y,z,w,h,d,who)=>ctx.solid(x,y,z,w,h,d,{tag:'prop',grip:false,roof:false,camera:who!=='player',player:who!=='camera'}),
     disc:(x,y,z,r,h,who)=>ctx.solid(x,y,z,r*2,h,r*2,{r,tag:'prop',grip:false,roof:false,camera:who!=='player',player:who!=='camera'})

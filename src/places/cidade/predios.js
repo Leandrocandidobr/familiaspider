@@ -1,5 +1,6 @@
 // A real city's buildings, its ground and what is seen past its edge, out of
 // its file (arquivo.js): meshes by the square of ground, and the solids.
+import {forra,planos} from './forro.js'
 import * as T from 'three'
 import {fachadas} from './fachadas.js'
 
@@ -34,18 +35,20 @@ const CAMADAS=[[0x45464c,12,.0,20],[0xc4bcae,2,.055,21],[0xb9b4a4,2,.06,22],[0x5
 // `mais`: what else stands there, told by its own maker: ({celula, lotes}).
 // `terra`: the land under it all, [reach, height, colour]; `base`: the road,
 // where it is one sheet, [x0, z0, x1, z1].
-export function predios(ctx,d,{Y,fora=()=>false,perto=260,lado=170,camadas=CAMADAS,brasil=false,mais,terra=[[3200,-.16,0x8d8f8c],[660,-.035,0xa9a39a]],base,meio=0xe9e4d8,ladrilho=1e9}){
+export function predios(ctx,d,{Y,fora=()=>false,perto=260,lado=170,camadas=CAMADAS,brasil=false,mais,terra=[[3200,-.16,0x8d8f8c],[660,-.035,0xa9a39a]],base,meio=0xe9e4d8,ladrilho=1e9,pisa=null}){
   const mat=fachadas(ctx,{brasil}),K=1/d.k,cel=new Map(),celula=(x,z)=>{const k=Math.floor(x/lado)+','+Math.floor(z/lado);if(!cel.has(k))cel.set(k,{paredes:new Lote(16384),frisos:new Lote(4096)});return cel.get(k)}
   const lotes=ctx.lotes=[],COPA=funda3(0xf2efe6)
   let f=0,v=0,u=0,t=0,s=0
   for(let p=0;p<d.pns.length;p++){
     const x=d.px[2*p]*K,z=d.px[2*p+1]*K,yaw=-d.pyaw[p]/1e4,cor=funda3(d.pcor[7*p]<<16|d.pcor[7*p+1]<<8|d.pcor[7*p+2]),teto=funda3(d.pcor[7*p+3]<<16|d.pcor[7*p+4]<<8|d.pcor[7*p+5]),semente=d.pcor[7*p+6]/255,sai=fora(x,z,p),c=celula(x,z),L=c.paredes,F=c.frisos
+    const lajes=sai?null:planos()
     for(const fim=f+d.pnf[p];f<fim;f++){
       const nv=d.fnv[f],nt=d.fnt[f],tipo=d.ftipo[f],nx=d.fn[3*f],ny=d.fn[3*f+1],nz=d.fn[3*f+2],top=d.ftop[f]*K,andar=d.flar[f]/20,telha=tipo===16
       if(sai){v+=nv;t+=3*nt;if(!telha)u+=nv;continue}
       L.cabe(nv,3*nt);const b=L.n
       for(let i=0;i<nv;i++){const X=d.fv[3*(v+i)]*K,H=d.fv[3*(v+i)+1]*K,Z=d.fv[3*(v+i)+2]*K;L.v(X,Y+H-(H<=0?.2:0),Z,nx,ny,nz,telha?X:d.fu[u+i]/256,telha?Z:H,telha?teto:cor,telha?7:3,tipo,semente,top,andar)}
       for(let i=0;i<3*nt;i+=3)L.tri(b+d.fi[t+i],b+d.fi[t+i+1],b+d.fi[t+i+2])
+      if(ny>50)for(let i=0;i<3*nt;i+=3){const q=[0,1,2].flatMap(k=>{const o=3*(v+d.fi[t+i+k]);return [d.fv[o]*K,Y+d.fv[o+1]*K,d.fv[o+2]*K]});if(q[1]>Y+1.2)lajes.poe(nx,ny,nz,...q)}
       // Its coping, along the top edge.
       if(!telha&&tipo!==7&&tipo!==15&&top>2.5)for(let i=0;i<nv;i++){
         const j=(i+1)%nv,h0=d.fv[3*(v+i)+1]*K,h1=d.fv[3*(v+j)+1]*K;if(h0<top-.04||h1<top-.04)continue
@@ -58,11 +61,26 @@ export function predios(ctx,d,{Y,fora=()=>false,perto=260,lado=170,camadas=CAMAD
       v+=nv;t+=3*nt;if(!telha)u+=nv
     }
     // What is felt of it, and its lot, for the day it comes down (game/quebra).
-    const lote={id:'p'+p,x,z,w:d.pw[2*p]*K,d:d.pw[2*p+1]*K,yaw,h:d.ph[p]*K,fill:d.pf[p]/255,ids:[]}
+    const caixas=[],lote={id:'p'+p,x,z,w:d.pw[2*p]*K,d:d.pw[2*p+1]*K,yaw,h:d.ph[p]*K,fill:d.pf[p]/255,ids:[]}
     for(const fim=s+d.pns[p];s<fim;s++){
       if(sai)continue
       const h=d.sw[3*s+2]*K;lote.ids.push(ctx.shapes.length)
-      ctx.solid(d.sx[2*s]*K,Y+h/2-.1,d.sx[2*s+1]*K,d.sw[3*s]*K,h+.2,d.sw[3*s+1]*K,{yaw});ctx.shapes.at(-1).lote=lote
+      ctx.solid(d.sx[2*s]*K,Y+h/2-.1,d.sx[2*s+1]*K,d.sw[3*s]*K,h+.2,d.sw[3*s+1]*K,{yaw});ctx.shapes.at(-1).lote=lote;caixas.push([d.sx[2*s]*K,d.sx[2*s+1]*K,d.sw[3*s]*K,d.sw[3*s+1]*K,yaw,Y+h])
+    }
+    // And whatever of its roof those few boxes leave out.
+    if(lajes)for(const l of lajes.lista()){
+      const postas=[];forra((...a)=>{lote.ids.push(ctx.shapes.length);ctx.solid(...a);ctx.shapes.at(-1).lote=lote;const o=a[6];if(!o.slope)postas.push([a[0],a[2],a[3],a[5],o.yaw,a[1]+a[4]/2])},l,{yaw,fundo:Y-.1,caixas})
+      // Where the box under it is a hand or two lower than the roof that is
+      // seen, the feet go on the roof.
+      for(let t=0;t<l.length;t+=9){
+        let falta=false
+        for(const [a,b] of [[1/3,1/3],[.8,.1],[.1,.8],[.1,.1]]){
+          const x=l[t]+(l[t+3]-l[t])*a+(l[t+6]-l[t])*b,y=l[t+1]+(l[t+4]-l[t+1])*a+(l[t+7]-l[t+1])*b,z=l[t+2]+(l[t+5]-l[t+2])*a+(l[t+8]-l[t+2])*b;let top=-1e9
+          for(const [bx,bz,w,p,by,h] of caixas.concat(postas)){if(h<=top||h>y+.6)continue;const c=Math.cos(by),s=Math.sin(by);if(Math.abs((x-bx)*c-(z-bz)*s)<w/2&&Math.abs((x-bx)*s+(z-bz)*c)<p/2)top=h}
+          if(top<y-.07&&!(top>y+.05)){falta=true;break}
+        }
+        if(falta&&Math.abs((l[t+3]-l[t])*(l[t+8]-l[t+2])-(l[t+6]-l[t])*(l[t+5]-l[t+2]))>1)ctx.laje([[l[t],l[t+1],l[t+2]],[l[t+3],l[t+4],l[t+5]],[l[t+6],l[t+7],l[t+8]]],{lote})
+      }
     }
     if(!sai)lotes.push(lote)
   }
@@ -105,6 +123,8 @@ export function predios(ctx,d,{Y,fora=()=>false,perto=260,lado=170,camadas=CAMAD
     const x=d.lx[2*i]/KL,z=d.lx[2*i+1]/KL,w=d.lw[3*i]/KL/2,p=d.lw[3*i+1]/KL/2,h=d.lw[3*i+2]/KL,a=d.lyaw[i]/1e4,co=Math.cos(a),si=Math.sin(a),cor=funda3(d.lcor[4*i]<<16|d.lcor[4*i+1]<<8|d.lcor[4*i+2]),tipo=d.lcor[4*i+3],sem=(i*.618)%1
     const q=[[-w,-p],[w,-p],[w,p],[-w,p]].map(([u,v])=>[x+u*co-v*si,z+u*si+v*co]);longe.cabe(20,30)
     for(let k=0;k<4;k++){const A=q[k],B=q[(k+1)%4],l=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=(B[1]-A[1])/l*127,nz=-(B[0]-A[0])/l*127,n=Math.max(1,Math.round(l/3.2)),b=longe.v(A[0],Y-.1,A[1],nx,0,nz,0,0,cor,3,tipo,sem,h,3.3);longe.v(B[0],Y-.1,B[1],nx,0,nz,n,0,cor,3,tipo,sem,h,3.3);longe.v(B[0],Y+h,B[1],nx,0,nz,n,h,cor,3,tipo,sem,h,3.3);longe.v(A[0],Y+h,A[1],nx,0,nz,0,h,cor,3,tipo,sem,h,3.3);longe.tri(b,b+2,b+1);longe.tri(b,b+3,b+2)}
+    // Those within reach (`pisa`: [x0, z0, x1, z1]) are as solid as the rest.
+    if(pisa&&x>pisa[0]-20&&x<pisa[2]+20&&z>pisa[1]-20&&z<pisa[3]+20){const lote={id:'h'+i,x,z,w:2*w,d:2*p,yaw:-a,h,fill:1,ids:[ctx.shapes.length]};ctx.solid(x,Y+h/2-.1,z,2*w,h+.2,2*p,{yaw:-a});ctx.shapes.at(-1).lote=lote;lotes.push(lote)}
     const b=longe.n;for(const [X,Z] of q)longe.v(X,Y+h,Z,0,127,0,X,Z,funda3([0xa3a5a4,0x8f9293,0xb9b7b0,0x8aa394][i%4]),7,16,sem,0,0);longe.tri(b,b+2,b+1);longe.tri(b,b+3,b+2)
   }
   {const m=longe.mesh(mat,'Horizonte',{sombra:false});if(m)ctx.scene.add(m)}
