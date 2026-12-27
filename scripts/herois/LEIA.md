@@ -22,11 +22,12 @@ Precisam de Python 3 com `numpy`, `scipy`, `opencv-python` e `bpy`.
 ```
 python3 /tmp/corpo/py/clipes.py      lê os movimentos
 python3 /tmp/corpo/py/herois.py      os cinco heróis, o Shape, o Covid e os inimigos
+python3 /tmp/corpo/py/povo.py        as pessoas da rua, em /tmp/corpo/sai/povo.bin (copiar para art/herois)
 python3 /tmp/corpo/py/leva.py        leva tudo para art/herois (rodar na pasta do jogo)
 node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em ?debug
 ```
 
-`herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado.
+`herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado, `povo.py` das pessoas da rua: nove corpos em dois tamanhos e os movimentos delas num arquivo só. Quem pinta a roupa de cada uma é `src/povo/tinta.js`, e quem decide para onde ela vai é `src/povo/index.js`.
 
 `leva.py` só leva os movimentos citados pelo nome em `src/heroi` e `src/game/brawl`.
 

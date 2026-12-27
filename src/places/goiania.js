@@ -58,7 +58,7 @@ export async function build(ctx,progress){
   await progress?.(.75)
 
   // --- On the road: they drive on the right, the long red buses in lanes of their own ---
-  const rede=transito(ctx,d,{Y,mao:1,raio:low?360:500}),parked=[]
+  const rede=ctx.rede=transito(ctx,d,{Y,mao:1,raio:low?360:500}),parked=[]
   for(let i=0;i<d.qa.length;i++)if(i%(low?3:2)||Math.hypot(d.qx[2*i]*K,d.qx[2*i+1]*K)<260&&!low)parked.push([d.qx[2*i]*K,d.qx[2*i+1]*K,d.qa[i]/1e4,d.qk[i]])
   // In the car parks, in their rows.
   for(const l of LT.lista)if(l.t===VAGA&&l.p>15){const c=Math.cos(l.yaw),s=Math.sin(l.yaw);for(const b of [-l.p/2+3.2,-l.p/2+13.6])if(b<l.p/2-6)for(let a=-l.w/2+2.2;a<l.w/2-1.6;a+=2.9)if(r()<.62)parked.push([l.x+a*c+b*s,l.z-a*s+b*c,l.yaw+(b<-l.p/2+5?0:Math.PI),Math.floor(r()*255)|1])}
@@ -69,7 +69,8 @@ export async function build(ctx,progress){
 
   // --- Those on foot ------------------------------------------------------------------
   ctx.pavements={lines:Array.from({length:d.gu.length},(_,i)=>{const a=d.gu[i]/1e4;return [d.ga[2*i]*K,d.ga[2*i+1]*K,Math.cos(a),Math.sin(a),d.gl[2*i]/50,1,d.gl[2*i+1]/50]}).filter(l=>!cruza(l)).concat(PASSEIO),squares:[[0,44,9],[-26.5,50,5],[24,51,6],[0,107,8]]}
-  ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[5,14,30]:[8,26,64]
+  ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[5,8,8]:[8,12,16]
+  ctx.multidao=[0,0];ctx.povo={quantos:[230,430],raio:[95,140],roupa:'br',parados:.40,rodas:[[7,37],[24,51],[0,107]]}
   sidewalk(ctx)
   // Never waited for: they are there when they come.
   parados(ctx,{stops:d.paradas,lines:ctx.pavements.lines.filter((_,i)=>i%2),Y:Y+.07,low,lado:0}).catch(e=>console.warn('Gente',e))

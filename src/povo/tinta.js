@@ -1,0 +1,146 @@
+// How the people of the street are painted. A body is one shape; what it
+// wears is drawn on it here, by where on the body each point is (`medida`,
+// the same on them all): sleeves, trousers, a jacket and what is under it,
+// a tie, a face. So a few bodies make a street full of people.
+import * as T from 'three'
+import {shadowCode} from '../render/shadows.js'
+// What each has, as one number (index.js, veste).
+export const TEM={curta:1,dobrada:2,bermuda:4,listra:8,aberta:16,terno:32,estampa:64,metade:128,xadrez:256,celular:512,bolsa:1024,casaco:2048,oculos:4096,mascara:8192,barba:16384,mulher:32768,meia:65536,alca:131072,decote:262144}
+const define=Object.entries(TEM).map(([n,v])=>`#define ${n.toUpperCase()} ${v}.`).join('\n')
+const corpo=/* glsl */`
+attribute vec3 medida;attribute vec4 osso,iLugar,iMov,iMis,iCorA,iCorB;
+uniform highp sampler2D ossos;uniform float coluna;uniform vec3 cabeca;
+bool tem(float e,float b){return mod(floor(e/b),2.)>.5;}
+void linha(int b,float l,vec3 p,vec3 n,out vec3 P,out vec3 N){
+  int x=int(coluna)+2*b,a=int(l);vec4 q=texelFetch(ossos,ivec2(x,a),0);vec3 t=texelFetch(ossos,ivec2(x+1,a),0).xyz;
+  #ifdef FINO
+  float f=fract(l);vec4 r=texelFetch(ossos,ivec2(x,a+1),0);q=normalize(mix(q,dot(q,r)<0.?-r:r,f));t=mix(t,texelFetch(ossos,ivec2(x+1,a+1),0).xyz,f);
+  #endif
+  P=p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p)+t;N=n+2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
+}
+// Where a point of the body is in the world. False: not worn, or not in hand.
+bool poe(out vec3 P,out vec3 N){
+  float tipo=osso.w,e=iCorB.w;P=vec3(0.);N=vec3(0.,1.,0.);
+  if(tipo==7.&&!tem(e,CELULAR)||tipo==4.&&!tem(e,BOLSA)||tipo==8.&&!tem(e,CASACO))return false;
+  vec3 p=position,n=normal.xyz,p1,n1;
+  // The head turns to what they look at.
+  if(osso.x==5.){float a=iMov.z,b=iMov.w,s=sin(a),c=cos(a),u=sin(b),v=cos(b);p-=cabeca;p=vec3(p.x,p.y*v+p.z*u,p.z*v-p.y*u);p=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+cabeca;n=vec3(n.x,n.y*v+n.z*u,n.z*v-n.y*u);n=vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s);}
+  #ifdef FINO
+  float w=osso.z/255.;vec3 a,b;
+  linha(int(osso.x),iMov.x,p,n,P,N);if(w<.99){linha(int(osso.y),iMov.x,p,n,a,b);P=mix(a,P,w);N=mix(b,N,w);}
+  if(iMis.y>.004){linha(int(osso.x),iMis.x,p,n,p1,n1);if(w<.99){linha(int(osso.y),iMis.x,p,n,a,b);p1=mix(a,p1,w);n1=mix(b,n1,w);}P=mix(P,p1,iMis.y);N=mix(N,n1,iMis.y);}
+  #else
+  linha(int(osso.x),iMov.x,p,n,P,N);
+  #endif
+  float s=sin(iLugar.w),c=cos(iLugar.w);P*=iMov.y;P=vec3(P.x*c+P.z*s,P.y,P.z*c-P.x*s)+iLugar.xyz;N=vec3(N.x*c+N.z*s,N.y,N.z*c-N.x*s);
+  return true;
+}
+`
+const vert=define+corpo+/* glsl */`
+varying vec3 vB,vN,vP,vPele,vCima,vBaixo,vSeg,vCab;varying vec2 vK;
+vec3 cor(float f){f=floor(f+.5);float r=floor(f/65536.);f-=r*65536.;float g=floor(f/256.);return vec3(r,g,f-g*256.)/255.;}
+void main(){
+  vec3 P,N;if(!poe(P,N)){gl_Position=vec4(2.,2.,2.,1.);return;}
+  vB=medida;vN=N;vP=P;vK=vec2(osso.w,iCorB.w);float t=osso.w;
+  vPele=cor(iCorA.x);vCab=cor(iCorA.y);vCima=t==4.||t==2.?cor(iCorB.z):t==5.?cor(iCorB.y):cor(iCorA.z);vBaixo=cor(iCorA.w);vSeg=cor(iCorB.x);
+  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+}`
+const frag=define+/* glsl */`
+uniform vec3 sun;uniform float night,lit,time;uniform vec4 mist;
+varying vec3 vB,vN,vP,vPele,vCima,vBaixo,vSeg,vCab;varying vec2 vK;
+#ifdef CITY_LIGHTS
+uniform int lightCount;uniform vec4 lantern[6],flare[6];
+#endif
+/* sombra */
+float sat(float a){return clamp(a,0.,1.);}
+bool tem(float b){return mod(floor((vK.y+.5)/b),2.)>.5;}
+void main(){
+  int tipo=int(vK.x+.5);vec3 B=vB,V=normalize(cameraPosition-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;
+  float x=abs(B.x),y=B.y,frente=step(-.01,B.z),w=fwidth(y)+fwidth(x)+.0006,fio=0.,brilho=.12,luz=0.,ao=1.;vec3 c0=vCima;bool pele=false,cabelo=false;
+  if(tipo==0){
+    bool braco=x>.205&&y>1.28,perna=y<.985&&!braco,mulher=tem(MULHER);
+    if(braco){
+      float m=tem(CURTA)?.372:tem(DOBRADA)?.560:.70;pele=x>m;c0=pele?vPele:vCima;fio=(1.-smoothstep(.003,.003+w,abs(x-m)))*.8;
+      if(!pele&&tem(METADE))c0=mix(vCima,vSeg,smoothstep(-w,w,x-.33));
+      if(!pele&&tem(LISTRA))c0=mix(c0,vSeg,smoothstep(-w,w,abs(fract(x*17.)-.5)*.058-.0165));
+      ao=mix(.72,1.,smoothstep(.20,.34,x));
+    }else if(perna){
+      float b=tem(BERMUDA)?.60:-1.;pele=y<b;c0=vBaixo;if(tem(MEIA)){pele=false;c0=vBaixo*.5;}
+      if(pele){c0=vPele;if(y<.24)c0=vec3(.93),pele=false;}
+      fio=max(fio,(1.-smoothstep(.004,.004+w,abs(y-.955)))*.7);fio=max(fio,(1.-smoothstep(.003,.003+w,abs(y-b)))*.8);
+      // The seam down the front, and the way in to a pocket.
+      if(!pele&&y>.80)fio=max(fio,frente*(1.-smoothstep(.0015,.0015+w,abs(x-.0-step(.9,y)*0.)))*.5);
+      ao=mix(.62,1.,sat((x-.02)/.09+(.30-y)*.4));
+    }else{
+      float gola=1.512-(tem(DECOTE)||mulher?.075:.030)*frente*sat(1.-x/.075);
+      if(y>gola){
+        pele=true;c0=vPele;ao=mix(.66,1.,smoothstep(1.50,1.60,y+.35*max(0.,B.z)));
+        fio=(1.-smoothstep(.003,.003+w,abs(y-gola)))*.8;
+        #ifdef FINO
+        if(B.z>.025&&y>1.575){
+          // A face, in a few lines of the pen; from farther off, only shade.
+          vec2 q=vec2(x,y);float f=min(fwidth(y),.02)+.0003,z=1.-smoothstep(.0035,.0095,f);vec3 limpo=c0;
+          float o=length((q-vec2(.0335,1.6985))/vec2(.0150,mulher?.0092:.0080)),i=length((q-vec2(.0330,1.6985))/vec2(.0072,.0078));
+          c0=mix(c0,vec3(.95,.94,.92),1.-smoothstep(1.-f*55.,1.+f*55.,o));c0=mix(c0,vec3(.10,.06,.05),(1.-smoothstep(1.-f*70.,1.+f*70.,i))*step(o,1.05));
+          float g=mulher?.0021:.0013,cilio=abs(y-1.7062+22.*(x-.034)*(x-.034));c0=mix(c0,vec3(.05,.03,.03),(1.-smoothstep(g,g+f,cilio))*step(abs(x-.034),.0170));
+          float sob=abs(y-(1.7215-.10*abs(x-.030)));c0=mix(c0,vCab*.7,(1.-smoothstep(.0020,.0020+f,sob))*step(abs(x-.032),.0180));
+          c0*=1.-.34*(1.-smoothstep(.0014,.0014+f,abs(y-1.6475)))*step(x,.0115);
+          float by=y-1.6212-6.4*x*x,boca=(1.-smoothstep(.0010,.0010+f,abs(by)))*step(x,.0215);
+          if(mulher)c0=mix(c0,vec3(.74,.22,.24),.75*(1.-smoothstep(1.-f*60.,1.+f*60.,length(vec2(x/.0200,(y-1.6225)/.0062)))));
+          c0=mix(c0,c0*.28,boca*.85);c0=mix(c0,mix(c0,vec3(.86,.38,.34),.35),(1.-smoothstep(.4,1.2,length(vec2((x-.047)/.022,(y-1.655)/.014))))*(mulher?.8:.35));
+          float longe=(1.-smoothstep(.45,1.15,length((q-vec2(.034,1.702))/vec2(.019,.013))))*.42+(1.-smoothstep(.4,1.2,length((q-vec2(.0,1.6225))/vec2(.026,.008))))*.26;c0=mix(limpo*(1.-longe),c0,z);
+          if(tem(BARBA)){float k=smoothstep(1.652,1.640,y+x*.12)*step(1.55,y)*(1.-boca*z);if(length(vec2(x/.024,(y-1.6235)/.0065))<1.)k*=1.-z;c0=mix(c0,vCab*.9,k*.80);}
+          if(tem(MASCARA)){float m=max(abs(x)/.075-.92,abs(y-1.6215)/.040-1.);c0=mix(c0,vec3(.93,.95,.97)*(1.-.10*z*step(.6,fract((y-1.60)*110.))),1.-smoothstep(-.04,.04,m));}
+          if(tem(OCULOS)){float r=length((q-vec2(.0345,1.6985))/vec2(.0215,.0170)),u=f*46.;c0=mix(c0,c0*1.12+.05,(1.-smoothstep(.9,1.,r))*.6);float a=max(1.-smoothstep(.035,.035+u,abs(r-1.)),(1.-smoothstep(.0009,.0009+f,abs(y-1.703)))*step(x,.0135));c0=mix(c0,vec3(.06,.06,.09),a*mix(.30,.85,z));}
+        }else if(tem(BARBA)&&B.z>-.01&&y>1.56&&y<1.65&&x>.04)c0=mix(c0,vCab*.9,.75);
+        #else
+        if(B.z>.03&&y>1.58){float k=(1.-smoothstep(.45,1.15,length((vec2(x,y)-vec2(.034,1.702))/vec2(.019,.013))))*.42;c0*=1.-k;if(tem(MASCARA)&&y<1.66)c0=vec3(.92,.94,.96);}
+        #endif
+      }else{
+        // What is on the chest and the back.
+        if(tem(LISTRA))c0=mix(c0,vSeg,smoothstep(-w,w,abs(fract(y*17.)-.5)*.058-.0165));
+        if(tem(XADREZ)){float a=step(.5,fract(B.x*11.+.25)),b=step(.5,fract(y*11.));c0=mix(c0,vSeg,(a+b)*.42);}
+        if(tem(METADE))c0=mix(c0,vSeg,smoothstep(-w,w,1.30-y));
+        if(tem(ESTAMPA)&&frente>.5){float d=max(x-.075,abs(y-1.325)-.055);float k=1.-smoothstep(-w,w,d);vec2 g=vec2(B.x*52.,(y-1.325)*40.);float h=step(.42,fract(sin(dot(floor(g),vec2(12.9,78.2))+floor(vK.y*.37))*43758.5));c0=mix(c0,mix(vSeg,vSeg*.35,h*step(abs(y-1.325),.030)),k);}
+        if(tem(ABERTA)||tem(TERNO)){
+          float l=tem(TERNO)?.012+.62*max(0.,y-1.20)*.42:.040+.10*max(0.,y-1.18);l=min(l,.105);float k=frente*(1.-smoothstep(-w,w,x-l));vec3 d=tem(TERNO)?vec3(.94,.94,.92):vSeg;
+          if(tem(TERNO))d=mix(d,vSeg,1.-smoothstep(-w,w,x-.012-.016*sat((1.42-y)*3.)));
+          c0=mix(c0,d,k);fio=max(fio,frente*(1.-smoothstep(.0028,.0028+w,abs(x-l))));
+          if(tem(TERNO))fio=max(fio,frente*(1.-smoothstep(.002,.002+w,abs(x-l-.030-.10*max(0.,y-1.30))))*step(1.24,y)*.7);
+        }
+        if(tem(ALCA)&&B.z>-.06){float k=1.-smoothstep(-w,w,abs(x-.128)-.020);c0=mix(c0,vec3(.13,.12,.14),k*step(1.16,y));fio=max(fio,(1.-smoothstep(.002,.002+w,abs(abs(x-.128)-.020)))*step(1.16,y));}
+        ao=mix(.80,1.,sat((.20-x)/.06+.2));
+      }
+    }
+  }else if(tipo==1){cabelo=true;c0=vCab;ao=.86;}
+  else if(tipo==3){c0=vBaixo;fio=(1.-smoothstep(.003,.003+w,abs(y-1.03)))*.7;ao=mix(.8,1.,sat((1.0-y)*2.6));if(tem(XADREZ)){float a=step(.5,fract(atan(B.x,B.z+.03)*2.6)),b=step(.5,fract(y*13.));c0=mix(c0,vSeg,(a+b)*.35);}}
+  else if(tipo==5){float s=smoothstep(-w,w,.026-y);c0=mix(vCima,vec3(.90,.89,.86),s);brilho=.3;fio=(1.-smoothstep(.002,.002+w,abs(y-.026)))*.6;}
+  else if(tipo==6){pele=true;c0=vPele;}
+  else if(tipo==4){brilho=.35;fio=0.;}
+  else if(tipo==7){c0=vec3(.05,.05,.07);luz=step(.35,dot(normalize(vN),V))*.9;brilho=.8;}
+  float nl=dot(N,sun),nv=sat(dot(N,V)),ceu=1.,sombra=night<.999?sunlit(vP,N,ceu):1.;sombra*=lit*(1.-night);
+  float k=(smoothstep(-.06,.10,nl)*.62+smoothstep(.30,.52,nl)*.38)*sombra*mix(1.,ao,.6),alto=N.y*.5+.5;
+  vec3 frio=mix(vec3(.40,.38,.58),vec3(.60,.62,.80),alto),quente=vec3(1.10,1.02,.90);if(pele)frio=mix(vec3(.56,.40,.44),vec3(.72,.60,.64),alto);
+  vec3 c=c0*mix(frio,quente,k)*mix(.55,1.,ao);if(pele)c+=c0*vec3(.20,.03,.0)*smoothstep(.0,.12,nl)*(1.-smoothstep(.12,.40,nl))*sombra;
+  c=mix(c,c0*(mix(vec3(.62,.66,.80),vec3(.82,.87,.98),alto)*(1.-k)+vec3(1.12,1.07,.98)*k)*mix(.6,1.,ao),.75*mist.z);
+  c*=mix(vec3(1.),vec3(.60,.63,.90),night);
+  // At night the shops and the great screens light them, now one colour, now another.
+  if(night>.01){float q=sin(vP.x*.09+vP.z*.13+time*.5);c+=c0*mix(vec3(.10,.24,.34),vec3(.36,.12,.26),.5+.5*q)*night*(.35+.65*sat(N.y*.2+.6))*ao;}
+  if(cabelo){float t=sat(dot(normalize(N+vec3(0.,.35,0.)),normalize(sun+V)));c+=(c0*.9+.05)*smoothstep(.84,.92,t)*(.3+.6*sombra)*(1.-.6*night);}
+  #ifdef FINO
+  else{float h=pow(sat(dot(N,normalize(sun+V))),mix(6.,90.,brilho));c+=vec3(1.,.95,.86)*smoothstep(.45,.75,h)*brilho*.5*sombra;}
+  float virada=dot(N,normalize(sun-V*dot(sun,V)));vec3 aro=mix(vec3(.42,.58,1.),vec3(1.,.86,.62),smoothstep(-.1,.4,virada)*lit*(1.-night));if(night>.5)aro=mix(aro,vec3(.45,.55,1.15),.8);
+  c+=aro*smoothstep(.28,.62,pow(1.-nv,2.6))*(.16+.40*smoothstep(.0,.6,virada))*(pele?.45:cabelo?.16:.7);
+  c=mix(c,c*.30+vec3(.004,.004,.02),sat(fio)*.75);
+  #endif
+  #ifdef CITY_LIGHTS
+  for(int i=0;i<6;i++){if(i>=lightCount)break;vec3 d=lantern[i].xyz-vP;float q=dot(d,d),a=1.-q*lantern[i].w;if(a<=0.)continue;c+=flare[i].rgb*flare[i].w*a*a*(c0*.75+.03)*sat(.15+.85*dot(N,d*inversesqrt(q+.001)))*(.45+.6*night)*ao;}
+  #endif
+  c=mix(c,vec3(.55,.80,1.05),luz);c*=1.-.14*mist.w;
+  gl_FragColor=vec4(max(c,vec3(.004)),TINTA);
+}`
+export function tinta(u,ossos,corpo,fino){
+  const d={TINTA:fino?'0.':'1.'};if(fino)d.FINO=1;if(u.lightCount)d.CITY_LIGHTS=1
+  return new T.ShaderMaterial({name:'Povo'+(fino?'':' ao longe'),side:T.DoubleSide,defines:d,uniforms:{...u,ossos:{value:ossos},coluna:{value:corpo.coluna},cabeca:{value:corpo.cabeca}},vertexShader:vert,fragmentShader:frag.replace('/* sombra */',shadowCode)})
+}
+export const sombraDe=m=>new T.ShaderMaterial({name:'Povo • sombra',side:T.DoubleSide,defines:{FINO:1},uniforms:m.uniforms,colorWrite:false,vertexShader:define+corpo+'void main(){vec3 P,N;gl_Position=poe(P,N)?projectionMatrix*viewMatrix*vec4(P,1.):vec4(2.,2.,2.,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}'})

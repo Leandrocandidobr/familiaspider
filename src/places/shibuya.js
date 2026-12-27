@@ -34,14 +34,14 @@ export async function build(ctx,progress){
   verde(ctx,d)
   // Overhead, and on the road: they drive on the left.
   const altas=expressa(ctx,d,{Y});passarelas(ctx,d,{Y});const trens=ferrovia(ctx,d,{Y});await progress?.(.75)
-  const K=1/d.k,praca=d.grupos.reduce((m,g,i)=>{const q=Math.min(...g.map(([x,z])=>Math.hypot(x-4,z+6)));return q<m[0]?[q,i]:m},[1e9,-1])[1],rede=transito(ctx,d,{Y,praca,altas,raio:ctx.low?210:270,fechado:()=>ctx.chefaoLigado}),parados=[]
+  const K=1/d.k,praca=d.grupos.reduce((m,g,i)=>{const q=Math.min(...g.map(([x,z])=>Math.hypot(x-4,z+6)));return q<m[0]?[q,i]:m},[1e9,-1])[1],rede=transito(ctx,d,{Y,praca,altas,raio:ctx.low?210:270,fechado:()=>ctx.chefaoLigado,zona:{x:3,z:-4,r:17}}),parados=[]
   for(let i=0;i<d.oyaw.length;i++)if(d.ok[2*i]===15)parados.push([d.ox[2*i]*K,d.ox[2*i+1]*K,-d.oyaw[i]/1e4,d.ok[2*i+1]])
-  cars(ctx,[],[],rng(1932),{rede,parados,povo:'jp',cores:[0xf4f4f2,0xf4f4f2,0x1c1d21,0x8d9299,0xd9dadd,0x2f4f7a,0x7a1f24,0xc9cdd2,0x2b2d33]})
+  cars(ctx,[],[],rng(1932),{rede,parados,quantos:ctx.low?340:600,povo:'jp',cores:[0xf4f4f2,0xf4f4f2,0x1c1d21,0x8d9299,0xd9dadd,0x2f4f7a,0x7a1f24,0xc9cdd2,0x2b2d33]})
   {const antes=ctx.movers;ctx.movers=(t,p)=>{const l=antes(t,p),m=trens.solidos(t,p);return m.length?l.concat(m):l}}
   // Everyone's crossing: its corners [x, z, along, across, cos, sin], and how
   // long they have left to go over.
-  ctx.travessia={meio:[4,-3],total:19,livre:()=>rede.atravessa(rede.t),cantos:[[25,13.6,9,2,1,.04],[0,-19,6,2.4,.97,-.26],[29,-10,4.4,2.2,.80,.60],[-27,-17.6,9,1.8,.99,.1],[-22,8.4,6,2.4,.82,.57]]}
-  ctx.multidao=[60,136]
+  ctx.travessia={meio:[4,-3],total:25,livre:()=>rede.atravessa(rede.t),cantos:[[25,13.6,9,2,1,.04],[0,-19,6,2.4,.97,-.26],[29,-10,4.4,2.2,.80,.60],[-27,-17.6,9,1.8,.99,.1],[-22,8.4,6,2.4,.82,.57]]}
+  ctx.rede=rede;ctx.multidao=[0,0];ctx.povo={quantos:[380,680],raio:[92,135],roupa:'jp',cantos:.45,parados:.42,rodas:[[21,18.6],[20,32],[-58,-60]]}
   ctx.pavements={lines:d.gente.map(([x,z,ux,uz,l,w])=>[x,z,ux,uz,l,1,w]),squares:[[18,46,16]]}
   dentro(ctx,papeis)
   ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[5,14,34]:[8,28,84]
