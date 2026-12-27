@@ -560,7 +560,7 @@ function realtime(ctx,game,wardrobe){
     b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
   })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
-  const book=guide({espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao})
+  const book=guide({espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao,chamados:()=>ctx.chamados})
   // The mask on or off, seen from in front where there is ground to stand on.
   const poder=()=>['forte','covid','voador'].includes(game.suit.id)
   let perto=false
@@ -617,6 +617,8 @@ function realtime(ctx,game,wardrobe){
   if(ctx.casas&&!proof)import('./game/casa/index.js').then(m=>{ctx.casa=m.casa({ctx,game});if(params.has('debug'))globalThis.CASA=ctx.casa}).catch(e=>console.warn('Casa',e))
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
+  // The city calls for help (game/chamados).
+  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{lista:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
   // The family, on their own phones (game/junto): only behind the door, whose
@@ -649,7 +651,7 @@ function realtime(ctx,game,wardrobe){
     if(from==='map')ui.menu.openPanel('menu','map')
     else ui.menu.view('menu')
   }
-  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others,casas:ctx.casas?.portas,chefes:ctx.chefes}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
+  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others,casas:ctx.casas?.portas,chefes:ctx.chefes,chamados:ctx.chamados?.alvos()}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
     motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel}})
 
   // Going somewhere from the big map (routes/travel.js), at any time in

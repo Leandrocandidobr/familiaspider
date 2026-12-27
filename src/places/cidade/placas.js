@@ -11,6 +11,8 @@ export const folha=(url,{low=false,cor=T.SRGBColorSpace}={})=>fetch(url).then(r=
   const t=new T.CanvasTexture(c);t.colorSpace=cor;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=low?2:4;return t})
 
 const CL=['f61','f41','f25','p5','p3','ban','emp','car','tel','tit'],LADO=170
+// Where a wall is taken up by a board or a screen (game/chamados/lugares.js).
+const tapa=(ctx,x,y,z,nx,nz,w,h)=>(ctx.tapado??=[]).push({x,y,z,nx,nz,w:w/2,h:h/2})
 export async function placas(ctx,d,{Y,url,telao,fora=()=>false}){
   const sheet=await folha(url,{low:ctx.low}),{w:W,h:H,m:onde}=d.placas,K=1/d.k,r=rng(77),cel=new Map()
   const celula=(x,z)=>{const k=Math.floor(x/LADO)+','+Math.floor(z/LADO);if(!cel.has(k))cel.set(k,{p:new Batch(),f:new Batch()});return cel.get(k)}
@@ -33,7 +35,7 @@ export async function placas(ctx,d,{Y,url,telao,fora=()=>false}){
   // --- Up the walls and on the roofs ------------------------------------------
   for(let i=0;i<d.ayaw.length;i++){
     const c=d.ac[2*i],cl=c===10?'car':CL[c],id=d.ac[2*i+1],x=d.ax[3*i]*K,y=d.ax[3*i+1]*K,z=d.ax[3*i+2]*K,yaw=d.ayaw[i]/1e4,w=d.aw[2*i]/100,h=d.aw[2*i+1]/100,{p:b,f}=celula(x,z);if(fora(x,z))continue
-    const nx=Math.sin(yaw),nz=Math.cos(yaw)
+    const nx=Math.sin(yaw),nz=Math.cos(yaw);if(c!==8)tapa(ctx,x,Y+y,z,nx,nz,c===3||c===4?.6:w,h)
     if(c===3||c===4){
       // Standing out over the street, read from either side.
       const o=.16+w/2;b.push(x+nx*o,Y+y,z+nz*o,yaw+Math.PI/2);face(b,cl,id,w,h,.09,.18,true);b.pop()
@@ -63,7 +65,7 @@ export async function placas(ctx,d,{Y,url,telao,fora=()=>false}){
 async function teloes(ctx,d,{Y,url,fora}){
   const map=await folha(url,{low:ctx.low}),b=new Batch(),moldura=new Batch(),lugar=[],K=1/d.k
   const tela=(x,y,z,yaw,w,q,jeito)=>{
-    const h=w/1.6;b.push(x+Math.sin(yaw)*.42,Y+y,z+Math.cos(yaw)*.42,yaw).quad([-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0],{color:0xffffff,kind:'plain',glow:1}).pop();for(let i=0;i<4;i++)lugar.push(q,jeito,w,0)
+    const h=w/1.6;tapa(ctx,x,Y+y,z,Math.sin(yaw),Math.cos(yaw),w+.6,h+.6);b.push(x+Math.sin(yaw)*.42,Y+y,z+Math.cos(yaw)*.42,yaw).quad([-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0],{color:0xffffff,kind:'plain',glow:1}).pop();for(let i=0;i<4;i++)lugar.push(q,jeito,w,0)
     const c={color:0x24262c,kind:'iron'};moldura.push(x+Math.sin(yaw)*.2,Y+y,z+Math.cos(yaw)*.2,yaw).box(0,0,0,w+.5,h+.5,.36,c).pop()
   }
   for(const [x,y,z,giro,w,q] of d.teloes)tela(x,y,z,giro*Math.PI/180,w,q,(q*3)%4)

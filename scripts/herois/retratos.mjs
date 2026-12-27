@@ -5,13 +5,13 @@ import {chromium} from 'playwright-core'
 import {mkdirSync} from 'fs'
 const saida=process.argv[2]??'/tmp/retratos',SO=process.env.SO?.split(','),quem=(process.argv[3]??'jose,leandro,bruna,miguel,hicaro').split(','),PORTA=process.env.PORTA??5181
 mkdirSync(saida,{recursive:true})
-const FUNDO={jose:['#ffd23f','#ffb21f'],leandro:['#ff6a4d','#e0412f'],bruna:['#ff9ac8','#f56fae'],miguel:['#b7f04a','#8fd424'],hicaro:['#5fc8ff','#2fa3ee']},NOITE=['#4a4fb8','#343a94'],NATAL=['#3fae62','#26884a'],OURO=['#fff0b0','#ffd865'],MAR=['#5fe8e0','#23b8c4'],CASA=['#7fd6d0','#4fbdb8']
+const FUNDO={jose:['#ffd23f','#ffb21f'],leandro:['#ff6a4d','#e0412f'],bruna:['#ff9ac8','#f56fae'],miguel:['#b7f04a','#8fd424'],hicaro:['#5fc8ff','#2fa3ee']},NOITE=['#4a4fb8','#343a94'],NATAL=['#3fae62','#26884a'],OURO=['#fff0b0','#ffd865'],MAR=['#5fe8e0','#23b8c4'],RESGATE=['#dff3ff','#a9dcf5'],CASA=['#7fd6d0','#4fbdb8']
 const b=await chromium.launch({executablePath:process.env.CHROME??'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 for(const q of quem){
   const p=await (await b.newContext({viewport:{width:360,height:456}})).newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>console.log('ERR',e.message))
-  await p.addInitScript(q=>{sessionStorage.setItem('swing-visit','goiania');localStorage.setItem('familia-clima','{"sky":"dia","rain":"nao"}');localStorage.setItem('swing-character',JSON.stringify({person:q}));localStorage.setItem('familia-premios','{"natal":1,"ouro":1,"mar":1}')},q)
+  await p.addInitScript(q=>{sessionStorage.setItem('swing-visit','goiania');localStorage.setItem('familia-clima','{"sky":"dia","rain":"nao"}');localStorage.setItem('swing-character',JSON.stringify({person:q}));localStorage.setItem('familia-premios','{"natal":1,"ouro":1,"mar":1,"resgate":1}')},q)
   await p.goto(`http://localhost:${PORTA}/jogo/?debug&crowd=off`);await p.waitForFunction(()=>window.game&&document.querySelector('.tres'));await p.waitForTimeout(2500)
-  await p.addStyleTag({content:'.brawl,.ink-controls,.ink-route,.bussola,.tres,.portal-note,.missao-faixa,.casa-botao{visibility:hidden!important}'})
+  await p.addStyleTag({content:'.brawl,.ink-controls,.ink-route,.bussola,.tres,.portal-note,.missao-faixa,.casa-botao,.chamado-faixa,.chamado-baloes{visibility:hidden!important}'})
   await p.evaluate(()=>{
     ESTUDIO.parar();game.fight.toggle(false);game.motor.yaw=0;ESTUDIO.passo(60)
     const a=game.actor,V=ESTUDIO.ctx.camera.position,cena=a.root.parent;let topo=cena;while(topo.parent)topo=topo.parent
@@ -38,7 +38,7 @@ for(const q of quem){
     await p.screenshot({path:`${saida}/${nome}.png`,...(rosto?{clip:{x:0,y:48,width:360,height:360}}:{})});await p.evaluate(()=>VOLTA())
   }
   if(!SO)await tira(q,true,FUNDO[q])
-  for(const [r,cor] of [['segunda',FUNDO[q]],['original',CASA],['noite',NOITE],['natal',NATAL],['ouro',OURO],['mar',MAR]].filter(([r])=>!SO||SO.includes(r))){
+  for(const [r,cor] of [['segunda',FUNDO[q]],['original',CASA],['noite',NOITE],['natal',NATAL],['ouro',OURO],['mar',MAR],['resgate',RESGATE]].filter(([r])=>!SO||SO.includes(r))){
     await p.evaluate(r=>ESTUDIO.ctx.vestir(r),r);await p.waitForTimeout(r==='original'||r==='noite'?1800:300);await tira(q+'-'+r,false,cor)
   }
   await p.context().close();console.log(q)

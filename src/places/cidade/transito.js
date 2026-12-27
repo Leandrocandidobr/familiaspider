@@ -104,7 +104,7 @@ export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>f
       if(!f.l.length)continue
       const fila=f.l.length>1?f.l.slice():f.l,vermelho=f.g>=0?fase(f.g,t):'g'
       for(let i=0;i<fila.length;i++){
-        const c=fila[i];let want=Math.min(c.v,f.v*1.15)
+        const c=fila[i];if(c.parado)continue;let want=Math.min(c.v,f.v*1.15)
         // The one ahead: in this lane, or in those it is going into.
         let g=1e3,o=null
         if(i)o=fila[i-1],g=o.s-c.s-(o.L+c.L)/2
@@ -133,5 +133,8 @@ export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>f
       }
     }
   }
-  return {F,carros,frota,step,fase,semaforos,atravessa,get t(){return t}}
+  // Something that stands in a lane for a while, a fire engine at work: those
+  // behind it wait, or were let by before.
+  function trava(f,s,L){const o={s,L,now:0,v:0,parado:true};let k=f.l.length;while(k&&f.l[k-1].s<s)k--;f.l.splice(k,0,o);return ()=>{const i=f.l.indexOf(o);if(i>=0)f.l.splice(i,1)}}
+  return {F,carros,frota,step,fase,semaforos,atravessa,trava,get t(){return t}}
 }

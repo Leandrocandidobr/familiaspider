@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -17,6 +17,7 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
 - `src/game/espaco/` é a subida da rua até o espaço e a descida em outra cidade; `scripts/espaco/` pinta as nuvens e o chão visto de cima.
 - `src/povo/` são as pessoas da rua: quem são, para onde vão e como se vestem.
+- `src/game/chamados/` são os chamados da cidade: quem pede ajuda, o fogo, o caminhão dos bombeiros, quem vai nas costas do herói e o parceiro que luta ao lado.
 - `src/game/maremoto/` é o evento do gigante; `scripts/people/maremoto.py` esculpe o corpo dele, que é original deste jogo.
 - `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
 

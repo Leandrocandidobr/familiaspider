@@ -5,10 +5,13 @@
 import * as T from 'three'
 import {shadowCode} from '../render/shadows.js'
 // What each has, as one number (index.js, veste).
-export const TEM={curta:1,dobrada:2,bermuda:4,listra:8,aberta:16,terno:32,estampa:64,metade:128,xadrez:256,celular:512,bolsa:1024,casaco:2048,oculos:4096,mascara:8192,barba:16384,mulher:32768,meia:65536,alca:131072,decote:262144}
+export const TEM={curta:1,dobrada:2,bermuda:4,listra:8,aberta:16,terno:32,estampa:64,metade:128,xadrez:256,celular:512,bolsa:1024,casaco:2048,oculos:4096,mascara:8192,barba:16384,mulher:32768,meia:65536,alca:131072,decote:262144,farda:524288,guri:1048576}
 const define=Object.entries(TEM).map(([n,v])=>`#define ${n.toUpperCase()} ${v}.`).join('\n')
 const corpo=/* glsl */`
 attribute vec3 medida;attribute vec4 osso,iLugar,iMov,iMis,iCorA,iCorB;
+#ifdef GIRO
+attribute vec4 iGiro;
+#endif
 uniform highp sampler2D ossos;uniform float coluna;uniform vec3 cabeca;
 bool tem(float e,float b){return mod(floor(e/b),2.)>.5;}
 void linha(int b,float l,vec3 p,vec3 n,out vec3 P,out vec3 N){
@@ -32,22 +35,38 @@ bool poe(out vec3 P,out vec3 N){
   #else
   linha(int(osso.x),iMov.x,p,n,P,N);
   #endif
-  float s=sin(iLugar.w),c=cos(iLugar.w);P*=iMov.y;P=vec3(P.x*c+P.z*s,P.y,P.z*c-P.x*s)+iLugar.xyz;N=vec3(N.x*c+N.z*s,N.y,N.z*c-N.x*s);
+  P*=iMov.y;
+  #ifdef GIRO
+  // Turned any way at all: on someone's back, through the air (elenco.js).
+  P+=2.*cross(iGiro.xyz,cross(iGiro.xyz,P)+iGiro.w*P);P+=iLugar.xyz;N+=2.*cross(iGiro.xyz,cross(iGiro.xyz,N)+iGiro.w*N);
+  #else
+  float s=sin(iLugar.w),c=cos(iLugar.w);P=vec3(P.x*c+P.z*s,P.y,P.z*c-P.x*s)+iLugar.xyz;N=vec3(N.x*c+N.z*s,N.y,N.z*c-N.x*s);
+  #endif
   return true;
 }
 `
 const vert=define+corpo+/* glsl */`
 varying vec3 vB,vN,vP,vPele,vCima,vBaixo,vSeg,vCab;varying vec2 vK;
+#ifdef GIRO
+varying float vHumor;
+#endif
 vec3 cor(float f){f=floor(f+.5);float r=floor(f/65536.);f-=r*65536.;float g=floor(f/256.);return vec3(r,g,f-g*256.)/255.;}
 void main(){
   vec3 P,N;if(!poe(P,N)){gl_Position=vec4(2.,2.,2.,1.);return;}
-  vB=medida;vN=N;vP=P;vK=vec2(osso.w,iCorB.w);float t=osso.w;
+  vB=medida;vN=N;vP=P;vK=vec2(osso.w,iCorB.w);
+  #ifdef GIRO
+  vHumor=iMis.z;
+  #endif
+  float t=osso.w;
   vPele=cor(iCorA.x);vCab=cor(iCorA.y);vCima=t==4.||t==2.?cor(iCorB.z):t==5.?cor(iCorB.y):cor(iCorA.z);vBaixo=cor(iCorA.w);vSeg=cor(iCorB.x);
   gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`
 const frag=define+/* glsl */`
 uniform vec3 sun;uniform float night,lit,time;uniform vec4 mist;
 varying vec3 vB,vN,vP,vPele,vCima,vBaixo,vSeg,vCab;varying vec2 vK;
+#ifdef GIRO
+varying float vHumor;
+#endif
 #ifdef CITY_LIGHTS
 uniform int lightCount;uniform vec4 lantern[6],flare[6];
 #endif
@@ -72,7 +91,7 @@ void main(){
       if(!pele&&y>.80)fio=max(fio,frente*(1.-smoothstep(.0015,.0015+w,abs(x-.0-step(.9,y)*0.)))*.5);
       ao=mix(.62,1.,sat((x-.02)/.09+(.30-y)*.4));
     }else{
-      float gola=1.512-(tem(DECOTE)||mulher?.075:.030)*frente*sat(1.-x/.075);
+      float gola=1.512-(tem(DECOTE)||mulher&&!tem(GURI)?.075:.030)*frente*sat(1.-x/.075);
       if(y>gola){
         pele=true;c0=vPele;ao=mix(.66,1.,smoothstep(1.50,1.60,y+.35*max(0.,B.z)));
         fio=(1.-smoothstep(.003,.003+w,abs(y-gola)))*.8;
@@ -80,6 +99,36 @@ void main(){
         if(B.z>.025&&y>1.575){
           // A face, in a few lines of the pen; from farther off, only shade.
           vec2 q=vec2(x,y);float f=min(fwidth(y),.02)+.0003,z=1.-smoothstep(.0035,.0095,f);vec3 limpo=c0;
+          #ifdef GIRO
+          // Of somebody in a story it shows how they feel: 1 glad, 2 afraid,
+          // 3 crying. And a child has a child's eyes.
+          int humor=int(vHumor+.5);bool guri=tem(GURI);float medo=humor==2?1.:0.,choro=humor==3?1.:0.,ri=humor==1?1.:0.;
+          {
+            vec2 em=guri?vec2(.0365,1.6900):vec2(.0335,1.6985),er=guri?vec2(.0205,.0225):vec2(.0152,mulher?.0100:.0090);er.y*=1.+.22*medo-.16*choro;
+            float o=length((q-em)/er),u=f/er.y,i=length((q-em+vec2(.0008,-.0004))/(guri?vec2(.0132,.0162):vec2(.0076,.0082))),m=length((q-em)/(guri?vec2(.0072,.0092):vec2(.0040,.0044)));
+            c0=mix(c0,vec3(.98,.97,.95),1.-smoothstep(1.-u,1.+u,o));
+            float den=1.-smoothstep(1.-u,1.+u,o);c0=mix(c0,guri?vec3(.30,.16,.07):vec3(.20,.11,.06),(1.-smoothstep(1.-u*1.4,1.+u*1.4,i))*den);c0=mix(c0,vec3(.04,.02,.03),(1.-smoothstep(1.-u*2.,1.+u*2.,m))*den);
+            c0=mix(c0,vec3(1.),(1.-smoothstep(.8,1.2,length((q-em-vec2(-.0035,.0060)*(guri?1.2:.55))/(guri?vec2(.0040,.0046):vec2(.0020,.0022)))))*den);
+            // The lid over it, heavier where there are lashes.
+            float g=guri?(mulher?.0030:.0021):mulher?.0021:.0014,al=abs(o-1.)*er.y;c0=mix(c0,vec3(.06,.03,.03),(1.-smoothstep(g,g+f,al))*step(em.y+er.y*.10,y));c0=mix(c0,c0*.62,(1.-smoothstep(.0008,.0008+f,al))*step(y,em.y));
+            if(guri&&mulher)c0=mix(c0,vec3(.06,.03,.03),(1.-smoothstep(.0013,.0013+f,abs(y-em.y-.0115-.55*(x-em.x-.0150))))*step(em.x+.0140,x)*step(x,em.x+.0245));
+            float sx=x-.030,sy=(guri?1.7235:1.7205)+.0070*medo+.0040*ri-choro*.36*(x-.022)-medo*.20*(x-.022)-(1.-choro)*(1.-medo)*8.*sx*sx;
+            c0=mix(c0,vCab*.7,(1.-smoothstep(guri?.0019:.0022,(guri?.0019:.0022)+f,abs(y-sy)))*step(abs(x-.0335),.0185));
+            // A small nose; cheeks.
+            c0*=1.-(guri?.22:.34)*(1.-smoothstep(.0014,.0014+f,abs(y-1.6475-(guri?.0030:0.))))*step(x,guri?.0065:.0115);
+            c0=mix(c0,mix(c0,vec3(.92,.36,.32),.42),(1.-smoothstep(.3,1.15,length(vec2((x-.050)/.019,(y-1.652)/.013))))*(guri?1.:mulher?.75:.35));
+            // And the mouth.
+            float topo=1.6262+3.5*x*x,cova=1.6046+34.*x*x,L=guri?.0195:.0235;
+            if(humor==1){float d=max(y-topo,cova-y);d=max(d,x-L);float k=1.-smoothstep(-f*.5,f*.5,d);vec3 b=y>topo-.0062?vec3(.97,.96,.94):y<cova+.0065?vec3(.86,.34,.34):vec3(.36,.07,.09);c0=mix(c0,b,k);c0=mix(c0,vec3(.16,.04,.05),1.-smoothstep(.0008,.0008+f,abs(d)));}
+            else if(humor==2){float d=length(vec2(x/.0105,(y-1.6135)/.0125));c0=mix(c0,mix(vec3(.74,.24,.24),vec3(.24,.04,.06),smoothstep(1.02,.86,d)),1.-smoothstep(1.-f*50.,1.+f*50.,d*.88));}
+            else if(humor==3){float d=max(y-1.6225+16.*x*x,1.6075-9.*x*x-y);d=max(d,x-.0165);c0=mix(c0,vec3(.40,.08,.10),1.-smoothstep(-f*.5,f*.5,d));c0=mix(c0,vec3(.16,.04,.05),1.-smoothstep(.0008,.0008+f,abs(d)));
+              // Tears, one after another down the cheeks.
+              float r=x-.0400-.10*(1.67-y)*.4,faixa=1.-smoothstep(.0050,.0050+f,abs(r)),gota=length(vec2(r/.0072,(fract(y*22.+time*1.7)-.5)/.42));c0=mix(c0,vec3(.55,.82,1.),faixa*.55*step(1.600,y)*step(y,em.y-er.y*.8));c0=mix(c0,vec3(.86,.96,1.),(1.-smoothstep(.7,1.,gota))*step(1.596,y)*step(y,em.y-er.y*.8));}
+            else{if(mulher&&!guri)c0=mix(c0,vec3(.74,.22,.24),.75*(1.-smoothstep(1.-f*60.,1.+f*60.,length(vec2(x/.0200,(y-1.6225)/.0062)))));c0=mix(c0,c0*.28,(1.-smoothstep(.0011,.0011+f,abs(y-1.6200-(guri?16.:9.)*x*x)))*step(x,L*.92)*.85);}
+            float longe=(1.-smoothstep(.45,1.15,length((q-em)/(er*(guri?vec2(.95):vec2(1.2,1.4))))))*(guri?.40:.46)+(1.-smoothstep(.4,1.2,length((q-vec2(.0,1.6180))/vec2(.024,humor==0?.008:.013))))*(humor==0?.24:.40);c0=mix(limpo*(1.-longe),c0,z);
+          }
+          float boca=0.;
+          #else
           float o=length((q-vec2(.0335,1.6985))/vec2(.0150,mulher?.0092:.0080)),i=length((q-vec2(.0330,1.6985))/vec2(.0072,.0078));
           c0=mix(c0,vec3(.95,.94,.92),1.-smoothstep(1.-f*55.,1.+f*55.,o));c0=mix(c0,vec3(.10,.06,.05),(1.-smoothstep(1.-f*70.,1.+f*70.,i))*step(o,1.05));
           float g=mulher?.0021:.0013,cilio=abs(y-1.7062+22.*(x-.034)*(x-.034));c0=mix(c0,vec3(.05,.03,.03),(1.-smoothstep(g,g+f,cilio))*step(abs(x-.034),.0170));
@@ -89,6 +138,7 @@ void main(){
           if(mulher)c0=mix(c0,vec3(.74,.22,.24),.75*(1.-smoothstep(1.-f*60.,1.+f*60.,length(vec2(x/.0200,(y-1.6225)/.0062)))));
           c0=mix(c0,c0*.28,boca*.85);c0=mix(c0,mix(c0,vec3(.86,.38,.34),.35),(1.-smoothstep(.4,1.2,length(vec2((x-.047)/.022,(y-1.655)/.014))))*(mulher?.8:.35));
           float longe=(1.-smoothstep(.45,1.15,length((q-vec2(.034,1.702))/vec2(.019,.013))))*.42+(1.-smoothstep(.4,1.2,length((q-vec2(.0,1.6225))/vec2(.026,.008))))*.26;c0=mix(limpo*(1.-longe),c0,z);
+          #endif
           if(tem(BARBA)){float k=smoothstep(1.652,1.640,y+x*.12)*step(1.55,y)*(1.-boca*z);if(length(vec2(x/.024,(y-1.6235)/.0065))<1.)k*=1.-z;c0=mix(c0,vCab*.9,k*.80);}
           if(tem(MASCARA)){float m=max(abs(x)/.075-.92,abs(y-1.6215)/.040-1.);c0=mix(c0,vec3(.93,.95,.97)*(1.-.10*z*step(.6,fract((y-1.60)*110.))),1.-smoothstep(-.04,.04,m));}
           if(tem(OCULOS)){float r=length((q-vec2(.0345,1.6985))/vec2(.0215,.0170)),u=f*46.;c0=mix(c0,c0*1.12+.05,(1.-smoothstep(.9,1.,r))*.6);float a=max(1.-smoothstep(.035,.035+u,abs(r-1.)),(1.-smoothstep(.0009,.0009+f,abs(y-1.703)))*step(x,.0135));c0=mix(c0,vec3(.06,.06,.09),a*mix(.30,.85,z));}
@@ -112,6 +162,8 @@ void main(){
         ao=mix(.80,1.,sat((.20-x)/.06+.2));
       }
     }
+    // A firefighter's coat: bands that shine, at the sleeves, the waist, the legs.
+    if(tem(FARDA)&&!pele){float d=braco?abs(x-.56):perna?abs(y-.32):abs(y-1.15),a=1.-smoothstep(-w,w,d-.040),b=1.-smoothstep(-w,w,d-.018);c0=mix(mix(c0,vec3(.84,.92,.18),a),vec3(.86,.89,.92),b);brilho+=.35*b;fio=max(fio,(1.-smoothstep(.0022,.0022+w,abs(d-.040)))*.6);}
   }else if(tipo==1){cabelo=true;c0=vCab;ao=.86;}
   else if(tipo==3){c0=vBaixo;fio=(1.-smoothstep(.003,.003+w,abs(y-1.03)))*.7;ao=mix(.8,1.,sat((1.0-y)*2.6));if(tem(XADREZ)){float a=step(.5,fract(atan(B.x,B.z+.03)*2.6)),b=step(.5,fract(y*13.));c0=mix(c0,vSeg,(a+b)*.35);}}
   else if(tipo==5){float s=smoothstep(-w,w,.026-y);c0=mix(vCima,vec3(.90,.89,.86),s);brilho=.3;fio=(1.-smoothstep(.002,.002+w,abs(y-.026)))*.6;}
@@ -139,8 +191,8 @@ void main(){
   c=mix(c,vec3(.55,.80,1.05),luz);c*=1.-.14*mist.w;
   gl_FragColor=vec4(max(c,vec3(.004)),TINTA);
 }`
-export function tinta(u,ossos,corpo,fino){
-  const d={TINTA:fino?'0.':'1.'};if(fino)d.FINO=1;if(u.lightCount)d.CITY_LIGHTS=1
+export function tinta(u,ossos,corpo,fino,giro=false){
+  const d={TINTA:fino?'0.':'1.'};if(giro)d.GIRO=1;if(fino)d.FINO=1;if(u.lightCount)d.CITY_LIGHTS=1
   return new T.ShaderMaterial({name:'Povo'+(fino?'':' ao longe'),side:T.DoubleSide,defines:d,uniforms:{...u,ossos:{value:ossos},coluna:{value:corpo.coluna},cabeca:{value:corpo.cabeca}},vertexShader:vert,fragmentShader:frag.replace('/* sombra */',shadowCode)})
 }
-export const sombraDe=m=>new T.ShaderMaterial({name:'Povo • sombra',side:T.DoubleSide,defines:{FINO:1},uniforms:m.uniforms,colorWrite:false,vertexShader:define+corpo+'void main(){vec3 P,N;gl_Position=poe(P,N)?projectionMatrix*viewMatrix*vec4(P,1.):vec4(2.,2.,2.,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}'})
+export const sombraDe=m=>new T.ShaderMaterial({name:'Povo • sombra',side:T.DoubleSide,defines:{FINO:1,...m.defines.GIRO&&{GIRO:1}},uniforms:m.uniforms,colorWrite:false,vertexShader:define+corpo+'void main(){vec3 P,N;gl_Position=poe(P,N)?projectionMatrix*viewMatrix*vec4(P,1.):vec4(2.,2.,2.,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}'})

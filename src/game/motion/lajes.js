@@ -7,19 +7,22 @@ import {prepare} from './geometry.js'
 
 const CELL=12,cell=x=>Math.floor(x/CELL),{hypot,min,max,floor,abs,atan2}=Math
 export function lajes(ctx){
-  const lista=ctx.lajes??[];if(!lista.length||!lista[0].pts)return null
-  const grade=new Map(),feitas=[]
-  lista.forEach((o,id)=>{
+  const lista=ctx.lajes?.[0]?.pts?ctx.lajes:[],grade=new Map(),feitas=[];let quantas=0
+  function poe(o,solta=false){
+    const id=quantas++
     const P=o.pts,N=P.length;let nx=0,ny=0,nz=0,x=0,y=0,z=0,A=0
     for(let i=0;i<N;i++){const p=P[i],q=P[(i+1)%N];nx+=(p[1]-q[1])*(p[2]+q[2]);ny+=(p[2]-q[2])*(p[0]+q[0]);nz+=(p[0]-q[0])*(p[1]+q[1]);x+=p[0]/N;y+=p[1]/N;z+=p[2]/N;A+=p[0]*q[2]-q[0]*p[2]}
-    if(abs(ny)<1e-6)return
+    if(abs(ny)<1e-6)return null
     const gx=-nx/ny,gz=-nz/ny,g=hypot(gx,gz),s=A>0?1:-1,L=[]
     for(let i=0;i<N;i++){const p=P[i],q=P[(i+1)%N],a=(q[2]-p[2])*s,b=(p[0]-q[0])*s,l=hypot(a,b);if(l>1e-6)L.push(a/l,b/l,(a*p[0]+b*p[2])/l)}
     const xs=P.map(p=>p[0]),zs=P.map(p=>p[2]),f={L,gx,gz,y0:y-gx*x-gz*z,n:o.n??1,passo:o.passo??3,lote:o.lote,andares:[],x,y,z,g,yaw:g>1e-4?atan2(gx,gz):0,largo:2*max(max(...xs)-min(...xs),max(...zs)-min(...zs))+2,id}
-    const i0=cell(min(...xs)-.4),i1=cell(max(...xs)+.4),j0=cell(min(...zs)-.4),j1=cell(max(...zs)+.4)
-    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*4096+i;let c=grade.get(k);if(!c)grade.set(k,c=[]);c.push(f)}
-    feitas.push(f)
-  })
+    const i0=cell(min(...xs)-.4),i1=cell(max(...xs)+.4),j0=cell(min(...zs)-.4),j1=cell(max(...zs)+.4),em=[]
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*4096+i;let c=grade.get(k);if(!c)grade.set(k,c=[]);c.push(f);em.push(c)}
+    // One put up for a while is taken away by this.
+    if(solta)f.tira=()=>{for(const c of em){const i=c.indexOf(f);if(i>=0)c.splice(i,1)}}
+    return f
+  }
+  for(const o of lista){const f=poe(o);if(f)feitas.push(f)}
   // The corners are not needed any more.
   ctx.lajes=feitas
   // What the body takes it for: a thin slab of the building's.
@@ -52,5 +55,5 @@ export function lajes(ctx){
     let x=bx,z=bz;if(!sobre(best,x,z,r)){x=ax+(bx-ax)*t0;z=az+(bz-az)*t0}
     return {x,z,y:best.y0+best.gx*x+best.gz*z+bk*best.passo,s:corpo(best,bk),t:t0}
   }
-  return {acha,pousa,feitas}
+  return {acha,pousa,feitas,poe:o=>poe(o,true)}
 }

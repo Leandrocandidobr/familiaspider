@@ -366,7 +366,8 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(f.wall&&(kind==='dive'||kind==='slam'||f.hp<=0)){f.v.addScaledVector(f.wall,8).setY(5);f.wall=null;f.air=true}
     f.mode='reel';f.wait=f.kind==='voador'?4.2:.42+(k.hurt<1.3?0:.25);f.voa=!!k.derruba||(k.lift??0)>8;if(f.caido&&!f.air)f.wait=1.1
     f.spin=k.derruba||kind==='slam'||kind==='murro'||f.hp<=0&&heavy?8:0;f.tumble.set(dir.z,0,-dir.x)
-    if(f.hp<=0){f.last=.5;ultimo()}
+    // Beaten already, it is kept in the air by a few blows more, not for ever.
+    if(f.hp<=0){f.morto=(f.morto??0)+1;f.last=f.morto>5?.04:.5;ultimo()}
   }
   function finish(f){
     if(f.mode==='gone')return
@@ -1143,7 +1144,8 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       slide(f,dt)
     }
   }
-  const regraDe=f=>ESTRANHOS[f.kind]??inva?.regras[f.kind]
+  // `regra`: a way of its own, from whoever sent it (game/chamados).
+  const regraDe=f=>f.regra??ESTRANHOS[f.kind]??inva?.regras[f.kind]
   // A place on the face a robot clings to, clear at its feet and its head.
   function holds(f,p){
     for(const y of [.2,1.5]){
@@ -1376,7 +1378,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     else if(!foes.some(alive)){
       if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=9;if(!(sayUntil>t+1.2)){tell('Tudo limpo!',1.8);play('cheer')}}
       calm-=dt
-      if(state.enabled&&!state.paz&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
+      if(state.enabled&&!state.paz&&!state.resgate&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
     }else calm=0
     const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
     street.step(dt,fight);massa?.step(dt,fight)
@@ -1602,7 +1604,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(page){
       page.style.display=hide?'none':''
       ctx.brawling=!!blow||t-clashed<1.2
-      if(!hide)way?.(performance.now(),view,motor.position,marks({eu:motor.position,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,friend:(host??guests[0])?.self.motor.position}))
+      if(!hide)way?.(performance.now(),view,motor.position,marks({eu:motor.position,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position}))
       const w=page.clientWidth||innerWidth,h=page.clientHeight||innerHeight
       for(const o of pops){
         o.age+=dt

@@ -22,6 +22,8 @@ export function paintStudio(ctx) {
     lights.push({p:new T.Vector3(x,y,z),radius,c,intensity,rank:0})
     ctx.glow(x,y,z,Math.max(6.1,radius*1.78),color,intensity*.57)
   }
+  // One for a while, moved and put out by whoever lit it: a fire's.
+  ctx.lamp=(p,radius,color,intensity=1)=>{const s={p:p.clone(),radius,c:new T.Color(color).convertLinearToSRGB(),intensity,rank:0,off(){const i=lights.indexOf(s);if(i>=0)lights.splice(i,1)}};lights.push(s);return s}
   // Only the six nearest lights reach the shader. Keep them in order as the
   // list is read, instead of sorting every light in the city each frame.
   const nearest=[]

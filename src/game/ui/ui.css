@@ -218,6 +218,16 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .guia .missoes section>.ic{width:58px;height:58px;color:#c98a00;margin-bottom:6px}
 .guia .missoes .onde{font-size:14px;opacity:.75;margin:2px 0 12px}
 .guia .missoes .fraco{margin-top:8px;height:42px;background:#f3dfbd}
+.guia .missoes .chamados{justify-items:stretch;text-align:left}
+.guia .chamados .salvas{display:flex;align-items:center;gap:9px;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#dff3d8}
+.guia .chamados .salvas .ic{flex:none;width:24px;height:24px;color:#d8261c}
+.guia .chamados ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.guia .missoes .chamados li{display:grid;grid-template-columns:54px 1fr;grid-template-rows:1fr auto;gap:10px 12px;align-items:start;width:auto;height:auto;padding:12px;border-radius:16px;background:#fbe9c8;color:#1d1730}
+.guia .chamados i{width:54px;height:54px;padding:11px;box-sizing:border-box;border-radius:50%;background:var(--cor);color:#1d1730}
+.guia .chamados li b{display:block;font-size:20px;font-style:italic;line-height:1.1}
+.guia .chamados small{display:block;margin-top:2px;font:600 14px/1.25 'Barlow',system-ui,sans-serif;opacity:.8}
+.guia .chamados li p{font-size:15px;line-height:1.3}
+.guia .chamados li .ir{grid-column:1/-1;height:46px;margin:0}
 /* The way out to space, over the maps. */
 .guia .doceu{margin:0 0 14px;background:#2b2463;color:#fff3dc!important;border:2px solid #ffd23f}
 .guia .doceu .ic{color:#ffd23f}
