@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan e em Goiânia, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, carros que explodem, barcos, dia e noite, chuva, uma arena com chefe e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, carros que explodem, barcos, dia e noite, chuva, uma arena com chefe e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -21,3 +21,4 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os personagens usam modelos da Renderpeople, que seguem a licença deles e não estão aqui como arquivos separados.
 - O planeta visto do espaço foi pintado a partir dos contornos do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).
+- Shibuya: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0), prédios do [Project PLATEAU](https://www.mlit.go.jp/plateau/) (MLIT, Japão, CC BY 4.0) e relevo do [GSI](https://maps.gsi.go.jp/), através do projeto [jeantimex/tokyo](https://github.com/jeantimex/tokyo) (MIT). As lojas, os letreiros e os telões são inventados; as letras são fontes livres (OFL) do Google Fonts e Noto. `art/places/shibuya.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades`.

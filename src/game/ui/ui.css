@@ -221,3 +221,5 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 /* The way out to space, over the maps. */
 .guia .doceu{margin:0 0 14px;background:#2b2463;color:#fff3dc!important;border:2px solid #ffd23f}
 .guia .doceu .ic{color:#ffd23f}
+
+.guia .fonte{display:block;margin:-2px 0 8px;font-size:10px;line-height:1.3;opacity:.6}

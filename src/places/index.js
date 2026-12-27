@@ -7,7 +7,7 @@ import {portals} from './portal.js'
 import {raised} from '../island/look/index.js'
 
 export const STREET=-19.2
-const builders={bistro:()=>import('./bistro.js'),goiania:()=>import('./goiania.js')}
+const builders={bistro:()=>import('./bistro.js'),goiania:()=>import('./goiania.js'),shibuya:()=>import('./shibuya.js')}
 
 export async function place(ctx,progress){
   const {build}=await builders[mapName]()

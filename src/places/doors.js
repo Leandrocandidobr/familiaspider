@@ -6,7 +6,7 @@ import {travelTo} from '../map.js'
 
 
 const GOIANIA=true
-const ROOFS={bistro:[-63,71,-49],goiania:[-78,70,27],ponte:[-58,71,6],praca:[-60,71,-24]}
+const ROOFS={bistro:[-63,71,-49],goiania:[-78,70,27],ponte:[-58,71,6],praca:[-60,71,-24],japao:[-79,70,-6]}
 const PRACA=[962,-511]
 // Up on the deck of the bridge, where the river is widest.
 export const PONTE=[2094.5,1826]
@@ -19,6 +19,7 @@ export function doors(ctx,motor){
   own.add({at:settle(ROOFS.ponte),yaw:1.4,tone:[2,.62,.18],beam:170,label:'Portal para a PONTE: o Doutor Sucata está lá!',go:passa(...PONTE,Math.PI)})
   own.add({at:[PONTE[0],12,PONTE[1]-26],yaw:0,tone:[.4,.8,1.8],beam:60,label:'Voltar para o centro',go:passa(ROOFS.ponte[0]+7,ROOFS.ponte[2]+5)})
   own.add({at:settle(ROOFS.praca),yaw:1.4,tone:[1.6,.4,2],beam:170,label:'Portal para a TIMES SQUARE: os telões!',go:passa(...PRACA,1.81)})
+  own.add({at:settle(ROOFS.japao),yaw:1.9,tone:[2,.42,.42],beam:170,label:'Portal para SHIBUYA, no Japão',go:()=>travelTo('shibuya',back(ROOFS.japao))})
   own.add({at:[PRACA[0]+14,-19.2,PRACA[1]-4],yaw:-1.35,tone:[.4,.8,1.8],beam:60,label:'Voltar para o centro',go:passa(ROOFS.praca[0]+7,ROOFS.praca[2]+3)})
   let clock=0,out=0,was=false,gone=false
   return function step(dt,input){

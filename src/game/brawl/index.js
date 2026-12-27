@@ -128,7 +128,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   let barra=null
   function mostraBarra(on,k=1,nome){if(!page)return;if(!barra){if(!on)return;barra=document.createElement('div');barra.className='boss';barra.innerHTML='<b></b><span><i></i></span>';page.append(barra)}barra.hidden=!on;if(nome&&barra.firstChild.textContent!==nome)barra.firstChild.textContent=nome;barra.querySelector('i').style.width=(100*k).toFixed(1)+'%'}
   const rua_=host||ctx.arena||!ctx.chefes?.length?null:chefao(ctx,{motor,suit,play:(...x)=>play(...x),tell,flash:(...x)=>flash(...x),pop,feel:h=>options.feel?.(h),foes,sparks:{push:o=>sparks.push(o)},pagina:page,
-    heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],vivo:f=>alive(f),ocupado:()=>ctx.missao?.state==='lider',quando:on=>{state.chefao=on;calm=6},venceu:id=>ctx.venceu?.(id),
+    heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],vivo:f=>alive(f),ocupado:()=>ctx.missao?.state==='lider',quando:on=>{state.chefao=ctx.chefaoLigado=on;calm=6},venceu:id=>ctx.venceu?.(id),
     chama:(kinds,at)=>{for(const [i,kind] of kinds.entries())for(let k=0;k<12;k++){const w=i*2.1+k*.9,x=at.x+Math.sin(w)*(8+k*.3),z=at.z+Math.cos(w)*(8+k*.3),u=motor.below(x,at.y+2,z,5);if(u&&motor.clear(x,u.y+.02,z)){recruit(V(x,u.y,z),null,false,kind);break}}},
     bar:mostraBarra})
   for(const c of rua_?ctx.chefes:[])rua_.posto(c)
@@ -1394,7 +1394,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     for(const k in crews)crews[k].end()
     if(!host){
     shield.count=shields;shield.visible=shields>0;shield.instanceMatrix.needsUpdate=true;if(shield.instanceColor)shield.instanceColor.needsUpdate=true
-    orbs.count=Math.min(24,sparks.length);orbs.visible=sparks.length>0;sparks.forEach((o,i)=>{if(i>23)return;orbs.setMatrixAt(i,mat.compose(o.p,quat.identity(),screen.setScalar(((o.cor?.17:.13)+.03*Math.sin(t*40))*clamp((o.p.distanceTo(camera.position)-1.4)/2.4,.05,1))));orbs.setColorAt(i,col.set(o.cor??0xff7a3c))});orbs.instanceMatrix.needsUpdate=orbs.instanceColor.needsUpdate=true
+    orbs.count=Math.min(24,sparks.length);orbs.visible=sparks.length>0;sparks.forEach((o,i)=>{if(i>23)return;orbs.setMatrixAt(i,mat.compose(o.p,quat.identity(),screen.setScalar(((o.cor?.17:.13)*(o.r??1)+.03*Math.sin(t*40))*clamp((o.p.distanceTo(camera.position)-1.4)/2.4,.05,1))));orbs.setColorAt(i,col.set(o.cor??0xff7a3c))});orbs.instanceMatrix.needsUpdate=orbs.instanceColor.needsUpdate=true
     cars.draw(camera);street.draw(camera);inva?.draw(dt,camera)
     }
     const hand=held?.angle!==undefined&&!held.carried?chest.addVectors(actor.wrists[0],actor.wrists[1]).multiplyScalar(.5).clone():actor.wrists[blow?.line&&blow.side<0?1:0]

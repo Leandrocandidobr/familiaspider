@@ -11,7 +11,7 @@ const legs=[0x2e3442,0x3d4a5e,0x59503f,0x26262b,0x7a705c]
 const shoes=[0x2b2320,0xd8d2c6,0x4a382b]
 const up=new T.Vector3(0,1,0)
 
-export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough?16:ctx.low?18:44){
+export function walkers(ctx,motor,most=ctx.multidao?ctx.multidao[ctx.low?0:1]:ctx.pavements?(ctx.low?44:96):ctx.borough?16:ctx.low?18:44){
   // Where the city draws its own tailored figures (world/sidewalk), these
   // people wear them too, handed over as its guests.
   const guests=ctx.sidewalkGuests??=[],crowd=guests?null:puppets(ctx,'person',most),people=[]
@@ -52,16 +52,43 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
     return d<reach-.02?d:null
   }
   const ways=ctx.pavements,far=ways?125:88
+  // A great crossing (ctx.travessia): people gather at its corners, and go
+  // over all together, every way, while every light is red.
+  const X=ctx.travessia,noCanto=c=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random());return [c[0]+c[2]*r*Math.cos(a)*c[4]-c[3]*r*Math.sin(a)*c[5],c[1]+c[2]*r*Math.cos(a)*c[5]+c[3]*r*Math.sin(a)*c[4]]}
+  function reune(q){
+    const c=Math.floor(Math.random()*X.cantos.length),p=noCanto(X.cantos[c]),under=motor.below(p[0],-18.2,p[1],1.6)
+    if(!under||under.s?.dynamic||!motor.clear(p[0],under.y+.02,p[1])||people.some(e=>(e.p.x-p[0])**2+(e.p.z-p[1])**2<.5))return
+    const h=Math.atan2(X.meio[0]-p[0],X.meio[1]-p[1]);arrive({p:new T.Vector3(p[0],under.y,p[1]),side:[1,0],dir:[Math.sin(h),Math.cos(h)],turn:1,keep:0,canto:c,pressa:Math.random()*2.6,speed:1.35+.5*Math.random()})
+  }
+  function atravessa(o){
+    if(!o.vai){
+      const left=X.livre();if(!(left>0)||X.total-left<o.pressa)return 0
+      let c=Math.floor(Math.random()*(X.cantos.length-1));if(c>=o.canto)c++
+      const p=noCanto(X.cantos[c]);if(Math.hypot(p[0]-o.p.x,p[1]-o.p.z)/o.speed>left+1)return 0
+      o.vai=p;o.canto=c
+    }
+    const x=o.vai[0]-o.p.x,z=o.vai[1]-o.p.z,l=Math.hypot(x,z)
+    if(l<.5){
+      o.vai=null
+      // Some go on their way; the rest wait to go back over.
+      const w=Math.random()<.45&&ways.lines.find(([a,b,ux,uz,l])=>{const t=(o.p.x-a)*ux+(o.p.z-b)*uz;return l>30&&t>2&&t<l-2&&Math.hypot(a+ux*t-o.p.x,b+uz*t-o.p.z)<5})
+      if(w){const s=Math.random()<.5?1:-1;o.canto=null;o.way=w;o.dir=[w[2]*s,w[3]*s];o.side=[-o.dir[1],o.dir[0]]}
+      else{const h=Math.atan2(X.meio[0]-o.p.x,X.meio[1]-o.p.z);o.dir=[Math.sin(h),Math.cos(h)]}
+      return 0
+    }
+    o.dir=[x/l,z/l];return o.speed*(X.livre()>0?1:1.35)
+  }
   // Along a pavement, or anywhere on a square.
   function strollIn(q){
     let p=null,o
+    if(X&&Math.hypot(q.x-X.meio[0],q.z-X.meio[1])<120&&people.reduce((n,e)=>n+(e.canto!=null?1:0),0)<most*.5)return reune(q)
     if(Math.random()<.3){
       const near=ways.squares.filter(([x,z,R])=>Math.hypot(q.x-x,q.z-z)<R+70);if(!near.length)return
       const [x,z,R]=pick(near),a=Math.random()*6.283,r=R*Math.sqrt(Math.random()),h=Math.random()*6.283
       p=[x+r*Math.sin(a),z+r*Math.cos(a)];o={square:[x,z,R],dir:[Math.sin(h),Math.cos(h)]}
     }else{
       const near=ways.lines.filter(([x,z,ux,uz,l])=>{const t=Math.max(0,Math.min(l,(q.x-x)*ux+(q.z-z)*uz));return Math.hypot(x+ux*t-q.x,z+uz*t-q.z)<105});if(!near.length)return
-      const w=pick(near),[x,z,ux,uz,l]=w,mid=Math.max(0,Math.min(l,(q.x-x)*ux+(q.z-z)*uz)),t=Math.max(0,Math.min(l,mid+(Math.random()*2-1)*95)),off=w[5]*(Math.random()*4.2-.5),turn=Math.random()<.5?1:-1
+      const w=pick(near),[x,z,ux,uz,l]=w,mid=Math.max(0,Math.min(l,(q.x-x)*ux+(q.z-z)*uz)),t=Math.max(0,Math.min(l,mid+(Math.random()*2-1)*95)),off=w[5]*(w[6]!=null?(Math.random()*2-1)*w[6]:Math.random()*4.2-.5),turn=Math.random()<.5?1:-1
       p=[x+ux*t-uz*off,z+uz*t+ux*off];o={way:w,dir:[ux*turn,uz*turn]}
     }
     const d=Math.hypot(p[0]-q.x,p[1]-q.z)
@@ -153,10 +180,10 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
         if((fight.x-o.p.x)*o.dir[0]+(fight.z-o.p.z)*o.dir[1]>0){o.turn*=-1;o.dir=[-o.dir[0],-o.dir[1]]}
       }
       o.flee-=dt
-      think(o,dt)
+      let anda=null;if(o.canto!=null&&o.flee<=0)anda=atravessa(o);else if(o.canto!=null){o.vai=null;const h=Math.atan2(o.p.x-q.x,o.p.z-q.z);o.dir=[Math.sin(h),Math.cos(h)]}else think(o,dt)
       const close=o.p.distanceTo(q)<5.5&&o.flee<=0
       o.wave+=((close?1:0)-o.wave)*Math.min(1,6*dt)
-      const pace=o.flee>0?3.9:o.speed*(1-.92*o.wave)
+      const pace=o.flee>0?3.9:(anda??o.speed)*(1-.92*o.wave)
       o.p.x+=(o.dir[0]*pace+o.side[0]*(o.drift??0))*dt
       o.p.z+=(o.dir[1]*pace+o.side[1]*(o.drift??0))*dt
       const under=floor(o.p.x,o.p.y,o.p.z)
@@ -176,7 +203,7 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
       o.turnq.setFromAxisAngle(up,o.yaw)
       const a=o.actor
       if(a){
-        const fast=o.flee>0,still=o.wave>.6
+        const fast=o.flee>0,still=o.wave>.6||pace<.1
         a.x=o.p.x;a.y=o.p.y;a.z=o.p.z;a.yaw=o.yaw
         a.role=fast?'jog':still?'wait':'walk'
         a.phase+=dt*pace/((fast?2.05:1.27)*a.scale)

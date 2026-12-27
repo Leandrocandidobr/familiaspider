@@ -411,7 +411,7 @@ export async function build(ctx,progress){
   return {bounds:[-540,-520,540,580],near:[-150,-60,150,240],top:150,sun:[38],
     start:{position:[21.5,Y+.05,38],yaw:.42,look:.42},
     portal:{at:[22,Y,cz-14],yaw:.5,tone:[.45,1.5,.3],beam:140,label:'Portal para MANHATTAN',near:18},
-    ready(door){door.add({at:[-24,Y,cz-10],yaw:-.5,tone:[1.5,.35,.95],beam:140,label:'Portal da ARENA: entre para lutar',near:18,go:()=>travelTo('bistro')})}}
+    ready(door){door.add({at:[-24,Y,cz-10],yaw:-.5,tone:[1.5,.35,.95],beam:140,label:'Portal da ARENA: entre para lutar',near:18,go:()=>travelTo('bistro')});door.add({at:[0,Y,cz-24],yaw:0,tone:[2,.42,.42],beam:140,label:'Portal para SHIBUYA, no Japão',near:13,go:()=>travelTo('shibuya')})}}
 }
 
 // Windows, balconies' shade and shop fronts, by the metre, on plain walls.

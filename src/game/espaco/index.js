@@ -22,7 +22,7 @@ export const DESTINOS=[
   {id:'goiania',pais:'Brasil',nome:'Goiânia',lat:-16.68,lon:-49.26,regiao:60,bandeira:'brasil'},
   {id:'manhattan',pais:'Estados Unidos',nome:'Nova York',lat:40.75,lon:-73.98,regiao:120,bandeira:'eua'},
   {id:'bistro',pais:'Europa',nome:'Arena',lat:48.86,lon:2.35,regiao:180,bandeira:'europa'},
-  {id:'shibuya',pais:'Japão',nome:'Shibuya',lat:35.66,lon:139.7,regiao:240,bandeira:'japao',breve:true}
+  {id:'shibuya',pais:'Japão',nome:'Shibuya',lat:35.66,lon:139.7,regiao:240,bandeira:'japao'}
 ]
 
 const R=400,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rad=Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),suave=x=>x*x*(3-2*x)

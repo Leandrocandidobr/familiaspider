@@ -1,6 +1,7 @@
 // The great ones of the streets, each waiting at a ring of light of their
 // own: Doutor Sucata, in a machine put together out of cars, on the bridge;
-// and Pequizão, the pequi gone wrong, in Praça Cívica. As everything here,
+// Pequizão, the pequi gone wrong, in Praça Cívica; and Lagartão, who came
+// up out of the sea for a bowl of noodles, in the great crossing of Shibuya. As everything here,
 // nobody is hurt and nobody can lose. Each strikes in turn, always showing
 // where it will fall; what it does leaves an opening, and enough blows there
 // leave it dizzy, with its weak place in reach.
@@ -72,7 +73,36 @@ function pequi(mesh,pivo){
     mao:mesh(all([tint(ball(.62,.52,.56,0,0,0,14),0x5f9a34),...[-1,0,1].map(i=>tint(ball(.19,.20,.40,i*.34,-.10,.50,10),0x54882e)),tint(ball(.17,.17,.32,s*-.55,-.05,.10,8),0x54882e),...[-1,0,1].map(i=>tint(aim(new T.ConeGeometry(.09,.32,5).translate(0,.16,0),i*.3,.42,.0,i*.4,1,0),0xf0dc9a))])),at:V(s*3,1.2,1.4),to:V(s*3,1.2,1.4)}))
   return {corpo,tronco:bola,bola,cabeca:rosto,rosto,miolo,pernas,bracos,quadril:3.0,peito:V(0,3.0,0),raio:2.3,alto:6}
 }
+// --- Lagartão -------------------------------------------------------------------
+// A great lizard, more belly than anything, with a noodle bowl for a hat.
+function lagarto(mesh,pivo){
+  const PELE=0x2f8f7a,ESCURO=0x1f6a60,CLARO=0xf2d9a0,PLACA=0x54e0ff,GARRA=0xf4ecd8
+  const pele=(g,cor=PELE)=>{const m=tint(g,cor),c=m.attributes.color,q=m.attributes.position;for(let i=0;i<q.count;i++){const n=.90+.12*Math.sin(q.getX(i)*5.1+q.getY(i)*3.7)*Math.sin(q.getZ(i)*4.3+q.getY(i)*2.1);c.setXYZ(i,c.getX(i)*n,c.getY(i)*n,c.getZ(i)*n)}return m}
+  const corpo=pivo(0,3.3,0),tronco=pivo(0,.6,0,corpo),cabeca=pivo(0,3.35,.75,tronco)
+  mesh(all([pele(ball(1.75,1.35,1.65,0,0,-.1,22)),tint(ball(1.25,1.15,.55,0,.05,1.18,18),CLARO)]),corpo)
+  // The belly in bands, the back in plates that shine.
+  mesh(all([pele(ball(1.95,2.05,1.75,0,1.15,0,26)),tint(ball(1.52,1.72,.62,0,.95,1.28,22),CLARO),...[0,1,2,3,4].map(i=>tint(ball(1.36-.12*Math.abs(i-2),.055,.10,0,.05+i*.48,1.80-.10*Math.abs(i-1.6),16),0xd9b678)),pele(ball(1.25,1.0,1.15,0,2.75,.35,18)),
+    ...[0,1,2,3].flatMap(i=>[tint(aim(new T.ConeGeometry(.62-.07*i,1.55-.16*i,4).scale(.28,1,1).translate(0,.6,0),0,2.75-i*.85,-1.05-.42*Math.sin((i+.6)*.9),0,.62-.22*i,-1),PLACA,.38),...[-1,1].map(s=>tint(aim(new T.ConeGeometry(.28,.75,4).scale(.35,1,1).translate(0,.28,0),s*.72,2.45-i*.8,-1.05-.35*Math.sin((i+.6)*.9),s*.5,.5-.2*i,-1),PLACA,.30))])]),tronco)
+  // The head: a long mouth, round eyes, two stubs of horn; the jaw apart.
+  const rosto=pivo(0,0,0,cabeca)
+  mesh(all([pele(ball(1.02,.86,1.0,0,.45,.1,20)),pele(ball(.78,.46,.98,0,.32,1.05,18)),pele(ball(.52,.22,.4,0,.62,1.62,12),ESCURO),...[-1,1].flatMap(s=>[tint(ball(.36,.40,.30,s*.62,.92,.62,16),0xfffbe8,.1),tint(ball(.17,.21,.10,s*.60,.93,.90,12),0x1d1512),tint(ball(.055,.06,.04,s*.56,1.02,.985,8),0xffffff,.7),pele(ball(.42,.16,.32,s*.62,1.24,.58,12).rotateZ(-s*.12),ESCURO),tint(ball(.07,.05,.05,s*.20,.74,1.92,8),0x14302c),tint(aim(new T.ConeGeometry(.16,.55,8).translate(0,.2,0),s*.62,1.12,-.18,s*.5,1,-.3),GARRA),tint(ball(.24,.13,.05,s*.80,.36,.90,10),0xf08a7a)]),
+    ...[-3,-2,-1,1,2,3].map(i=>tint(new T.ConeGeometry(.085,.26,5).rotateX(Math.PI).translate(i*.20,.02,1.62-.10*i*i*.35),0xffffff))]),rosto)
+  const queixo=pivo(0,.12,.25,cabeca)
+  mesh(all([pele(ball(.70,.24,.92,0,-.12,.72,16)),tint(ball(.52,.14,.72,0,.00,.78,14),0xd8465a),tint(ball(.26,.09,.44,0,.08,.92,12),0xf2707a),...[-2,-1,1,2].map(i=>tint(new T.ConeGeometry(.08,.22,5).translate(i*.24,.14,1.34-.10*i*i*.4),0xffffff))]),queixo)
+  // The bowl, upside down, its noodles over one eye.
+  const tigela=pivo(.10,1.18,-.05,cabeca)
+  mesh(all([tint(new T.SphereGeometry(.86,22,12,0,6.283,0,1.45).scale(1,.72,1),0xd8261c),tint(new T.TorusGeometry(.86,.07,8,26).rotateX(Math.PI/2).translate(0,.08,0),0xf4ecd8),tint(rod(.34,.30,.12,18).translate(0,.64,0),0xd8261c),...Array.from({length:9},(_,k)=>{const w=-1.5+k*.36,l=.38+.22*((k*7)%4)/3;return tint(new T.TubeGeometry(new T.CatmullRomCurve3([V(.84*Math.sin(w),.06,.84*Math.cos(w)),V(.95*Math.sin(w),-.12,.95*Math.cos(w)),V(.93*Math.sin(w+.08),-.12-l,.93*Math.cos(w+.08))]),6,.045,5),0xffe08a)}),tint(rod(.17,.17,.05,14).rotateX(1.2).translate(.62,-.06,.70),0xfff4e8),tint(ball(.07,.07,.03,.64,-.03,.74,8),0xf2809a)]),tigela)
+  const pernas=[1,-1].map(s=>{const q=pivo(s*1.15,-.55,0,corpo),j=pivo(0,-1.15,.25,q),p=pivo(0,-1.0,-.2,j);mesh(pele(ball(.82,1.05,.95,0,-.35,.05,16)),q);mesh(pele(all([rod(.42,.52,1.05,14).translate(0,-.45,-.08).toNonIndexed(),ball(.50,.46,.50).toNonIndexed()]),ESCURO),j);mesh(all([pele(ball(.68,.34,.98,0,-.12,.34,16)),...[-1,0,1].map(i=>tint(aim(new T.ConeGeometry(.15,.46,6).translate(0,.16,0),i*.38,-.16,1.18,0,-.15,1),GARRA))]),p);return {s,q,j,p}})
+  const bracos=[1,-1].map(s=>({s,ombro:V(s*1.65,2.05,.45),L:[1.55,1.65],upper:mesh(pele(rod(.34,.42,1,12).translate(0,.5,0))),fore:mesh(pele(rod(.40,.30,1,12).translate(0,.5,0),ESCURO)),elbow:mesh(pele(ball(.38,.38,.38))),
+    mao:mesh(all([pele(ball(.48,.40,.46,0,0,0,14)),...[-1,0,1].map(i=>tint(aim(new T.ConeGeometry(.12,.48,6).translate(0,.2,0),i*.28,-.05,.36,i*.12,-.15,1),GARRA))])),at:V(s*2.6,2.4,2.0),to:V(s*2.6,2.4,2.0)}))
+  // The tail, in links, each on the one before.
+  const cauda=[];let pai=corpo;for(let i=0;i<6;i++){const n=pivo(0,i?0:-.35,i?-1.18:-1.15,pai),r0=1.02-.16*i,r1=.90-.16*i;mesh(all([pele(ball(r0,r0*.92,.95,0,0,-.45,14),i%2?PELE:ESCURO),tint(ball(r0*.62,r0*.42,.8,0,-r0*.52,-.45,10),CLARO),tint(aim(new T.ConeGeometry(.36-.045*i,.95-.12*i,4).scale(.3,1,1).translate(0,.35,0),0,r1*.72,-.45,0,1,-.35),PLACA,.34)]),n);cauda.push(n);pai=n}
+  return {corpo,tronco,cabeca,rosto:null,queixo,tigela,cauda,pernas,bracos,quadril:3.3,peito:V(0,5,0),raio:2.1,alto:8.2,boca:V(0,7.4,2.6)}
+}
 export const CHEFES={
+  lagarto:{nome:'Lagartão',hp:200,faz:lagarto,tom:[.25,1.5,1.9],chama:'LAGARTÃO: entre no círculo pra lutar!',
+    chega:['RÓÓÓAR! Que cheirinho bom... cadê o LÁMEN dessa cidade?','Vou comer tudo! O prato, a mesa e o poste!'],
+    perde:['Ufa... eu só estava com fome. Ninguém me avisou que tinha que pagar.','Desculpa a bagunça! Vou lavar os pratos e depois dormir no mar.'],golpes:['sopro','martelo','rabo','sopro','pisao'],grito:'RÓÓÓAR!',fraco:'Ele ficou tonto! Bate na barriga dele!'},
   sucata:{nome:'Doutor Sucata',hp:210,faz:sucata,tom:[2.0,.45,.2],chama:'DOUTOR SUCATA: entre no círculo pra lutar!',
     chega:['Quem mandou vocês mexerem com os MEUS robôs?','Olha só o que eu fiz com os carros dessa cidade! Quero ver derrubar isso!'],
     perde:['Nããão! Meu robozão levou três anos pra ficar pronto!','Tá bom, tá bom... vou consertar todos os carros. Mas eu volto!'],golpes:['martelo','carro','martelo','pisao','carro'],grito:'QUEBRA TUDO!',fraco:'Ele ficou tonto! Bate na cabine de vidro!'},
@@ -190,8 +220,9 @@ export function chefao(ctx,all){
       if(age>1.35+.5*Math.sin(vez*2.1))escolhe()
     }else if(mode==='mira'){
       const T0=golpe==='rola'?1.15:golpe==='espinhos'?.95:1.25,u=Math.min(1,age/T0)
-      if(u<.7&&golpe!=='rola'){alvo.lerp(q,Math.min(1,6*dt))}else if(golpe==='rola'&&u<.6){dir.subVectors(q,pos).setY(0).normalize()}
-      if(golpe!=='rola')dir.subVectors(alvo,pos).setY(0).normalize();yaw+=Math.atan2(Math.sin(Math.atan2(dir.x,dir.z)-yaw),Math.cos(Math.atan2(dir.x,dir.z)-yaw))*Math.min(1,7*dt)
+      if(u<.7&&golpe!=='rola'&&golpe!=='sopro'){alvo.lerp(q,Math.min(1,6*dt))}else if((golpe==='rola'||golpe==='sopro')&&u<.6){dir.subVectors(q,pos).setY(0).normalize()}
+      if(golpe!=='rola'&&golpe!=='sopro')dir.subVectors(alvo,pos).setY(0).normalize();yaw+=Math.atan2(Math.sin(Math.atan2(dir.x,dir.z)-yaw),Math.cos(Math.atan2(dir.x,dir.z)-yaw))*Math.min(1,7*dt)
+      const reto=golpe==='rola'||golpe==='sopro'
       if(golpe==='martelo'){
         const l=local(alvo,c),far=Math.hypot(l.x,l.z),reach=Math.min(far,P.raio+4.2);if(far>P.raio+4)v=anda(dt,5.5,alvo)
         l.multiplyScalar(reach/(far||1));if(!busy)busy=l.x>0?L:R;busy.to.set(l.x*.6+busy.s*.6,P.alto*.95,l.z*.35);(busy===L?R:L).to.set(-busy.s*(P.raio+1.2),1.8,1.6)
@@ -205,9 +236,14 @@ export function chefao(ctx,all){
         sobe=-.8*u;for(const k of P.bracos)k.to.set(k.s*(P.raio+1.7),1+4*u,.3)
       }else if(golpe==='rola'){
         mark.position.copy(pos).addScaledVector(dir,9).setY(pos.y+.10);mark.rotation.y=Math.atan2(dir.x,dir.z);mark.scale.set(2.3,1,9);wob=Math.sin(age*40)*.07*u;for(const k of P.bracos)k.to.set(k.s*1.6,3.2,1.9)
+      }else if(golpe==='sopro'){
+        // A deep breath: where it will go shows on the ground.
+        mark.position.copy(pos).addScaledVector(dir,P.raio+8.5).setY(pos.y+.10);mark.rotation.y=Math.atan2(dir.x,dir.z);mark.scale.set(2.2,1,8.5);lean=-.22*u;for(const k of P.bracos)k.to.set(k.s*2.6,3.4,.6);wob=Math.sin(age*34)*.02*u
+      }else if(golpe==='rabo'){
+        mark.position.copy(pos).setY(pos.y+.09);mark.scale.set(P.raio+5.2,1,P.raio+5.2);lean=.16*u;for(const k of P.bracos)k.to.set(k.s*2.4,2.0,2.0)
       }else if(golpe==='espinhos'){sobe=-.5*u;wob=Math.sin(age*46)*.05*u;for(const k of P.bracos)k.to.set(k.s*1.5,2.6,1.9);mark.position.copy(pos).setY(pos.y+.09);mark.scale.set(P.raio+3,1,P.raio+3)}
-      if(golpe!=='rola')mark.rotation.y=0
-      mark.visible=true;mark.material.uniforms.k.value=golpe==='rola'?t:u;mark.material.uniforms.faixa.value=golpe==='rola'?1:0
+      if(!reto)mark.rotation.y=0
+      mark.visible=true;mark.material.uniforms.k.value=reto?t:u;mark.material.uniforms.faixa.value=reto?1:0
       if(age>T0){poe('bate');play('swish',.5);if(golpe!=='carro')mark.visible=false;vel.copy(pos)}
     }else if(mode==='bate'){
       if(golpe==='martelo'){
@@ -230,6 +266,19 @@ export function chefao(ctx,all){
       }else if(golpe==='espinhos'){
         if(!bateu){bateu=true;play('boom',.6);suit.ring(pos.clone().setY(pos.y+2.6),6,.4,[2,1.8,.6]);for(let i=0;i<14;i++){const w=i/14*6.283+yaw;b.set(Math.sin(w),.02,Math.cos(w));sparks.push({p:pos.clone().addScaledVector(b,P.raio+.4).setY(pos.y+1.1),v:b.clone().multiplyScalar(9),age:1.8})}}
         for(const k of P.bracos)k.to.set(k.s*(P.raio+2),3.4,.2);if(age>1.5)poe('anda')
+      }else if(golpe==='sopro'){
+        // Water, in a long stream of drops, low over the street.
+        lean=.20;for(const k of P.bracos)k.to.set(k.s*2.7,2.6,1.2);if(!bateu){bateu=true;play('roar');play('sopro',.9)}
+        if(age<1.35){
+          step.gota=(step.gota??0)-dt;while(step.gota<=0){step.gota+=.06;const w=.10*Math.sin(age*7)+.05*(Math.random()-.5);b.copy(P.boca).applyAxisAngle(up,yaw).add(pos);c.copy(dir).applyAxisAngle(up,w);sparks.push({p:b.clone(),v:c.clone().multiplyScalar(17).setY(-(b.y-pos.y-1)/(.62+.35*Math.random())),age:1.6,cor:0x4fc8ff,r:1.7+.9*Math.random()})}
+          if(Math.random()<dt*20)ctx.quebra?.nuvem(a.copy(pos).addScaledVector(dir,P.raio+4+11*Math.random()).setY(pos.y+.5),1.0,.8,V(0,1.5,0),.35)
+        }else mark.visible=false
+        if(age>2.3)poe('anda')
+      }else if(golpe==='rabo'){
+        // Round it goes; the way out is over the tail.
+        const u=Math.min(1,age/.75);yaw+=dt*(u<1?8.6:0);wob=.10*Math.sin(age*9);for(const k of P.bracos)k.to.set(k.s*2.9,3.0,.8);if(!bateu){bateu=true;play('swish',.9);suit.ring(pos.clone().setY(pos.y+.4),P.raio+5,.5,[.5,1.8,2.2])}
+        if(u<1)for(const h of heroes()){b.subVectors(h.motor.position,pos);const l=Math.hypot(b.x,b.z);if(l<P.raio+5&&b.y<1.7&&b.y>-1.5)h.harm(9,b.setY(.25).normalize().clone())}
+        if(age>2.0){if(vez%2)tonto();else poe('anda')}
       }else if(golpe==='rola'){
         gira=1;const s=17*dt;a.copy(pos).addScaledVector(dir,s);const y=motor.below(a.x,pos.y+1.6,a.z,3.4)?.y;b.copy(pos).setY(pos.y+2.4);c.copy(b).addScaledVector(dir,s+P.raio)
         const parede=motor.geo.cast(b,c,.8,false)<s+P.raio-.05;rolou+=s/P.raio
@@ -262,6 +311,8 @@ export function chefao(ctx,all){
     const agacha=Math.min(0,sobe);P.corpo.position.y+=(P.quadril+agacha+.10*Math.sin(passos*2.6)*(v?1:.25)+.05*Math.sin(t*2)-P.corpo.position.y)*Math.min(1,14*dt)
     P.tronco.rotation.x+=(lean-P.tronco.rotation.x)*k;P.tronco.rotation.z=wob+.035*Math.sin(passos*1.3);P.corpo.rotation.y=.10*Math.sin(passos*1.3)*(v?1:0)
     if(P.bola){if(gira)P.bola.rotation.x=rolou;else P.bola.rotation.x+=(lean-P.bola.rotation.x)*k;for(const p of P.pernas)p.q.visible=!gira}
+    if(P.cauda){const bate=mode==='bate'&&golpe==='rabo';P.cauda.forEach((n,i)=>{const y=bate?-.42:.16*Math.sin(t*1.7-i*.7)+(v?.10*Math.sin(passos*1.3-i*.6):0);n.rotation.y+=(y-n.rotation.y)*Math.min(1,(bate?14:5)*dt);n.rotation.x+=((i<2?.13:-.07)-(bate?.04:0)-n.rotation.x)*Math.min(1,5*dt)})
+      const abre=mode==='bate'&&golpe==='sopro'&&age<1.4?.62:mode==='chega'||mode==='mira'?.30+.10*Math.sin(t*14):mode==='tonto'?.34:.06+.05*Math.sin(t*2.1);P.queixo.rotation.x+=(abre-P.queixo.rotation.x)*Math.min(1,12*dt);P.tigela.rotation.z+=((mode==='tonto'||mode==='fim'?.42:.10+.04*Math.sin(t*2.4))-P.tigela.rotation.z)*Math.min(1,7*dt);P.cabeca.rotation.y=mode==='tonto'?.3*Math.sin(t*2.6):.10*Math.sin(t*1.1);P.cabeca.rotation.x=-P.tronco.rotation.x*.6}
     if(P.doutor){P.doutor.rotation.y=.35*Math.sin(t*1.3);P.doutor.position.y=.42+.05*Math.abs(Math.sin(t*(mode==='mira'?9:3)));P.doutor.rotation.z=mode==='tonto'?.25*Math.sin(t*4):0}
     for(const p of P.pernas){
       const w=passos*1.3+(p.s>0?0:Math.PI),s=v?Math.sin(w):0,ab=-agacha*.42;p.q.rotation.x+=(-.42*s-ab-p.q.rotation.x)*Math.min(1,12*dt);p.j.rotation.x+=((v?.55*Math.max(0,Math.cos(w)):0)+ab*2-p.j.rotation.x)*Math.min(1,12*dt);p.p.rotation.x=-p.q.rotation.x-p.j.rotation.x

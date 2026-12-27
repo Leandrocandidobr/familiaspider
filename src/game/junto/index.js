@@ -15,7 +15,7 @@ const FIELDS=['mode','age','hand','tension','impact','touchdown','clearance','di
 const FAST=100,SLOW=450,DELAY=190,GONE=9000,MOST=5
 const r2=x=>Math.round(x*100)/100,r3=x=>Math.round(x*1000)/1000
 const vec=v=>v?[r2(v.x),r2(v.y),r2(v.z)]:0
-export const MAPAS={manhattan:'Manhattan',goiania:'Goiânia',bistro:'Arena',sunset:'Pôr do Sol'}
+export const MAPAS={manhattan:'Manhattan',goiania:'Goiânia',shibuya:'Shibuya',bistro:'Arena',sunset:'Pôr do Sol'}
 
 export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses,onchange=()=>{}}){
   const me=Math.random().toString(36).slice(2,8),born=Date.now()

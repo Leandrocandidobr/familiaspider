@@ -17,7 +17,8 @@ export const cities = [
 // lasts as long as the tab: the city played last is still the one kept.
 export const places = [
   {name:'bistro',label:'Arena do Bistrô'},
-  {name:'goiania',label:'Goiânia'}
+  {name:'goiania',label:'Goiânia'},
+  {name:'shibuya',label:'Shibuya'}
 ]
 const visit = 'swing-visit', from = 'swing-from'
 const visiting = () => { try { return sessionStorage.getItem(visit) } catch { return null } }

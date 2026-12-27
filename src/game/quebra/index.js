@@ -8,6 +8,7 @@ import {Batch,rng} from '../../world/batch.js'
 import {STREET} from '../../places/index.js'
 import {LUGARES} from '../../places/casas.js'
 import {sounds} from '../brawl/sounds.js'
+const CIDADES={shibuya:[[-48.6,28.7,16]]}
 
 const FUROS=12,QUEDAS=4,VOLTA=48
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -16,7 +17,7 @@ const TAGS=new Set(['building','parapet','casa','bridgewall','trim','casing','sk
 const GUARDA={goiania:[[20,-20,10],[47,-27,14],[-60,124,16],[-40,162,20],[60,124,16],[0,150,18],[9,84,10],[0,212,40],[-44,162,24],[44,162,24],...LUGARES.map(l=>[l.x,l.z,Math.max(l.w,l.d)*.62])]}
 
 export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
-  const u=ctx.u,scene=ctx.scene,caidos=ctx.caidos=new Set(),guarda=GUARDA[mapa]??[]
+  const u=ctx.u,scene=ctx.scene,caidos=ctx.caidos=new Set(),guarda=GUARDA[mapa]??CIDADES[mapa]??[]
   const furos=[],quedas=[],predios=new Map(),lista=[],near=[]
   const a=V(),b=V(),c=V(),q=new T.Quaternion(),e=new T.Euler(),m=new T.Matrix4(),s=V(),up=V(0,1,0),col=new T.Color()
   const guardado=(x,z)=>guarda.some(([X,Z,r])=>(x-X)**2+(z-Z)**2<r*r)
@@ -77,7 +78,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
   function predio(s,geo){
     let base=s
     // In the big city each solid knows its building (island/index.js).
-    if(mapa==='manhattan'){
+    if(mapa==='manhattan'||ctx.lotes){
       let l=s.lote
       if(!l)for(const o of geo.query(s.x,s.z,s.x,s.z,near,STREET-3,1e4))if(o.lote&&geo.overlap(o,s.x,s.z,.3)){l=o.lote;break}
       if(!l){for(const o of geo.query(s.minX,s.minZ,s.maxX,s.maxZ,near,STREET-3,1e4))if(o.lote&&geo.overlap(s,o.x,o.z,.5)){l=o.lote;break}}

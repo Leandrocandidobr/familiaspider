@@ -30,6 +30,8 @@ export function prepare(s, raw, id, dynamic) {
   s.vz = raw.vz || 0
   s.omega = raw.omega || 0
   s.portal = raw.portal || 0
+  // Whose building it is a part of (places/cidade, game/quebra).
+  s.lote = raw.lote
   s.id = id
   s.dynamic = dynamic
   s.cos = s.yaw ? Math.cos(s.yaw) : 1

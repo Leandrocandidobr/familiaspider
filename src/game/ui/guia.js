@@ -2,6 +2,7 @@
 // in the game stands for.
 import {icone,poderes,cores,pinta} from './icones.js'
 import {AVENUES} from '../../places/avenidas.js'
+import {RUAS,TRILHO,EXPRESSA} from '../../places/shibuya-plano.js'
 import {MISSOES,feitas,marcar} from '../missao/index.js'
 
 const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''}">${icone(icon)}</i><div><b>${name}</b><span>${text}</span></div></li>`
@@ -11,8 +12,9 @@ const LEGEND=[
   ['Poderes',[[poderes.corda[0],'Original','Balança na teia. Bate no ar pra puxar o robô e fazer combo no alto'],[poderes.forte[0],'Shape','Segura o pulo e solta pra ir longe. Escala prédio, arranca pedra do chão, levanta robô e carro'],[poderes.veloz[0],'Apressadinho','Corre na parede e na água'],[poderes.voador[0],'Capitão Sol','Voa, atira laser e atravessa prédio voando rápido'],[poderes.covid[0],'Covid','Gosma, mordida e tentáculos']]]
 ]
 const MAPS=[
-  {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal]]},
-  {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e a casa da família.',goes:[['Manhattan',cores.portal],['Arena',cores.arena]]},
+  {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal],['Shibuya',cores.portal]]},
+  {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e a casa da família.',goes:[['Manhattan',cores.portal],['Arena',cores.arena],['Shibuya',cores.portal]]},
+  {id:'shibuya',name:'Shibuya, Japão',text:'As ruas de Tóquio de verdade: a grande travessia, os trens, os telões da família e o Lagartão.',fonte:'Mapa feito com dados abertos: © OpenStreetMap, PLATEAU (MLIT) e GSI, Japão',goes:[['Manhattan',cores.portal],['Goiânia',cores.portal],['Arena',cores.arena]]},
   {id:'bistro',name:'Arena',text:'Cinco ondas de Papais Noéis e o gigante.',goes:[['Manhattan',cores.portal]],boss:true}
 ]
 function plan(canvas,id,others=[]){
@@ -30,6 +32,10 @@ function plan(canvas,id,others=[]){
     c.lineCap='round';for(const [,x0,z0,x1,z1,wide] of AVENUES){c.strokeStyle='#5b5a63';c.lineWidth=Math.max(3,wide*.36);c.beginPath();c.moveTo(X(x0),Z(z0));c.lineTo(X(x1),Z(z1));c.stroke()}
     c.fillStyle='#d8a78c';c.beginPath();c.arc(X(0),Z(124),13,0,7);c.fill();c.fillStyle='#4f93cf';for(const [x,z,q] of [[-250,62,9],[318,330,12]]){c.beginPath();c.ellipse(X(x),Z(z),q*1.4,q,0,0,7);c.fill()}
     mark(X(60),Z(-6),'casa',cores.casa,24);mark(X(75),Z(96),'portal',cores.portal);mark(X(-75),Z(96),'portal',cores.arena)
+  }else if(id==='shibuya'){
+    c.fillStyle='#cfc7bb';c.fillRect(0,0,w,h);const k=h/760,X=x=>w*.46+x*k,Z=z=>h*.52+z*k,linha=(l,i0,cor,g)=>{c.strokeStyle=cor;c.lineWidth=g;c.beginPath();for(let i=i0;i<l.length;i+=2)i===i0?c.moveTo(X(l[i]),Z(l[i+1])):c.lineTo(X(l[i]),Z(l[i+1]));c.stroke()}
+    c.lineCap=c.lineJoin='round';for(const l of RUAS)linha(l,1,'#5b5a63',l[0]===2?5:2.6);linha(EXPRESSA,0,'#8d8f98',7);linha(TRILHO,0,'#3a3440',7);linha(TRILHO,0,'#6fd08a',2.4)
+    mark(X(-60),Z(40),'casa',cores.casa,24);mark(X(75),Z(-40),'portal',cores.portal);mark(X(95),Z(75),'portal',cores.arena)
   }else{
     c.fillStyle='#6d5a66';c.fillRect(0,0,w,h);c.fillStyle='#8f8692';c.beginPath();c.ellipse(w/2,h/2,96,62,0,0,7);c.fill();c.fillStyle='#4e7a45';c.beginPath();c.ellipse(w/2,h/2,24,16,0,0,7);c.fill()
     mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)
@@ -40,7 +46,7 @@ export function guide({espaco,hold,go,here,bigMap,online=()=>null,missao=()=>nul
   let tab='mapas'
   function paint(){
     node.innerHTML=`<div class="corpo"><header><div class="abas" role="tablist">${[['mapas','mapa','Mapas'],['missoes','missao','Missões'],['icones','ajuda','O que é?']].map(([id,i,n])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${icone(i)}<span>${n}</span></button>`).join('')}</div><button type="button" class="x" data-x aria-label="Fechar">${icone('fechar')}</button></header>`+
-      (tab==='mapas'?`${espaco?`<button type="button" class="ir doceu" data-ceu>${icone('planeta')}<span>Ver do espaço</span></button>`:''}<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p><ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
+      (tab==='mapas'?`${espaco?`<button type="button" class="ir doceu" data-ceu>${icone('planeta')}<span>Ver do espaço</span></button>`:''}<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p>${m.fonte?`<small class="fonte">${m.fonte}</small>`:''}<ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
       tab==='missoes'?`<div class="missoes">${MISSOES.map(m=>{const n=feitas(m.id),on=missao()?.state&&missao().state!=='livre'&&m.where===here;return `<section>${icone('missao')}<h3>${m.name}</h3><p>${m.text}</p><p class="onde">${m.place} · Prêmio: ${m.prize}${n?' · Feita!':''}</p>${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-larga><span>Desistir</span></button>':`<button type="button" class="ir" data-missao="${m.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar'}</span></button>`}</section>`}).join('')}<p>Mais missões vêm aí. A estrela na bússola mostra onde ir.</p><ol>${[1,2].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
       `<div class="legenda">${LEGEND.map(([t,l])=>`<section><h3>${t}</h3><ul>${l.map(x=>item(...x)).join('')}</ul></section>`).join('')}</div>`)+'</div>'
     node.querySelectorAll('[data-plan]').forEach(x=>plan(x,x.dataset.plan))
