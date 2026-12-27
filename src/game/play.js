@@ -94,7 +94,7 @@ export function play(ctx,asset,first){
   const herois=()=>[game_(motor),...(second?[game_(second.motor)]:[])]
   const game_=m=>({p:m.position,solta(){if(m.action.mode==='ground'||m.action.wall)m.fling(m.velocity.x*.3,2,m.velocity.z*.3)},
     fora(P){for(let r=1;r<9;r++){const x=P.x+Math.sin(P.yaw)*(P.d/2+r),z=P.z+Math.cos(P.yaw)*(P.d/2+r);if(m.clear(x,-19.1,z)){m.position.set(x,-19.1,z);return}}m.position.y=-19.2+P.alto+1}})
-  const obras=ctx.arena?null:quebra({ctx,motor,mapa:mapName,toca:play=>ctx.brawlSound?.(play),sente:h=>ctx.brawlFeel?.(h),raios:(at,dir,size)=>{if(dir)for(let i=0;i<3;i++)suit.ring(at.clone().addScaledVector(dir,i*2.4),2.2+i,.35+.08*i,[1.6,1.4,1.1],false,dir);else suit.ring(at,size,1.6,[1.8,1.4,.4])}})
+  const obras=ctx.arena?null:quebra({ctx,motor,mapa:mapName,toca:play=>ctx.brawlSound?.(play),sente:h=>ctx.brawlFeel?.(h),lenta:s=>fight.devagar(s),raios:(at,dir,size)=>{if(dir)for(let i=0;i<3;i++)suit.ring(at.clone().addScaledVector(dir,i*2.4),2.2+i,.35+.08*i,[1.6,1.4,1.1],false,dir);else suit.ring(at,size,1.6,[1.8,1.4,.4])}})
   // Out of Manhattan to the smaller places, and back out of the same door.
   const ways=island&&typeof document!=='undefined'?doors(ctx,motor):null
   let came=island?arrival():null

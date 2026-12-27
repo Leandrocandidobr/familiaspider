@@ -9,7 +9,7 @@ const WALLS=new Set(['building','parapet','casa','bridgewall','trim','casing','s
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function voo(ctx,geo,feet,p,v,action,waterAt){
-  let alto=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
+  let empurra=0,quer=false,alto=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
   const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
   const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,reset,sai,entra}
   function reset(){on=false;held=turbo=bank=depois=0;passa=null;geo.livre=false}
@@ -37,11 +37,14 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
       p.lerp(to,Math.max(0,h.t-1e-3));left*=1-h.t
       const into=-(v.x*h.nx+v.y*h.ny+v.z*h.nz)
       // Through it, if it is a wall met hard enough.
-      if(speed>RAM&&into>speed*.35&&Math.abs(h.ny)<.55&&!h.s.dynamic&&WALLS.has(h.s.tag)&&ctx.quebra){
-        dir.copy(v).normalize();dir.y=clamp(dir.y,-.35,.35);dir.normalize()
+      // Or leaned on for a moment, flat out: it gives way in the end.
+      const parede=Math.abs(h.ny)<.55&&!h.s.dynamic&&WALLS.has(h.s.tag)&&ctx.quebra
+      if(parede&&quer&&into>.5)empurra+=dt*2
+      if(parede&&(speed>RAM&&into>speed*.35||empurra>.30)){
+        if(empurra>.30)dir.set(-h.nx,0,-h.nz);else dir.copy(v).normalize();empurra=0;dir.y=clamp(dir.y,-.35,.35);dir.normalize()
         at.copy(p).y+=.9
         const len=ctx.quebra.atravessa(at,dir,speed,h.s,geo)
-        if(len>0){passa={left:len+1.4,dir:dir.clone(),speed:Math.max(38,speed*.86)};geo.livre=true;return}
+        if(len>0){passa={left:len+1.4,dir:dir.clone(),speed:Math.max(42,speed*.86,len/2.6)};geo.livre=true;return}
       }
       if(into>18&&Math.abs(h.ny)<.55)estado.impulso=into
       if(into>0){v.x+=h.nx*into;v.y+=h.ny*into;v.z+=h.nz*into}
@@ -69,6 +72,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
       if(passa.left<=1e-3){ctx.quebra?.saiu(at.copy(p).setY(p.y+.9),passa.dir,passa.speed);passa=null;depois=.32}
       turbo=1;return true
     }
+    quer=!!input.voa;empurra=Math.max(0,empurra-dt)
     turbo+=((input.voa?1:0)-turbo)*Math.min(1,dt*(input.voa?5:3))
     const x=input.x||0,y=input.y||0,push=Math.hypot(x,y),[meio,folgado]=input.locked?[.16,.03]:[.34,.17],d=pitch-meio,tilt=clamp(-Math.sign(d)*Math.max(0,Math.abs(d)-folgado)*1.4,-1.25,1.25),c=Math.cos(tilt)
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw)

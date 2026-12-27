@@ -5,35 +5,30 @@
 // .frag: furo, cai), so it is the same in every city.
 import * as T from 'three'
 import {Batch,rng} from '../../world/batch.js'
+import {sala,solta,TIPOS,LARGO,ANDAR,FUNDO} from './salas.js'
 import {STREET} from '../../places/index.js'
 import {sounds} from '../brawl/sounds.js'
 const CIDADES={shibuya:[[-48.6,28.7,16]]}
 
-const FUROS=12,QUEDAS=4,VOLTA=48
+const FUROS=12,QUEDAS=4,VOLTA=48,LONGE=280
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const TAGS=new Set(['building','parapet','casa','bridgewall','trim','casing','skylight','piso','parede','platform','movel'])
 // What the missions need and the places that are gone into are left standing:
 // a map says which (ctx.guarda: x, z, how far round).
 
-export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
+export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},lenta=()=>{}}){
   const u=ctx.u,scene=ctx.scene,caidos=ctx.caidos=new Set(),guarda=ctx.guarda??CIDADES[mapa]??[]
   const furos=[],quedas=[],predios=new Map(),lista=[],near=[]
   const a=V(),b=V(),c=V(),q=new T.Quaternion(),e=new T.Euler(),m=new T.Matrix4(),s=V(),up=V(0,1,0),col=new T.Color()
   const guardado=(x,z)=>guarda.some(([X,Z,r])=>(x-X)**2+(z-Z)**2<r*r)
 
-  // --- The rooms seen through a hole --------------------------------------
-  const sala=(()=>{
-    const g=new Batch(),p=(c,glow=.16)=>({color:c,kind:'paint',glow}),w=c=>({color:c,kind:'wood',glow:.25}),r=rng(8)
-    g.box(0,-1.62,0,7,.24,4,{color:0x9a7a55,kind:'wood',glow:.15}).box(0,1.74,0,7,.24,4,p(0xe2d3b4,.25)).box(-3.45,.05,0,.14,3.2,4,p(0xd9b98a)).box(3.45,.05,0,.14,3.2,4,p(0x9fc0c4))
-    g.box(0,1.60,0,1.3,.05,.32,{color:0xfff2d2,kind:'plain',glow:1})
-    // A partition with a way burst through it.
-    const n=18,at=k=>{const t=k/n*6.283,R=1.28+.34*((k*7)%3)/2;return [R*Math.cos(t),.1+R*.98*Math.sin(t)]},to=k=>{const t=k/n*6.283,x=Math.cos(t),y=Math.sin(t),q=Math.min(3.42/Math.max(.001,Math.abs(x)),1.6/Math.max(.001,Math.abs(y)));return [x*q,.05+y*q]}
-    for(let k=0;k<n;k++){const A=at(k),B=at(k+1),C=to(k+1),D=to(k);for(const z of [1.90,2.0])g.quad([A[0],A[1],z],[B[0],B[1],z],[C[0],C[1],z],[D[0],D[1],z],p(z<1.95?0xd9cbb0:0xb98f6a));g.quad([A[0],A[1],1.90],[A[0],A[1],2.0],[B[0],B[1],2.0],[B[0],B[1],1.90],{color:0x8d5a40,kind:'brick',glow:.2})}
-    for(const x of [-2.45,2.4]){g.box(x,-.80,-.6,1.5,.06,.8,w(0xa9764a)).box(x-.68,-1.15,-.6,.06,.7,.7,w(0x7a5234)).box(x+.68,-1.15,-.6,.06,.7,.7,w(0x7a5234)).box(x,-.52,-.8,.6,.38,.05,{color:0x1a1c22,kind:'iron',glow:.1}).box(x,-.52,-.77,.54,.32,.01,{color:0x67b7ea,kind:'plain',glow:.8}).box(x+.1,-1.1,.35,.5,.08,.5,{color:0x3a4a78,kind:'cloth',glow:.2}).box(x+.1,-.8,.58,.5,.6,.07,{color:0x3a4a78,kind:'cloth',glow:.2})}
-    g.box(-3.2,-.55,1.2,.36,1.9,1.1,w(0x8a5d3a));for(let k=0;k<12;k++)g.box(-3.02,-1.1+.55*Math.floor(k/4),.85+.22*(k%4),.10,.34,.12,p([0xd8322a,0x1f6fc4,0xf2c21f,0x2f8f55][k%4]))
-    return g.geometry(true)
-  })()
-  const salas=new T.InstancedMesh(sala,ctx.material({name:'Salas',side:T.DoubleSide,dynamic:true}),ctx.low?26:44)
+  // --- The rooms seen through a hole (salas.js) ----------------------------
+  // Of each kind two: with its far wall whole, and with it burst through.
+  const matSala=ctx.material({name:'Salas',side:T.DoubleSide,dynamic:true}),CADA=ctx.low?9:16
+  const salas=[];for(let k=0;k<TIPOS;k++)for(const f of [false,true])salas.push(new T.InstancedMesh(sala(k,f),matSala,CADA))
+  const folhas=new T.InstancedMesh(solta(),matSala,ctx.low?22:44),papeis=[]
+  // Rooms standing open behind a front: by building, front, column and floor.
+  const abertas=new Map()
   // --- Broken masonry -------------------------------------------------------
   const pedra=(()=>{
     const g=new T.BoxGeometry(1,1,1,2,2,2).toNonIndexed(),p=g.attributes.position,n=p.count
@@ -51,7 +46,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
   poeira.renderOrder=6
   // What is left standing inside while one comes down: its broken middle.
   const miolo=new T.InstancedMesh((()=>{const g=new Batch(),r=rng(4);g.box(0,.5,0,1,1,1,{color:0x8a7a6b,kind:'brick',glow:.05});for(let i=0;i<9;i++)g.box(0,(i+.5)/9,0,1.004,.018,1.004,{color:0xc2b6a2,kind:'stone',glow:.05});for(let i=0;i<26;i++)g.box(r()-.5,1+.004*r(),r()-.5,.10+.16*r(),.03+.07*r(),.10+.16*r(),{color:[0xa8998a,0xc7baa5,0x7d6c5e][i%3],kind:'stone'},r()*3);return g.geometry(true)})(),ctx.material({name:'Miolo',side:T.DoubleSide,dynamic:true}),QUEDAS)
-  for(const mesh of [miolo,salas,pedras,poeira]){mesh.frustumCulled=false;mesh.count=0;mesh.visible=false;mesh.castShadow=false;mesh.userData.dynamic=true;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(mesh)}
+  for(const mesh of [miolo,...salas,folhas,pedras,poeira]){mesh.frustumCulled=false;mesh.count=0;mesh.visible=false;mesh.castShadow=false;mesh.userData.dynamic=true;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(mesh)}
 
   const cacos=[],nuvens=[]
   function caco(p,v,size,cor){cacos.push({p:p.clone(),v:v.clone(),s:size*(.6+.8*Math.random()),x:.7+.7*Math.random(),y:.5+.6*Math.random(),q:new T.Quaternion().random(),w:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),r:3+8*Math.random(),age:0,cor,floor:motor.below(p.x,Math.min(p.y,motor.position.y+3),p.z,200)?.y??STREET});if(cacos.length>CACOS)cacos.shift()}
@@ -60,6 +55,31 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
   function estoura(at,dir,n,force){
     for(let i=0;i<n;i++){c.set(Math.random()-.5,Math.random()-.4,Math.random()-.5).multiplyScalar(2.6);b.copy(dir).multiplyScalar(force*(.35+.8*Math.random())).add(a.copy(c).multiplyScalar(force*.24)).setY(b.y+2+4*Math.random());caco(c.add(at),b,.16+.40*Math.random()**2,CORES[Math.floor(Math.random()*5)])}
     for(let i=0;i<(ctx.low?4:7);i++){c.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(2.4).add(at);nuvem(c,1.2+1.4*Math.random(),1.1+.8*Math.random(),b.copy(dir).multiplyScalar(force*.18).add(a.set(Math.random()-.5,.5,Math.random()-.5).multiplyScalar(1.6)),.75)}
+  }
+
+  // Paper off the desks, all over.
+  function papel(at,dir,n,force){for(let i=0;i<n;i++){if(papeis.length>=folhas.instanceMatrix.count)papeis.shift();papeis.push({p:at.clone().add(c.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(2.6)),v:c.copy(dir).multiplyScalar(force*(.3+.9*Math.random())).add(b.set((Math.random()-.5)*7,2+4*Math.random(),(Math.random()-.5)*7)).clone(),a:Math.random()*6.28,g:Math.random()*6.28,w:4+7*Math.random(),age:0,time:2.6+2.2*Math.random()})}}
+  // The front of a solid that a point is on: the way out of it, and how far
+  // along it the point is.
+  function frente(o,x,z){
+    if(o.r){const X=x-o.x,Z=z-o.z,l=Math.hypot(X,Z)||1;return {nx:X/l,nz:Z/l,u:0,meio:Math.min(o.r*.8,LARGO/2),fundo:o.r,f:0,cx:x,cz:z}}
+    const X=(x-o.x)*o.cos-(z-o.z)*o.sin,Z=(x-o.x)*o.sin+(z-o.z)*o.cos
+    if(Math.abs(X)-o.w/2>Math.abs(Z)-o.d/2){const k=Math.sign(X)||1,q=k*o.w/2;return {nx:o.cos*k,nz:-o.sin*k,u:Z,meio:o.d/2,fundo:o.w,f:k>0?0:1,cx:o.x+q*o.cos,cz:o.z-q*o.sin,ex:o.sin,ez:o.cos}}
+    const k=Math.sign(Z)||1,q=k*o.d/2;return {nx:o.sin*k,nz:o.cos*k,u:X,meio:o.w/2,fundo:o.d,f:k>0?2:3,cx:o.x+q*o.sin,cz:o.z+q*o.cos,ex:o.cos,ez:-o.sin}
+  }
+  // Every room a hole of that size looks into.
+  function abre(at,r,o,P,dura=40){
+    if(!o||o.tag==='parapet'||o.maxY-o.minY<2)return
+    const F=frente(o,at.x,at.z);if(F.meio<1.2||F.fundo<1.6)return
+    const n=Math.max(1,Math.round(2*F.meio/LARGO)),w=2*F.meio/n,fundo=Math.min(FUNDO,F.fundo-.7),y0=STREET+.12,ex=F.ex??-F.nz,ez=F.ez??F.nx
+    const i0=Math.max(0,Math.floor((F.u-r+F.meio)/w)),i1=Math.min(n-1,Math.floor((F.u+r+F.meio)/w)),j0=Math.max(0,Math.floor((at.y-r-y0)/ANDAR)),j1=Math.floor((at.y+r-y0)/ANDAR)
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){
+      const cu=-F.meio+(i+.5)*w,cy=y0+(j+.5)*ANDAR,du=Math.max(0,Math.abs(F.u-cu)-w/2),dy=Math.max(0,Math.abs(at.y-cy)-ANDAR/2);if(du*du+dy*dy>r*r||y0+(j+1)*ANDAR>o.maxY+.4)continue
+      const id=[P?.key??o.id,o.id,F.f,i,j].join();const v=abertas.get(id);if(v){v.age=0;v.fim=Math.max(v.fim,dura);continue}
+      if(abertas.size>=(ctx.low?40:80)){const [k]=abertas.keys();abertas.delete(k)}
+      const yaw=Math.atan2(-F.nx,-F.nz),X=F.cx+ex*cu-F.nx*.10,Z=F.cz+ez*cu-F.nz*.10
+      abertas.set(id,{k:(((i*7+j*13+Math.abs(o.id|0)*3)%TIPOS)+TIPOS)%TIPOS,m:new T.Matrix4().compose(a.set(X,y0+j*ANDAR,Z),q.setFromAxisAngle(up,yaw),s.set(w/LARGO,1,fundo/FUNDO)),P,age:0,fim:dura,x:X,y:cy,z:Z})
+    }
   }
 
   // --- Holes ----------------------------------------------------------------
@@ -139,20 +159,35 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
   // the way opened; 0 if there is no going through.
   function atravessa(at,dir,speed,solid,geo){
     if(guardado(at.x,at.z)&&guarda.length)return 0
-    let L=0,vazio=0
-    for(let k=.3;k<92;k+=.6){a.copy(at).addScaledVector(dir,k);if(a.y<STREET+1)break;if(dentroDe(geo,a,.5)){L=k;vazio=0}else if((vazio+=.6)>2.4)break}
-    if(L>88)return 0
+    // A whole row of buildings wall to wall is gone through too: where one
+    // ends and the next begins there is one more wall to burst (meias).
+    let L=0,vazio=0,antes=null;const meias=[]
+    for(let k=.3;k<LONGE+4;k+=.6){
+      a.copy(at).addScaledVector(dir,k);if(a.y<STREET+1)break
+      const o=dentroDe(geo,a,.5)
+      if(o){if(o.tag==='building'||o.tag==='casa'){if(antes&&o!==antes&&k-(meias.at(-1)??0)>3.4)meias.push(k);antes=o}L=k;vazio=0}
+      else if((vazio+=.6)>2.4)break
+    }
+    if(L>LONGE)return 0
+    while(meias.length&&meias.at(-1)>L-4)meias.pop()
     const P=predio(solid,geo)
-    b.copy(at).addScaledVector(dir,.55);furo(b,2.7,P);estoura(b,c.copy(dir).multiplyScalar(-1).clone(),ctx.low?12:20,9)
-    rotas.push({from:at.clone(),dir:dir.clone(),len:L,P,age:0,yaw:Math.atan2(dir.x,dir.z)});if(rotas.length>7)rotas.shift()
-    toca(sounds.rompe(1));ctx.flourish?.('impact',b.clone(),1);sente(true)
+    b.copy(at).addScaledVector(dir,.55);furo(b,3.0,P);estoura(b,c.copy(dir).multiplyScalar(-1).clone(),ctx.low?12:20,9)
+    // Slowly, so that it is seen: whose home it was.
+    lenta(Math.min(1.7,.35+L/Math.max(20,speed)*2.4));papel(a.copy(at).addScaledVector(dir,3).clone(),dir.clone(),ctx.low?8:14,speed*.35)
+    rotas.push({from:at.clone(),dir:dir.clone(),len:L,P,meias,age:0,yaw:Math.atan2(dir.x,dir.z)});if(rotas.length>7)rotas.shift()
+    toca(sounds.rompe(1));sente(true)
     fere(P,1.5,dir)
     return L
   }
-  function dentro(p,dir,go){if(Math.random()<go*.25){a.copy(p).addScaledVector(dir,3+3*Math.random()).y+=1;estoura(a,dir,ctx.low?2:4,8)}}
+  function dentro(p,dir,go){
+    // The far wall gives way just before they get to it.
+    const R=rotas.at(-1),ja=R?a.subVectors(p,R.from).dot(R.dir):0
+    while(R?.meias.length&&R.meias[0]-ja<6){b.copy(R.from).addScaledVector(R.dir,R.meias.shift());Object.assign(furo(b,3.3),{fim:.95,some:.15});estoura(b,dir,ctx.low?6:11,12);papel(b.clone(),dir.clone(),ctx.low?2:4,10);toca(sounds.rompe(.6));sente(true)}
+    if(R&&!R.aberta&&R.len-ja<5.5){R.aberta=true;b.copy(R.from).addScaledVector(R.dir,R.len-.25);furo(b,3.2,R.P);estoura(b,dir,ctx.low?12:22,13);toca(sounds.rompe(.8))}
+    if(Math.random()<go*.16)papel(a.copy(p).addScaledVector(dir,4).clone(),dir.clone(),2,13);if(Math.random()<go*.25){a.copy(p).addScaledVector(dir,3+3*Math.random()).y+=1;estoura(a,dir,ctx.low?2:4,8)}}
   function saiu(at,dir,speed){
-    const P=rotas.at(-1)?.P;b.copy(at).addScaledVector(dir,-1.1);furo(b,3.0,P);estoura(b,dir,ctx.low?16:28,17)
-    raios(at.clone(),dir.clone());toca(sounds.rompe(1.15));ctx.flourish?.('impact',b.clone(),1.1);sente(true)
+    const R=rotas.at(-1),P=R?.P;b.copy(at).addScaledVector(dir,-1.1);if(!R?.aberta)furo(b,3.0,P);estoura(b,dir,ctx.low?10:16,17);papel(b.clone(),dir.clone(),ctx.low?5:9,15)
+    raios(at.clone(),dir.clone());toca(sounds.rompe(1.15));sente(true)
   }
   // The wall in front, within reach.
   function parede(p,dir,reach=3){
@@ -166,16 +201,18 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
     if(guardado(at.x,at.z)&&guarda.length){estoura(at,c.copy(dir).multiplyScalar(-1).clone(),3,4);return}
     const P=predio(s,motor.geo)
     if(r)furo(b.copy(at).addScaledVector(dir,.35),r,P)
-    if(r>1.2)rotas.push({from:at.clone(),dir:dir.clone().setY(0).normalize(),len:4.6,P,age:0,yaw:Math.atan2(dir.x,dir.z),raso:true}),rotas.length>7&&rotas.shift()
+    if(r>.8){abre(at,r+.5,s,P);if(r>1.2)papel(at.clone(),c.copy(dir).multiplyScalar(-1).clone(),Math.min(16,Math.round(r*4)),7)}
     estoura(at,c.copy(dir).multiplyScalar(-1).clone(),k,8);if(som)toca(sounds.rompe(som))
     fere(P,n,dir)
   }
 
   function step(dt,herois){
     t+=dt
-    for(let i=furos.length-1;i>=0;i--){const f=furos[i];f.age+=dt;const fim=f.fim??40;f.k=Math.min(1,f.age/.07)*Math.max(0,Math.min(1,(fim-f.age)/1.2));if(f.age>fim)furos.splice(i,1)}
+    for(let i=furos.length-1;i>=0;i--){const f=furos[i];f.age+=dt;const fim=f.fim??40;f.k=Math.min(1,f.age/.07)*Math.max(0,Math.min(1,(fim-f.age)/(f.some??1.2)));if(f.age>fim)furos.splice(i,1)}
     for(let i=rotas.length-1;i>=0;i--){const r=rotas[i];r.age+=dt;if(r.age>(r.fim??40.5))rotas.splice(i,1)}
     for(const P of predios.values())if(P.dano&&!P.queda&&t-P.quando>40)P.dano=0
+    for(const [k,o] of abertas){o.age+=dt;if(o.age>o.fim||o.P?.queda&&o.P.queda.fase!=='treme')abertas.delete(k)}
+    for(let i=papeis.length-1;i>=0;i--){const o=papeis[i];o.age+=dt;if(o.age>o.time){papeis.splice(i,1);continue}o.v.multiplyScalar(Math.exp(-1.9*dt));o.v.y-=3.2*dt;o.a+=o.w*dt;o.p.addScaledVector(o.v,dt);o.p.x+=Math.sin(o.a*.7)*dt*1.4;o.p.z+=Math.cos(o.a*.6)*dt*1.4}
     for(let i=quedas.length-1;i>=0;i--){
       const o=quedas[i],P=o.P;o.age+=dt
       if(o.fase==='treme'){
@@ -218,14 +255,20 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
     for(const o of cacos){if(n>=CACOS)break;const k=o.s*Math.min(1,(3.4-o.age)/.5);pedras.setMatrixAt(n,m.compose(o.p,o.q,s.set(k*o.x,k*o.y,k)));pedras.setColorAt(n++,col.set(o.cor).convertLinearToSRGB())}
     for(const o of quedas){const k=o.fase==='cai'?Math.min(1,o.v/22):o.fase==='volta'?Math.max(0,1-o.age*1.4):1;for(const r of o.lista){if(n>=CACOS+MONTE)break;pedras.setMatrixAt(n,m.compose(a.set(r.x,r.y,r.z),r.q,s.set(r.s[0]*k,r.s[1]*k,r.s[2]*k)));pedras.setColorAt(n++,col.set(r.cor).convertLinearToSRGB())}}
     pedras.count=n;pedras.visible=n>0;pedras.instanceMatrix.needsUpdate=true;pedras.instanceColor.needsUpdate=true
-    n=0
-    for(const r of rotas){if(r.P?.queda&&r.P.queda.fase!=='treme')continue;const N=r.raso?1:Math.floor((r.len-1.6)/4)
-      for(let i=0;i<N||i<1&&r.len>2.4;i++){if(n>=salas.instanceMatrix.count)break;const L=N?4:Math.max(1.2,r.len-2.2);a.copy(r.from).addScaledVector(r.dir,1.25+L/2+i*((r.len-2.3)/Math.max(1,N))).y+=.1;salas.setMatrixAt(n++,m.compose(a,q.setFromAxisAngle(up,r.yaw),s.set(r.raso?.62:1,1,(N?(r.len-2.3)/N:L)/4)))}}
-    salas.count=n;salas.visible=n>0;salas.instanceMatrix.needsUpdate=true
+    const conta=new Array(salas.length).fill(0),poe=(k,m4)=>{const i=conta[k]++;if(i<CADA)salas[k].setMatrixAt(i,m4)}
+    // Along the way of whoever went through, one room into the next.
+    for(let j=rotas.length-1;j>=0;j--){const r=rotas[j];if(r.P?.queda&&r.P.queda.fase!=='treme')continue;const L=r.len-.5;if(L<1.6)continue
+      const N=Math.max(1,Math.round(L/FUNDO)),z=L/N;for(let i=0;i<N;i++){a.copy(r.from).addScaledVector(r.dir,.95+i*z);a.y-=1.5;poe(2*(((i+Math.floor(Math.abs(r.from.x*3+r.from.z)))%TIPOS+TIPOS)%TIPOS)+1,m.compose(a,q.setFromAxisAngle(up,r.yaw),s.set(1,1,z/FUNDO)))}}
+    // And those that stand open, the nearest first when there are too many.
+    const olho=ctx.camera?.position;let L=[...abertas.values()];if(L.length>CADA&&olho)L=L.map(o=>[(o.x-olho.x)**2+(o.y-olho.y)**2+(o.z-olho.z)**2,o]).sort((x,y)=>x[0]-y[0]).map(e=>e[1])
+    for(const o of L)poe(2*o.k,o.m)
+    salas.forEach((o,k)=>{o.count=Math.min(CADA,conta[k]);o.visible=o.count>0;if(o.count)o.instanceMatrix.needsUpdate=true})
+    n=0;for(const o of papeis){folhas.setMatrixAt(n++,m.compose(o.p,q.setFromEuler(e.set(Math.sin(o.a)*1.2,o.g+o.a*.4,Math.cos(o.a*.8)*1.1)),s.setScalar(Math.min(1,(o.time-o.age)*3))))}
+    folhas.count=n;folhas.visible=n>0;if(n)folhas.instanceMatrix.needsUpdate=true
     n=0
     for(const o of nuvens){const k=o.age/o.time,g=o.size*(.55+1.5*(1-(1-k)**2));poeira.setMatrixAt(n,m.compose(o.p,q.identity(),s.setScalar(g)));vida.setXYZW(n++,o.forte*Math.min(1,k*9)*(1-k)**1.3,o.seed,o.seed+k*.7,o.escura)}
     poeira.count=n;poeira.visible=n>0;poeira.instanceMatrix.needsUpdate=true;vida.needsUpdate=true
   }
-  function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cacos.length=nuvens.length=0;caidos.clear();predios.clear();u.furos.value=u.quedas.value=0}
-  return ctx.quebra={atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
+  function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cacos.length=nuvens.length=papeis.length=0;abertas.clear();caidos.clear();predios.clear();u.furos.value=u.quedas.value=0}
+  return ctx.quebra={atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,papel,abre,furo,fere,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
 }
