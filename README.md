@@ -15,6 +15,7 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
+- `src/game/espaco/` é a subida da rua até o espaço e a descida em outra cidade; `scripts/espaco/` pinta as nuvens e o chão visto de cima.
 - `src/povo/` são as pessoas da rua: quem são, para onde vão e como se vestem.
 - `src/game/maremoto/` é o evento do gigante; `scripts/people/maremoto.py` esculpe o corpo dele, que é original deste jogo.
 - `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
@@ -24,6 +25,6 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os heróis, os robôs, as pessoas da rua e os Papais Noéis infectados partem dos corpos, cabelos e movimentos do [Quaternius](https://quaternius.com) (Universal Base Characters e Universal Animation Library 1 e 2, domínio público, CC0). Rostos, roupas, máscaras, golpes e poses foram feitos para este jogo, em `scripts/herois`.
 - Parte dos pedestres usa modelos da Renderpeople, que seguem a licença deles e não estão aqui como arquivos separados.
-- O planeta visto do espaço foi pintado a partir dos contornos do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).
+- O planeta e as regiões vistas de cima foram pintados a partir dos contornos do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).
 - Goiânia: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0). As ruas, as quadras, os parques e os nomes de rua do centro são os de verdade; os prédios comuns, as lojas, os letreiros e os murais são inventados. `art/places/goiania.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades/goiania`.
 - Shibuya: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0), prédios do [Project PLATEAU](https://www.mlit.go.jp/plateau/) (MLIT, Japão, CC BY 4.0) e relevo do [GSI](https://maps.gsi.go.jp/), através do projeto [jeantimex/tokyo](https://github.com/jeantimex/tokyo) (MIT). As lojas, os letreiros e os telões são inventados; as letras são fontes livres (OFL) do Google Fonts e Noto. `art/places/shibuya.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades`.

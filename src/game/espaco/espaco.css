@@ -41,5 +41,5 @@
 #espaco.nao .descer{animation:nega .22s}
 #espaco button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 body.no-espaco :is(.brawl,.ink-controls,.ink-route,.tres,.portal-note,.missao-faixa,.junto-nomes,#made-with){visibility:hidden!important;pointer-events:none!important}
-@media (orientation:landscape) and (max-height:520px){#espaco .base{flex-direction:row;justify-content:space-between;align-items:flex-end;padding:0 24px}#espaco .descer{order:2;height:64px}#espaco .titulo{font-size:26px;top:12px}}
+@media (orientation:landscape) and (max-height:520px){#espaco .base{flex-direction:row;justify-content:space-between;align-items:flex-end;padding:0 24px}#espaco .descer{order:2;height:64px}#espaco .titulo{font-size:26px;top:26px;left:82px;padding:0;text-align:left}}
 @media (prefers-reduced-motion:reduce){#espaco .pino.sim::before{animation:none}}

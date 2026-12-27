@@ -310,6 +310,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   const noar={kind:'voo',phase:0,w:0,aim:V(0,0,1),u:.5,side:1},olhar={kind:'raio',w:1,aim:V(0,0,1),u:.5,side:1}
   const peso={kind:'agacha',w:0,u:0,t:0,phase:0,aim:V(0,0,1),side:1}
   function pose(){
+    if(motor.trilho){noar.w+=(1-noar.w)*.16;noar.phase=0;noar.aim.lerp(a.copy(motor.trilho.ar??motor.velocity).normalize(),.2);return noar}
     if(on.id==='forte'){
       const ac=motor.action,s=motor.salto;peso.t=t;peso.aim.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw))
       if(corpo.junta>.04&&(s.on||corpo.junta>.3&&!s.voando)&&!ac.wall){peso.kind='agacha';peso.w=corpo.junta;peso.u=s.k;return peso}
@@ -319,7 +320,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
       return null
     }
     if(on.id==='voador'){
-      if(motor.voo?.on){noar.w+=(Math.min(1,motor.velocity.length()/52)-noar.w)*.16;noar.phase=motor.voo.bank;if(motor.velocity.lengthSq()>4)noar.aim.lerp(a.copy(motor.velocity).normalize(),.2);else noar.aim.lerp(a.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw)),.1);return noar}
+      if(motor.voo?.on){noar.w+=(Math.min(1,motor.velocity.length()/52)-noar.w)*.16;noar.phase=motor.voo.bank;if(motor.velocity.lengthSq()>4)noar.aim.lerp(a.copy(motor.voo.ar??motor.velocity).normalize(),.2);else noar.aim.lerp(a.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw)),.1);return noar}
       noar.w*=.9
       if(api.raio.on){olhar.aim.copy(api.raio.dir);return olhar}
       return null

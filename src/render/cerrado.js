@@ -3,6 +3,7 @@
 // the sun goes, and at night full of stars, with the city's own glow under it.
 // It goes by the same clock as everything else: night (u.dusk), and u.mist
 // for how much day (z) and rain (w) there is.
+import {alturas} from './alturas.js'
 import * as T from 'three'
 
 // Clouds, printed once: tiling noise of many sizes, two different ones.
@@ -41,6 +42,7 @@ export function cerrado(ctx){
     fragmentShader:`uniform float time,night;uniform vec3 sun;uniform vec4 mist;uniform sampler2D vapour;varying vec3 direction;
       float seed(vec3 p){p=fract(p*vec3(.1142,.1031,.1227));p+=dot(p,p.yzx+29.17);return fract((p.x+p.y)*p.z);}
       // How much cloud there is overhead at a point of the high plane.
+      ${alturas}
       float bank(vec2 q){return texture2D(vapour,q).r*.62+texture2D(vapour,q*2.7+.31).g*.38;}
       void main(){
         vec3 ray=normalize(direction);
@@ -96,6 +98,7 @@ export function cerrado(ctx){
         // Below the horizon, the haze that the city stands in.
         vec3 haze=vec3(.68,.81,.92)*day+mix(vec3(.55,.42,.56),vec3(.88,.50,.30),side)*dusk+vec3(.10,.09,.15)*night;
         air=mix(air,mix(haze,roof,.8*rain),1.-smoothstep(-.10,.012,h));
+        air=alturas(air,ray,sol,night,day,time);
         gl_FragColor=vec4(air,1.);
       }`})
   const shell=new T.Mesh(new T.SphereGeometry(10,40,22),mat)

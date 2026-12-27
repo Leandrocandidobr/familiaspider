@@ -122,7 +122,8 @@ export function play(ctx,asset,first){
     motor.limits.gather(p)
     actor.limits=motor.limits
     actor.blow=first?null:ctx.casa?.pose()??fight.pose();fight.foco?.(actor)
-    actor.update(t,first?0:beat,motor.runSpeed,first,motor.action)
+    const ar=motor.trilho?motor.trilho.ar:motor.voo?.on?motor.voo.ar:null
+    actor.update(t,first?0:beat,motor.runSpeed,first,ar?{...motor.action,velocity:motor.velocity.clone().copy(ar)}:motor.action)
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)
       ctx.footfall?.(actor.feet,Math.min(1.,.3+motor.runSpeed*.113),t)
     fiber.step(t,first?0:beat,motor,actor,camera)
@@ -178,7 +179,7 @@ export function play(ctx,asset,first){
     // A thrown corner swing asks the view to come round with it.
     if(motor.action.swivel)lens.look({dx:motor.action.swivel,locked:look?.locked})
     fight.step(beat,state.summit&&ctx.summit&&motor.position.y>ctx.summit.position[1]-6?{...input,quiet:true}:input,lens.yaw)
-    lens.longe+=((fight.chefao?.on&&fight.chefao.mode!=='fim'?1:ctx.evento?.longe??0)-lens.longe)*Math.min(1,1.8*beat)
+    lens.longe+=((fight.chefao?.on&&fight.chefao.mode!=='fim'?1:ctx.evento?.longe??ctx.ceu?.longe??0)-lens.longe)*Math.min(1,1.8*beat)
     lens.aberto+=((ctx.evento?.aberto??0)-lens.aberto)*Math.min(1,1.6*beat);lens.ergue=ctx.evento?.ergue??null;lens.alto=ctx.evento?.alto??0
     const round=fight.turn(lens.yaw,beat,!!(look?.dx||look?.dy))
     if(round)lens.look({dx:round,locked:look?.locked})

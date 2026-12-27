@@ -27,7 +27,7 @@ export async function build(ctx,progress){
   // He waits in the middle of the great crossing.
   ctx.chefes=[{id:'lagarto',at:[5,Y,-3],raio:20}]
   const d=await abre(new URL('../../art/places/shibuya.bin',import.meta.url));await progress?.(.3)
-  predios(ctx,d,{Y})
+  predios(ctx,d,{Y,terra:[]})
   await progress?.(.5)
   const papeis=await placas(ctx,d,{Y,url:new URL('../../art/places/shibuya-placas.webp',import.meta.url),telao:new URL('../../art/places/shibuya-telao.webp',import.meta.url)})
   const {lampadas}=rua(ctx,d,{Y,placas:papeis});{const C=['japao','spider','festa'];let n=0;bandeiras(ctx,lampadas.filter((o,i)=>i%(ctx.low?3:2)===0).map(o=>({...o,k:C[n++%3]})),{Y})};await progress?.(.65)

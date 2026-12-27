@@ -318,11 +318,13 @@ export function createLens(camera,motor,ctx={}){
     const cy=cos(drawYaw),sy=sin(drawYaw)
     const lateral=v.x*cy-v.z*sy
     const forward=-v.z*cy-v.x*sy
-    const voaLonge=motor.voo?.on&&motor.voo.turbo>.5
+    const voaLonge=motor.voo?.on&&motor.voo.turbo>.5&&!input.jump
+    // High over the city the view is of it.
+    const acima=motor.voo?.on||motor.trilho?.on?ctx.ceu?.alto??0:0
     if(aerial&&!captured){
       const drop=clamp(-v.y/29,-.78,1.)
       const low=1-smoothstep((a.clearance??150)/max(-v.y,1),.18,.91)
-      const angle=.225+.318*drop+.23*smoothstep(p.y,4,50)+plunge*(.31-.508*low)
+      const angle=.225+.318*drop+.23*smoothstep(p.y,4,50)+plunge*(.31-.508*low)+.52*acima
       const aim=clamp(angle,.015,1.115)
       const adjust=approach(pitch,aim,(3.9+1.45*load)*flight*(voaLonge?0:1)*smoothstep(pitchRest,.36,1.18),dt)
       pitch+=clamp(adjust-pitch,-1.84*dt,1.68*dt)
@@ -504,6 +506,9 @@ export function createLens(camera,motor,ctx={}){
     else {
       const hold=smoothstep(arm,.85,3.8-1.4*closeArm)
       shoulder.copy(chest)
+      // Going up or down through the sky at hundreds of metres a second, the
+      // eye goes with them: only a little of it is left behind.
+      if(motor.voo?.on||motor.trilho&&!motor.trilho.espera)tail.addScaledVector(v,dt*.94*smoothstep(speed,66,170))
       tail.lerp(chest,1-exp(-dt*(19+12*flight)))
       chest.lerp(tail,hold*(.68-.25*flight-.16*drawIn+.32*closeArm))
       const distance=chest.distanceTo(shoulder)

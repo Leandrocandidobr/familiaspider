@@ -5,15 +5,20 @@
 import {Vector3} from 'three'
 
 const R=.45,H=1.7,RAM=30
+// The street, and where the sky ends (espaco/ceu.js).
+const SOLO=-19.2,TOPO=2600
 const WALLS=new Set(['building','parapet','casa','bridgewall','trim','casing','skylight','piso','parede','platform'])
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function voo(ctx,geo,feet,p,v,action,waterAt){
-  let empurra=0,quer=false,alto=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
+  let empurra=0,quer=false,alto=0,arranca=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
   const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
-  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,reset,sai,entra}
+  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,ar:null,reset,sai,entra}
+  // Falling from high up they lie on the air, over the city, and dive head
+  // first only for the last of it: `ar`, the way they seem to go.
+  const plana=new Vector3();let deita=0
   function reset(){on=false;held=turbo=bank=depois=0;passa=null;geo.livre=false}
-  function sai(){on=false;turbo=0;passa=null;geo.livre=false}
+  function sai(){estado.ar=null;on=false;turbo=0;passa=null;geo.livre=false}
   function entra(){on=true;folga=.35}
 
   // The first thing in the way between p and `to`.
@@ -74,7 +79,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     }
     quer=!!input.voa;empurra=Math.max(0,empurra-dt)
     turbo+=((input.voa?1:0)-turbo)*Math.min(1,dt*(input.voa?5:3))
-    const x=input.x||0,y=input.y||0,push=Math.hypot(x,y),[meio,folgado]=input.locked?[.16,.03]:[.34,.17],d=pitch-meio,tilt=clamp(-Math.sign(d)*Math.max(0,Math.abs(d)-folgado)*1.4,-1.25,1.25),c=Math.cos(tilt)
+    const x=input.x||0,y=input.y||0,push=Math.hypot(x,y),[meio,folgado]=input.locked?[.16,.03]:[.34,.17],d=pitch-meio,tilt=input.jump&&p.y>SOLO+110?0:clamp(-Math.sign(d)*Math.max(0,Math.abs(d)-folgado)*1.4,-1.25,1.25),c=Math.cos(tilt)
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw)
     // With no stick, flat out still goes where the view looks.
     const f=input.voa&&push<.2?1:y,s=input.voa&&push<.2?0:x
@@ -82,17 +87,21 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     if(input.jump)wish.y+=.9
     if(input.dive)wish.y-=1.1
     if(wish.length()>1)wish.normalize()
-    const top=k.go+(k.fast-k.go)*turbo
-    wish.multiplyScalar(top)
-    v.lerp(wish,1-Math.exp(-dt*(wish.lengthSq()>1?3.2+2*turbo:4.2)))
+    // Up there everything is far apart, and they go accordingly: the higher
+    // the faster, on the way up and on the way down. Held, the climb gathers.
+    const livre=!!ctx.ceu&&!!ctx.subiu&&!ctx.juntos?.(),teto=livre?TOPO+SOLO:k.teto,h=p.y-SOLO,alem=livre?clamp((h-120)/88,0,28):0
+    arranca=input.jump||input.dive?Math.min(1,arranca+dt*.9):Math.max(0,arranca-dt*3)
+    const base=k.go+(k.fast-k.go)*turbo,top=livre&&h>30?Math.max(base,k.go+(k.fast*.90-k.go)*arranca):base
+    wish.x*=top*(1+.22*Math.min(alem,9));wish.z*=top*(1+.22*Math.min(alem,9));wish.y*=top*(1+alem)
+    v.lerp(wish,1-Math.exp(-dt*(wish.lengthSq()>1?3.2+2*turbo:4.2+Math.min(alem,6)*.5)))
     // The edges of the place, and its ceiling.
     for(const [axis,limit,sign] of ctx.edges??[]){const room=(p[axis]-limit)*sign;if(room<26&&v[axis]*sign<0)v[axis]*=clamp(room/26,0,1);if(room<0)v[axis]=sign*4}
-    if(p.y>k.teto&&v.y>0)v.y*=clamp(1-(p.y-k.teto)/30,0,1)
+    if(p.y>teto&&v.y>0)v.y*=clamp(1-(p.y-teto)/30,0,1)
     // Still asking for up at the very top of the sky: out of it (espaco/).
     if(ctx.subiu){
-      alto=p.y>k.teto-30&&wish.y>top*.2?alto+dt:Math.min(alto,0)
-      if(alto>.35){alto=-2;ctx.subiu()}
-      if(p.y>k.teto*.52&&v.y>3&&!avisou){avisou=true;ctx.quaseLa?.()}else if(p.y<k.teto*.25)avisou=false
+      alto=p.y>teto-(livre?140:30)&&wish.y>top*.2?alto+dt:Math.min(alto,0)
+      if(alto>(livre?.02:.35)){alto=-2;ctx.subiu({voando:true})}
+      if(h>330&&v.y>3&&!avisou){avisou=true;ctx.quaseLa?.()}else if(h<120)avisou=false
     }
     // Never into the ground by the way: only when asked down.
     const floor=feet.below(p.x,p.y+.5,p.z,7),gap=floor?p.y-floor.y:9
@@ -105,6 +114,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
       v.y=Math.max(0,v.y)
     }
     if(waterAt?.(p.x,p.z)&&p.y<-21.2){p.y=-21.2;v.y=Math.max(0,v.y);action.rente=true}else action.rente=false
+    {const q=clamp((p.y-SOLO-70)/70,0,1)*clamp((-v.y-14)/20,0,1)*clamp(1-Math.hypot(v.x,v.z)/Math.max(1,-v.y*.7),0,1);deita+=(q-deita)*Math.min(1,dt*5);if(deita>.01){plana.set(fx*44,-5,fz*44).lerp(at.copy(v).clampLength(0,60),1-deita);estado.ar=plana}else estado.ar=null}
     const going=Math.atan2(v.x,v.z);let turn=going-last;turn=Math.atan2(Math.sin(turn),Math.cos(turn));last=going
     const fast=Math.hypot(v.x,v.z)
     bank+=((fast>7?clamp(turn/dt*.32,-1,1):0)-bank)*Math.min(1,dt*6)

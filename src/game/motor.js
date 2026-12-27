@@ -159,6 +159,7 @@ export function createMotor(ctx) {
   }
 
   function reset(position=home,yaw=Math.PI,start=0) {
+    motor.trilho = null
     ledge.reset()
     asas?.reset()
     sling.cancela(); bar.reset(); action.barra = action.linhas = null; toque = 9; puxao = false
@@ -1377,8 +1378,28 @@ export function createMotor(ctx) {
     return true
   }
 
+  // On a ride through the sky (espaco/trilho.js): it has the body, and what is
+  // in the way is let by.
+  function noTrilho(t,dt,input,viewYaw) {
+    const r = motor.trilho
+    if (!r.pegou) { r.pegou = true; ascent.clear(); runner.clear(); rope.release(); endLine(); asas.sai(); ledge.reset(); bar.reset(); action.barra = action.linhas = null }
+    support = null; grace = buffer = 0
+    if (action.mode !== 'air' || action.wall) mode('air')
+    action.wall = null
+    action.support = action.grade = action.sample = action.beam = action.beamAxis = null
+    action.dive = action.windup = action.boundary = false
+    action.touchdown = Infinity
+    const segue = r.passo(dt,input,p,v,viewYaw)
+    action.age += dt; action.speed = v.length(); action.drop = 0; action.clearance = 150
+    motor.runSpeed = 0; apex = p.y
+    if (flat(v) > 5) face(v.x,v.z,dt); else face(-Math.sin(viewYaw),-Math.cos(viewYaw),dt)
+    lastYaw = viewYaw; lastView = viewYaw; lastJump = !!input.jump
+    if (!segue) { motor.trilho = null; geo.update(t,p,dt); if (power?.fly) asas.entra(); else { mode('air'); apex = p.y; leapTime = 1 } }
+  }
+
   function step(t,dt,input={},viewYaw=0,viewPitch=0) {
     if (!(dt > 0)) return
+    if (motor.trilho) return noTrilho(t,dt,input,viewYaw,viewPitch)
     if (power?.fly && voando(t,dt,input,viewYaw,viewPitch)) return
     if (river) {
       action.splashAge += dt

@@ -39,6 +39,8 @@ import {own,songsPanel} from './game/musicas.js'
 import {quickMenu} from './game/ui/menu.js'
 import {sounds as sons} from './game/brawl/sounds.js'
 import {desceu,doCeu} from './game/espaco/chegada.js'
+import {ceu} from './game/espaco/ceu.js'
+import {sobe} from './game/espaco/trilho.js'
 import {chave} from './senha.js'
 import {online as quemOnline} from './game/ui/online.js'
 import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
@@ -597,13 +599,19 @@ function realtime(ctx,game,wardrobe){
   if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa();if(params.has('debug'))Object.defineProperty(globalThis,'familia',{configurable:true,get:()=>ctx.familia})
   ctx.vestirNatal=()=>trocar('natal');ctx.vestir=trocar
   // Past the sky (game/espaco): by flying up out of it, or from the maps.
-  ctx.quaseLa=()=>game.fight.tell('Continua subindo! O espaço é logo ali',3)
-  ctx.subiu=async()=>{
+  if(!proof&&mapName!=='bistro'){ctx.ceu=ceu(ctx);ctx.juntos=()=>!!game.second;ctx.ceu.voa=()=>!!(game.motor.voo?.on||game.motor.trilho);if(params.has('debug'))globalThis.CEU=ctx.ceu}
+  const espaco=async()=>{
+    if(!fora){const m=await import('./game/espaco/index.js');fora??=m.espaco({ctx,game,ui,toca:n=>ctx.brawlSound?.(sons[n]())})}
+    if(params.has('debug'))globalThis.ESPACO=fora
+    return fora
+  }
+  ctx.quaseLa=()=>{game.fight.tell('Continua subindo! O espaço é logo ali',3);espaco().then(f=>f.prepara()).catch(()=>{})}
+  ctx.subiu=async({voando=false}={})=>{
     if(proof||game.second||fora?.fase)return
     try{
-      if(!fora){const m=await import('./game/espaco/index.js');fora??=m.espaco({ctx,game,ui,toca:n=>ctx.brawlSound?.(sons[n]())})}
-      if(params.has('debug'))globalThis.ESPACO=fora
-      await fora.entra()
+      // From the maps: up they go, whoever it is, from wherever they are.
+      if(!voando&&ctx.ceu){if(game.motor.trilho)return;espaco().then(f=>f.prepara()).catch(()=>{});game.motor.trilho=sobe(ctx);game.fight.tell('Segura firme! Partiu espaço!',2.4);ctx.brawlSound?.(sons.voa());return}
+      await (await espaco()).entra({voando})
     }catch(e){console.warn('Espaço',e)}
   }
   if(ctx.casas&&!proof)import('./game/casa/index.js').then(m=>{ctx.casa=m.casa({ctx,game});if(params.has('debug'))globalThis.CASA=ctx.casa}).catch(e=>console.warn('Casa',e))
@@ -840,7 +848,7 @@ function realtime(ctx,game,wardrobe){
   })
   fit()
   sync()
-  if(!proof&&desceu())doCeu(game)
+  if(!proof&&desceu())doCeu(game,ctx)
   function paint(now){
     if(lost)return
     const called=performance.now()

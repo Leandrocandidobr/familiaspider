@@ -1,0 +1,10 @@
+/* Inside a cloud: white, with thicker and thinner of it going by. */
+#ceu-veu{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;opacity:0;display:none;--claro:#fff;--escuro:#dcebfa;--vai:0;background:linear-gradient(var(--claro),var(--escuro) 70%,var(--claro))}
+#ceu-veu i{position:absolute;left:-30%;right:-30%;height:120%;top:0;transform:translateY(calc((var(--vai) - .5)*170%));background:radial-gradient(closest-side,var(--claro),#fff0) 6% 60%/46% 40% no-repeat,radial-gradient(closest-side,var(--escuro),#fff0) 62% 14%/54% 44% no-repeat,radial-gradient(closest-side,var(--claro),#fff0) 96% 84%/50% 46% no-repeat}
+#ceu-veu i+i{transform:translateY(calc((var(--vai) - .5)*300%)) scaleX(-1);opacity:.7}
+/* How high. */
+#altura{position:fixed;z-index:9;right:calc(16px + env(safe-area-inset-right));top:calc(98px + env(safe-area-inset-top));display:flex;align-items:baseline;gap:5px;pointer-events:none;font-family:'Barlow Condensed',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff3dc;font-weight:800;font-style:italic;text-shadow:0 0 5px #120c26b0,2px 2px 0 #120c26;font-variant-numeric:tabular-nums}
+#altura[hidden]{display:none}
+#altura b{font-size:clamp(28px,7.4vmin,44px);line-height:1}
+#altura i{font-size:clamp(16px,4vmin,24px);opacity:.9}
+@media (orientation:landscape) and (max-height:520px){#altura{top:calc(66px + env(safe-area-inset-top))}}

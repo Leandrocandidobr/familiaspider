@@ -32,12 +32,18 @@ export function capa(root,bones,bind){
   }
   mesh.matrixAutoUpdate=false;mesh.matrixWorldAutoUpdate=false;root.add(mesh)
   let on=false,fresh=true,size=1,time=0
+  const antes=new T.Vector3(),passo=new T.Vector3()
   const a=new T.Vector3(),b=new T.Vector3(),back=new T.Vector3(),side=new T.Vector3(),wind=new T.Vector3(),chest=new T.Vector3(),waist=new T.Vector3(),giro=new T.Quaternion(),tras=new T.Vector3(),ar=new T.Vector3(),e=new T.Vector3()
   const TOP=.42,tall=.094
   // `piso`: how high the ground is under them, while they stand on it.
   function step(dt,reset,v,s,piso=-1e9){
     if(!on)return
-    size=s;const jump=fresh||reset||P[3].distanceToSquared(a.copy(sew[3]).applyMatrix4(spine.matrixWorld))>9
+    size=s
+    // At hundreds of metres a second the cloth is taken along with them, and
+    // only the wind of it is left for it to feel.
+    passo.setFromMatrixPosition(spine.matrixWorld);const de=passo.distanceTo(antes)/Math.max(dt,1e-3),x=Math.max(0,Math.min(1,(de-62)/48)),leva=fresh||reset||de>4000?0:x*x*(3-2*x);e.copy(passo);passo.sub(antes);antes.copy(e)
+    if(leva)for(let i=0;i<n;i++){P[i].addScaledVector(passo,leva);Q[i].addScaledVector(passo,leva)}
+    const jump=fresh||reset||P[3].distanceToSquared(a.copy(sew[3]).applyMatrix4(spine.matrixWorld))>9
     tras.set(0,0,-1).applyQuaternion(root.getWorldQuaternion(giro)).setY(0).normalize()
     // The way the chest's back faces, from its own bones.
     const l=a.copy(sew[NX-1]).applyMatrix4(spine.matrixWorld).sub(b.copy(sew[0]).applyMatrix4(spine.matrixWorld)).normalize().clone()
@@ -45,7 +51,7 @@ export function capa(root,bones,bind){
     const spineUp=e.subVectors(chest,waist).normalize().clone();back.crossVectors(spineUp,l).normalize()
     if(back.dot(a.copy(sew[NX>>1]).applyMatrix4(spine.matrixWorld).sub(chest))<0)back.negate()
     side.copy(l)
-    wind.copy(v??a.set(0,0,0)).multiplyScalar(-1)
+    wind.copy(v??a.set(0,0,0)).clampLength(0,76).multiplyScalar(-1)
     // Going down it streams out behind them and a little up, not over the head.
     if(wind.y>0){const w=wind.y;wind.y=w*.20;wind.addScaledVector(tras,w*.52)}
     time+=dt;const force=wind.length(),blow=Math.min(1,force/40),calmo=Math.max(0,1-force/6)
@@ -53,7 +59,7 @@ export function capa(root,bones,bind){
     if(calmo>0){const r=(1.5+1.1*Math.sin(time*.83)+.6*Math.sin(time*2.1))*calmo;wind.addScaledVector(tras,r).addScaledVector(side,.7*Math.sin(time*.61)*calmo)}
     const len=tall*size,steps=2,h=Math.min(.02,dt/steps)
     // The air they go through: still, but for what a fall drags along with it.
-    ar.copy(wind);if(v)ar.add(v);ar.multiplyScalar(h)
+    ar.copy(wind);if(v)ar.addScaledVector(v,1-leva);ar.multiplyScalar(h)
     for(let i=0;i<NX;i++)P[i].copy(sew[i]).applyMatrix4(spine.matrixWorld)
     if(jump){for(let j=1;j<NY;j++)for(let i=0;i<NX;i++)P[j*NX+i].copy(P[i]).addScaledVector(back,.02*j).addScaledVector(spineUp,-len*j);for(let i=0;i<n;i++)Q[i].copy(P[i]);fresh=false}
     for(let z=0;z<steps;z++){

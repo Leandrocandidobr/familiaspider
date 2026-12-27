@@ -81,7 +81,8 @@ export function predios(ctx,d,{Y,fora=()=>false,perto=260,lado=170,camadas=CAMAD
     const [cor,kind,alto,tipo]=CAMADA[d.gc[i]],n=d.gnv[i],m=3*d.gnt[i],chao=piso(d.gv[2*gv]*K,d.gv[2*gv+1]*K);chao.cabe(n,m);const b=chao.n
     for(let k=0;k<n;k++){const X=d.gv[2*(gv+k)]*K,Z=d.gv[2*(gv+k)+1]*K;chao.v(X,Y+alto,Z,0,127,0,X,Z,cor,kind,tipo,0,0,0)}
     // Drawn from above.
-    for(let k=0;k<m;k+=3){const a=d.gi[gi+k],q=d.gi[gi+k+1],c=d.gi[gi+k+2],A=2*(gv+a),B=2*(gv+q),C=2*(gv+c),s=(d.gv[B]-d.gv[A])*(d.gv[C+1]-d.gv[A+1])-(d.gv[B+1]-d.gv[A+1])*(d.gv[C]-d.gv[A]);s>0?chao.tri(b+a,b+c,b+q):chao.tri(b+a,b+q,b+c)}
+    // Not a sliver with no room in it: what is drawn of one has no colour.
+    for(let k=0;k<m;k+=3){const a=d.gi[gi+k],q=d.gi[gi+k+1],c=d.gi[gi+k+2],A=2*(gv+a),B=2*(gv+q),C=2*(gv+c),s=(d.gv[B]-d.gv[A])*(d.gv[C+1]-d.gv[A+1])-(d.gv[B+1]-d.gv[A+1])*(d.gv[C]-d.gv[A]),e=Math.max((d.gv[B]-d.gv[A])**2+(d.gv[B+1]-d.gv[A+1])**2,(d.gv[C]-d.gv[A])**2+(d.gv[C+1]-d.gv[A+1])**2,(d.gv[C]-d.gv[B])**2+(d.gv[C+1]-d.gv[B+1])**2);if(Math.abs(s)<1e-3*e)continue;s>0?chao.tri(b+a,b+c,b+q):chao.tri(b+a,b+q,b+c)}
     gv+=n;gi+=m
   }
   const GUIA=funda3(meio)

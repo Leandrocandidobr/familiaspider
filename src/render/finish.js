@@ -22,6 +22,8 @@ uniform bool seed;
 varying vec2 point;
 vec3 fetchLight(vec2 p){
   vec4 lit=texture2D(source,p);
+  // One spoilt dot would blacken a whole square of the picture from here on.
+  if(!(lit.r+lit.g+lit.b<1e4))lit=vec4(vec3(.4),1.);
   vec3 x=min(vec3(3.75),lit.rgb);
   if(!seed)return x;
   // A shaft of light keeps its colour and throws half the halo of a lamp.

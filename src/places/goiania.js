@@ -39,7 +39,7 @@ export async function build(ctx,progress){
   trocar({BROOKLYN:'GOIÂNIA','NEW YORK':'GOIÁS',NYC:'GYN','N Y C':'G Y N',NY:'GO'})
   const letras=sheet(ctx),d=await abre(new URL('../../art/places/goiania.bin',import.meta.url));await progress?.(.25)
   const [x0,z0,x1,z1]=d.limites,K=1/d.k,low=ctx.low,LT=lotes(ctx,d,{Y}),r=rng(1933)
-  const {mat}=predios(ctx,d,{Y,brasil:true,lado:260,perto:low?220:340,mais:LT.faz,base:[x0-70,z0-70,x1+70,z1+70],terra:[[5200,-.30,0x8f9478],[3000,-.12,0x9a9488]],ladrilho:520,meio:0xf0ece2,
+  const {mat}=predios(ctx,d,{Y,brasil:true,lado:260,perto:low?220:340,mais:LT.faz,base:[x0-70,z0-70,x1+70,z1+70],terra:[],ladrilho:520,meio:0xf0ece2,
     camadas:[[0x4d4e54,12,.012,20],[0xc9bfae,2,.055,30],[0xcfc9bb,2,.06,17],[0x5f8a40,10,.05,23],[0x3f8496,0,.03,24],[0xb07a52,13,.04,25],[0xe8c02c,3,.075,26],[0xf1efe8,3,.016,27],[0xf2b820,3,.018,28],[0xa89d8b,2,.045,34],[0xd9cbb4,2,.065,33]]})
   pinturas(ctx,d,{Y,mat});await progress?.(.45)
   verde(ctx,d,{Y,...PLANTIO});await progress?.(.55)

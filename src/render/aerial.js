@@ -3,6 +3,8 @@
 import {mapName} from '../map.js'
 // In Goiânia the air is dry and clear: the city is seen a long way off.
 const CLEAR=mapName==='goiania'?'.52':'1.'
+// Where the thin air begins: over the roofs, which in Manhattan are high.
+const ALTO=mapName==='manhattan'?'smoothstep(450.,1050.,':'smoothstep(80.,620.,'
 export const aerial = /* glsl */`
 uniform vec4 mist;
 vec3 air(vec3 rgb, vec3 worldPoint){
@@ -64,6 +66,10 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   float depthB=distanceB*(.00357+lowerB*.00228+sunsetB*.00104)/(1.+distanceB*.00129);
   float hazeB = 1.-exp(-depthB*${CLEAR}*(1.-.235*towerB));
   hazeB = 1.-(1.-hazeB)*(1.-.55*mist.x*shelfB*sqrt(shelfB));
+  // From high over it all the air is thin: the city is seen, and the edge of
+  // the land goes into the sky (game/espaco/ceu.js).
+  float altoB=${ALTO}cameraPosition.y+19.2);
+  if(altoB>0.)hazeB=mix(hazeB,1.-exp(-reachB/mix(1400.,8800.,smoothstep(80.,1500.,cameraPosition.y+19.2))),altoB);
   float acrossB=smoothstep(-.46,.64,rayB.x);
   vec3 eastB = mix(vec3(.286,.483,.628),vec3(.383,.36,.639),acrossB);
   vec3 glowB = mix(eastB,vec3(.72,.42,.496),sunsetB);
@@ -92,6 +98,7 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   // grey and thick.
   if(mist.z+mist.w>.001){
     vec3 noonB = mix(vec3(.70,.83,.95),vec3(.44,.65,.92),smoothstep(-.05,.5,rayB.y+.25*deckB));
+    noonB = mix(noonB,vec3(.66,.79,.91),altoB);
     fogB = mix(fogB,noonB,mist.z);
     vec3 wetB = mix(vec3(.40,.43,.50),vec3(.075,.09,.16),clamp(night-.4*mist.z,0.,1.));
     fogB = mix(fogB,wetB,.8*mist.w);

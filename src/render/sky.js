@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mapName} from '../map.js'
 import {cerrado} from './cerrado.js'
+import {alturas} from './alturas.js'
 
 export function firmament(ctx,sky){
   if(mapName==='goiania')return cerrado(ctx)
@@ -23,6 +24,7 @@ export function firmament(ctx,sky){
       uniform vec3 sun;
       uniform vec4 mist;
       varying vec3 direction;
+      ${alturas}
       float skySeed(vec3 p) {
         p=fract(p*vec3(.1142,.1031,.1227));
         p+=dot(p,p.yzx+29.17);
@@ -111,6 +113,7 @@ export function firmament(ctx,sky){
           air=mix(air,cover,.93*mist.w);
         }
         air=mix(air,mix(vec3(.26,.227,.446)*(1.-.68*night),vec3(.62,.72,.82),mist.z*(1.-mist.w)),1.-smoothstep(-.16,.012,height));
+        air=alturas(air,ray,normalize(vec3(sun.x,mix(.156,.62,mist.z),sun.z)),night*(1.-mist.z),mist.z,time);
         gl_FragColor=vec4(air,1.);
       }`,
     side:T.BackSide,depthWrite:false
