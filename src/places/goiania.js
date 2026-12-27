@@ -7,6 +7,7 @@ import * as T from 'three'
 import {Batch,rng} from '../world/batch.js'
 import {STREET} from './index.js'
 import {cars} from './cars.js'
+import {lagos} from './lago.js'
 import {travelTo} from '../map.js'
 import {AVENUES} from './avenidas.js'
 import {sidewalk} from '../world/sidewalk.js'
@@ -400,6 +401,8 @@ export async function build(ctx,progress){
   spray(ctx,jets)
   await progress?.(.75)
   cars(ctx,AVENUES,PARKS,r)
+  lagos(ctx,[BURITIS,VACA].map(([x,z,R])=>[x,z,R*.52-.8]))
+  {const antes=ctx.movers;ctx.movers=(t,o)=>{const l=antes?antes(t,o):[],m=ctx.pedalinhos(t,o);return m.length?l.concat(m):l}}
   // Those who walk are walkers.js's, in the clothes of the other city's.
   ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[5,14,30]:[8,26,64]
   sidewalk(ctx)

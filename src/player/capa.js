@@ -22,30 +22,35 @@ export function capa(root,bones,bind){
   g.setIndex(idx)
   const mesh=new T.Mesh(g,stage.material({name:'Capa',side:T.DoubleSide,dynamic:true}));mesh.name='Capa';mesh.frustumCulled=false;mesh.userData.dynamic=true
   mesh.matrixAutoUpdate=false;mesh.matrixWorldAutoUpdate=false;mesh.visible=false;root.add(mesh)
-  let on=false,fresh=true,size=1
-  const a=new T.Vector3(),b=new T.Vector3(),back=new T.Vector3(),side=new T.Vector3(),wind=new T.Vector3(),chest=new T.Vector3(),waist=new T.Vector3(),q=new T.Quaternion(),e=new T.Vector3()
+  let on=false,fresh=true,size=1,time=0
+  const a=new T.Vector3(),b=new T.Vector3(),back=new T.Vector3(),side=new T.Vector3(),wind=new T.Vector3(),chest=new T.Vector3(),waist=new T.Vector3(),q=new T.Quaternion(),giro=new T.Quaternion(),tras=new T.Vector3(),ar=new T.Vector3(),e=new T.Vector3()
   const TOP=.42,tall=.098
   function step(dt,reset,v,s){
     if(!on)return
     size=s;const jump=fresh||reset||P[3].distanceToSquared(a.copy(sew[3]).applyMatrix4(spine.matrixWorld))>9
-    spine.getWorldQuaternion(q);back.set(0,0,-1).applyQuaternion(root.getWorldQuaternion(new T.Quaternion()))
+    spine.getWorldQuaternion(q);tras.set(0,0,-1).applyQuaternion(root.getWorldQuaternion(giro)).setY(0).normalize()
     // The way the chest's back faces, from its own bones.
     const l=a.copy(sew[NX-1]).applyMatrix4(spine.matrixWorld).sub(b.copy(sew[0]).applyMatrix4(spine.matrixWorld)).normalize().clone()
     chest.setFromMatrixPosition(spine.matrixWorld);waist.setFromMatrixPosition(hip.matrixWorld)
     const spineUp=e.subVectors(chest,waist).normalize().clone();back.crossVectors(spineUp,l).normalize()
     if(back.dot(a.copy(sew[3]).applyMatrix4(spine.matrixWorld).sub(chest))<0)back.negate()
     side.copy(l)
-    wind.copy(v??a.set(0,0,0)).multiplyScalar(-1);const blow=Math.min(1,wind.length()/40),time=performance.now()/1000
+    wind.copy(v??a.set(0,0,0)).multiplyScalar(-1)
+    // In a fall it streams up and out behind them, not straight up over the head.
+    if(wind.y>0){const w=wind.y;wind.y=w*.40;wind.addScaledVector(tras,w*.46)}
+    const force=wind.length(),blow=Math.min(1,force/40);time+=dt
     const len=tall*size,steps=2,h=Math.min(.02,dt/steps)
+    // The air they go through: still, but for what a fall drags along with it.
+    ar.copy(wind);if(v)ar.add(v);ar.multiplyScalar(h)
     for(let i=0;i<NX;i++)P[i].copy(sew[i]).applyMatrix4(spine.matrixWorld)
     if(jump){for(let j=1;j<NY;j++)for(let i=0;i<NX;i++)P[j*NX+i].copy(P[i]).addScaledVector(back,.02*j).addScaledVector(spineUp,-len*j);for(let i=0;i<n;i++)Q[i].copy(P[i]);fresh=false}
     for(let z=0;z<steps;z++){
       for(let j=1;j<NY;j++)for(let i=0;i<NX;i++){
         const k=j*NX+i,p=P[k],o=Q[k]
-        a.subVectors(p,o).multiplyScalar(.965);o.copy(p)
+        a.subVectors(p,o).sub(ar).multiplyScalar(.965).add(ar);o.copy(p)
         // Weight, the wind of going, and its flutter.
-        const f=Math.sin(time*(9+6*blow)+j*.9+i*.7)*(.6+9*blow)+Math.sin(time*2.1+i)*.5
-        p.add(a);p.addScaledVector(wind,h*h*4.2);p.y-=11*h*h*(1-.75*blow);p.addScaledVector(back,h*h*(f*3+1.5))
+        const f=Math.sin(time*(8+7*blow)-j*.85+i*.45)*(.6+force*.62*(.25+j/NY))+Math.sin(time*2.1+i)*.5
+        p.add(a);p.addScaledVector(wind,h*h*4.2);p.y-=11*h*h*(1-.75*blow);p.addScaledVector(back,h*h*(f+1.5));p.x+=nor[3*k]*h*h*f*2.6;p.y+=nor[3*k+1]*h*h*f*2.6;p.z+=nor[3*k+2]*h*h*f*2.6
       }
       for(let r=0;r<4;r++){
         for(let j=1;j<NY;j++)for(let i=0;i<NX;i++){

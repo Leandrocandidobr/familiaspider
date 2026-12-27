@@ -218,3 +218,6 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .guia .missoes section>.ic{width:58px;height:58px;color:#c98a00;margin-bottom:6px}
 .guia .missoes .onde{font-size:14px;opacity:.75;margin:2px 0 12px}
 .guia .missoes .fraco{margin-top:8px;height:42px;background:#f3dfbd}
+/* The way out to space, over the maps. */
+.guia .doceu{margin:0 0 14px;background:#2b2463;color:#fff3dc!important;border:2px solid #ffd23f}
+.guia .doceu .ic{color:#ffd23f}

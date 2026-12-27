@@ -38,6 +38,7 @@ import {songs,jukebox} from './game/tema.js'
 import {own,songsPanel} from './game/musicas.js'
 import {quickMenu} from './game/ui/menu.js'
 import {sounds as sons} from './game/brawl/sounds.js'
+import {desceu,doCeu} from './game/espaco/chegada.js'
 import {chave} from './senha.js'
 import {online as quemOnline} from './game/ui/online.js'
 import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
@@ -236,6 +237,7 @@ function castOf(game,wardrobe){
 }
 
 function realtime(ctx,game,wardrobe){
+  let fora=null
   const assist=cameraAssist(),pulse=haptics(),sense=lookSettings()
   // Sound and the radio are on by default. Browsers let them start on the first key or tap.
   for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,()=>{sound.start()},{capture:true})
@@ -556,7 +558,7 @@ function realtime(ctx,game,wardrobe){
     b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
   })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
-  const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao})
+  const book=guide({espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao})
   // The mask on or off, seen from in front where there is ground to stand on.
   const poder=()=>['forte','covid','voador'].includes(game.suit.id)
   let perto=false
@@ -594,6 +596,16 @@ function realtime(ctx,game,wardrobe){
   ctx.olha=(x,z,pitch=0,zoom=6)=>{const p=game.motor.position;game.lens.reset({yaw:Math.atan2(x-p.x,z-p.z)+Math.PI,pitch,zoom})}
   if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa();if(params.has('debug'))Object.defineProperty(globalThis,'familia',{configurable:true,get:()=>ctx.familia})
   ctx.vestirNatal=()=>trocar('natal');ctx.vestir=trocar
+  // Past the sky (game/espaco): by flying up out of it, or from the maps.
+  ctx.quaseLa=()=>game.fight.tell('Continua subindo! O espaço é logo ali',3)
+  ctx.subiu=async()=>{
+    if(proof||game.second||fora?.fase)return
+    try{
+      if(!fora){const m=await import('./game/espaco/index.js');fora??=m.espaco({ctx,game,ui,toca:n=>ctx.brawlSound?.(sons[n]())})}
+      if(params.has('debug'))globalThis.ESPACO=fora
+      await fora.entra()
+    }catch(e){console.warn('Espaço',e)}
+  }
   if(ctx.casas&&!proof)import('./game/casa/index.js').then(m=>{ctx.casa=m.casa({ctx,game});if(params.has('debug'))globalThis.CASA=ctx.casa}).catch(e=>console.warn('Casa',e))
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
@@ -826,6 +838,7 @@ function realtime(ctx,game,wardrobe){
   })
   fit()
   sync()
+  if(!proof&&desceu())doCeu(game)
   function paint(now){
     if(lost)return
     const called=performance.now()
@@ -851,6 +864,15 @@ function realtime(ctx,game,wardrobe){
     // is changed there to be seen.
     if(halted&&now-stilled>220){stilled=now;refresh=true}
     if((state.paused||halted||!elapsed)&&!refresh&&!resize)return
+    // Out in space, that draws the frame.
+    if(fora?.on){
+      if(resize){fit();fora.tamanho()}
+      refresh=false
+      fora.frame(elapsed)
+      if(!fora.on)refresh=true
+      heard()
+      return
+    }
     // The way to a spot picked on the big map draws the frame, until there.
     if(trip&&courses?.holds){trip.note?.();trip=null}
     if(trip){

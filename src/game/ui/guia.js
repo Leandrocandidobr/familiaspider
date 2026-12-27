@@ -35,12 +35,12 @@ function plan(canvas,id,others=[]){
     mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)
   }
 }
-export function guide({hold,go,here,bigMap,online=()=>null,missao=()=>null}){
+export function guide({espaco,hold,go,here,bigMap,online=()=>null,missao=()=>null}){
   const node=document.createElement('dialog');node.className='guia';node.setAttribute('aria-label','Guia');document.body.append(node)
   let tab='mapas'
   function paint(){
     node.innerHTML=`<div class="corpo"><header><div class="abas" role="tablist">${[['mapas','mapa','Mapas'],['missoes','missao','Missões'],['icones','ajuda','O que é?']].map(([id,i,n])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${icone(i)}<span>${n}</span></button>`).join('')}</div><button type="button" class="x" data-x aria-label="Fechar">${icone('fechar')}</button></header>`+
-      (tab==='mapas'?`<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p><ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
+      (tab==='mapas'?`${espaco?`<button type="button" class="ir doceu" data-ceu>${icone('planeta')}<span>Ver do espaço</span></button>`:''}<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p><ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
       tab==='missoes'?`<div class="missoes">${MISSOES.map(m=>{const n=feitas(m.id),on=missao()?.state&&missao().state!=='livre'&&m.where===here;return `<section>${icone('missao')}<h3>${m.name}</h3><p>${m.text}</p><p class="onde">${m.place} · Prêmio: ${m.prize}${n?' · Feita!':''}</p>${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-larga><span>Desistir</span></button>':`<button type="button" class="ir" data-missao="${m.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar'}</span></button>`}</section>`}).join('')}<p>Mais missões vêm aí. A estrela na bússola mostra onde ir.</p><ol>${[1,2].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
       `<div class="legenda">${LEGEND.map(([t,l])=>`<section><h3>${t}</h3><ul>${l.map(x=>item(...x)).join('')}</ul></section>`).join('')}</div>`)+'</div>'
     node.querySelectorAll('[data-plan]').forEach(x=>plan(x,x.dataset.plan))
@@ -56,6 +56,7 @@ export function guide({hold,go,here,bigMap,online=()=>null,missao=()=>null}){
     if('larga' in b.dataset){missao()?.stop();return node.close()}
     if(b.dataset.go){node.close();return go(b.dataset.go)}
     if('big' in b.dataset){node.close();bigMap()}
+    if('ceu' in b.dataset){node.close();espaco()}
   })
   for(const type of ['keydown','keyup'])node.addEventListener(type,e=>{if(e.key!=='Escape')e.stopPropagation()})
   return {open,get isOpen(){return node.open}}

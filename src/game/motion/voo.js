@@ -9,7 +9,7 @@ const WALLS=new Set(['building','parapet','casa','bridgewall','trim','casing','s
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function voo(ctx,geo,feet,p,v,action,waterAt){
-  let on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
+  let alto=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
   const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
   const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,reset,sai,entra}
   function reset(){on=false;held=turbo=bank=depois=0;passa=null;geo.livre=false}
@@ -84,6 +84,12 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     // The edges of the place, and its ceiling.
     for(const [axis,limit,sign] of ctx.edges??[]){const room=(p[axis]-limit)*sign;if(room<26&&v[axis]*sign<0)v[axis]*=clamp(room/26,0,1);if(room<0)v[axis]=sign*4}
     if(p.y>k.teto&&v.y>0)v.y*=clamp(1-(p.y-k.teto)/30,0,1)
+    // Still asking for up at the very top of the sky: out of it (espaco/).
+    if(ctx.subiu){
+      alto=p.y>k.teto-30&&wish.y>top*.2?alto+dt:Math.min(alto,0)
+      if(alto>.35){alto=-2;ctx.subiu()}
+      if(p.y>k.teto*.52&&v.y>3&&!avisou){avisou=true;ctx.quaseLa?.()}else if(p.y<k.teto*.25)avisou=false
+    }
     // Never into the ground by the way: only when asked down.
     const floor=feet.below(p.x,p.y+.5,p.z,7),gap=floor?p.y-floor.y:9
     if(!input.dive&&folga<=0&&gap<1.3&&v.y<1.2&&v.length()>5)v.y+=(1.3-gap)*14*dt+Math.max(0,-v.y)*Math.min(1,10*dt)

@@ -3,7 +3,9 @@
 // white one with a pool and a slide, and pirates. Bows down local +x and
 // the waterline at y 0, as the rest of the harbour's (craft.js, boats.js).
 // `decks`: what of each can be stood on, [x, top, z, w, d].
-import {rng} from '../../world/batch.js'
+import {InstancedMesh,Object3D} from 'three'
+import {rng,Batch} from '../../world/batch.js'
+import {launch} from '../../world/river/launch.js'
 
 const ink=0x19223b,cream=0xffeaca,white=0xf6f2ea,glass={color:0x2f5f86,kind:'glass'},wood=(c=0x9a6238)=>({color:c,kind:'wood'}),lamp=(color=0xffcc7d,glow=1.5)=>({color,kind:'light',glow})
 const PELE=[0xe8b48f,0x8a5636,0xc98a5e,0xf0c6a4],VIDA=[0xff7a1c,0xffd21f,0x2f8fe0,0xe0344a]
@@ -59,12 +61,13 @@ export const vela=(cor,cor2)=>b=>{
     b.quad([.5,Y(a),0],[.5,Y(c),0],[(X(c)+.5)/2,Y(c),F(c)],[(X(a)+.5)/2,Y(a),F(a)],i%2?cor:cor2);b.quad([(X(a)+.5)/2,Y(a),F(a)],[(X(c)+.5)/2,Y(c),F(c)],[X(c),Y(c),0],[X(a),Y(a),0],i%2?cor:cor2)}
   b.tri([.7,13.2,0],[2.7,6,.62],[5.6,1.6,0],cor2);b.tri([.7,13.2,0],[.7,1.9,0],[2.7,6,.62],cor2);gente(b,-3.4,1.2,.5,2);b.box(.6,15,0,.16,.36,.16,lamp(0xfff1d8,1.6))
 }
-// A hundred and thirty metres of boxes.
+// A hundred and thirty metres of boxes, so many high in each row.
+const PILHAS=[4,3,5,4,2,3,2]
 export function cargueiro(b){
   const r=rng(51),H=9
   casco(b,[[-64,9.5],[-56,11],[40,11],[52,8.6],[61,3.4],[66,0]],H,0x1f4d7a,0xa8352a,0x6d4a42,3.2,0x2a6296)
   const cores=[0xe0572f,0x2f7fb8,0xf0b52a,0x3f9a5c,0xd9d3c4,0x8a4aa0,0xc23b2e,0x2fa8a0]
-  for(let i=0;i<7;i++)for(let k=-3;k<=3;k++){const alto=2+Math.floor(r()*3.2);for(let n=0;n<alto;n++){const x=-32+i*12.6,y=H+1.35+n*2.62,c=cores[Math.floor(r()*cores.length)];b.box(x,y,k*2.62,12,2.52,2.5,c);for(const e of [-3,0,3])b.box(x+e,y,k*2.62,.12,2.56,2.54,ink)}}
+  for(let i=0;i<7;i++)for(let k=-3;k<=3;k++){for(let n=0;n<PILHAS[i];n++){const x=-32+i*12.6,y=H+1.35+n*2.62,c=cores[Math.floor(r()*cores.length)];b.box(x,y,k*2.62,12,2.52,2.5,c);for(const e of [-3,0,3])b.box(x+e,y,k*2.62,.12,2.56,2.54,ink)}}
   // The house aft, its bridge wings, and the funnel.
   b.box(-51,H+8,0,9,16,17,white);for(let f=0;f<5;f++)for(const s of [-1,1])b.box(-51,H+2.4+f*3,s*8.52,7.4,1.1,.12,f===2?lamp(0xffd79a,1.1):glass);for(let f=0;f<5;f++)b.box(-46.46,H+2.4+f*3,0,.12,1.1,14,f%2?lamp(0xffd79a,1.1):glass)
   b.box(-50,H+17.4,0,7,2.6,23,white);b.box(-46.4,H+17.7,0,.14,1.3,22,glass);b.box(-50,H+18.9,0,7.6,.4,23.6,0xe0572f);b.box(-58,H+9,0,5,18,8,0xe0572f);b.box(-58,H+16,0,5.1,2.4,8.1,white);b.box(-58,H+18.4,0,5,.8,8,ink)
@@ -111,8 +114,111 @@ export function pirata(b){
 }
 export const DECKS={
   lancha:[[-1.2,1.0,0,5,2.2]],banana:[[-1.2,1.0,0,5,2.2]],vela:[[-1.4,1.95,0,5.6,2.4]],
-  cargueiro:[[-1,9,0,126,20],[6,17.2,0,88,18.4],[-51,26,0,9,17],[-50,28.1,0,7.6,23.6]],
+  cargueiro:[[-1,9,0,126,20],...PILHAS.map((n,i)=>[-32+i*12.6,9.1+n*2.62,0,12,18.4]),[-51,26,0,9,17],[-50,28.1,0,7.6,23.6]],
   cruzeiro:[[-6,16.6,0,74,21.2],[-18,19.6,0,53,18.8],[-4,20.0,0,18,17],[24,19.8,0,8.6,21.6]],
   pirata:[[1,3.7,0,20,8],[-10.6,6.78,0,5.6,7.6],[.8,16,0,2.2,2.2]],
   tug:[[-4,3.2,0,17,7],[.4,5.3,0,13,7]],small:[[-4,3.2,0,17,7],[.4,5.3,0,13,7]],barge:[[-2,2.6,0,56,14.6]],party:[[-3,8.1,0,25,7.8]],sloop:[[-1,2.0,0,4,2.1]]
+}
+
+// Lanes in open water, [x, z] in the island's frame: down the East River,
+// round Roosevelt Island, up the Hudson near the piers and in mid-stream,
+// and round the Battery.
+export const ROTAS={
+  leste:[[-5249,1420],[-4884,1422],[-4767,1451],[-4659,1506],[-4563,1580],[-4432,1708],[-4352,1799],[-4055,2184],[-3622,2609],[-3480,2723],[-3376,2785],[-3261,2826],[-3142,2848],[-2595,2850],[-2474,2842],[-2359,2803],[-2093,2658],[-1976,2625],[-1065,2620],[-946,2600],[-835,2550],[-736,2480],[-174,1925],[-81,1847],[-30,1815],[82,1766],[141,1754],[566,1749],[626,1742],[742,1704],[849,1648]],
+  canal:[[351,1700],[781,1699],[841,1691],[1078,1628],[1252,1569],[1496,1542],[1985,1579],[2167,1606],[2407,1657],[2650,1691],[3260,1748],[3627,1766],[3870,1801],[4110,1852],[4293,1876],[4599,1890]],
+  fundos:[[4599,1912],[4494,1975],[4250,2163],[4197,2194],[4020,2248],[3898,2253],[3597,2192],[3474,2176],[1938,2090],[1632,2058],[1208,1985],[716,1966],[656,1953],[543,1904],[441,1835],[351,1751]],
+  hudson:[[-4249,-1075],[-4104,-1186],[-4013,-1267],[-3494,-1778],[-3393,-1847],[-3339,-1873],[-3222,-1906],[-2310,-1910],[-1642,-1926],[-1401,-1960],[-1106,-2031],[-933,-2088],[-639,-2164],[-578,-2170],[-457,-2165],[-155,-2133],[-96,-2146],[179,-2276],[298,-2299],[601,-2301],[1026,-2330],[2181,-2330],[2605,-2300],[3456,-2299],[3820,-2272],[4367,-2270],[4549,-2260]],
+  meio:[[-5149,-1300],[-4785,-1300],[-4666,-1320],[-4610,-1342],[-4505,-1402],[-4457,-1439],[-4282,-1606],[-4186,-1680],[-4079,-1737],[-4022,-1756],[-3902,-1770],[-3236,-1773],[-2879,-1843],[-2637,-1852],[-2520,-1879],[-2412,-1934],[-2363,-1969],[-2271,-2049],[-2099,-2219],[-2005,-2295],[-1899,-2353],[-1783,-2386],[-269,-2391],[146,-2477],[933,-2490],[993,-2502],[1340,-2609],[1399,-2618],[4549,-2620]],
+  baia:[[-6100,849],[-6095,43],[-6060,-75],[-5996,-180],[-5900,-259],[-5613,-373],[-5455,-471],[-5046,-850],[-4946,-923],[-4892,-953],[-4775,-993],[-4651,-1000]]
+}
+
+const WATER=-22.2,PASSO=12
+// There and back, each way kept to the right of the lane by `off`, or a lane
+// that closes on itself; as a table of places a dozen metres apart.
+export function circuito(pts,off=0,fechado=false){
+  const lado=l=>l.map((p,i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],n=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [p[0]-(b[1]-a[1])/n*off,p[1]+(b[0]-a[0])/n*off]})
+  let l=fechado?[...lado(pts)]:[...lado(pts),...lado([...pts].reverse())];l.push(l[0])
+  const s=[0];for(let i=1;i<l.length;i++)s.push(s[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]))
+  const total=s.at(-1),n=Math.max(8,Math.round(total/PASSO));let q=[],k=1
+  for(let i=0;i<n;i++){const d=total*i/n;while(s[k]<d)k++;const u=(d-s[k-1])/(s[k]-s[k-1]||1);q.push([l[k-1][0]+(l[k][0]-l[k-1][0])*u,l[k-1][1]+(l[k][1]-l[k-1][1])*u])}
+  // The corners taken wide.
+  for(let v=0;v<5;v++)q=q.map((p,i)=>{const a=q[(i+n-1)%n],b=q[(i+1)%n];return [(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4]})
+  return {q,n,total}
+}
+export function onde(c,d,out={}){
+  const f=((d/c.total*c.n)%c.n+c.n)%c.n,i=Math.floor(f),u=f-i,at=k=>c.q[(i+k+c.n)%c.n],a=at(0),b=at(1),e=at(-1),g=at(2)
+  out.x=a[0]+(b[0]-a[0])*u;out.z=a[1]+(b[1]-a[1])*u
+  const hx=(b[0]-e[0])*(1-u)+(g[0]-a[0])*u,hz=(b[1]-e[1])*(1-u)+(g[1]-a[1])*u;out.yaw=Math.atan2(-hz,hx);return out
+}
+const taxi=b=>{launch(b,true)}
+// How each is drawn; how far off it is still seen; how it rides the water.
+const TIPOS={
+  lancha:{faz:lancha,longe:1300,plana:.07,onda:6},banana:{faz:banana,longe:1200,plana:.05,onda:5},
+  jetA:{faz:jet(0xe0344a),longe:800,plana:.10,onda:4},jetB:{faz:jet(0xffd21f),longe:800,plana:.10,onda:4},jetC:{faz:jet(0x2fb8a0),longe:800,plana:.10,onda:4},
+  velaA:{faz:vela(0xe0572f,0xfff3dc),longe:1700,onda:1.5},velaB:{faz:vela(0x2f7fb8,0xffd86a),longe:1700,onda:1.5},velaC:{faz:vela(0x3f9a5c,0xf6f2ea),longe:1700,onda:1.5},
+  taxi:{faz:taxi,longe:1500,onda:6,y:.0},pirata:{faz:pirata,longe:2400,onda:3,luz:1},cargueiro:{faz:cargueiro,longe:3000,onda:5,luz:1},cruzeiro:{faz:cruzeiro,longe:3000,onda:5,luz:1}
+}
+const LINHAS={volta:c=>circuito([...ROTAS.canal,...ROTAS.fundos.slice(1,-1)],c,true),leste:c=>circuito(ROTAS.leste,c),hudson:c=>circuito(ROTAS.hudson,c),meio:c=>circuito(ROTAS.meio,c),baia:c=>circuito(ROTAS.baia,c)}
+// What goes round each lane, `cada` metres from the next of its sort, so
+// that wherever one comes to the water there is something on it:
+// [lane, kinds in turn, to the right of the lane, metres a second, cada,
+// how many side by side, set off by]
+export const CORTEJO=[
+  ['volta',['pirata'],0,4.2,3600,1,700],['hudson',['pirata'],52,4,4600,1,900],['leste',['pirata'],30,4,5200,1,0],
+  ['volta',['lancha'],24,15,560,1,0],['hudson',['lancha'],30,16,520,1,60],['leste',['lancha'],30,16,640,1,0],['baia',['lancha'],30,14,700,1,0],
+  ['volta',['jetA','jetB','jetC'],-20,17,430,3,200],['hudson',['jetB','jetC','jetA'],64,18,480,3,260],['leste',['jetC','jetA','jetB'],46,18,620,3,100],
+  ['volta',['banana'],10,10,1500,1,350],['hudson',['banana'],14,10,1300,1,420],['leste',['banana'],14,10,1700,1,500],
+  ['volta',['velaA','velaB','velaC'],36,3.2,470,1,120],['hudson',['velaB','velaC','velaA'],92,3.4,400,1,0],['leste',['velaC','velaA','velaB'],58,3,560,1,200],['baia',['velaA','velaC'],54,3,500,1,0],
+  ['volta',['taxi'],0,8,1700,1,1200],['hudson',['taxi'],0,9,1500,1,0],['leste',['taxi'],0,9,1900,1,300],
+  ['meio',['cargueiro','cruzeiro'],46,5,2600,1,500]
+]
+// `wake(x,z,yaw,much,far2)`: what the water is told of each.
+export function frota(ctx,material){
+  const linhas={},malhas={},barcos=[]
+  for(const [rota,kinds,off,v,cada,lado,de] of CORTEJO){
+    const c=linhas[rota+off]??=LINHAS[rota](off),n=Math.max(1,Math.round(c.total/(cada*(ctx.low?1.5:1))))
+    for(let k=0;k<n;k++)for(let g=0;g<lado;g++){
+      const r=Math.abs(Math.sin((barcos.length+3)*12.9898)*43758.5453)%1,kind=kinds[(k+g)%kinds.length]
+      barcos.push({kind,c,v,p:de+(k+.35*(r-.5))*c.total/n+g*(13+6*r),i:barcos.length,at:{x:0,z:0,yaw:0},de:(g-(lado-1)/2)*7,t:TIPOS[kind]})
+    }
+  }
+  // Which squares of the map have any of it near.
+  const Q=200,agua=new Set()
+  for(const c of Object.values(linhas))for(let i=0;i<c.n;i+=8)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)agua.add(Math.floor(c.q[i][0]/Q)+a+','+(Math.floor(c.q[i][1]/Q)+b))
+  for(const kind in TIPOS){
+    const n=barcos.filter(b=>b.kind===kind).length;if(!n)continue
+    const b=new Batch();TIPOS[kind].faz(b)
+    const m=malhas[kind]=new InstancedMesh(b.geometry(),material,n);m.name='Barcos · '+kind;m.userData.dynamic=true;m.frustumCulled=false;m.count=0;ctx.scene.add(m)
+  }
+  const o=new Object3D(),prev={}
+  function onde_(b,t){onde(b.c,b.p+b.v*t,b.at);if(b.de){b.at.x+=Math.sin(b.at.yaw)*b.de;b.at.z+=Math.cos(b.at.yaw)*b.de}}
+  function sail(t,camera,wake){
+    for(const k in malhas)malhas[k].count=0
+    if(camera&&!agua.has(Math.floor(camera.position.x/Q)+','+Math.floor(camera.position.z/Q))&&camera.position.y<20){for(const k in malhas)malhas[k].visible=false;return}
+    for(const b of barcos){
+      onde_(b,t);const {x,z,yaw}=b.at,d=camera?(camera.position.x-x)**2+(camera.position.z-z)**2:0
+      if(d>b.t.longe**2)continue
+      wake(x,z,yaw,(b.t.onda??3)+(b.t.luz?100:0),d)
+      const w=t+b.i*1.7;onde(b.c,b.p+b.v*t+9,prev);let turn=prev.yaw-yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn))
+      const fast=b.t.plana??0
+      o.position.set(x,WATER+(fast?.10+.13*Math.abs(Math.sin(w*3.1))*fast*8:.07*Math.sin(1.3*w)),z)
+      o.rotation.set((fast?-turn*2.2:0)+(fast?.03:.022)*Math.sin(w*.9),yaw,fast+(fast?.035*Math.sin(w*3.1+.8):.008*Math.sin(w*1.1)),'YXZ');o.updateMatrix()
+      const m=malhas[b.kind];m.setMatrixAt(m.count++,o.matrix)
+    }
+    for(const k in malhas){const m=malhas[k];m.visible=m.count>0;if(m.count)m.instanceMatrix.needsUpdate=true}
+  }
+  // The decks underfoot, of those near `p`.
+  const pisos=barcos.map(b=>(DECKS[b.kind]??[]).map(([x,y,z,w,d],i)=>({id:760000+b.i*16+i,tag:'vessel',vx:0,vz:0,roof:true,grip:true,player:true,camera:false,u:x,v:z,x:0,y:WATER+y/2-.6,z:0,w,h:y+1.2,d,yaw:0,r:0,slope:0})))
+  const seg={},comPiso=barcos.filter(b=>pisos[b.i].length)
+  ctx.barcos=(t,p)=>{
+    const out=[];if(p&&(p.y>70||!agua.has(Math.floor(p.x/Q)+','+Math.floor(p.z/Q))))return out
+    for(const b of comPiso){
+      const l=pisos[b.i]
+      onde_(b,t);if(p&&(Math.abs(b.at.x-p.x)>110||Math.abs(b.at.z-p.z)>110))continue
+      const c=Math.cos(b.at.yaw),n=Math.sin(b.at.yaw);const vx=c*b.v,vz=-n*b.v
+      for(const s of l){s.x=b.at.x+c*s.u+n*s.v;s.z=b.at.z-n*s.u+c*s.v;s.yaw=b.at.yaw;s.vx=vx;s.vz=vz;out.push(s)}
+    }
+    return out
+  }
+  return {sail,barcos,malhas}
 }

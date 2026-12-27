@@ -11,6 +11,9 @@ const params=new URLSearchParams(location.search)
 let skip=typeof __CAPTURE__!=='undefined'&&__CAPTURE__||params.has('debug')&&!params.has('abertura')
 // Through a portal the game goes straight on.
 try{if(sessionStorage.getItem('abertura')==='pula'){sessionStorage.removeItem('abertura');skip=true}}catch{/* Shown. */}
+// Down out of space (game/espaco): the clouds stay until the city is there.
+let ceu=null
+try{ceu=sessionStorage.getItem('familia-ceu')}catch{/* None. */}
 
 async function plain(){
   let at=new URL('assets/',document.baseURI).href
@@ -65,6 +68,23 @@ if(!skip){
     img.src=URL.createObjectURL(blob);await img.decode();img.hidden=false
   }).catch(()=>{/* The sunset alone. */})
 }
+if(skip&&ceu){
+  page=document.createElement('div');page.id='nuvens'
+  page.innerHTML='<i></i><i></i><i></i><p role="status">Descendo em <strong></strong></p><div class="barra" role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><b hidden></b>'
+  page.querySelector('strong').textContent={goiania:'Goiânia',manhattan:'Nova York',bistro:'Arena',shibuya:'Shibuya'}[ceu]??''
+  const style=document.createElement('style')
+  style.textContent=`#nuvens{position:fixed;inset:0;z-index:98;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#8fc4f2,#dcedfb 55%,#f4f9ff);color:#1d1730;font-family:'Barlow Condensed',system-ui,sans-serif;text-align:center;transition:opacity .7s}
+#nuvens.indo{opacity:0;pointer-events:none}
+#nuvens>i{position:absolute;left:-30%;right:-30%;height:46%;background:radial-gradient(closest-side,#fff,#fff0) 8% 70%/44% 62% no-repeat,radial-gradient(closest-side,#fff,#fff0) 50% 30%/52% 80% no-repeat,radial-gradient(closest-side,#fff,#fff0) 92% 76%/42% 60% no-repeat;animation:nuvem-sobe 2.6s linear infinite}
+#nuvens>i:nth-child(2){animation-delay:-.9s;transform:scaleX(-1)}#nuvens>i:nth-child(3){animation-delay:-1.8s}
+#nuvens p{position:relative;margin:0;font-size:clamp(26px,6vmin,46px);font-weight:700}
+#nuvens strong{display:block;font-size:1.9em;font-weight:900;font-style:italic;line-height:1}
+#nuvens .barra{position:relative;width:min(62vw,340px);height:12px;border-radius:7px;background:#1d173033;overflow:hidden}
+#nuvens .barra i{display:block;height:100%;background:#ff5367;transform-origin:0 50%;transform:scaleX(.01);transition:transform .3s ease-out}
+@keyframes nuvem-sobe{from{top:104%;opacity:0}20%{opacity:1}80%{opacity:1}to{top:-52%;opacity:0}}
+@media(prefers-reduced-motion:reduce){#nuvens>i{animation:none;top:20%}}`
+  page.append(style);document.body.append(page);bar=page.querySelector('.barra');number=page.querySelector('b')
+}
 export function carregando(v){
   if(!page)return
   bar.firstChild.style.transform=`scaleX(${Math.max(.01,v/100)})`
@@ -73,7 +93,7 @@ export function carregando(v){
 export function fechar(){
   if(!page)return
   const old=page,img=old.querySelector('img');page=null
-  old.classList.add('indo');setTimeout(()=>{old.remove();if(img?.src)URL.revokeObjectURL(img.src)},500)
+  old.classList.add('indo');setTimeout(()=>{old.remove();if(img?.src)URL.revokeObjectURL(img.src)},old.id==='nuvens'?800:500)
 }
 // The family's songs, picked here the first time (game/musicas.js).
 async function songs(){
@@ -100,6 +120,7 @@ function upright(){
 // there was no opening to wait on.
 export async function pronto(){
   if(!page)return false
+  if(page.id==='nuvens'){setTimeout(fechar,350);return false}
   // The game opens with the family's song: a moment more for it, if need be.
   line.textContent='Preparando a música'
   await Promise.race([tocavel(),new Promise(r=>setTimeout(r,20000))])

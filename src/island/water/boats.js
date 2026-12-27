@@ -8,6 +8,7 @@ import {DoubleSide,InstancedMesh,Object3D,Vector4} from 'three'
 import {ferry,express,tug} from '../../world/river/boats.js'
 import {sloop,barge,party} from './craft.js'
 import {Batch,WATER} from './kit.js'
+import {frota} from './frota.js'
 
 // Lanes: [x, z] points in the island's frame, metres.
 export const LANES = {
@@ -103,18 +104,24 @@ export function boats(ctx,air,wakes = {value:Array.from({length:WAKES},() => new
     meshes[kind] = mesh
   }
   const lanes = Object.fromEntries(Object.entries(LANES).map(([k,l]) => [k,measure(l)]))
-  const o = new Object3D()
+  const o = new Object3D(), mais = frota(ctx,material)
+  ;(ctx.islandMovers ??= []).push(ctx.barcos)
+  // The water is told of those nearest the eye.
+  const perto = []
+  const wake = (x,z,yaw,much,d) => { perto.push({x,z,yaw,much,d}) }
   const sail = (t,dt,camera) => {
     for (const m of Object.values(meshes)) m.count = 0
-    let w = 0
+    perto.length = 0
+    const longe = (x,z) => camera ? (camera.position.x-x)**2+(camera.position.z-z)**2 : 0
     for (const s of ferries(t)) {
-      if (w === WAKES || camera && Math.hypot(camera.position.x-s.x,camera.position.z-s.z) > 3000) continue
-      wakes.value[w++].set(s.x,s.z,s.yaw,Math.hypot(s.vx,s.vz)*s.scale+100)
+      const d = longe(s.x,s.z)
+      if (d < 9e6) wake(s.x,s.z,s.yaw,Math.hypot(s.vx,s.vz)*s.scale+100,d)
     }
     FLEET.forEach(([kind,lane,speed,phase,scale,tow = 0],i) => {
       const p = pose(LANES[lane],lanes[lane],speed,phase,t-tow/speed)
-      if (camera && Math.hypot(camera.position.x-p.x,camera.position.z-p.z) > 3000) return
-      if (w < WAKES) wakes.value[w++].set(p.x,p.z,p.yaw,speed*scale*(kind === 'sloop' ? .5 : 1)+(LIT[kind] ? 100 : 0))
+      const d = longe(p.x,p.z)
+      if (d > 9e6) return
+      wake(p.x,p.z,p.yaw,speed*scale*(kind === 'sloop' ? .5 : 1)+(LIT[kind] ? 100 : 0),d)
       o.position.set(p.x,WATER+.086*Math.sin(1.34*t+i),p.z)
       o.rotation.set(.013*Math.sin(t*.83+i),p.yaw,.006*Math.sin(1.12*t-i),'YXZ')
       o.scale.setScalar(scale)
@@ -123,7 +130,9 @@ export function boats(ctx,air,wakes = {value:Array.from({length:WAKES},() => new
       m.setMatrixAt(m.count++,o.matrix)
     })
     for (const m of Object.values(meshes)) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true }
-    for (let k = w; k < WAKES; k++) wakes.value[k].w = 0
+    mais.sail(t,camera,wake)
+    perto.sort((a,b) => a.d-b.d)
+    for (let k = 0; k < WAKES; k++) { const q = perto[k]; if (q) wakes.value[k].set(q.x,q.z,q.yaw,q.much); else wakes.value[k].w = 0 }
   }
   sail(0)
   ctx.tick(sail)
