@@ -325,12 +325,18 @@ export function spread(list) {
   return {collect}
 }
 
-export function geometry(ctx,initialPosition) {
+// A record carries the number of the last query that saw it. Two motors, one
+// for each half of a split screen, go through the same records: they count
+// together.
+let stamp = 0
+// What stands still in a place. It is made once, from the list its builders
+// leave, which is let go afterwards: whoever joins later shares it.
+function standing(ctx) {
   // Static IDs are indices in ctx.shapes. Fixed-order movers such as
   // trains occupy the next slots. Nearby cars can enter and leave the
   // query radius, so retain their original fleet indices after the trains.
   const fixed = ctx.shapes.map((s,i) => prepare({},s,i,false))
-  const grid = new Map(), large = [], moving = []
+  const grid = new Map(), large = []
   for (const s of fixed) {
     const x0 = cell(s.minX), x1 = cell(s.maxX), z0 = cell(s.minZ), z1 = cell(s.maxZ)
     if ((x1-x0+1)*(z1-z0+1) > 96) {
@@ -344,7 +350,27 @@ export function geometry(ctx,initialPosition) {
       bucket.push(s)
     }
   }
-  const wide = spread(large)
+  // What is put up for a while, a balcony of a mission or its truck, and
+  // taken away again: known by a number of its own, below nought.
+  let own = 0
+  function add(raw) {
+    const s = prepare({},{tag:'building',grip:true,...raw},-1-(++own),false), at = []
+    for (let j = cell(s.minZ); j <= cell(s.maxZ); ++j) for (let i = cell(s.minX); i <= cell(s.maxX); ++i) {
+      const key = j*4096+i
+      let bucket = grid.get(key)
+      if (!bucket) grid.set(key,bucket=[])
+      bucket.push(s)
+      at.push(bucket)
+    }
+    s.away = () => { for (const b of at) { const i = b.indexOf(s); if (i >= 0) b.splice(i,1) } }
+    return s
+  }
+  return {fixed,grid,wide:spread(large),floors:lajes(ctx),add}
+}
+
+export function geometry(ctx,initialPosition) {
+  const place = !ctx.shapes.length && ctx.standing || (ctx.standing = standing(ctx))
+  const {fixed,grid,wide,floors} = place, moving = []
 
   // Traffic uses a compact grid of centre points. Pad queries by half a
   // cell and handle objects wider than a cell (trains) separately.
@@ -399,7 +425,6 @@ export function geometry(ctx,initialPosition) {
     }
   }
 
-  let stamp = 0
   function query(x0,z0,x1,z1,result=[],y0=-Infinity,y1=Infinity,seconds=0,vertical=seconds) {
     if (x1 < x0) [x0,x1] = [x1,x0]
     if (z1 < z0) [z0,z1] = [z1,z0]
@@ -523,6 +548,5 @@ export function geometry(ctx,initialPosition) {
   }
 
   update(0,initialPosition)
-  const L = lajes(ctx)
-  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded,laje:L?.acha,pousa:L?.pousa})
+  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded,laje:floors?.acha,pousa:floors?.pousa})
 }
