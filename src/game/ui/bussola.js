@@ -62,7 +62,7 @@ export function compass(page,north=()=>null){
     c.fillStyle='#ffbd75';c.beginPath();c.moveTo(mid-5,0);c.lineTo(mid+5,0);c.lineTo(mid,6);c.fill()
   }
 }
-const kinds={sucata:['robo',22],voador:['voador',22],blindado:['escudo',22],chefe:['chefe',34]}
+const kinds={verde:['alien',22],polvo:['alien',22],bruto:['alien',26],nave:['nave',30],sucata:['robo',22],voador:['voador',22],blindado:['escudo',22],chefe:['chefe',34]}
 // Everything worth a mark, for the hero at `me`.
 const spots=new Float32Array(128)
 export function marks({eu,foes,portals,mission,friend,online,casas,chefes}){
@@ -78,8 +78,8 @@ export function marks({eu,foes,portals,mission,friend,online,casas,chefes}){
   for(let i=0;i<Math.min(n,12);i++)out.push({x:spots[2*i],z:spots[2*i+1],icon:'amigo',colour:cores.amigo,size:20,say:true})
   for(const f of foes){
     if(f.mode==='gone'||f.mode==='tied')continue
-    const [icon,size]=kinds[f.boss?'chefe':f.kind]??kinds.sucata
-    out.push({x:f.p.x,z:f.p.z,icon,colour:f.boss?cores.chefe:cores.robo,size})
+    const [icon,size]=kinds[f.kind==='nave'?'nave':f.boss||f.copia?'chefe':f.kind]??kinds.sucata
+    out.push({x:f.p.x,z:f.p.z,icon,colour:icon==='alien'||icon==='nave'?'#8fe05a':f.boss||f.copia?cores.chefe:cores.robo,size})
   }
   return out
 }

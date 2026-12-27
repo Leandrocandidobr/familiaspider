@@ -55,6 +55,28 @@ function ah(ac,out,{at=0,time,pitch,mouth,gain,type='sawtooth',vib=0}){
 }
 const A=[[780,6,1],[1250,8,.6],[2700,9,.25]],E=[[520,7,1],[1900,9,.5],[2600,9,.25]],O=[[460,6,1],[860,8,.7],[2500,9,.12]],U=[[330,7,1],[760,8,.5]]
 export const sounds={
+  // Fingers into brick; a street torn up; something heavy let fly.
+  crava:()=>(ac,out)=>{burst(ac,out,{time:.13,gain:.30,type:'bandpass',from:900,to:260,q:1.1});tone(ac,out,{type:'sine',from:120,to:46,gain:.30,time:.16});burst(ac,out,{at:.05,time:.22,gain:.10,type:'highpass',from:2600})},
+  arranca:()=>(ac,out)=>{burst(ac,out,{time:.62,gain:.34,type:'bandpass',from:240,to:1100,q:.8});burst(ac,out,{at:.08,time:.5,gain:.2,type:'lowpass',from:420});tone(ac,out,{type:'sawtooth',from:46,to:88,gain:.16,time:.55});for(let i=0;i<6;i++)burst(ac,out,{at:.08*i+.03,time:.05,gain:.16,type:'bandpass',from:1400+300*i,q:3})},
+  salto:()=>(ac,out)=>{tone(ac,out,{type:'sine',from:52,to:190,gain:.34,time:.32});burst(ac,out,{time:.42,gain:.30,type:'bandpass',from:320,to:1900,q:.7});tone(ac,out,{at:.02,type:'triangle',from:70,to:34,gain:.42,time:.3})},
+  // Those from elsewhere: a thought like a spark, a puff, a snort, wings, a
+  // laugh behind a mask, and the tune every saucer has.
+  psi:()=>(ac,out)=>{for(let i=0;i<5;i++)tone(ac,out,{at:i*.11,type:'sine',from:520+130*i,to:900+170*i,gain:.12,time:.12})},
+  pluf:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:1900,to:180,q:.8,gain:.34,time:.24});tone(ac,out,{type:'sine',from:760,to:120,gain:.20,time:.2})},
+  bufa:()=>(ac,out)=>{voice(ac,out,{time:.42,pitch:[86,70,58],mouth:[[380,820],[300,640]],grit:.9,gain:.6,wobble:22});burst(ac,out,{at:.34,type:'bandpass',from:900,to:420,q:.8,gain:.36,time:.34})},
+  zumbido:(k=1)=>(ac,out)=>{const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.085*k,t+.15);g.gain.linearRampToValueAtTime(.0001,t+.95);g.connect(out);for(const f of [172,177,346]){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.value=f;l.frequency.value=9;lg.gain.value=11;l.connect(lg).connect(o.frequency);o.connect(g);o.start(t);l.start(t);o.stop(t+1);l.stop(t+1)}},
+  risada:()=>(ac,out)=>{for(let i=0;i<6;i++)setTimeout(()=>{try{voice(ac,out,{time:.17,pitch:[430-34*i,300-26*i],mouth:[[820,1500],[640,1200]],grit:.25,gain:.34-.03*i})}catch{}},i*150)},
+  buu:()=>(ac,out)=>voice(ac,out,{time:.9,pitch:[210,330,190],mouth:[[330,760],[300,640]],grit:.35,gain:.62,wobble:14}),
+  teremim:()=>(ac,out)=>{const t=ac.currentTime,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type='sine';[[0,392],[.35,622],[.75,554],[1.15,784],[1.6,587],[2.2,831]].forEach(([at,f],i)=>i?o.frequency.exponentialRampToValueAtTime(f,t+at):o.frequency.setValueAtTime(f,t));l.frequency.value=6.4;lg.gain.value=17;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.2);g.gain.setValueAtTime(.22,t+1.9);g.gain.exponentialRampToValueAtTime(.0001,t+2.5);o.connect(g).connect(out);o.start(t);l.start(t);o.stop(t+2.6);l.stop(t+2.6)},
+  desce:()=>(ac,out)=>{for(let i=0;i<7;i++)tone(ac,out,{at:i*.07,type:'triangle',from:1320*(.86**i),to:1240*(.86**i),gain:.10,time:.1})},
+  naveCai:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:900,to:70,gain:.20,time:1.7});tone(ac,out,{type:'sine',from:1300,to:110,gain:.20,time:1.7});for(let i=0;i<9;i++)burst(ac,out,{at:i*.17,type:'bandpass',from:1500,to:500,q:2,gain:.16,time:.1})},
+  mu:()=>(ac,out)=>voice(ac,out,{time:1.25,pitch:[128,168,150,108],mouth:[[260,620],[420,900],[380,820],[280,640]],grit:.32,gain:.62,wobble:5}),
+  // The wind off something heavy going round on a line.
+  sopro:(k=1)=>(ac,out)=>{burst(ac,out,{from:240,to:950*(.7+.5*k),q:1.1,gain:.24*k,time:.2});burst(ac,out,{at:.1,type:'lowpass',from:700,to:160,q:.7,gain:.18*k,time:.18})},
+  cheio:()=>(ac,out)=>{tone(ac,out,{type:'square',from:330,to:660,gain:.07,time:.14});tone(ac,out,{at:.08,type:'triangle',from:660,to:990,gain:.10,time:.2})},
+  vazio:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:150,to:95,gain:.12,time:.09})},
+  pronto:()=>(ac,out)=>{tone(ac,out,{type:'sine',from:880,to:1320,gain:.06,time:.09})},
+
   mola:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:180,to:620,gain:.17,time:.16});tone(ac,out,{at:.10,type:'triangle',from:560,to:300,gain:.10,time:.2})},
   bipe:()=>(ac,out)=>tone(ac,out,{type:'square',from:1180,to:1180,gain:.06,time:.05}),
   ima:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:70,to:210,gain:.12,time:.95});tone(ac,out,{type:'sine',from:220,to:660,gain:.09,time:.95})},

@@ -9,10 +9,11 @@
 // This module holds what each suit changes in the motor, and draws what
 // comes with it. The blows themselves are the fight's (brawl/).
 import * as T from 'three'
+import {rachaduras} from './racha.js'
 
 export const list=[
   {id:'corda',name:'Original'},
-  {id:'forte',name:'Shape',motor:{pace:{walk:2.4,go:8,run:14.5},jump:27,climb:1.45,leap:{far:27,high:37}}},
+  {id:'forte',name:'Shape',motor:{pace:{walk:2.4,go:8,run:14.5},jump:27,climb:1.45,leap:{near:24,far:175,low:23.5,high:48}}},
   {id:'veloz',name:'Apressadinho',motor:{pace:{walk:4,go:23,run:42},drive:150,jump:21,climb:3.2,scale:33,water:true,sprint:true}},
   // Slime: it swings on strings of itself, climbs like nothing else, and bites.
   {id:'covid',name:'Covid'},
@@ -85,11 +86,33 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('surface',new T.BufferAttribute(sur,3))
     return g
   })()
-  const rocks=new T.InstancedMesh(stone,ctx.material({side:T.FrontSide,dynamic:true,name:'Rock'}),70)
+  const rocks=new T.InstancedMesh(stone,ctx.material({side:T.FrontSide,dynamic:true,name:'Rock'}),130)
   rocks.setColorAt(0,new T.Color(1,1,1))
+  // --- What that strength does to a street or a wall (racha.js), with slabs
+  // of it heaved up round the hole.
+  const marcas=rachaduras(ctx)
+  // Where a leap would land, and the way there.
+  const conta=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshBasicMaterial({color:0xd8ff5a,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}),40)
+  const alvo=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),new T.ShaderMaterial({name:'Alvo do salto',transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,uniforms:{t:{value:0},k:{value:0}},
+    vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float t,k;varying vec2 q;void main(){float r=length(q),a=atan(q.y,q.x);if(r>1.)discard;
+      float ring=smoothstep(.80,.84,r)*(1.-smoothstep(.95,.99,r))*step(.32,fract(a*1.2732+t*.9)),in_=smoothstep(.40,.44,r)*(1.-smoothstep(.52,.56,r)),dot_=1.-smoothstep(.10,.15,r);
+      float x=max(max(ring,in_*.8),dot_),ink=smoothstep(.76,.80,r)*(1.-smoothstep(.97,1.,r));
+      gl_FragColor=vec4(mix(vec3(.08,.06,.14),mix(vec3(.72,1.,.28),vec3(1.,.62,.15),k),x),max(x,ink*.55));}`}))
+  alvo.frustumCulled=false;alvo.visible=false;alvo.renderOrder=5;conta.renderOrder=5;alvo.userData.dynamic=true;ctx.scene.add(alvo)
+  const lajes=[],racha=marcas.add
+  // Slabs of the street stood on edge round the hole.
+  function laje(at,wide=1.3,count=8,life=8){
+    for(let i=0;i<count;i++){
+      const w=i/count*6.283+Math.random()*.5,r=wide*(.62+.45*Math.random()),x=Math.sin(w),z=Math.cos(w),s=wide*(.22+.16*Math.random())
+      const q=new T.Quaternion().setFromAxisAngle(V(z,0,-x),-(.45+.5*Math.random())).multiply(new T.Quaternion().setFromAxisAngle(up,w+Math.random()*.6))
+      lajes.push({p:V(at.x+x*r,at.y+s*.10,at.z+z*r),q,s:V(s*1.25,s*.36,s),age:0,life:life+Math.random()*2,kind:i})
+    }
+    while(lajes.length>44)lajes.shift()
+  }
   bolts.renderOrder=rings.renderOrder=3
-  for(const mesh of [bolts,rings,rocks]){
-    mesh.frustumCulled=false;mesh.count=0;mesh.visible=false
+  for(const mesh of [bolts,rings,rocks,conta]){
+    mesh.frustumCulled=false;mesh.count=0;mesh.castShadow=mesh===rocks;mesh.visible=false
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.userData.dynamic=true
     ctx.scene.add(mesh)
   }
@@ -108,7 +131,43 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
       rubble.push({p:at.clone().add(V(Math.cos(a)*.3,.1,Math.sin(a)*.3)),v:V(Math.cos(a)*force*(.3+.7*Math.random()),force*(.4+.8*Math.random()),Math.sin(a)*force*(.3+.7*Math.random())),
         s,q:new T.Quaternion().random(),w:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),age:0,floor:under})
     }
-    if(rubble.length>40)rubble.splice(0,rubble.length-40)
+    if(rubble.length>56)rubble.splice(0,rubble.length-56)
+  }
+  // The strongman's own: gathering, in the air, come down, on a wall.
+  const corpo={baque:9,junta:0,mao:0,forca:0,vibra:0}
+  const dita=nome=>api.som?.(nome)
+  function forte(dt){
+    const s=motor.salto,a=motor.action
+    corpo.baque+=dt;corpo.junta+=((s.on?1:0)-corpo.junta)*Math.min(1,14*dt)
+    if(s.on&&!a.wall){
+      if((corpo.vibra-=dt)<=0){
+        corpo.vibra=.13-.07*s.k;const p=motor.position,w=Math.random()*6.283,r=.5+.8*Math.random()
+        break_(V(p.x+Math.sin(w)*r,p.y+.05,p.z+Math.cos(w)*r),1,1.6+2.4*s.k,p.y)
+        if(s.k>.25&&Math.random()<.3+.4*s.k)ring(V(p.x,p.y+.06,p.z),.9+1.2*s.k,.3,[.5+.9*s.k,1.1,.35])
+      }
+      if(s.k>=1&&!corpo.cheio){corpo.cheio=true;ring(V(motor.position.x,motor.position.y+.08,motor.position.z),2.8,.4,[2.2,1.5,.4]);dita('cheio')}
+    }else corpo.cheio=false
+    // Sprung: the street gives way under it.
+    if(s.voando&&!corpo.ar){const p=motor.position,y=motor.below(p.x,p.y+.6,p.z,3)?.y;corpo.ar=true;if(y!=null){racha(V(p.x,y,p.z),1.5+1.4*s.k,up,7);break_(V(p.x,y,p.z),10,5+4*s.k,y);ring(V(p.x,y+.08,p.z),2.4+2.4*s.k,.45,[1.2,1.1,.6])}dita('salto')}
+    if(!s.voando)corpo.ar=false
+    if(a.caiu){
+      const {force}=a.caiu,k=Math.min(1,force/40),p=motor.position;a.caiu=null;corpo.baque=0;corpo.forca=k
+      const y=motor.below(p.x,p.y+.5,p.z,1.5)?.y??p.y;racha(V(p.x,y,p.z),2.4+3.2*k,up,11);laje(V(p.x,y,p.z),1.1+1.1*k,6+Math.round(5*k),9);break_(V(p.x,y,p.z),16,7+5*k,y)
+    }
+    if(a.cravou){
+      const n=a.wall,k=Math.min(1,a.cravou.force/45);a.cravou=null
+      if(n){b.copy(motor.position).addScaledVector(n,-.42);b.y+=1.5;racha(b,1.3+1.6*k,n,9);break_(b.addScaledVector(n,.3),12,5+4*k);dita('crava')}
+    }
+    // One hand after the other into the wall.
+    if(a.wall&&a.mode==='wall'){
+      const m=Math.floor((a.garra??0)*2)
+      if(m!==corpo.mao){
+        corpo.mao=m;const n=a.wall,e=m%2?1:-1,who=actor?.(),h=who?.tall??1
+        b.copy(motor.position).addScaledVector(n,-.42);b.x+=-n.z*e*-.34*h;b.z+=n.x*e*-.34*h;b.y+=1.72*h
+        const face=motor.geo.cast(c.copy(b).addScaledVector(n,1),b,.02,false)
+        if(face<.995){racha(b,.62+.2*Math.random(),n,7);break_(c.copy(b).addScaledVector(n,.25),4,2.4);dita('crava')}
+      }
+    }
   }
 
   const spinQ=new T.Quaternion()
@@ -124,6 +183,9 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
       if(a.water!=null&&Math.abs(motor.position.y-a.water)<.2&&speed>10&&Math.random()<.5)
         ring(V(motor.position.x,a.water+.05,motor.position.z),1.5,.45,[.8,.9,1])
     }else{charge=0;past.length=0}
+    if(on.id==='forte')forte(dt)
+    marcas.step(dt)
+    for(let i=lajes.length-1;i>=0;i--){lajes[i].age+=dt;if(lajes[i].age>lajes[i].life)lajes.splice(i,1)}
     for(const o of waves)o.age+=dt
     for(let i=waves.length-1;i>=0;i--)if(waves[i].age>waves[i].time)waves.splice(i,1)
     for(let i=rubble.length-1;i>=0;i--){
@@ -137,21 +199,37 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
 
   // --- Drawing ---------------------------------------------------------------
   const m=new T.Matrix4(),q=new T.Quaternion(),s=V(),a=V(),b=V(),c=V(),col=new T.Color(),side=V(),look=V()
-  const grey=[0x77796f,0x6a6c64,0x85867a]
+  const grey=[0xb9b2a2,0xa79f90,0xc8c1b0]
   function draw(dt,camera,who){
     let n=0
     for(const o of api.boulders){
-      if(n>=70)break
+      if(n>=130)break
       rocks.setMatrixAt(n,m.compose(o.p,o.q,s.setScalar(o.size)))
       rocks.setColorAt(n++,col.set(grey[o.kind%3]))
     }
+    for(const o of lajes){
+      if(n>=130)break
+      const k=Math.min(1,o.age/.12)*(1-Math.max(0,o.age-o.life+.8)/.8)
+      rocks.setMatrixAt(n,m.compose(a.copy(o.p).setY(o.p.y-(1-k)*.5),o.q,s.copy(o.s).multiplyScalar(Math.max(.01,.4+.6*k))))
+      rocks.setColorAt(n++,col.set(grey[o.kind%3]))
+    }
     for(const o of rubble){
-      if(n>=70)break
+      if(n>=130)break
       const k=1-Math.max(0,o.age-1.2)/.4
       rocks.setMatrixAt(n,m.compose(o.p,o.q,s.setScalar(o.s*k)))
       rocks.setColorAt(n++,col.set(grey[n%3]))
     }
     rocks.count=n
+    marcas.draw()
+    // The arc, its beads running along it, and the ring at its end.
+    const mira=motor.salto,mostra=on.id==='forte'&&mira?.on&&mira.n>1&&who&&!who.alheio
+    conta.count=0;alvo.visible=!!mostra
+    if(mostra){
+      const L=mira.n-1,go=(t*6)%1
+      for(let i=0;i<L&&conta.count<40;i++){a.lerpVectors(mira.pts[i],mira.pts[i+1],go);const far=a.distanceTo(camera.position);if(far<2.2)continue;conta.setMatrixAt(conta.count++,m.compose(a,q.identity(),s.setScalar(Math.min(.55,.05+far*.0052)*(1-.4*i/L))))}
+      alvo.position.copy(mira.at).addScaledVector(mira.normal,.12);alvo.quaternion.setFromUnitVectors(up,mira.normal);const R=1.9+.016*mira.at.distanceTo(camera.position)*2.2;alvo.scale.setScalar(R*(1+.05*Math.sin(t*9)))
+      alvo.material.uniforms.t.value=t;alvo.material.uniforms.k.value=mira.k;alvo.visible=mira.hit
+    }
     // Waves.
     rings.count=waves.length
     waves.forEach((o,i)=>{
@@ -201,12 +279,21 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
       }
     }
     bolts.count=j
-    for(const mesh of [bolts,rings,rocks]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
+    for(const mesh of [bolts,rings,rocks,conta]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
   }
   // The body at speed, for player/strike.js: legs that keep up with it.
   const shown={kind:'dash',phase:0,w:1,aim:V(),u:.4,side:1}
   const noar={kind:'voo',phase:0,w:0,aim:V(0,0,1),u:.5,side:1},olhar={kind:'raio',w:1,aim:V(0,0,1),u:.5,side:1}
+  const peso={kind:'agacha',w:0,u:0,t:0,phase:0,aim:V(0,0,1),side:1}
   function pose(){
+    if(on.id==='forte'){
+      const ac=motor.action,s=motor.salto;peso.t=t;peso.aim.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw))
+      if(corpo.junta>.04&&(s.on||corpo.junta>.3&&!s.voando)&&!ac.wall){peso.kind='agacha';peso.w=corpo.junta;peso.u=s.k;return peso}
+      if(s.voando&&(ac.mode==='jump'||ac.mode==='air')){peso.kind='saltao';peso.w=Math.min(1,s.voando*9);peso.u=Math.min(.97,s.voando/Math.max(.6,ac.boundTime??2));return peso}
+      if(corpo.baque<.72&&(ac.mode==='land'||ac.mode==='ground')){peso.kind='baque';peso.u=corpo.baque/.72;return peso}
+      if(ac.wall&&ac.mode==='wall'){peso.kind='escala';peso.w=1;peso.phase=(ac.garra??0)%1;peso.aim.set(-ac.wall.x,0,-ac.wall.z);return peso}
+      return null
+    }
     if(on.id==='voador'){
       if(motor.voo?.on){noar.w+=(Math.min(1,motor.velocity.length()/52)-noar.w)*.16;noar.phase=motor.voo.bank;if(motor.velocity.lengthSq()>4)noar.aim.lerp(a.copy(motor.velocity).normalize(),.2);else noar.aim.lerp(a.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw)),.1);return noar}
       noar.w*=.9
@@ -222,9 +309,9 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     else shown.aim.copy(motor.velocity).setY(0).normalize()
     return shown
   }
-  function reset(){waves.length=rubble.length=past.length=0;charge=0;api.boulders.length=0;api.dash=null}
+  function reset(){waves.length=rubble.length=past.length=lajes.length=0;marcas.reset();corpo.baque=9;charge=0;api.boulders.length=0;api.dash=null}
 
-  const api={raio:{on:false,dir:V(0,0,1),a:V(),b:V()},step,draw,pose,reset,dress,wear,turn,ring,shatter:break_,boulders:[],dash:null,list,
+  const api={raio:{on:false,dir:V(0,0,1),a:V(),b:V()},step,draw,pose,reset,dress,wear,turn,ring,shatter:break_,racha,laje,som:null,boulders:[],dash:null,list,
     get id(){return on.id},get now(){return on},
     onchange(fn){heard.add(fn);fn(on)}}
   wear(on.id,true)

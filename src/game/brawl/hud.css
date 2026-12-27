@@ -26,10 +26,17 @@
 .brawl.touchy .suits button{height:38px;min-width:70px;padding:0 10px;font-size:12px}
 .brawl .boss{position:absolute;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,46vw);text-align:center;color:#fff3dc;font:800 17px/1 inherit;letter-spacing:.06em;text-shadow:0 2px 0 #1d1730}
 .brawl .boss[hidden]{display:none}
+.brawl .boss b{display:inline-block;padding:5px 14px 9px;margin-bottom:-13px;border-radius:7px 7px 0 0;background:#1d1730e0}
 .brawl .boss span{display:block;height:16px;margin-top:7px;border:3px solid #1d1730;border-radius:6px;background:#1d1730c0;overflow:hidden}
 .brawl .boss i{display:block;height:100%;width:100%;background:linear-gradient(#ffb44a,#e2502c);transition:width .18s}
 .brawl .suits .two{opacity:.85}
 .brawl .suits .two[aria-pressed=true]{background:#8fd3ff}
+/* A special on its way back: the dark goes round and off the button. */
+.brawl .touch button::after,.ink-controls [data-hold=grip]::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(var(--sombra,#120c26a6) calc(var(--falta,0)*1turn),#0000 0);pointer-events:none}
+.brawl[data-poder=voador] .touch .b-cord:not(.espera){--sombra:#ff6a2abf}
+.brawl .touch button.espera .ic,.ink-controls [data-hold=grip].espera .ic{opacity:.62!important}
+.brawl .touch button.nega,.ink-controls [data-hold=grip].nega{animation:nega .22s}
+@keyframes nega{25%{translate:-5px 0}75%{translate:5px 0}}
 body.duo .brawl{right:50%;border-right:3px solid #1d1730}
 body.duo .brawl.guest{left:50%;right:0;border:0}
 .brawl.guest .suits,.brawl.guest .touch{display:none!important}

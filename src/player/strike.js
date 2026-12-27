@@ -6,7 +6,7 @@ import * as T from 'three'
 
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // Blows struck with an open hand.
-const OPEN=new Set(['voo','cadeira','deitado','parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
+const OPEN=new Set(['larga','ergue','voo','cadeira','deitado','parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 
 // How far each joint of a finger folds in a fist, in degrees.
@@ -33,14 +33,15 @@ export function strikes(bones,root,bind){
     digits.push([k,b]);fist.set(b,still[b.name].clone().multiply(new T.Quaternion().setFromAxisAngle(flat,angle*Math.PI/180)))
   })
   const all=[...names.map(n=>rig[n]),...['hand_l','hand_r','foot_l','foot_r'].map(find),...digits.map(d=>d[1])]
-  const kept=all.map(()=>new T.Quaternion())
-  let on=false
+  const kept=all.map(()=>new T.Quaternion()),hipAt=new T.Vector3()
+  let on=false,sunk=false
   const a=new T.Vector3(),b=new T.Vector3(),want=new T.Vector3(),delta=new T.Quaternion(),world=new T.Quaternion(),parent=new T.Quaternion()
   const rested=new T.Quaternion(),f=new T.Vector3(),l=new T.Vector3(),up=new T.Vector3(0,1,0)
 
   function restore(){
     if(!on)return
     all.forEach((b,i)=>b.quaternion.copy(kept[i]))
+    if(sunk){rig.hip.position.copy(hipAt);sunk=false}
     on=false
   }
   // Turn a bone in the world by `delta`, and everything it carries.
@@ -76,6 +77,18 @@ export function strikes(bones,root,bind){
   function clench(w,only){if(root.userData.fists===false)return;for(const [k,b] of digits)if(!only||only===k)b.quaternion.slerp(fist.get(b),w)}
   const arm=(s,upper,fore,w)=>{const k=s>0?'_l':'_r';point('upperarm'+k,s*upper[0],upper[1],upper[2],w);point('lowerarm'+k,s*fore[0],fore[1],fore[2],w)}
   const leg=(s,thigh,shin,w)=>{const k=s>0?'_l':'_r';point('upperleg'+k,s*thigh[0],thigh[1],thigh[2],w);point('lowerleg'+k,s*shin[0],shin[1],shin[2],w)}
+  // Down on bent knees: thighs and shins along these, and the hips lowered
+  // by as much as that shortens the legs, so that the feet stay put.
+  const knee=new T.Vector3(),foot_=new T.Vector3(),hipW=new T.Vector3()
+  function crouch(thigh,shin,w,wide=0){
+    if(w<=0)return
+    rig.upperleg_l.getWorldPosition(hipW);rig.lowerleg_l.getWorldPosition(knee);find('foot_l').getWorldPosition(foot_)
+    const L1=hipW.distanceTo(knee),L2=knee.distanceTo(foot_),n=v=>-v[1]/Math.hypot(...v)
+    const drop=(L1*(1-n(thigh))+L2*(1-n(shin)))*w
+    if(!sunk){hipAt.copy(rig.hip.position);sunk=true}
+    rig.hip.getWorldPosition(a);a.y-=drop;rig.hip.parent.worldToLocal(a);rig.hip.position.copy(a);rig.hip.updateMatrixWorld(true)
+    leg(1,[thigh[0]+wide,thigh[1],thigh[2]],shin,w);leg(-1,[thigh[0]+wide,thigh[1],thigh[2]],shin,w)
+  }
   const guard=(s,w)=>arm(s,[.25,-.75,.5],[-.35,.75,.65],w)
 
   function apply(state){
@@ -91,7 +104,7 @@ export function strikes(bones,root,bind){
     const w=smooth(0,.14,u)*(1-smooth(.72,1,u))
     // Drawn back, thrown, held a moment, brought home.
     const cock=smooth(0,.18,u)*(1-smooth(.2,.4,u)),hit=smooth(.22,.42,u)
-    if(!OPEN.has(kind))clench(kind==='carry'||kind==='hold'||kind==='dash'?1:w)
+    if(!OPEN.has(kind))clench(kind==='carry'||kind==='hold'||kind==='dash'||kind==='gira'?1:w)
     else if(kind==='cast')clench(w,s>0?'_r':'_l')
     if(kind==='jab'){
       spin('hip',up,-s*(.35*cock-.45*hit)*w)
@@ -154,6 +167,21 @@ export function strikes(bones,root,bind){
       // Leaning against the weight on the line, both hands on it.
       spin('spine_02',l,-.18)
       arm(1,[.2,y*.8-.15,flat],[-.2,y*.8+.05,flat],1);arm(-1,[.2,y*.8-.15,flat],[-.2,y*.8+.05,flat],1)
+    }else if(kind==='gira'){
+      // Turning on the spot with a weight on the line: arms straight out to
+      // it, the whole body thrown back, heels dug in, one foot past the other.
+      const k=state.w??1,c=(state.phase??0)*2*Math.PI
+      const j=e=>Math.max(0,Math.sin(c+(e>0?0:Math.PI)))
+      crouch([.26,-.86,.44],[.04,-.98,-.02],.55+.45*k)
+      for(const e of [1,-1])leg(e,[.26,-.86+.30*j(e),.44+.10*j(e)],[.04,-.98+.10*j(e),-.02-.42*j(e)],1)
+      spin('hip',l,-(.10+.30*k));spin('spine_02',l,-(.12+.16*k));spin('neck',l,(.12+.22*k))
+      arm(1,[.10,y,flat],[-.13,y+.02,flat],1);arm(-1,[.10,y,flat],[-.13,y+.02,flat],1)
+    }else if(kind==='larga'){
+      // Let go: the arms fly on after it, a step to keep the balance.
+      const k=smooth(0,.12,u)*(1-smooth(.55,1,u))
+      spin('spine_02',l,.22*k);spin('hip',up,-.35*k)
+      arm(1,[.30,.30,.95],[.10,.35,.95],k);arm(-1,[.30,.30,.95],[.10,.35,.95],k)
+      leg(1,[.22,-.85,.55],[.05,-1,-.12],.9*k);leg(-1,[.22,-.90,-.42],[.0,-.82,-.55],.9*k)
     }else if(kind==='swat'){
       // The back of a great arm, right across.
       spin('hip',up,-s*(.55*cock-.75*hit)*w);spin('spine_03',up,-s*(.5*cock-.7*hit)*w)
@@ -185,12 +213,64 @@ export function strikes(bones,root,bind){
       for(const e of [1,-1]){arm(e,[.3+.7*k,-.5+.9*k,.6-.7*k],[-.4+1.3*k,.3+.3*k,.8-.8*k],w);leg(e,[.35,-.85,.2*e],[.1,-1,-.2],.7*w)}
     }else if(kind==='carry'){
       // A weight held overhead.
-      spin('spine_02',l,-.12)
-      arm(1,[.42,.9,.12],[-.12,1,.02],1);arm(-1,[.42,.9,.12],[-.12,1,.02],1)
+      const q=Math.sin(performance.now()/260)*.02
+      spin('spine_02',l,-.14+q)
+      arm(1,[.62,.80,.10],[.02+q,1,.02],1);arm(-1,[.62,.80,.10],[.02-q,1,.02],1)
     }else if(kind==='hurl'){
-      const k=smooth(.05,.4,u)
-      spin('spine_02',l,(-.4+.8*k)*w)
-      arm(1,[.3,1-.9*k,-.4+1.4*k],[.0,1-.8*k,-.3+1.3*k],w);arm(-1,[.3,1-.9*k,-.4+1.4*k],[.0,1-.8*k,-.3+1.3*k],w)
+      // Drawn back over the head, a step in, and away with both hands.
+      const back=smooth(0,.26,u)*(1-smooth(.26,.42,u)),k=smooth(.24,.46,u),o=1-smooth(.74,1,u)
+      spin('spine_02',l,(-.50*back+.62*k)*o);spin('hip',l,(-.12*back+.16*k)*o)
+      arm(1,[.50,1-1.05*k,-.55*back+1.05*k],[.06,1-1.05*k,-.75*back+1.15*k],o);arm(-1,[.50,1-1.05*k,-.55*back+1.05*k],[.06,1-1.05*k,-.75*back+1.15*k],o)
+      leg(1,[.24,-.9,.55*k+.1],[.05,-1,-.10-.2*k],.9*o);leg(-1,[.24,-.95,-.35*k-.1],[.02,-.92,-.42*k],.9*o)
+    }else if(kind==='pisa'){
+      // A knee up to the chest, and the foot through the street.
+      const cima=smooth(.02,.40,u)*(1-smooth(.50,.60,u)),bate=smooth(.52,.62,u)*(1-smooth(.86,1,u))
+      spin('spine_02',l,-.24*cima+.42*bate);spin('hip',f,s*.12*cima)
+      arm(1,[.86,-.10+.35*cima-.35*bate,.05],[.30,.35*cima-.6*bate,.75],Math.max(cima,bate));arm(-1,[.86,-.10+.35*cima-.35*bate,.05],[.30,.35*cima-.6*bate,.75],Math.max(cima,bate))
+      if(cima>.02){leg(-s,[.14,-1,-.04],[.02,-1,-.06],cima);leg(s,[.26,.22,1],[.02,-.98,-.10],cima)}
+      if(bate>.02)crouch([.40,-.80,.46],[.04,-.92,-.36],bate*.9)
+    }else if(kind==='ergue'){
+      // Down for it, both hands under, and up over the head.
+      const baixo=smooth(0,.22,u)*(1-smooth(.34,.70,u)),sobe=smooth(.34,.86,u),q=smooth(0,.16,u)
+      if(baixo>.02)crouch([.46,-.52,.74],[.02,-.84,-.55],baixo)
+      spin('spine_02',l,.72*baixo-.16*sobe);spin('spine_03',l,.24*baixo);spin('neck',l,-.45*baixo)
+      const mid=4*sobe*(1-sobe)
+      const A=[.50+.12*sobe,-.86+1.66*sobe,.62*(1-sobe)+.45*mid+.10],B=[-.10+.12*sobe,-.55+1.55*sobe,.85*(1-sobe)+.35*mid+.02]
+      arm(1,A,B,q);arm(-1,A,B,q)
+    }else if(kind==='agacha'){
+      // Gathering itself: on its haunches, arms back, shaking with it.
+      const k=state.w,q=Math.random()-.5,z=(state.u??0)
+      crouch([.44,-.58+.20*(1-z),.70],[.02,-.84,-.54],k)
+      spin('spine_02',l,(.50+.12*z)*k+.02*q*z);spin('neck',l,-.46*k)
+      for(const e of [1,-1])arm(e,[.52,-.70+.03*q*z,-.60-.2*z],[.10,-.82,.10-.55*z],k)
+    }else if(kind==='saltao'){
+      // Off like a shot, balled up over the top, both fists ready coming down.
+      const vai=1-smooth(.10,.26,u),bola=smooth(.10,.26,u)*(1-smooth(.62,.80,u)),cai=smooth(.62,.80,u),k=state.w??1
+      spin('hip',l,(.30*vai+.10*bola-.10*cai)*k);spin('spine_02',l,(-.18*vai+.30*bola-.28*cai)*k);spin('neck',l,(-.25*vai-.30*bola+.25*cai)*k)
+      for(const e of [1,-1]){
+        const m=.06*Math.sin((state.t??0)*7+e)
+        arm(e,[.36*vai+.86*bola+.34*cai,-.80*vai+.28*bola+.96*cai+m,-.45*vai-.38*bola-.20*cai],[.10*vai+.30*bola-.34*cai,-.86*vai+.80*bola+.62*cai,-.30*vai+.36*bola-.70*cai],k)
+        leg(e,[.12*vai+.42*bola+.28*cai,-1*vai-(.16+.12*e)*bola-.72*cai,-(.10+.22*e)*vai+.92*bola+.50*cai],[.02,-1*vai-.74*bola-.86*cai,-.30*vai-.66*bola-.55*cai],k)
+      }
+    }else if(kind==='baque'){
+      // Into the ground on both fists and one knee; then up again.
+      const k=1-smooth(.46,1,u),q=smooth(0,.07,u)
+      crouch([.52,-.40,.78],[.04,-.72,-.70],k*q)
+      spin('spine_02',l,.80*k*q);spin('spine_03',l,.26*k*q);spin('neck',l,-.62*k*q)
+      arm(1,[.44,-.88,.42],[.02,-1,.10],k*q);arm(-1,[.44,-.88,.42],[.02,-1,.10],k*q)
+    }else if(kind==='escala'){
+      // Up a wall by main force: a hand driven into it, the body hauled past
+      // it, and then the other. `phase` runs once for the two of them.
+      const c=(state.phase??0)*Math.PI*2,k=state.w??1
+      spin('spine_02',l,-.10*k);spin('hip',up,.16*Math.sin(c)*k);spin('neck',l,-.34*k)
+      for(const e of [1,-1]){
+        const t=((state.phase??0)+(e>0?0:.5))%1,sobe=smooth(0,.20,t),puxa=smooth(.24,1,t),alto=sobe*(1-puxa)
+        // From the hip, back and up, then forward into the wall; and hauled down.
+        const solta=1-sobe
+        arm(e,[.62-.34*alto,-.10+1.05*alto-.10*solta,.72-.30*alto-.75*Math.sin(Math.PI*sobe)*(sobe<1?1:0)],[-.05+.05*alto,.42+.45*alto,.86-.30*alto],k)
+        const j=smooth(.30,.62,t)*(1-smooth(.80,1,t))
+        leg(e,[.48,-.62+.62*j,.56+.30*j],[.05,-.86,-.36+.14*j],k)
+      }
     }else if(kind==='dash'){
       // Flat out: leaning in, knees and elbows a blur.
       const c=(state.phase??0)*2*Math.PI,q=Math.sin(c),v=Math.cos(c),k=state.w??1
@@ -336,7 +416,9 @@ export function strikes(bones,root,bind){
       // other hand, a leg over the other.
       const k=state.w,q=Math.sin((state.t??0)*2.3)*.05
       spin('hip',l,-.55*k);spin('neck',l,.42*k)
-      arm(1,[.16,-.30,.85],[-.52,.62,.42+q],k);arm(-1,[.80,.62,-.10],[-.80,.35,-.42],k)
+      // Now and then the arm goes out for a picture of it all.
+      const foto=smooth(.35,.6,((state.t??0)*.42)%1)*(1-smooth(.82,.98,((state.t??0)*.42)%1))
+      arm(1,[.16+.34*foto,-.30+.95*foto,.85-.25*foto],[-.52+.84*foto,.62+.10*foto,.42+q+.2*foto],k);arm(-1,[.80,.62,-.10],[-.80+.7*foto,.35+.6*foto,-.42+.3*foto],k)
       leg(1,[.10,-.30,.95],[-.42,-.55,.55+q],k);leg(-1,[.10,-.45,.85],[.02,-.95,-.10-q],k)
     }else if(kind==='mascara'){
       // Both hands on the hem, from over the crown down to the chin.

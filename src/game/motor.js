@@ -50,7 +50,12 @@ export function createMotor(ctx) {
   const geo = geometry(ctx,home)
   // What the suit of the moment changes (powers/): null for the rope's.
   let power = null, leaping = false, asked = false
-  const pace = input => { const k = power?.pace ?? strides; return input.walk ? k.walk : input.run ? k.run : k.go }
+  // The strongman's leap (powers/): the button held gathers it, let go it is
+  // sprung, along the arc shown meanwhile. `descanso`: seconds until the next.
+  const salto = {on:false, k:0, t:0, dir:new Vector3(0,0,-1), v:new Vector3(), pts:Array.from({length:40},()=>new Vector3()), n:0, at:new Vector3(), normal:new Vector3(0,1,0), hit:false, voando:0}
+  let descanso = 0
+  const LEAP = {wait:.85, full:1.0}
+  const pace = input => { const k = power?.pace ?? strides; return (input.walk ? k.walk : input.run ? k.run : k.go)*motor.lento }
   const waterAt = ctx.crossing ? ctx.waterAt || ((x,z) => z < -135 && z > -662) : null
   const {wind,leaving,boundary} = winds(ctx)
   const feet = body(geo,waterAt,leaving,ctx.pond)
@@ -66,7 +71,7 @@ export function createMotor(ctx) {
   // `geo` answers what stands where, for whatever asks without moving (courses/place.js).
   const motor = {position:p, velocity:v, yaw:Math.PI, runSpeed:0, action, reset, step, cast:geo.cast, geo, street:feet.street, below:feet.below, clear:feet.clear, fling,
     get power() { return power }, set power(next) { if (power !== next) asas?.sai(); power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
-    limits:limits(geo)}
+    limits:limits(geo), salto, get descanso() { return descanso }, lento:1}
   const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond)
   const canopy = awning(geo,p,v)
   const rope = strand(geo,feet,p,v,action)
@@ -151,6 +156,7 @@ export function createMotor(ctx) {
   function reset(position=home,yaw=Math.PI,start=0) {
     ledge.reset()
     asas?.reset()
+    salto.on = false; salto.k = salto.n = salto.voando = descanso = 0; motor.lento = 1; action.bound = false
     if (Array.isArray(position)) p.fromArray(position)
     else p.copy(position)
     v.set(0,0,0)
@@ -250,14 +256,59 @@ export function createMotor(ctx) {
     mode('jump')
   }
 
-  // A leap over the rooftops, the way the stick or the view points.
+  // A leap over the rooftops. How far it goes is how long it was gathered:
+  // from a hop over a bus to three blocks away.
+  function arco(k) {
+    const {near,far,low,high} = power.leap, up = low+(high-low)*k, time = 2*up/G
+    salto.v.copy(salto.dir).multiplyScalar((near+(far-near)*k**1.25)/time).setY(up)
+    return salto.v
+  }
   function bound() {
-    const go = flat(intent) > .05 ? power.leap.far : power.leap.far*.55
-    v.x = heading.x*go
-    v.z = heading.z*go
-    takeOff(power.leap.high)
+    const from = action.wall, k = salto.k
+    arco(k)
+    if (from) {
+      // Off a wall: out and away, or, at the wall itself, up along it.
+      const into = salto.dir.dot(from)
+      ascent.clear(); walls.reset()
+      if (into < -.1) { salto.v.x = from.x*3.2; salto.v.z = from.z*3.2; salto.v.y = Math.min(salto.v.y,30+8*k) }
+      wallWait = into < -.1 ? .5 : .3
+    }
+    v.x = salto.v.x
+    v.z = salto.v.z
+    if (Math.hypot(v.x,v.z) > .5) motor.yaw = Math.atan2(v.x,v.z)
+    takeOff(salto.v.y)
     action.bound = true
+    action.boundTime = 2*salto.v.y/G
+    salto.on = false; salto.voando = .01
+    salto.n = 0
     platform()
+  }
+  // Where it would come down, drawn while it is gathered.
+  const mira0 = new Vector3(), mira1 = new Vector3()
+  function mirar() {
+    arco(salto.k)
+    const a = mira0.copy(p), step = .085
+    a.y += .9
+    let vy = salto.v.y, n = 0
+    salto.hit = false
+    if (action.wall) { salto.n = 0; return }
+    for (let i=0; i<salto.pts.length; i++) {
+      const b = mira1.set(a.x+salto.v.x*step,a.y+vy*step-.5*G*step*step,a.z+salto.v.z*step)
+      vy -= G*step
+      const l = a.distanceTo(b), free = geo.cast(a,b,.3,false), floor = vy < 0 ? feet.below(b.x,a.y,b.z,a.y-b.y+.9) : null
+      if (floor && b.y-.9 <= floor.y) {
+        salto.at.set(b.x,floor.y,b.z); salto.normal.set(0,1,0); salto.hit = true
+        salto.pts[n++].copy(salto.at); break
+      }
+      if (free < l-1e-3) {
+        salto.at.copy(a).lerp(b,Math.max(0,free)/l); salto.normal.set(-salto.dir.x,0,-salto.dir.z); salto.hit = true
+        salto.pts[n++].copy(salto.at); break
+      }
+      salto.pts[n++].copy(b)
+      a.copy(b)
+      if (b.y < -30) break
+    }
+    salto.n = n
   }
 
   function jump(grip,run) {
@@ -852,7 +903,7 @@ export function createMotor(ctx) {
     // Only travel over the ground is capped: a swing chain's pace, plus
     // whatever a fast catch or a good release has banked, bleeding away.
     // The fall itself is left to gravity and its own terminal speed.
-    const limit = dive ? 57 : SWING_PACE+SWING_FLOW*action.flow+(hand && input.run ? 4 : 0)
+    const limit = action.bound ? 90 : dive ? 57 : SWING_PACE+SWING_FLOW*action.flow+(hand && input.run ? 4 : 0)
     const retention = action.catchAge < 5 && before > 55 ? 2.4 : 8
     const across = flat(v), most = Math.max(limit,(action.anchor ? before : level)-retention*dt)+paid
     if (across > most) {
@@ -948,6 +999,20 @@ export function createMotor(ctx) {
       }
       return
     }
+    if (power?.leap && side && !floor && !head && !dive && wallWait <= 0 && side.s?.grip && !side.s.dynamic && side.s.maxY-p.y > 1.6) {
+      into.set(-side.nx,0,-side.nz)
+      // Both hands into the wall, however fast it came.
+      if (action.bound || intent.dot(into) > .35) {
+        const hard = Math.hypot(speedIn,v.y)
+        v.y = Math.max(-18,Math.min(8,v.y))
+        if (catchWall({...side,speed:Math.max(1,side.speed)},false,false,into)) {
+          cling = action.bound ? 1.3 : .25
+          action.cravou = {force:hard,t:action.age}
+          action.bound = false; salto.voando = 0; v.set(0,0,0)
+          return
+        }
+      }
+    }
     if (floor) land(floor,impact)
     else if (coast || grip || blocked || dive || !catchWall(side)) {
       action.dive = !!dive
@@ -966,6 +1031,9 @@ export function createMotor(ctx) {
     endLine()
     support = floor
     shove = 0
+    // Down like a load of bricks: it stays where it falls.
+    if (power?.leap && impact > 13) { v.x = support.vx+(v.x-support.vx)*.10; v.z = support.vz+(v.z-support.vz)*.10 }
+    if (action.bound) { descanso = LEAP.wait; action.bound = false; action.caiu = {force:impact,t:salto.voando}; salto.voando = 0 }
     mode('land')
     action.impact = impact
     motor.runSpeed = slide = Math.hypot(v.x-support.vx,v.z-support.vz)
@@ -1131,6 +1199,12 @@ export function createMotor(ctx) {
   }
 
   function climb(dt,grip,input) {
+    // Hand over hand, in heaves (powers/, strike.js).
+    if (power?.leap) {
+      if (action.mode === 'wall') action.garra = (action.garra ?? 0)+Math.min(9,v.length())*dt/3.3
+      const q = Math.sin(Math.PI*2*((action.garra ?? 0)%.5))
+      walls.hurry(power.climb*(.42+1.05*q*q))
+    }
     // The line, a jump or a dive can interrupt even a mantle. Only a
     // deliberate jump kicks away. Releasing the wall simply lets go.
     if (walls.short() && (grip || buffer > 0)) {
@@ -1247,7 +1321,29 @@ export function createMotor(ctx) {
       // No rope in this suit. The same button leaps, or runs flat out.
       const press = !!input.grip && !asked
       asked = !!input.grip
-      leaping = !!power.leap && press && !input.dive
+      leaping = false
+      descanso = Math.max(0,descanso-dt)
+      if (salto.voando) salto.voando += dt
+      if (power.leap) {
+        const pode = descanso <= 0 && !input.dive && (support || action.wall) && action.mode !== 'swim'
+        if (press && pode) { salto.on = true; salto.k = salto.t = 0 }
+        if (salto.on) {
+          const x = input.x || 0, y = input.y || 0
+          if (Math.hypot(x,y) > .25) salto.dir.set(Math.cos(viewYaw)*x-Math.sin(viewYaw)*y,0,-Math.sin(viewYaw)*x-Math.cos(viewYaw)*y).normalize()
+          else salto.dir.set(-Math.sin(viewYaw),0,-Math.cos(viewYaw))
+          if (!pode) { salto.on = false; salto.n = 0 }
+          else {
+            salto.t += dt; salto.k = Math.min(1,Math.max(0,salto.t-.10)/LEAP.full)
+            if (!asked) leaping = true
+            else {
+              mirar()
+              // Down on the haunches, facing where it will go.
+              if (support) face(salto.dir.x,salto.dir.z,dt); else cling = .2
+              input = {...input, x:0, y:0, jump:false, jumpDown:false}
+            }
+          }
+        }
+      } else salto.on = false
       input = {...input, run:input.run || !!power.sprint && asked, grip:false, gripDown:false, gripUp:false, whip:0}
     }
     advance(t,dt,input,viewYaw,viewPitch)
@@ -1374,8 +1470,7 @@ export function createMotor(ctx) {
     }
     tapped = !!(input.jumpDown || (input.jump && !lastJump))
     if (tapped) buffer = .14
-    if (leaping && support) return bound()
-    if (leaping && action.wall) buffer = .14
+    if (leaping && (support || action.wall)) { leaping = false; return bound() }
     lastJump = !!input.jump
     zip.tick(dt)
     action.moveAge += dt

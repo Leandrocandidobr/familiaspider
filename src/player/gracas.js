@@ -10,7 +10,7 @@ const ROPE=new Set(['tchau','pirueta','sentado','estica','pedalada']),FALL=new S
 const ease=(from,to,dt,s)=>from+(to-from)*(1-Math.exp(-dt*s))
 
 export function gracas({root,bones}){
-  let now=null,rest=1.2,air=0,swing=0,was='',turn=0,phone=null,w=0
+  let now=null,rest=1.2,air=0,swing=0,was='',turn=0,phone=null,queda=0
   const find=n=>bones.find(b=>b.name===n),head=find('head')??find('neck')
   const start=(kind,side=1,aim=null)=>{now={kind,u:0,side,aim:aim??{x:0,y:0,z:0},w:0,t:0}}
   // One after another in an order that is dealt again each time round.
@@ -38,12 +38,12 @@ export function gracas({root,bones}){
     if(now){
       const k=now.kind,over=!free||
         (ROPE.has(k)?mode!=='swing'||!a.anchor:mode!=='air'&&mode!=='jump')||
-        FALL.has(k)&&(a.clearance<20||v.y>-3)
+        FALL.has(k)&&(a.clearance<(k==='celular'?13:20)||v.y>-3)
       now.t+=dt
       now.over||=over&&!(SPIN.has(k)&&mode==='swing'&&now.u>.8)
       if(!FALL.has(k)){now.u=Math.min(1,now.t/LONG[k]);if(now.u>=1)now=null}
       if(now){
-        now.w=ease(now.w,now.over?0:1,dt,now.over?16:FALL.has(k)?6:k==='sentado'||k==='estica'?8:12)
+        now.w=ease(now.w,now.over?0:1,dt,now.over?16:FALL.has(k)?8:k==='sentado'||k==='estica'?8:12)
         if(now.over&&now.w<.04)now=null
         else if(k==='pirueta'&&a.anchor){const p=root.position;now.aim={x:a.anchor.x-p.x,y:a.anchor.y-p.y-1.5,z:a.anchor.z-p.z}}
       }
@@ -56,7 +56,7 @@ export function gracas({root,bones}){
         if(k==='pirueta'&&a.clearance<9||!k)rest=.7
         else start(k,k==='tchau'||k==='estica'?-a.hand:a.hand)
       }else if(let_go&&a.clearance>15&&v.y>-6)start(deal('solta',['giro','mortal','parafuso','estrela','mortal','parafuso']),Math.random()<.5?1:-1)
-      else if(mode==='air'&&air>.75&&v.y<-13&&a.clearance>46)start(deal('queda',['celular','aviao','celular','flecha']),1)
+      else if(mode==='air'&&air>.45&&v.y<-8&&a.clearance>28){queda++;start(queda%2||a.clearance<48?'celular':deal('queda',['aviao','flecha']),1)}
     }
     return now&&now.w>.01?now:null
   }
@@ -67,11 +67,13 @@ export function gracas({root,bones}){
     if(!on){if(phone)phone.visible=false;return}
     if(!phone){
       phone=new T.Group();phone.name='celular'
+      // Rather large for a phone, so that it is seen from behind the fall.
       const box=(w,h,d,c)=>new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}))
-      const back=box(.082,.164,.011,0x14141c),screen=box(.072,.150,.002,0xbfe9ff);screen.position.z=.0066
-      const bar=box(.072,.022,.002,0xff5367);bar.position.set(0,.064,.0072)
-      phone.add(back,screen,bar)
-      for(const [y,wide,c] of [[.030,.050,0xffffff],[.006,.040,0x8fd0f0],[-.018,.050,0xffffff],[-.042,.034,0x8fd0f0]]){const l=box(wide,.013,.002,c);l.position.set((wide-.06)/2*(c===0xffffff?1:-1),y,.0072);phone.add(l)}
+      const back=box(.110,.216,.014,0xf2b632),face=box(.100,.206,.004,0x14141c),screen=box(.090,.190,.002,0xd6f3ff);face.position.z=.0066;screen.position.z=.0096
+      const bar=box(.090,.026,.002,0xff4a62);bar.position.set(0,.082,.0114);bar.renderOrder=1
+      const lens=box(.030,.030,.006,0x14141c);lens.position.set(-.032,.080,-.0096)
+      phone.add(back,face,screen,bar,lens);phone.linhas=[]
+      for(const [wide,c] of [[.062,0xffffff],[.050,0x3fb4e8],[.066,0xffffff],[.042,0xffd23f],[.058,0x3fb4e8]]){const l=box(wide,.018,.002,c);l.position.set((wide-.078)/2*(c===0xffffff?1:-1),0,.0106);phone.add(l);phone.linhas.push(l)}
       root.parent?.add(phone)
     }
     if(phone.parent!==root.parent)root.parent?.add(phone)
@@ -80,6 +82,9 @@ export function gracas({root,bones}){
     head.getWorldPosition(q);q.y+=.10
     m.lookAt(q,p,up);phone.quaternion.setFromRotationMatrix(m)
     q.sub(p).normalize();phone.position.copy(p).addScaledVector(q,.035);phone.position.y+=.03
+    // The talk on it goes by under the thumb, a flick at a time.
+    const rola=now.t*.05+.034*Math.floor(now.t*1.6)+.034*Math.min(1,(now.t*1.6%1)*5)
+    phone.linhas.forEach((l,i)=>{const y=(((i*.031+rola)%.155)+.155)%.155;l.position.y=-.082+y;l.scale.y=Math.min(1,Math.min(y,.146-y)/.012);l.visible=l.scale.y>.05})
     phone.visible=true
   }
   return {step,hold,start:(kind,side)=>start(kind,side),get now(){return now?.kind??null}}

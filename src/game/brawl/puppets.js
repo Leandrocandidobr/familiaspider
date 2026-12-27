@@ -4,6 +4,7 @@
 // its joints stand, in radians, and `set` writes its parts for the frame.
 import * as T from 'three'
 import {noel} from './noel.js'
+import {bichos} from './bichos.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -122,7 +123,7 @@ const ima=()=>({
   hips:tint(ball(.14,.10,.12),0x34383d),upper:tint(limb(.046,.042,SIZE.upper),0x5a6067),fore:tint(limb(.056,.066,SIZE.fore),0xc8752e),hand:all([tint(new T.TorusGeometry(.075,.030,8,16,4.4).rotateZ(.9).translate(0,-.09,0),0xd8322a),tint(ball(.04,.04,.04,0,-.01,0),0x34383d)]),
   thigh:tint(limb(.060,.052,SIZE.thigh),0x5a6067),shin:tint(limb(.070,.082,SIZE.shin),0xc8752e),shoe:tint(block(.14,.08,.25,0,-.005,.045),0x34383d)
 })
-const builds={robot,person,drone,tank,king,noel,mola,bomba,ima}
+const builds={robot,person,drone,tank,king,noel,mola,bomba,ima,...bichos}
 
 const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()
