@@ -39,6 +39,8 @@ export const icons={
   nota:{f:o(5.200,18.400,2.900)+bar(15,14.300,7.600,2.500,1.200)+bar(17.550,11.750,2.500,7.600,1.200),s:'M7.800 18.400V5.200L16 3.400'},
   som:{f:'M2.400 8.800h4L12.200 4v16l-5.800-4.800h-4z',s:'M15.400 8.800q3 3.200 0 6.400M18.200 6q5.400 6 0 12'},
   mudo:{f:'M2.400 8.800h4L12.200 4v16l-5.800-4.800h-4z',s:'M15.600 9.200l6 5.800M21.600 9.200l-6 5.800'},
+  raio2:{f:'M2 8.400c3.200-3.600 8-3.600 11 0-3 3.600-7.800 3.600-11 0z',s:'M12.400 9.800L22 19.400M10.400 12l8.200 9.600',w:2.6},
+  voar:{f:'M13.600 2.600a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200zM12.800 8.200l5.600-4.400 2.200 2.200-5.800 6.400-1.600 4.600-6.600 5.200-2.200-2.200 4.400-5.600-6-1.200 1-3z'},
   sol:{f:o(12,12,4.900),s:ray(8,7.600,10.400)},
   lua:{f:'M20.400 14.800A9.200 9.200 0 0 1 9.200 3.600a9.300 9.300 0 1 0 11.200 11.200z'},
   chuva:{f:'M6.600 14.400a4.600 4.600 0 0 1-.2-9.200A6.200 6.200 0 0 1 18 6.600a4 4 0 0 1-.6 7.800z',s:'M8 17.200l-1.200 3.600M12.600 17.200l-1.200 3.600M17.200 17.200L16 20.800'},
@@ -71,6 +73,6 @@ export function pinta(c,name,x,y,size,colour){
 // What each suit is and does, in icons.
 // The suit, its special (with a name for it), its blow, and what the great
 // button does in it.
-export const poderes={corda:['teia','teia','Teia','soco','balanco','Balançar'],forte:['peso','pegar','Pegar','impacto','salto','Super salto'],veloz:['raio','giro','Giro','rajada','correr','Correr'],covid:['virus','gosma','Gosma','garra','balanco','Balançar']}
+export const poderes={corda:['teia','teia','Teia','soco','balanco','Balançar'],forte:['peso','pegar','Pegar','impacto','salto','Super salto'],veloz:['raio','giro','Giro','rajada','correr','Correr'],voador:['sol','raio2','Laser','impacto','voar','Voar'],covid:['virus','gosma','Gosma','garra','balanco','Balançar']}
 // Colours that go with what a mark stands for, wherever it is seen.
 export const cores={portal:'#7fe08a',arena:'#ff7ac0',missao:'#ffcf4a',robo:'#ff8a5c',chefe:'#ff4b4b',amigo:'#6cc4ff',casa:'#ffcc3d'}

@@ -1,0 +1,105 @@
+// Flight, in the suit that has it. The stick goes where the view looks, up
+// and down with it; jump climbs, dive comes down, the great button is flat
+// out. At that speed a building does not stop them: they go in at one side
+// and out at the other (game/quebra).
+import {Vector3} from 'three'
+
+const R=.45,H=1.7,RAM=30
+const WALLS=new Set(['building','parapet','casa','bridgewall','trim','casing','skylight','piso','parede','platform'])
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+
+export function voo(ctx,geo,feet,p,v,action,waterAt){
+  let on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
+  const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
+  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,reset,sai,entra}
+  function reset(){on=false;held=turbo=bank=depois=0;passa=null;geo.livre=false}
+  function sai(){on=false;turbo=0;passa=null;geo.livre=false}
+  function entra(){on=true;folga=.35}
+
+  // The first thing in the way between p and `to`.
+  function hit(){
+    let best=null
+    geo.query(Math.min(p.x,to.x)-R,Math.min(p.z,to.z)-R,Math.max(p.x,to.x)+R,Math.max(p.z,to.z)+R,near,Math.min(p.y,to.y),Math.max(p.y,to.y)+H)
+    for(const s of near){
+      if(!s.player)continue
+      const h=geo.sweep(s,p,to,R,H)
+      if(h&&(!best||h.t<best.t)){best=h;best.s=s}
+    }
+    return best
+  }
+  function anda(dt){
+    let left=dt
+    for(let i=0;i<4&&left>1e-5;i++){
+      to.copy(p).addScaledVector(v,left)
+      const h=hit()
+      if(!h){p.copy(to);break}
+      const speed=v.length()
+      p.lerp(to,Math.max(0,h.t-1e-3));left*=1-h.t
+      const into=-(v.x*h.nx+v.y*h.ny+v.z*h.nz)
+      // Through it, if it is a wall met hard enough.
+      if(speed>RAM&&into>speed*.35&&Math.abs(h.ny)<.55&&!h.s.dynamic&&WALLS.has(h.s.tag)&&ctx.quebra){
+        dir.copy(v).normalize();dir.y=clamp(dir.y,-.35,.35);dir.normalize()
+        at.copy(p).y+=.9
+        const len=ctx.quebra.atravessa(at,dir,speed,h.s,geo)
+        if(len>0){passa={left:len+1.4,dir:dir.clone(),speed:Math.max(38,speed*.86)};geo.livre=true;return}
+      }
+      if(into>18&&Math.abs(h.ny)<.55)estado.impulso=into
+      if(into>0){v.x+=h.nx*into;v.y+=h.ny*into;v.z+=h.nz*into}
+      if(h.ny>.6)return h
+    }
+    return null
+  }
+  // One tick; true while the body flies.
+  function step(dt,input,yaw,pitch,power,standing){
+    depois-=dt;folga-=dt
+    if(depois<=0&&!passa)geo.livre=false
+    const k=power.fly
+    if(!on){
+      // Off the ground on the great button, or in the air on jump.
+      held=input.jump?held+dt:0
+      if(input.voa&&!input.dive){entra();if(standing){v.y=Math.max(v.y,9);p.y+=.06}}
+      else if(!standing&&(input.jumpDown&&action.age>.08||held>.30))entra()
+      if(!on)return false
+      action.mode='air';action.age=0
+    }
+    if(passa){
+      const go=Math.min(passa.left,passa.speed*dt)
+      p.addScaledVector(passa.dir,go);v.copy(passa.dir).multiplyScalar(passa.speed);passa.left-=go
+      ctx.quebra?.dentro(p,passa.dir,go)
+      if(passa.left<=1e-3){ctx.quebra?.saiu(at.copy(p).setY(p.y+.9),passa.dir,passa.speed);passa=null;depois=.32}
+      turbo=1;return true
+    }
+    turbo+=((input.voa?1:0)-turbo)*Math.min(1,dt*(input.voa?5:3))
+    const x=input.x||0,y=input.y||0,push=Math.hypot(x,y),tilt=clamp(-(pitch-.16)*1.15,-1.2,1.2),c=Math.cos(tilt)
+    const fx=-Math.sin(yaw),fz=-Math.cos(yaw)
+    // With no stick, flat out still goes where the view looks.
+    const f=input.voa&&push<.2?1:y,s=input.voa&&push<.2?0:x
+    wish.set(fx*f*c-fz*s,Math.sin(tilt)*f*(push>.2||input.voa?1:0),fz*f*c+fx*s)
+    if(input.jump)wish.y+=.9
+    if(input.dive)wish.y-=1.1
+    if(wish.length()>1)wish.normalize()
+    const top=k.go+(k.fast-k.go)*turbo
+    wish.multiplyScalar(top)
+    v.lerp(wish,1-Math.exp(-dt*(wish.lengthSq()>1?3.2+2*turbo:4.2)))
+    // The edges of the place, and its ceiling.
+    for(const [axis,limit,sign] of ctx.edges??[]){const room=(p[axis]-limit)*sign;if(room<26&&v[axis]*sign<0)v[axis]*=clamp(room/26,0,1);if(room<0)v[axis]=sign*4}
+    if(p.y>k.teto&&v.y>0)v.y*=clamp(1-(p.y-k.teto)/30,0,1)
+    // Never into the ground by the way: only when asked down.
+    const floor=feet.below(p.x,p.y+.5,p.z,7),gap=floor?p.y-floor.y:9
+    if(!input.dive&&folga<=0&&gap<1.3&&v.y<1.2&&v.length()>5)v.y+=(1.3-gap)*14*dt+Math.max(0,-v.y)*Math.min(1,10*dt)
+    const met=anda(dt)
+    const under=feet.below(p.x,p.y+.6,p.z,.75)
+    if(under&&p.y<=under.y+.05||met){
+      if(under)p.y=Math.max(p.y,under.y)
+      if(folga<=0&&(input.dive||v.length()<3&&!input.voa)){on=false;turbo=0;v.y=Math.min(v.y,-3);return false}
+      v.y=Math.max(0,v.y)
+    }
+    if(waterAt?.(p.x,p.z)&&p.y<-21.2){p.y=-21.2;v.y=Math.max(0,v.y);action.rente=true}else action.rente=false
+    const going=Math.atan2(v.x,v.z);let turn=going-last;turn=Math.atan2(Math.sin(turn),Math.cos(turn));last=going
+    const fast=Math.hypot(v.x,v.z)
+    bank+=((fast>7?clamp(turn/dt*.32,-1,1):0)-bank)*Math.min(1,dt*6)
+    return true
+  }
+  estado.step=step
+  return estado
+}

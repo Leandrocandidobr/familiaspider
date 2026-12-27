@@ -428,7 +428,7 @@ export function buildTile(t,bands,{parks = [],low = false,plain = false,detail =
   // Only the layers to add to a tile that stands already.
   const added = detail === 'mid' || detail === 'fine'
   const L = {walls:new Layer({bay:4,house:4,coat:4,family:2}),decks:new Layer(),solid:new Layer(),shade:added ? null : new Shell()}
-  const shapes = []
+  const shapes = [], lotes = []
   const tiers = detail === 'base' ? ['coarse','wide'] : detail === 'mid' ? ['mid'] : detail === 'fine' ? ['near','close'] : undefined
   const city = plain ? null : facades({low,walls:L.walls,tiers})
   const engine = city ? blockEngine({walls:L.walls,direct:name => city.kit.direct(name),tiers:tiers ?? ['coarse','wide','mid','near','close'],
@@ -442,7 +442,14 @@ export function buildTile(t,bands,{parks = [],low = false,plain = false,detail =
     if (skip?.(t.bin[b],t.rings[b][0])) continue
     const record = {covers:cover[b],gaps:gap[b],id:t.id[b],height:at(b),real:t.height[b]/10,floors:t.floors[b],year:t.year[b],family:t.family[b],landuse:t.landuse?.[b] ?? 0,
       cls:t.cls[b],area:Math.abs(area(t.rings[b][0])),rings:t.rings[b],edges:t.edges[b],flags:t.flags[b]}
+    const first = shapes.length
     building(L,shapes,record,band,city,engine)
+    // Which shapes are this building's, and the box it stands in: x, z, w,
+    // d, yaw and how much of the box it fills (game/quebra).
+    if (shapes.length > first) {
+      const f = frame(record.rings[0]), [x,z] = f.toWorld((f.u0+f.u1)/2,(f.v0+f.v1)/2)
+      lotes.push(first,shapes.length-first,x,z,f.u1-f.u0,f.v1-f.v0,f.yaw,f.fill)
+    }
   }
   // The engine's blocks, drawn once all the tile's buildings are in.
   const made = engine ? engine.finish({decks:L.decks,solid:L.solid,layers:engineLayers}) : {solids:[],lights:[],contacts:[],markers:[]}
@@ -517,7 +524,7 @@ export function buildTile(t,bands,{parks = [],low = false,plain = false,detail =
   // The walk's lanterns [x, y, z, colour], lit as the city lights its own.
   const lanterns = quay ? new Float32Array(quay.lanterns) : null
   const trim = L.solid.geometry(true), trimCells = squares && trim ? cells(trim,CELL) : null
-  return {strolls,quays,lanterns,walls:L.walls.geometry(true),decks:L.decks.geometry(true),solid:trim,trimCells,shade:L.shade.geometry(),road:road.geometry(true),shapes:solid,owners,dress,shops,glows,contacts,layers:extra.layers,
+  return {strolls,quays,lanterns,walls:L.walls.geometry(true),decks:L.decks.geometry(true),solid:trim,trimCells,shade:L.shade.geometry(),road:road.geometry(true),shapes:solid,owners,lotes:new Float32Array(lotes),dress,shops,glows,contacts,layers:extra.layers,
     vertices:L.walls.n+L.decks.n+L.solid.n+road.n+extra.layers.reduce((n,l) => n+l.geometry.attributes.position.count,0)}
 }
 

@@ -32,7 +32,7 @@ export function duo(first,{id,model,look,input,standoff}){
   first.fight.guests.push(fight)
   suit.vestir=first.suit.vestir
   suit.wear(suit.id,true)
-  const names={corda:'Original',forte:'Shape',veloz:'Apressadinho',covid:'Covid'}
+  const names={corda:'Original',forte:'Shape',veloz:'Apressadinho',covid:'Covid',voador:'Capitão Sol'}
   let hush=true
   suit.onchange?.(now=>{if(!hush)fight.tell('Roupa: '+(names[now.id]??now.id),1.6)});hush=false
   let clock=0,ready=false

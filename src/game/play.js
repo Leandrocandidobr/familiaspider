@@ -1,3 +1,7 @@
+import {quebra} from './quebra/index.js'
+import {sounds as sons} from './brawl/sounds.js'
+import {tecido} from '../player/capa.js'
+import {mapName} from '../map.js'
 import {makePlayer} from '../player/index.js'
 import {away} from '../player/cut.js'
 import {onSigns} from '../player/signs.js'
@@ -19,6 +23,7 @@ export const beat=1/60
 // `first` is who plays from the start, {id,asset,look}, when it is not Rook.
 export function play(ctx,asset,first){
   const {scene,u,camera}=ctx
+  tecido(ctx)
   // Each person is built once, when first chosen, and kept for a change back.
   const cast=new Map()
   const build=(id,model,look,sewn=null)=>{
@@ -66,6 +71,8 @@ export function play(ctx,asset,first){
   let playing=first?.id||'rook'
   let actor=build(playing,first?.asset||asset,first?.look)
   scene.add(actor.root)
+  // The great ones wait at their own places (brawl/chefoes.js).
+  if(mapName==='manhattan')ctx.chefes??=[{id:'sucata',at:[2094.5,12,1868],raio:30}]
   const motor=createMotor(ctx)
   ctx.actor=actor
   ctx.action=motor.action
@@ -83,9 +90,15 @@ export function play(ctx,asset,first){
   // Robots to fight, and people in the street.
   const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>ctx.missao?.alvo()??routes.target})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__)globalThis.fight=fight
+  // The city knocked about (quebra/).
+  const herois=()=>[game_(motor),...(second?[game_(second.motor)]:[])]
+  const game_=m=>({p:m.position,solta(){if(m.action.mode==='ground'||m.action.wall)m.fling(m.velocity.x*.3,2,m.velocity.z*.3)},
+    fora(P){for(let r=1;r<9;r++){const x=P.x+Math.sin(P.yaw)*(P.d/2+r),z=P.z+Math.cos(P.yaw)*(P.d/2+r);if(m.clear(x,-19.1,z)){m.position.set(x,-19.1,z);return}}m.position.y=-19.2+P.alto+1}})
+  const obras=ctx.arena?null:quebra({ctx,motor,mapa:mapName,toca:play=>ctx.brawlSound?.(play),sente:h=>ctx.brawlFeel?.(h),raios:(at,dir,size)=>{if(dir)for(let i=0;i<3;i++)suit.ring(at.clone().addScaledVector(dir,i*2.4),2.2+i,.35+.08*i,[1.6,1.4,1.1],false,dir);else suit.ring(at,size,1.6,[1.8,1.4,.4])}})
   // Out of Manhattan to the smaller places, and back out of the same door.
   const ways=island&&typeof document!=='undefined'?doors(ctx,motor):null
   let came=island?arrival():null
+  let bum=false
   const shade=canyon(ctx.towers??ctx.shapes,ctx.canyon)
   const standoff=onSigns(ctx)
   const state={paused:false,paint:true,night:false,summit:false}
@@ -162,6 +175,7 @@ export function play(ctx,asset,first){
     // A thrown corner swing asks the view to come round with it.
     if(motor.action.swivel)lens.look({dx:motor.action.swivel,locked:look?.locked})
     fight.step(beat,state.summit&&ctx.summit&&motor.position.y>ctx.summit.position[1]-6?{...input,quiet:true}:input,lens.yaw)
+    lens.longe+=((fight.chefao?.on&&fight.chefao.mode!=='fim'?1:0)-lens.longe)*Math.min(1,1.8*beat)
     const round=fight.turn(lens.yaw,beat,!!(look?.dx||look?.dy))
     if(round)lens.look({dx:round,locked:look?.locked})
     // Climbing the face of an awning can carry the body well away
@@ -171,6 +185,9 @@ export function play(ctx,asset,first){
     routes.step(t,beat,motor,input)
     twilight+=Math.min(beat,Math.max(-beat,+state.night-twilight))
     suit.step(beat)
+    obras?.step(beat,herois)
+    // Through the sound of it, once each time.
+    {const f=motor.voo,q=motor.velocity.length();if(f?.on&&q>60&&!bum){bum=true;const d=motor.velocity.clone().normalize();suit.ring(motor.position.clone().setY(motor.position.y+.9),4.6,.5,[1.7,1.8,2],false,d);ctx.brawlSound?.(sons.estrondo())}if(bum&&q<40)bum=false}
     if(ways)ways(beat,input);else ctx.portals?.step(beat,motor.position)
     sky.step(beat)
     animate()
@@ -195,7 +212,7 @@ export function play(ctx,asset,first){
     if(second)return second.render(t,dt,hide)
     routes.draw(camera,{paused:state.paused,hide})
     fight.draw(dt,camera,actor,state.paused||hide)
-    suit.draw(dt,camera,actor)
+    suit.draw(dt,camera,actor);obras?.draw()
     sky.draw(motor.velocity)
     ctx.render(t,dt,motor.position,actor)
     routes.painted(dt,ctx.canvas)
@@ -204,7 +221,7 @@ export function play(ctx,asset,first){
   // The second player at the same screen (duo/).
   let second=null
   const pair={ctx,scene,u,camera,motor,lens,fight,suit,sky,get actor(){return actor},get routes(){return routes},build,beat,
-    view(dt,hide){routes.draw(camera,{paused:state.paused,hide});fight.draw(dt,camera,actor,state.paused||hide);suit.draw(dt,camera,actor);sky.draw(motor.velocity);u.focus.value=lens.focus;u.vision.value=lens.flight}}
+    view(dt,hide){routes.draw(camera,{paused:state.paused,hide});fight.draw(dt,camera,actor,state.paused||hide);suit.draw(dt,camera,actor);obras?.draw();sky.draw(motor.velocity);u.focus.value=lens.focus;u.vision.value=lens.flight}}
   function join(id,model,look,input){if(second)return second;second=duoOf(pair,{id,model:model||asset,look,input,standoff:onSigns(ctx)});return second}
   function part(){second?.dispose();second=null}
   // The race starts from the summit: the clock starts on leaving the roof.

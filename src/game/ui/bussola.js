@@ -64,9 +64,10 @@ export function compass(page,north=()=>null){
 const kinds={sucata:['robo',22],voador:['voador',22],blindado:['escudo',22],chefe:['chefe',34]}
 // Everything worth a mark, for the hero at `me`.
 const spots=new Float32Array(128)
-export function marks({foes,portals,mission,friend,online,casas}){
+export function marks({foes,portals,mission,friend,online,casas,chefes}){
   const out=[]
   for(const p of portals??[])if(p.isOpen)out.push({x:p.at[0],z:p.at[2],icon:'portal',colour:/ARENA/i.test(p.label)?cores.arena:cores.portal,size:24,say:true})
+  for(const c of chefes??[])out.push({x:c.at[0],z:c.at[2],icon:'chefe',colour:cores.chefe,size:24,say:true})
   // The family's door, but not to whoever is at home.
   for(const p of casas??[])if(p.casa==='familia'&&p.feixe)out.push({x:p.x,z:p.z,icon:'casa',colour:cores.casa,size:23,say:true})
   if(mission)out.push({x:mission.x,z:mission.z,icon:'missao',colour:cores.missao,size:24,say:true})

@@ -8,7 +8,7 @@ const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''
 const LEGEND=[
   ['Na bússola',[['portal','Portal','Leva pra outro mapa',cores.portal],['missao','Missão','Onde tem coisa pra fazer',cores.missao],['casa','Casa da família','Pisa no círculo amarelo da porta, ou entra pela varanda',cores.casa],['robo','Robô','Bate nele!',cores.robo],['voador','Robô voador','Com a teia você sobe até ele',cores.robo],['escudo','Robô de escudo','Puxa com a teia pra tirar o escudo',cores.robo],['chefe','Chefe','O mais forte de todos',cores.chefe],['amigo','Outro jogador','Quem joga com você',cores.amigo]]],
   ['Botões',[['soco','Bater','Aperta várias vezes: vai sozinho até o robô'],['teia','Teia','Um toque amarra. Segura pra pegar e solta pra jogar'],['balanco','Balançar','Segura pra balançar pela cidade'],['pulo','Pular','Pra cima!'],['mergulho','Mergulhar','Desce rápido']]],
-  ['Poderes',[[poderes.corda[0],'Original','Balança e luta com teia'],[poderes.forte[0],'Shape','Muito forte: levanta robô, pedra e carro'],[poderes.veloz[0],'Apressadinho','Corre na parede e na água'],[poderes.covid[0],'Covid','Gosma, mordida e tentáculos']]]
+  ['Poderes',[[poderes.corda[0],'Original','Balança e luta com teia'],[poderes.forte[0],'Shape','Muito forte: levanta robô, pedra e carro'],[poderes.veloz[0],'Apressadinho','Corre na parede e na água'],[poderes.voador[0],'Capitão Sol','Voa, atira laser e atravessa prédio voando rápido'],[poderes.covid[0],'Covid','Gosma, mordida e tentáculos']]]
 ]
 const MAPS=[
   {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal]]},

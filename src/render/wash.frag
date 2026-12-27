@@ -13,6 +13,9 @@ uniform highp sampler2DArray weave;
 #endif
 uniform vec4 lantern[6], flare[6];
 uniform int lightCount;
+uniform vec4 furo[12];
+uniform int furos,quedas;
+uniform vec4 cai[8];
 varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
 varying vec2 vCard;
 /* aerial */
@@ -57,6 +60,39 @@ vec3 halftone(vec2 q,vec2 w,float dist){
 float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
 
 void main(){
+  float beira=1.;
+#ifndef IN_MOTION
+  // One coming down where walls are shared: it goes from the top, along a
+  // broken line, and its neighbours' walls stay.
+  for(int i=0;i<4;i++){
+    if(i>=quedas)break;
+    vec4 onde=cai[2*i],como=cai[2*i+1];
+    if(como.z>-15.)continue;
+    vec2 o=vPoint.xz-onde.xy;float cy=cos(como.x),sy=sin(como.x);
+    vec2 q=vec2(o.x*cy-o.y*sy,o.x*sy+o.y*cy),lado=vec2(vForm.x*cy-vForm.z*sy,vForm.x*sy+vForm.z*cy);
+    if(abs(q.x)<onde.z+.06&&abs(q.y)<onde.w+.06&&!(vForm.y>.7&&vPoint.y<-18.4)){
+      if(abs(q.x)>onde.z-.35&&lado.x*sign(q.x)<-.4||abs(q.y)>onde.w-.35&&lado.y*sign(q.y)<-.4)continue;
+      vec3 b=floor(vPoint*vec3(.9,1.4,.9));
+      float quina=como.w+1.7*fract(sin(dot(b.xz,vec2(12.99,37.72)))*43758.55)+.9*sin(vPoint.x*.7+vPoint.z*.9);
+      if(vPoint.y>quina&&como.y>.01)discard;
+      if(como.y>.01)beira=min(beira,smoothstep(0.,1.6,quina-vPoint.y));
+    }
+  }
+  // What has been knocked through (game/quebra): the wall is not there, and
+  // is broken and dark round the edge.
+  for(int i=0;i<12;i++){
+    if(i>=furos)break;
+    vec3 h=vPoint-furo[i].xyz;float r=furo[i].w,l=dot(h,h);
+    if(l<r*r*2.6&&!(vForm.y>.7&&vPoint.y<-18.4)){
+      vec3 b=floor(vPoint*2.3+vForm*.31);
+      float dente=.80+.30*fract(sin(dot(b,vec3(12.99,78.23,37.72)))*43758.55)+.10*sin(vPoint.y*3.1+vPoint.x*2.3+vPoint.z*2.7);
+      float e=sqrt(l)/(r*dente);
+      if(e<1.)discard;
+      beira=min(beira,smoothstep(.86,1.5,e));
+    }
+  }
+#endif
+
   vec3 p = vPoint;
   vec3 N = normalize(vForm);
   if(!gl_FrontFacing)N=-N;
@@ -163,7 +199,7 @@ void main(){
 #endif
   // Flint on the turned metal, the blue violet of the city in window panes.
   vec3 fresnel=skyglaze*(.64+paint*(b.r-.5)*.98);
-  vec3 lit=ambient+direct+glints+fresnel;
+  vec3 lit=(ambient+direct+glints+fresnel)*mix(.30,1.,beira);
 #ifdef MEMBRANE
   // Dark matte bitumen, repaired with a much glossier tar. The water
   // sheen follows the light vector, broken into brush-length reflections.

@@ -5,7 +5,7 @@
 // then on. In the arena whoever is farthest along runs the waves for all.
 import {Color,Vector3} from 'three'
 
-const KINDS=['sucata','voador','blindado','noel'],MODES=['stand','cling','wind','punch','reel','bound','tied','held','thrown']
+const KINDS=['sucata','voador','blindado','noel','salta','bomba','ima'],MODES=['stand','cling','wind','punch','reel','bound','tied','held','thrown']
 const NEAR=85,EVERY=190,AGAIN=3,LOST=4000
 const r2=x=>Math.round(x*100)/100,num=(x,a=-1e5,b=1e5)=>Number.isFinite(x)?Math.max(a,Math.min(b,x)):0
 

@@ -1,5 +1,7 @@
 uniform vec3 sun;
 uniform float time,wind,paint,night;
+uniform vec4 cai[8];
+uniform int quedas;
 #ifdef PIGMENT_TABLE
 uniform highp usampler2D pigmentTable;
 uniform highp int pigmentOffset;
@@ -78,5 +80,22 @@ void main(){
   vForm=norm;
   vTint=pigment;
   vSurface=surface;
+#ifndef IN_MOTION
+  // A building coming down goes into its own dust, all of it at one rate.
+  for(int i=0;i<4;i++){
+    if(i>=quedas)break;
+    vec4 onde=cai[2*i],como=cai[2*i+1];
+    if(como.z<-15.)continue;
+    vec2 o=wp.xz-onde.xy;float cy=cos(como.x),sy=sin(como.x);
+    vec2 q=vec2(o.x*cy-o.y*sy,o.x*sy+o.y*cy);
+    // Awnings and signs stand farther out, where there is room for them.
+    bool toldo=como.z>5.;float rumo=toldo?como.z-10.:como.z,fora=toldo&&wp.y<-13.5?1.9:0.;
+    if(abs(q.x)<onde.z+fora&&abs(q.y)<onde.w+fora&&!(norm.y>.7&&wp.y<-18.5)){
+      float alto=max(0.,wp.y+19.2);
+      wp.xz+=vec2(sin(rumo),cos(rumo))*alto*como.w+.10*step(.01,como.y)*vec2(sin(time*41.+wp.y*.3),cos(time*37.+wp.y*.2))*step(como.y,900.);
+      wp.y-=como.y;
+    }
+  }
+#endif
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
 }

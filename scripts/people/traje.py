@@ -5,9 +5,10 @@ import json,struct,sys,numpy as np
 from skimage.measure import marching_cubes
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
-WHO=sys.argv[1]; RIG=json.load(open('/tmp/jose.json'))['J']
+WHO=sys.argv[1]; SOL='sol' in sys.argv[2:]  # `sol`: the flying suit, white and amber, with a sun
+RIG=json.load(open('/tmp/jose.json'))['J']
 J={k:np.array(v[1:]) for k,v in RIG.items()}; ID={k:v[0] for k,v in RIG.items()}
-F=WHO=='bruna'; KID=WHO=='jose'; HOODED=not KID
+F=WHO=='bruna'; KID=WHO=='jose'; HOODED=not KID and not SOL
 arm=dict(jose=.92,leandro=1.12,bruna=.80)[WHO]; leg=dict(jose=.98,leandro=1.04,bruna=.98)[WHO]; wide=dict(jose=.94,leandro=1.10,bruna=.86)[WHO]
 prims=[]
 def cone(a,b,ra,rb,tag): prims.append((np.array(a,float),np.array(b,float),ra,rb,tag,np.ones(3)))
@@ -77,7 +78,7 @@ def surface(prims,lo,hi,H,K):
     if np.einsum('ij,ij->i',f,V[T[:,0]]).sum()<0:T=T[:,::-1]
     return V,T
 main=[p for p in prims if p[4]!='hood'];hood=[p for p in prims if p[4]=='hood']
-V,Tr=surface(main,[-.66,-.02,-.26],[.66,1.56,.30],.0074,.0085)
+V,Tr=surface(main,[-.66,-.02,-.26],[.66,1.56,.30],.0082 if SOL else .0074,.0085)
 nb=len(V)
 if hood:
     V2,T2=surface(hood,[-.22,1.28,-.24],[.22,1.56,.14],.0066,.0060);V=np.concatenate([V,V2]);Tr=np.concatenate([Tr,T2+nb])
@@ -128,7 +129,18 @@ def band(v,at,half): return np.abs(v-at)-half
 def rings(v,every,half,shift=0): return (np.abs(((v/every+shift)%1)-.5)*every)-half
 diag=(y-1.20-.62*x)*.85   # a sash from the right hip to the left shoulder
 belt=body&(np.abs(x)<.2); limbr=.055*np.abs(np.angle(np.exp(1j*(ang*side-1.45))))
-if WHO=='jose':
+if SOL:
+    c=np.broadcast_to(col(0xf5efe2),(n,3)).copy(); A_,D_,G_=0xef8a1c,0x3a2230,0xffc53a
+    # Amber over the shoulders, coming to a point at the middle of the chest.
+    line(body&(y>1.15),(1.300+.62*np.abs(x))-y,A_)
+    paint((part=='trapl')|(part=='trapr')|(part=='neck'),A_); line(part=='upperarm',al-.045,A_); line(part=='upperarm',band(al,.052,.006),G_)
+    line(body,np.abs(x)*-1+.108-.25*(y-1.2)*0,A_) if not KID else None
+    line(body|isleg&(y>.90),y-1.030+.55*np.abs(x)*0,0xf5efe2)
+    line(body,band(y,1.045,.017),G_); line(body&(z>0),np.maximum(band(y,1.045,.026),np.abs(x)-.026),A_)
+    line(isleg&~boot,limbr-.014,A_)
+    line(isarm,.375-al,A_); line(isarm,band(al,.375,.007),G_); paint(ishand,A_); paint(boot,A_)
+    line(boot,band(y,.300+.0*x,.0),G_); line(boot&(z>0),(y-.30)*0+np.abs(x-side*.092)-.012,G_); line(isleg,y-.022,D_)
+elif WHO=='jose':
     c=np.broadcast_to(col(0x24479a),(n,3)).copy()
     line(body,1.052-y,0xc22a2f); line(body&(y>1.05),band(diag,0,.026),0xf0ead8); paint((isarm|(part=='trapl')|(part=='trapr'))&(side>0),0xc22a2f)
     line(isarm,band(al,.15,.010),0xf0ead8); line(isleg&~boot,limbr-.012,0xf0ead8); line(body,band(y,1.050,.012),0xe8b32e)
@@ -161,7 +173,7 @@ def laid(px,py,back=False):
         q=o+d*s;dd,i=surf.query(q)
         if (V[i]-q)@N[i]>=0 or dd<.0012:return q+d*.0022,i
     return o+d*.1,0
-def star(cx,cy,R0,colour,back=False,bolt=0x17181d):
+def star(cx,cy,R0,colour,back=False,bolt=0x17181d,poly_=None):
     global cnt
     pts=[];P=[];I=[];m=26;f=1
     poly=[(R0*(1 if i%2==0 else .47)*np.sin(i*np.pi/5),R0*(1 if i%2==0 else .47)*np.cos(i*np.pi/5)) for i in range(10)]
@@ -185,14 +197,24 @@ def star(cx,cy,R0,colour,back=False,bolt=0x17181d):
         V_=np.array(V_);tri=np.array(tri);fn=np.cross(V_[tri[:,1]]-V_[tri[:,0]],V_[tri[:,2]]-V_[tri[:,0]])
         if (fn[:,2].sum()<0)!=back: tri=tri[:,::-1]
         VV.append(V_);CC.append(np.broadcast_to(col(colour)**1.45*.96,(len(V_),3)));OO.append(np.zeros(len(V_)));II.append(idx[ii]);WW.append(wq[ii]);KK.append(np.zeros(len(V_),int));TT.append(tri+cnt);cnt+=len(V_)
+    if poly_:
+        for q,h,li in poly_: emit(q,rings,h,li)
+        return
     emit([(p[0]*1.16,p[1]*1.16) for p in poly],rings,bolt,0);emit(poly,rings,colour,.0012)
     b=R0*.62
     for q in([(-.10*b,1.0*b),(.42*b,1.0*b),(.10*b,.16*b),(-.36*b,-.02*b)],[(-.12*b,.16*b),(.42*b,.20*b),(-.30*b,-1.05*b),(-.06*b,-.10*b)]): emit(q,rings,bolt,.0024)
-star(0,1.322 if not F else 1.335,.056 if not F else .046,dict(jose=0xf4c430,leandro=0xc4232b,bruna=0xe2508f)[WHO],bolt=dict(jose=0x1d2f6a,leandro=0x0c0c10,bruna=0x3a2446)[WHO] if WHO!='leandro' else 0xf0ead8)
-if KID: star(0,1.30,.075,0xf4c430,True,0x1d2f6a)
+def sun(cx,cy,R0):
+    global cnt
+    st=globals()['star'];m=32
+    ray=[(R0*(1 if i%4 in(0,) else .80 if i%4 in(1,3) else .66)*np.sin(i*2*np.pi/m),R0*(1 if i%4 in(0,) else .80 if i%4 in(1,3) else .66)*np.cos(i*2*np.pi/m)) for i in range(m)]
+    disc=[(R0*.44*np.sin(i*2*np.pi/16),R0*.44*np.cos(i*2*np.pi/16)) for i in range(16)]
+    star(cx,cy,R0,0,poly_=[([(p[0]*1.18,p[1]*1.18) for p in ray],0x3a2230,0),(ray,0xffc53a,.0012),(disc,0xef6a1c,.0024)])
+if SOL: sun(0,1.300 if not KID else 1.285,.070 if not KID else .062)
+else: star(0,1.322 if not F else 1.335,.056 if not F else .046,dict(jose=0xf4c430,leandro=0xc4232b,bruna=0xe2508f)[WHO],bolt=dict(jose=0x1d2f6a,leandro=0x0c0c10,bruna=0x3a2446)[WHO] if WHO!='leandro' else 0xf0ead8)
+if KID and not SOL: star(0,1.30,.075,0xf4c430,True,0x1d2f6a)
 V,c,occ,idx,wq,kind,Tr=[np.concatenate(q) for q in(VV,CC,OO,II,WW,KK,TT)];n=len(V)
 q=lambda v:np.clip(np.round(v*15000),-32767,32767).astype('<i2')
 blob=struct.pack('<4sII',b'GLM1',n,len(Tr))+q(V).tobytes()+np.round(np.clip(c,0,1)*255).astype('u1').tobytes()+np.round(occ*255).astype('u1').tobytes()+idx.astype('u1').tobytes()+wq.astype('u1').tobytes()+kind.astype('u1').tobytes()+np.zeros((n,2),'u1').tobytes()
 if len(blob)%4:blob+=b'\0'*(4-len(blob)%4)
 assert n<65536
-blob+=Tr.astype('<u2').tobytes();open(f'/home/claude/earthtojake/swingverse/art/people/traje-{WHO}.bin','wb').write(blob);print(WHO,n,len(Tr),len(blob),V.min(0),V.max(0))
+blob+=Tr.astype('<u2').tobytes();open(f'/home/claude/earthtojake/swingverse/art/people/{"sol-"+dict(jose="crianca",leandro="homem",bruna="mulher")[WHO] if SOL else "traje-"+WHO}.bin','wb').write(blob);print(WHO,n,len(Tr),len(blob),V.min(0),V.max(0))

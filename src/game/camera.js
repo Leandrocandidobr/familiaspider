@@ -66,7 +66,7 @@ export function createLens(camera,motor,ctx={}){
   let rush,plunge,curl,previousProbe,tip,following,override,reframe,stepHeight
   let sag,ease,grab,line,lineAge,heed,regard,slack,bend,duck,roof,roofed,span,below,aloft
   // `assist` is the player's choice to have the view follow by itself.
-  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false}
+  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0
@@ -456,11 +456,12 @@ export function createLens(camera,motor,ctx={}){
     const wide=1-portrait
     // A phone held upright: nearer, and the figure above the thumbs.
     const upright=1-smoothstep(camera.aspect,.56,.8)
-    const follow=zoom*(1-.17*upright)+(.98*wide+close*1.31)*flight+.28*quick*wide+.19*portrait+.4*sprint
+    // Something very big to fight: from farther off (brawl/chefoes.js).
+    const follow=4.6*lens.longe+zoom*(1-.17*upright)+(.98*wide+close*1.31)*flight+.28*quick*wide+.19*portrait+.4*sprint
       -.5*calm+.4*sag*wide
     const drawIn=rush*plunge
     const plungeArm=0.58*drawIn*smoothstep(zoom,2.7,4.38)
-    const want=max(zoom-.52*drawIn,follow-min(follow-3.47+1.34*drawIn,1.61+1.26*drawIn)*(.62*rush+.38*plunge))-plungeArm
+    const want=max(zoom+4.6*lens.longe-.52*drawIn,follow-min(follow-3.47+1.34*drawIn,1.61+1.26*drawIn)*(.62*rush+.38*plunge))-plungeArm
     const orbitUp=smoothstep(sight,.34,1.1)
     const seat=swim?water+.15-p.y:.948+.408*(1-orbitUp)+.18*close-.29*flight
     if(a.mode==='land'&&a.age<.018)shock=min(.17,a.impact*.006)

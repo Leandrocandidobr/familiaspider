@@ -8,6 +8,10 @@ import {shadowOf} from './shade.js'
 const files={
   forte:()=>new URL('../../art/people/giant.bin',import.meta.url),
   covid:()=>new URL('../../art/people/covid.bin',import.meta.url),
+  // The one that flies (scripts/people/traje.py, `sol`), in three sizes.
+  'sol-crianca':()=>new URL('../../art/people/sol-crianca.bin',import.meta.url),
+  'sol-homem':()=>new URL('../../art/people/sol-homem.bin',import.meta.url),
+  'sol-mulher':()=>new URL('../../art/people/sol-mulher.bin',import.meta.url),
   // The family's second suits (scripts/people/traje.py): a body each, under
   // their own head.
   'traje-jose':()=>new URL('../../art/people/traje-jose.bin',import.meta.url),
@@ -33,8 +37,10 @@ export const bodyOf=id=>made.get(id)??null
 // hair and neck, taken from the figure as tailored, joined to it once.
 const joined=new Map(),COAT=1
 // `hands`: theirs too, for one with bare arms.
-export function headed(id,own,parts,bones,hands=false){
-  if(joined.has(id))return joined.get(id)
+export const solDe=who=>'sol-'+({jose:'crianca',bruna:'mulher'}[who]??'homem')
+export function headed(id,own,parts,bones,hands=false,who=''){
+  const key=id+who
+  if(joined.has(key))return joined.get(key)
   const body=made.get(id);if(!body)return null
   const top=new Set(bones.flatMap((b,i)=>/^(neck|head|jaw|eye|mouth|lip|cheek|brow|hair|tongue|nose)/.test(b.name)?[i]:[]))
   const A=own.attributes,n=A.position.count,keep=new Uint8Array(n)
@@ -61,7 +67,7 @@ export function headed(id,own,parts,bones,hands=false){
   const all=new Uint32Array(g.index.count+tri.length);all.set(g.index.array);for(let i=0;i<tri.length;i++)all[g.index.count+i]=m+tri[i]
   out.setIndex(new T.BufferAttribute(all,1))
   const whole={geometry:out,shadow:shadowOf({geometry:out,userData:{}})}
-  joined.set(id,whole)
+  joined.set(key,whole)
   return whole
 }
 

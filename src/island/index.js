@@ -1130,6 +1130,12 @@ export async function island(ctx,progress) {
       for (const o of l.near) o.visible = true
     }
     tile.owners = r.owners
+    // Whose each solid is, for whoever knocks one down (game/quebra).
+    for (let k = 0; k+7 < (r.lotes?.length ?? 0); k += 8) {
+      const [first,count,x,z,w,dd,yaw,fill] = r.lotes.subarray(k,k+8), own = tile.shapes.slice(first,first+count)
+      const lote = {id:tile.key+'/'+k,x,z,w,d:dd,yaw,fill,ids:own.map(s => s.id)}
+      for (const s of own) s.lote = lote
+    }
     setMask(tile,1)
     tile.state = 'shown'
     nearBytes += tile.bytes

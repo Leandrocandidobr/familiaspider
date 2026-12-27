@@ -76,8 +76,8 @@ const TOP = 102.7
 const CROWN = [[16,0],[12,3],[10,6]], MAST = 8, BALL = 15
 
 // Made-up words and plain ones; no names.
-const WORDS = ['KIVVO','PLIMMO','WUXEL','QUOMB','FRUNDA','JIXIT','GLORP','ZEBBLE','BLINT','OPPLE','SHOW','LIVE',
-  'OPEN','NOW','WOW','FUN','NEWS','HOT','TONIGHT','ZAP','DANCE','YES','BIG','SNAZZO','MOXU','TWEEB']
+const WORDS = ['JOSE','PLIMMO','PEQUI','BRUNA','PAMONHA','JOSE','GLORP','ZEBBLE','MIGUEL','HIGOR','SHOW','VIVA',
+  'ABERTO','AGORA','UAU','FESTA','JORNAL','TOP','HOJE','ZAP','DANCE','SIM','BIG','LEANDRO','MOXU','JUAN']
 // A blocky letter: five rows of five.
 const FONT = Object.fromEntries(Object.entries({
   A:'.###. #...# ##### #...# #...#',B:'####. #...# ####. #...# ####.',C:'.#### #.... #.... #.... .####',D:'####. #...# #...# #...# ####.',

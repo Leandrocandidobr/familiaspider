@@ -100,7 +100,29 @@ const king=()=>({
 })
 export const shieldShape=()=>all([tint(block(.78,1.05,.05),white),tint(block(.62,.10,.03,0,.30,.035),0xd9a441),tint(block(.10,.82,.03,0,0,.035),0xd9a441),
   ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>tint(ball(.035,.035,.03,a*.32,b*.45,.03),0x34383d))])
-const builds={robot,person,drone,tank,king,noel}
+const coil=(r,w,l,turns,hex)=>{class C extends T.Curve{getPoint(t,o=new T.Vector3()){const a=t*turns*6.283;return o.set(r*Math.cos(a),-l*t,r*Math.sin(a))}}return tint(new T.TubeGeometry(new C(),turns*12,w,6),hex)}
+// `mola`: a round one with a spring for a leg. It comes over the roofs.
+const mola=()=>({
+  head:all([tint(ball(.03,.03,.03,0,-.02,0),0x34383d)]),hair:tint(all([new T.CylinderGeometry(.010,.010,.20,6).translate(-.09,.02,0).rotateZ(.25).toNonIndexed(),new T.CylinderGeometry(.010,.010,.20,6).translate(.09,.02,0).rotateZ(-.25).toNonIndexed(),ball(.034,.034,.034,-.13,.13,0,8).toNonIndexed(),ball(.034,.034,.034,.13,.13,0,8).toNonIndexed()]),0xffcf3a,.5),
+  torso:all([tint(ball(.30,.28,.28,0,.24,0,20),0xffb81f),tint(new T.TorusGeometry(.292,.030,8,26).rotateX(Math.PI/2).translate(0,.24,0),0x2b3036),...[-1,1].flatMap(s=>[tint(ball(.085,.095,.04,s*.105,.32,.245,14),0xfff6de,.35),tint(ball(.036,.046,.025,s*.095,.315,.285,10),0x14171b)]),tint(ball(.11,.045,.03,0,.145,.262,12),0x14171b),...[-1,0,1].map(i=>tint(block(.045,.035,.02,i*.055,.160,.285),0xfff6de))]),
+  hips:all([tint(new T.CylinderGeometry(.13,.16,.09,16).translate(0,.02,0),0x2b3036),coil(.105,.026,.72,5.5,0xc7ccd2),tint(new T.CylinderGeometry(.17,.20,.08,16).translate(0,-.76,0),0xd8452e)]),
+  upper:tint(limb(.036,.032,SIZE.upper),0x5a6067),fore:tint(limb(.034,.040,SIZE.fore),0x5a6067),hand:tint(ball(.085,.085,.085,0,-.05,0,12),0xd8452e),thigh:none(),shin:none(),shoe:none()
+})
+// `bomba`: small, round, lit, and in a hurry.
+const bomba=()=>({
+  head:none(),hair:all([tint(new T.CylinderGeometry(.075,.085,.08,14).translate(0,.15,0),0xb9bec4),tint(new T.CylinderGeometry(.014,.014,.16,6).rotateZ(-.4).translate(.03,.20,0),0xe9dcc0),tint(ball(.045,.055,.045,.065,.29,0,8),0xffb52e,1.4)]),
+  torso:all([tint(ball(.44,.44,.44,0,.16,0,24),0x39425e),tint(new T.TorusGeometry(.44,.022,6,30).translate(0,.16,0),0x2b3036),...[-1,1].flatMap(s=>[tint(ball(.125,.15,.06,s*.15,.26,.385,14),0xfff6de,.4),tint(ball(.052,.07,.035,s*.13,.25,.438,10),0x14171b),tint(block(.20,.045,.06,0,0,0).rotateZ(-s*.42).translate(s*.155,.435,.37),0x14171b)]),tint(ball(.16,.065,.04,0,.03,.415,12),0xd8452e)]),
+  hips:none(),upper:tint(limb(.030,.028,SIZE.upper),0x34383d),fore:tint(limb(.028,.032,SIZE.fore),0x34383d),hand:tint(ball(.07,.07,.07,0,-.04,0,10),0xf2c21f),
+  thigh:tint(limb(.052,.048,SIZE.thigh),0x34383d),shin:tint(limb(.048,.052,SIZE.shin),0x34383d),shoe:tint(ball(.13,.09,.20,0,.02,.06,12),0xf2c21f)
+})
+// `ima`: a horseshoe magnet for a head, wound about with copper.
+const ima=()=>({
+  head:all([...[-1,1].flatMap(s=>[tint(block(.13,.26,.13,s*.205,.30,0),0xd8322a),tint(block(.135,.12,.135,s*.205,.46,0),0xe9ecef),tint(block(.10,.02,.10,s*.205,.53,0),0x7fe0ff,1.2)]),tint(new T.TorusGeometry(.205,.066,10,20,Math.PI).rotateZ(Math.PI).translate(0,.19,0),0xd8322a),...[-1,1].flatMap(s=>[tint(ball(.055,.062,.04,s*.075,.17,.075,12),0xfff6de,.4),tint(ball(.025,.032,.02,s*.068,.165,.108,8),0x14171b)]),tint(new T.CylinderGeometry(.05,.06,.12,10),0x34383d)]),hair:none(),
+  torso:all([tint(new T.CylinderGeometry(.20,.17,.42,16).translate(0,.25,0),0x8fb4d8),...[0,1,2,3,4,5].map(i=>tint(new T.TorusGeometry(.200-.004*i,.020,6,22).rotateX(Math.PI/2).translate(0,.11+.055*i,0),0xc8752e)),tint(ball(.06,.06,.04,0,.27,.19,12),0x7fe0ff,1),...[-1,1].map(s=>tint(ball(.10,.09,.10,s*.23,.42,0),0x34383d))]),
+  hips:tint(ball(.14,.10,.12),0x34383d),upper:tint(limb(.046,.042,SIZE.upper),0x5a6067),fore:tint(limb(.056,.066,SIZE.fore),0xc8752e),hand:all([tint(new T.TorusGeometry(.075,.030,8,16,4.4).rotateZ(.9).translate(0,-.09,0),0xd8322a),tint(ball(.04,.04,.04,0,-.01,0),0x34383d)]),
+  thigh:tint(limb(.060,.052,SIZE.thigh),0x5a6067),shin:tint(limb(.070,.082,SIZE.shin),0xc8752e),shoe:tint(block(.14,.08,.25,0,-.005,.045),0x34383d)
+})
+const builds={robot,person,drone,tank,king,noel,mola,bomba,ima}
 
 const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()

@@ -6,7 +6,7 @@ import * as T from 'three'
 
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // Blows struck with an open hand.
-const OPEN=new Set(['cadeira','deitado','parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
+const OPEN=new Set(['voo','cadeira','deitado','parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 
 // How far each joint of a finger folds in a fist, in degrees.
@@ -295,6 +295,27 @@ export function strikes(bones,root,bind){
       const af=f.clone(),au=up.clone();f.applyAxisAngle(l,2.35*k);up.applyAxisAngle(l,2.35*k)
       for(const e of [1,-1]){arm(e,[.24,-.95,-.22+q*e],[.12,-1,-.12],k);leg(e,[.05,-1,.04*e],[.02,-1,-.10],k)}
       f.copy(af);up.copy(au)
+    }else if(kind==='voo'){
+      // On the air: upright and at ease when still; laid along it, one fist
+      // ahead, when going. `w` how fast, `phase` the lean into a turn.
+      const k=state.w??0,t=performance.now()/1000,bob=Math.sin(t*1.7),roll=(state.phase??0)
+      const g=smooth(.05,.75,k),lie=1.42*g-Math.asin(Math.max(-1,Math.min(1,aim.y??0)))*g
+      spin('hip',f,-roll*.75*g);spin('hip',l,lie+.05*bob*(1-g))
+      spin('neck',l,-.85*g);spin('spine_02',l,-.10*g)
+      // The body's own up and forward, from here on.
+      const F=f.clone(),U=up.clone();f.applyAxisAngle(l,lie);up.applyAxisAngle(l,lie)
+      if(g>.4)clench(1)
+      const fast=smooth(.7,1,k),o=1-g
+      arm(-1,[.10*g+.42*o,1*g-.80*o,.08*g-.12*o],[.02*g+.10*o,1*g-.92*o,.02+.30*o],1)
+      arm(1,[.30*o+.12*g,-.92,-.10-.12*g+.14*fast*0],[.06,-.96,.16*o-.10*g],1)
+      if(fast>.6)arm(1,[.16,.98,.10],[.02,1,.02],(fast-.6)/.4)
+      leg(1,[.05,-1,.30*o-.02],[.0,-1,-.42*o-.05],1);leg(-1,[.05,-1,.05*o-.05-.04*Math.sin(t*3)*g],[.0,-1,-.16*o-.06],1)
+      f.copy(F);up.copy(U)
+    }else if(kind==='raio'){
+      // Eyes on it: chest out, fists at the sides.
+      const k=state.w??1;clench(1)
+      spin('spine_02',l,-.12*k);arm(1,[.34,-.90,-.22],[.06,-.95,.24],k);arm(-1,[.34,-.90,-.22],[.06,-.95,.24],k)
+      spin('neck',l,-Math.asin(Math.max(-.8,Math.min(.8,aim.y??0)))*.7*k)
     }else if(kind==='cadeira'){
       // On a chair: thighs level, shins down, hands on the knees; a look
       // about now and then, and a foot that swings.

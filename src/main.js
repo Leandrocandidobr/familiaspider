@@ -272,7 +272,7 @@ function realtime(ctx,game,wardrobe){
     turnSky(){ui.say('Céu: '+climate[game.sky.turn()],1600);sync()},
     turnRain(){ui.say('Chuva: '+climate[game.sky.wet()],1600);sync()},
     suit(){game.suit.turn(1)},suitBack(){game.suit.turn(-1)},
-    suit1(){game.suit.wear('corda')},suit2(){game.suit.wear('forte')},suit3(){game.suit.wear('veloz')},suit4(){game.suit.wear('covid')},
+    suit1(){game.suit.wear('corda')},suit2(){game.suit.wear('forte')},suit3(){game.suit.wear('veloz')},suit4(){game.suit.wear('covid')},suit5(){game.suit.wear('voador')},
     // Two at one screen, on or off (game/duo/).
     duo(){if(game.second)partWays();else pairUp()},
     reserved:()=>pairing==='keys'&&!game.second,
@@ -457,7 +457,7 @@ function realtime(ctx,game,wardrobe){
     // The game's own songs, or the family's (game/tema.js).
     ctx.themed=true
     if(tuner||params.has('songs'))songs().then(lists=>{
-      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
+      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.chefao?.on||f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
       ui.menu.rename?.('toggleMusic','Música');ctx.trazidas=lists.familia.length>0
       own().then(mine=>ctx.jukebox.change(mine))
       ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')
@@ -558,7 +558,7 @@ function realtime(ctx,game,wardrobe){
   const still=on=>{halted=on;ui.reset?.();refresh=true}
   const book=guide({hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao})
   // The mask on or off, seen from in front where there is ground to stand on.
-  const poder=()=>['forte','covid'].includes(game.suit.id)
+  const poder=()=>['forte','covid','voador'].includes(game.suit.id)
   let perto=false
   const mascarar=()=>{
     const m=game.actor.mask;if(!m||poder()||trip)return
@@ -628,7 +628,7 @@ function realtime(ctx,game,wardrobe){
     if(from==='map')ui.menu.openPanel('menu','map')
     else ui.menu.view('menu')
   }
-  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others,casas:ctx.casas?.portas}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
+  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others,casas:ctx.casas?.portas,chefes:ctx.chefes}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
     motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel}})
 
   // Going somewhere from the big map (routes/travel.js), at any time in
@@ -646,7 +646,7 @@ function realtime(ctx,game,wardrobe){
   function running(){
     return ends({state:race.state,racing:!!courses?.running})
   }
-  function travel(x,z){
+  function travel(x,z,olha){
     if(!roams())return
     // A run under way ends here, its attempt sent as a restart, as leaving
     // the course sends it, with no time and no board entry, and the course
@@ -661,10 +661,11 @@ function realtime(ctx,game,wardrobe){
     }
     // Facing the way the view looks now, with the view behind.
     const e=ctx.camera.matrixWorld.elements,fx=-e[8],fz=-e[10]
-    trip={x,z,y:120,yaw:fx||fz?Math.atan2(-fx,-fz):0,t:0,calm:0,note:null}
+    trip={x,z,y:120,yaw:olha??(fx||fz?Math.atan2(-fx,-fz):0),t:0,calm:0,note:null}
     resume()
     if(ctx.island)trip.note=ui.say('A caminho…',(TRIP+1)*1000)
   }
+  ctx.viaja=(x,z,olha)=>travel(x,z,olha)
   // A frame of the way there: the city drawn from over the spot while it
   // arrives, then the player put down in it.
   function travelling(dt){

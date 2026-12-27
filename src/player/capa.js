@@ -1,0 +1,73 @@
+// A cape: a cloth of small weights hung from the shoulders, that hangs,
+// drags in the wind of their going and stays off their back and legs.
+import * as T from 'three'
+
+let stage=null
+// The game's paint, handed over once (game/play.js).
+export const tecido=ctx=>{stage=ctx}
+const NX=7,NY=11
+
+export function capa(root,bones,bind){
+  if(!stage?.material)return null
+  const find=n=>bones.find(b=>b.name===n),spine=find('spine_03'),hip=find('hip'),knees=['lowerleg_l','lowerleg_r'].map(find)
+  const at=n=>new T.Vector3().setFromMatrixPosition(bind[bones.indexOf(find(n))]),inv=bind[bones.indexOf(spine)].clone().invert()
+  // Where it is sewn on, over the collar from shoulder to shoulder, in the
+  // chest's own frame.
+  const L=at('upperarm_l'),neck=at('neck'),sew=[]
+  for(let i=0;i<NX;i++){const u=i/(NX-1)*2-1,w=Math.abs(u);sew.push(new T.Vector3(u*L.x*.94,neck.y-.012-.045*w*w,neck.z-.088+.082*w*w*w).applyMatrix4(inv))}
+  const P=[],Q=[],n=NX*NY;for(let i=0;i<n;i++){P.push(new T.Vector3());Q.push(new T.Vector3())}
+  const g=new T.BufferGeometry(),pos=new Float32Array(3*n),nor=new Float32Array(3*n),col=new Float32Array(3*n),sur=new Float32Array(3*n),uv=new Float32Array(2*n),idx=[],c=new T.Color()
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i;c.set(j===NY-1||i===0||i===NX-1?0xffb52e:0xe8571a);col.set([c.r**.4545,c.g**.4545,c.b**.4545],3*k);sur.set([3,.10,1],3*k);uv.set([i/NX,j/NY],2*k);if(i<NX-1&&j<NY-1)idx.push(k,k+NX,k+1,k+1,k+NX,k+NX+1)}
+  for(const [name,a,s] of [['position',pos,3],['normal',nor,3],['color',col,3],['surface',sur,3],['uv',uv,2]])g.setAttribute(name,new T.BufferAttribute(a,s))
+  g.setIndex(idx)
+  const mesh=new T.Mesh(g,stage.material({name:'Capa',side:T.DoubleSide,dynamic:true}));mesh.name='Capa';mesh.frustumCulled=false;mesh.userData.dynamic=true
+  mesh.matrixAutoUpdate=false;mesh.matrixWorldAutoUpdate=false;mesh.visible=false;root.add(mesh)
+  let on=false,fresh=true,size=1
+  const a=new T.Vector3(),b=new T.Vector3(),back=new T.Vector3(),side=new T.Vector3(),wind=new T.Vector3(),chest=new T.Vector3(),waist=new T.Vector3(),q=new T.Quaternion(),e=new T.Vector3()
+  const TOP=.42,tall=.098
+  function step(dt,reset,v,s){
+    if(!on)return
+    size=s;const jump=fresh||reset||P[3].distanceToSquared(a.copy(sew[3]).applyMatrix4(spine.matrixWorld))>9
+    spine.getWorldQuaternion(q);back.set(0,0,-1).applyQuaternion(root.getWorldQuaternion(new T.Quaternion()))
+    // The way the chest's back faces, from its own bones.
+    const l=a.copy(sew[NX-1]).applyMatrix4(spine.matrixWorld).sub(b.copy(sew[0]).applyMatrix4(spine.matrixWorld)).normalize().clone()
+    chest.setFromMatrixPosition(spine.matrixWorld);waist.setFromMatrixPosition(hip.matrixWorld)
+    const spineUp=e.subVectors(chest,waist).normalize().clone();back.crossVectors(spineUp,l).normalize()
+    if(back.dot(a.copy(sew[3]).applyMatrix4(spine.matrixWorld).sub(chest))<0)back.negate()
+    side.copy(l)
+    wind.copy(v??a.set(0,0,0)).multiplyScalar(-1);const blow=Math.min(1,wind.length()/40),time=performance.now()/1000
+    const len=tall*size,steps=2,h=Math.min(.02,dt/steps)
+    for(let i=0;i<NX;i++)P[i].copy(sew[i]).applyMatrix4(spine.matrixWorld)
+    if(jump){for(let j=1;j<NY;j++)for(let i=0;i<NX;i++)P[j*NX+i].copy(P[i]).addScaledVector(back,.02*j).addScaledVector(spineUp,-len*j);for(let i=0;i<n;i++)Q[i].copy(P[i]);fresh=false}
+    for(let z=0;z<steps;z++){
+      for(let j=1;j<NY;j++)for(let i=0;i<NX;i++){
+        const k=j*NX+i,p=P[k],o=Q[k]
+        a.subVectors(p,o).multiplyScalar(.965);o.copy(p)
+        // Weight, the wind of going, and its flutter.
+        const f=Math.sin(time*(9+6*blow)+j*.9+i*.7)*(.6+9*blow)+Math.sin(time*2.1+i)*.5
+        p.add(a);p.addScaledVector(wind,h*h*4.2);p.y-=11*h*h*(1-.75*blow);p.addScaledVector(back,h*h*(f*3+1.5))
+      }
+      for(let r=0;r<4;r++){
+        for(let j=1;j<NY;j++)for(let i=0;i<NX;i++){
+          const k=j*NX+i
+          liga(k,k-NX,len,j===1)
+          if(i)liga(k,k-1,TOP*size*(1+.95*j/(NY-1))/(NX-1),false)
+        }
+        // Off the back, the seat and the calves.
+        for(let k=NX;k<n;k++){
+          const p=P[k];a.subVectors(p,waist);const up=a.dot(spineUp),out=a.dot(back),wide=Math.abs(a.dot(side)),lim=(up>-.1?.115:.10)*size
+          if(up>-.12*size&&up<.55*size&&wide<.26*size&&out<lim)p.addScaledVector(back,lim-out)
+          else if(up<=-.12*size)for(const b0 of knees){b.setFromMatrixPosition(b0.matrixWorld);a.subVectors(p,b);const d=a.length(),R=.115*size;if(d<R&&d>1e-4)p.addScaledVector(a,(R-d)/d)}
+        }
+      }
+    }
+    for(let i=0;i<n;i++)P[i].toArray(pos,3*i)
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i;a.subVectors(P[j*NX+Math.min(NX-1,i+1)],P[j*NX+Math.max(0,i-1)]);b.subVectors(P[Math.min(NY-1,j+1)*NX+i],P[Math.max(0,j-1)*NX+i]);b.cross(a).normalize().toArray(nor,3*k)}
+    g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true
+  }
+  function liga(i,j,l,fixo){
+    const p=P[i],o=P[j];a.subVectors(p,o);const d=a.length();if(d<1e-6)return
+    const pinned=j<NX;a.multiplyScalar((d-l)/d*(pinned?1:.5));p.sub(a);if(!pinned)o.add(a)
+  }
+  return {mesh,step,show(x){on=x;mesh.visible=x;if(x)fresh=true}}
+}

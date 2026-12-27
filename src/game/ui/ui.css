@@ -127,10 +127,10 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .elenco .mascara:disabled{opacity:.4;cursor:default}
 .elenco [role=status]{min-height:1.4em;margin-top:12px;font-weight:600}
 .folha .grade{display:grid;gap:10px}
-.folha .quatro{grid-template-columns:repeat(4,1fr)}
+.folha .quatro{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .folha .tres-col{grid-template-columns:repeat(3,1fr);margin-top:20px}
 .folha .grade button{display:grid;justify-items:center;align-content:center;gap:7px;min-height:82px;padding:9px 4px;border:0;border-radius:14px;background:#f3dfbd;text-align:center;line-height:1.05}
-.folha .quatro button{font-size:14px}
+.folha .quatro button{font-size:clamp(10.5px,3.1vw,14px);letter-spacing:-.01em;padding-inline:1px}
 .folha .grade .ic{width:32px;height:32px}
 .folha .grade [aria-pressed=true]{background:#1d1730;color:#fff3dc}
 .folha .quatro [data-suit=corda][aria-pressed=true]{background:#c22a2f}

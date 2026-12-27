@@ -38,6 +38,7 @@ function show(ctx,batch,name,{shadow=true,side=T.FrontSide}={}){
 // Kept for the houses that can be gone into (casas.js): x, z, width, depth, turn.
 const RESERVA=[...LUGARES.map(l=>[l.x,l.z,l.w,l.d,l.yaw]),[-44,162,36,17],[44,162,36,17],[0,212,60,18]]
 export async function build(ctx,progress){
+  ctx.chefes=[{id:'pequi',at:[-24,Y,103],raio:16}]
   const r=rng(1933),pick=a=>a[Math.floor(r()*a.length)]
   const cells=new Map(),cell=(x,z)=>{const k=Math.floor(x/180)+','+Math.floor(z/180);if(!cells.has(k))cells.set(k,{walls:new Batch(),trim:new Batch(),fino:new Batch(),signs:new Batch(),face:[]});return cells.get(k)}
   const land=new Batch(),low=ctx.low,lettering=sheet(ctx)

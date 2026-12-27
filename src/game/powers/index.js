@@ -15,7 +15,9 @@ export const list=[
   {id:'forte',name:'Shape',motor:{pace:{walk:2.4,go:8,run:14.5},jump:27,climb:1.45,leap:{far:27,high:37}}},
   {id:'veloz',name:'Apressadinho',motor:{pace:{walk:4,go:23,run:42},drive:150,jump:21,climb:3.2,scale:33,water:true,sprint:true}},
   // Slime: it swings on strings of itself, climbs like nothing else, and bites.
-  {id:'covid',name:'Covid'}
+  {id:'covid',name:'Covid'},
+  // The one that flies: through the air, and through what is in the way.
+  {id:'voador',name:'Capitão Sol',motor:{pace:{walk:2.6,go:9,run:17},jump:23,climb:1.3,fly:{go:23,fast:72,teto:430}}}
 ]
 const key='pulso-roupa'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -39,7 +41,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     if(!quiet){
       try{storage().setItem(key,next.id)}catch{/* This page only. */}
       const p=motor.position
-      ring(V(p.x,p.y+.9,p.z),2.2,.4,next.id==='forte'?[.55,1.1,.35]:next.id==='veloz'?[2,1.45,.35]:next.id==='covid'?[1.3,.25,.75]:[1,1.05,1.2],true)
+      ring(V(p.x,p.y+.9,p.z),2.2,.4,next.id==='forte'?[.55,1.1,.35]:next.id==='veloz'?[2,1.45,.35]:next.id==='covid'?[1.3,.25,.75]:next.id==='voador'?[2.2,1.3,.3]:[1,1.05,1.2],true)
     }
     for(const fn of heard)fn(next)
     return next
@@ -188,12 +190,29 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
         }
       }
     }
+    // The beams: a white core in an amber one, from each eye.
+    if(api.raio.on&&who){
+      const r=api.raio,eye=who.eyes
+      side.crossVectors(r.dir,up).normalize()
+      for(const e of [-1,1]){
+        a.copy(r.a).addScaledVector(side,e*.034*who.tall);b.copy(r.b).addScaledVector(side,e*.02)
+        c.subVectors(b,a);const l=c.length();q.setFromUnitVectors(up,c.divideScalar(l||1));const w=.8+.35*Math.random()
+        for(const [R,k] of [[.018,[3.2,2.7,1.8]],[.05,[1.5,.62,.10]],[.10,[.42,.14,.02]]]){bolts.setMatrixAt(j,m.compose(a,q,s.set(R*w,l,R*w)));bolts.setColorAt(j++,col.setRGB(...k))}
+      }
+    }
     bolts.count=j
     for(const mesh of [bolts,rings,rocks]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
   }
   // The body at speed, for player/strike.js: legs that keep up with it.
   const shown={kind:'dash',phase:0,w:1,aim:V(),u:.4,side:1}
+  const noar={kind:'voo',phase:0,w:0,aim:V(0,0,1),u:.5,side:1},olhar={kind:'raio',w:1,aim:V(0,0,1),u:.5,side:1}
   function pose(){
+    if(on.id==='voador'){
+      if(motor.voo?.on){noar.w+=(Math.min(1,motor.velocity.length()/52)-noar.w)*.16;noar.phase=motor.voo.bank;if(motor.velocity.lengthSq()>4)noar.aim.lerp(a.copy(motor.velocity).normalize(),.2);else noar.aim.lerp(a.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw)),.1);return noar}
+      noar.w*=.9
+      if(api.raio.on){olhar.aim.copy(api.raio.dir);return olhar}
+      return null
+    }
     if(on.id!=='veloz')return null
     const foot=motor.action.mode==='ground'||motor.action.mode==='land'
     const w=api.dash?1:foot?Math.min(1,Math.max(0,(motor.velocity.length()-15)/8)):0
@@ -205,7 +224,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   }
   function reset(){waves.length=rubble.length=past.length=0;charge=0;api.boulders.length=0;api.dash=null}
 
-  const api={step,draw,pose,reset,dress,wear,turn,ring,shatter:break_,boulders:[],dash:null,list,
+  const api={raio:{on:false,dir:V(0,0,1),a:V(),b:V()},step,draw,pose,reset,dress,wear,turn,ring,shatter:break_,boulders:[],dash:null,list,
     get id(){return on.id},get now(){return on},
     onchange(fn){heard.add(fn);fn(on)}}
   wear(on.id,true)

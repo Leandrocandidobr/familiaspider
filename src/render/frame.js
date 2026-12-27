@@ -20,7 +20,9 @@ export const members=[
   ['vec3','sun'],['float','solar_skew'],
   ['vec3','frameEye'],['int','lightCount'],
   ['int','solar_active'],['bool','solar_low'],
-  ['bool','solar_expanded']
+  ['bool','solar_expanded'],
+  // Holes in the walls and buildings coming down (game/quebra).
+  ['vec4','furo',12],['vec4','cai',8],['int','furos'],['int','quedas']
 ]
 // The view of the pass being drawn, under the names the renderer gives it.
 const view={projectionMatrix:'frameProjection',viewMatrix:'frameView',cameraPosition:'frameEye'}

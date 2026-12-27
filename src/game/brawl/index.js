@@ -12,6 +12,7 @@ import {puppets,rest,stride,shieldShape} from './puppets.js'
 import {wreckage} from './cars.js'
 import {bed} from './bed.js'
 import {arena as arenaOf} from './arena.js'
+import {chefao} from './chefoes.js'
 import {walkers} from './walkers.js'
 import {sounds} from './sounds.js'
 import {compass,marks} from '../ui/bussola.js'
@@ -34,12 +35,15 @@ const BLOWS={
   // The rope's: straight to them along the line, one pulled in on it, and
   // the line swung round the whole gang.
   zip:{span:.46,hurt:2.2,push:7}, yank:{span:.44,hurt:.7,push:0}, whip:{span:.56,hurt:1.5,push:10,lift:4,wide:4.6},
+  // The flier's: a straight punch that sends them across the street, and the eyes.
+  murro:{span:.40,hurt:3.2,push:27,lift:5}, raio:{span:.2,hurt:.75,push:2.2},
   flurry:{span:.56,hurt:.62,push:1.2,times:7}, cyclone:{span:1.35,hurt:.7,push:2}
 }
 const CHAINS={
   corda:null,
   forte:{ground:['swat','swat','clap','quake'],air:['swat','slam'],wall:['jab','kick','dive']},
   covid:{ground:['swat','flurry','bite','burst'],air:['flurry','bite','slam'],wall:['swat','bite','dive']},
+  voador:{ground:['jab','murro','upper','quake'],air:['murro','murro','slam'],wall:['jab','kick','dive']},
   veloz:{ground:['flurry','kick','flurry','cyclone'],air:['flurry','kick','slam'],wall:['flurry','kick','dive']}
 }
 const GROUND=['jab','jab','yank','kick','whip','upper'], AIR=['jab','kick','yank','slam'], WALL=['jab','kick','jab','dive']
@@ -51,7 +55,7 @@ export function brawl(ctx,motor,options={}){
   // A second hero fights the same robots: the first one's fight (`host`)
   // keeps them, moves them and draws them, and this one only strikes.
   const host=options.host??null
-  const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...ctx.arena&&{noel:puppets(ctx,'noel',16)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
+  const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...!ctx.arena&&{salta:puppets(ctx,'mola',6),bomba:puppets(ctx,'bomba',8),ima:puppets(ctx,'ima',4)},...ctx.arena&&{noel:puppets(ctx,'noel',16)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
   const guests=[]
   // Friends on other phones (junto/luta.js): their heroes, whom the robots
   // go for too, and a word to whoever keeps the robot that is struck here.
@@ -63,7 +67,7 @@ export function brawl(ctx,motor,options={}){
   const a=V(),b=V(),c=V(),d=V(),aim=V(0,0,1),chest=V(),near=[]
   // What the suit of the moment can do (powers/).
   const suit=options.suit??{id:'corda',boulders:[],ring(){},shatter(){},pose:()=>null}
-  const strong=()=>suit.id==='forte',slimy=()=>suit.id==='covid',roped=()=>suit.id==='corda'||slimy(),quick=()=>suit.id==='veloz'
+  const strong=()=>suit.id==='forte',slimy=()=>suit.id==='covid',roped=()=>suit.id==='corda'||slimy(),quick=()=>suit.id==='veloz',solar=()=>suit.id==='voador'
   const play=(name,...args)=>calado?undefined:options.sound?.(sounds[name](...args))
   motor.clock=0
 
@@ -84,7 +88,7 @@ export function brawl(ctx,motor,options={}){
     for(let i=0;i<7;i++){const el=document.createElement('span');el.className='pop';page.append(el);pops.push({el,age:9,p:V(),tilt:0})}
     document.body.append(page)
   }
-  const HELP={corda:'Original',forte:'Shape',covid:'Covid',veloz:'Apressadinho'}
+  const HELP={corda:'Original',forte:'Shape',covid:'Covid',veloz:'Apressadinho',voador:'Capitão Sol'}
   const way=page&&compass(page,()=>ctx.compassNorth)
   // The special's button shows what the suit does with it.
   if(page&&suit.list){
@@ -113,6 +117,13 @@ export function brawl(ctx,motor,options={}){
   // The arena, in a place that is one (arena.js).
   const arena=host?.arena??(ctx.arena?arenaOf({ctx,motor,options,page,foes,get sparks(){return sparks},state,suit,recruit,play:(...x)=>play(...x),prey:p=>prey(p),heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],daqui:()=>[self,...guests.map(g=>g.self)],rede,tell,flash:(...x)=>flash(...x),pop,
 harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}):null)
+  // The great ones of the streets (chefoes.js).
+  let barra=null
+  const rua_=host||ctx.arena||!ctx.chefes?.length?null:chefao(ctx,{motor,suit,play:(...x)=>play(...x),tell,flash:(...x)=>flash(...x),pop,feel:h=>options.feel?.(h),foes,sparks:{push:o=>sparks.push(o)},pagina:page,
+    heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos],vivo:f=>alive(f),ocupado:()=>ctx.missao?.state==='lider',quando:on=>{state.chefao=on;calm=6},venceu:id=>ctx.venceu?.(id),
+    chama:(kinds,at)=>{for(const [i,kind] of kinds.entries())for(let k=0;k<12;k++){const w=i*2.1+k*.9,x=at.x+Math.sin(w)*(8+k*.3),z=at.z+Math.cos(w)*(8+k*.3),u=motor.below(x,at.y+2,z,5);if(u&&motor.clear(x,u.y+.02,z)){recruit(V(x,u.y,z),null,false,kind);break}}},
+    bar(on,k=1,nome){if(!page)return;if(!barra){barra=document.createElement('div');barra.className='boss';barra.innerHTML='<b></b><span><i></i></span>';page.append(barra)}barra.hidden=!on;if(nome)barra.firstChild.textContent=nome;barra.querySelector('i').style.width=(100*k).toFixed(1)+'%'}})
+  for(const c of rua_?ctx.chefes:[])rua_.posto(c)
   // --- Ropes, coils and flashes -----------------------------------------
   const white=(g,hex,glow=.12)=>{
     g=g.index?g.toNonIndexed():g
@@ -148,7 +159,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       shards.push({p:f.p.clone().add(V((Math.random()-.5)*.5,.4+1.1*Math.random(),(Math.random()-.5)*.5)),
         v:V((Math.random()-.5)*7,3+6*Math.random(),(Math.random()-.5)*7).addScaledVector(f.v,.25),s:V(s,s*(.5+Math.random()),s*1.4),
         q:new T.Quaternion().random(),w:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),age:0,
-        floor:motor.below(f.p.x,f.p.y+1,f.p.z,30)?.y??-1e3,color:f.kind==='noel'?NEVE[Math.floor(Math.random()*NEVE.length)]:Math.random()<.6?f.colours.top:f.colours.legs})
+        floor:motor.below(f.p.x,f.p.y+1,f.p.z,30)?.y??-1e3,color:f.kind==='noel'?NEVE[Math.floor(Math.random()*NEVE.length)]:f.cor&&Math.random()<.7?new T.Color(f.cor):Math.random()<.6?f.colours.top:f.colours.legs})
     }
     if(shards.length>90)shards.splice(0,shards.length-90)
   }
@@ -165,8 +176,10 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     const noel=kind==='noel',k0=paint[Math.floor(Math.random()*paint.length)],k=noel?doente[Math.floor(Math.random()*doente.length)]:k0[0],m=noel?k:k0[1]
     foes.push({p:p.clone(),v:V(),yaw:Math.random()*6.28,turn:new T.Quaternion(),tumble:V(),spin:0,pose:rest(),wall:wall&&wall.clone(),
       kind,fly:kind==='voador',guard:kind==='blindado'?4:0,shot:2+2*Math.random(),orbit:Math.random()*6.28,
-      hp:kind==='blindado'?10:kind==='voador'?3.4:noel?big?7:3.2:big?9:4.5,size:kind==='blindado'?1.3:kind==='voador'?1.3:noel?big?1.42:.92+.2*Math.random():big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
+      hp:kind==='salta'?3.6:kind==='bomba'?1.2:kind==='ima'?6.5:kind==='blindado'?10:kind==='voador'?3.4:noel?big?7:3.2:big?9:4.5,size:kind==='salta'?1.08:kind==='bomba'?.82:kind==='ima'?1.2:kind==='blindado'?1.3:kind==='voador'?1.3:noel?big?1.42:.92+.2*Math.random():big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
       colours:{skin:new T.Color(k),hair:new T.Color(noel?0xffffff:0xc65a3c),top:new T.Color(noel?k:big?0xa8553c:k),legs:new T.Color(m),shoes:new T.Color(0xffffff)}})
+    const cor={salta:0xffc23a,bomba:0x4a5470,ima:0x8fb4d8}[kind];if(cor)for(const c of Object.values(foes.at(-1).colours))c.set(0xffffff)
+    foes.at(-1).cor=cor
     return foes.at(-1)
   }
   function gather(){
@@ -194,7 +207,8 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       a.set(q.x,q.y+1.2,q.z);b.set(x,under.y+1.2,z)
       if(motor.geo.occluded(a,b))continue
       // Fliers from the first, an armoured one every other wave.
-      const kind=n===1||n===3&&wave>1?'voador':n===0&&wave%2===1?'blindado':'sucata'
+      // From the second wave on, one or two of the odd ones among them.
+      const raro=['salta','bomba','ima'],kind=n===1||n===3&&wave>1?'voador':n===0&&wave%2===1?'blindado':n===2?raro[wave%3]:n===4||n===0&&wave>2?raro[(wave+1)%3]:'sucata'
       if(kind==='voador'){if(foes.filter(f=>f.kind==='voador').length>3||!motor.clear(x,under.y+4,z))continue;recruit(c.set(x,under.y+4.4,z),null,false,kind)}
       else recruit(c.set(x,under.y,z),null,false,kind)
       n++
@@ -255,6 +269,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   function bate(f,kind,dir){
     const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
+    if(f.chefe){f.chefe.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=kind==='raio'?0:heavy?.085:.045;score(1);return}
     if(f.giant){if(f.remote)return void(stop=heavy?.085:.045,score(1),arena?.santa?.toque(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy));arena?.santa?.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=heavy?.085:.045;score(1);return}
     if(f.boss){
       if(!alive(f))return
@@ -292,6 +307,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   function finish(f){
     if(f.mode==='gone')return
+    if(f.kind==='bomba'&&!f.foi){estouro(f);return}
     f.mode='gone';scatter(f);if(f.kind==='noel'){play('neve');middle(f,a);suit.ring(a,2.2,.35,[1.6,1.8,2.2],false,V(0,0,1))}else if(f.kind!=='sucata'){middle(f,a);play('boom',.5);suit.ring(a,2.6,.3,[2.2,1.2,.4],false,V(0,0,1))};play('scrap');state.score+=f.big?300:100
     middle(f,a);flash(a,.95)
   }
@@ -299,7 +315,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     const action=motor.action,wall=!!action.wall,air=!wall&&action.mode!=='ground'&&action.mode!=='land'
     // Whoever is about, they go straight for them: farther off for those who
     // can get there in a bound.
-    let f=target(wall?15:roped()?(slimy()?20:26):quick()?22:16)
+    let f=target(wall?15:solar()?30:roped()?(slimy()?20:26):quick()?22:16)
     if(chainAge>1.1)chain=0
     if(!f&&!wall&&!air){
       const car=cars.near(motor.position,strong()?4.6:3.4)
@@ -309,6 +325,15 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         const side=last==='l'?-1:1;last=side>0?'l':'r'
         blow={kind,foe:null,car,side,age:0,span:BLOWS[kind].span,start:motor.position.clone(),end:motor.position.clone(),air:false,wall:false,done:false,dir:d.clone()}
         play('swish',.8);return
+      }
+    }
+    // A wall in front of a fist like that is a wall with a hole in it.
+    if(!f&&(strong()||solar())&&ctx.quebra){
+      const w=ctx.quebra.parede(motor.position,aim,3.1)
+      if(w){
+        const side=last==='l'?-1:1;last=side>0?'l':'r';motor.yaw=Math.atan2(aim.x,aim.z)
+        blow={kind:strong()?'swat':'murro',foe:null,muro:w,side,age:0,span:.40,start:motor.position.clone(),end:motor.position.clone(),air,wall:false,done:false,dir:aim.clone()}
+        play('swish',.7);shout();return
       }
     }
     const own=CHAINS[suit.id],list=own?own[wall?'wall':air?'air':'ground']:wall?WALL:air?AIR:GROUND
@@ -435,6 +460,10 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       blow.hits=(blow.hits??0)+1
       if(alive(f)&&f.p.distanceTo(motor.position)<3){strike(f,'flurry',c.copy(blow.dir).setY(0).normalize());f.v.y=blow.air?1.5:0}
     }
+    if(blow.muro&&!blow.done&&u>=.43){
+      blow.done=true;const w=blow.muro;flash(w.at,1);pop(w.at,'CRASH!');stop=.07;options.feel?.(true)
+      ctx.quebra.golpe(w.at,blow.dir,w.s,{r:1.75,n:1.1})
+    }
     if(blow.car&&!blow.done&&u>=.43){
       blow.done=true
       const force=strong()?17:slimy()?11:quick()?8:5.5
@@ -487,6 +516,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   function meu(f){if(f.remote&&!f.giant){rede.toma(f);f.remote=null;f.rid=null;f.prev=0}}
   function wrap(f){
     if(f.remote&&!f.giant){rede.laco(f);f.prev=.6}
+    if(f.chefe){casting=.22;play('rope');f.chefe.struck(f,1.2,false);return}
     if(f.giant&&f.remote){casting=.22;play('rope');score(1);arena?.santa?.toque(f,1.2,false);return}
     if(f.giant){casting=.22;play('rope');arena?.santa?.struck(f,1.2,false);return}
     if(f.boss){casting=.22;play('rope');play('wrap');f.daze+=2.5;f.slow=2.2;middle(f,a);pop(a,'ZUP!');return}
@@ -532,6 +562,39 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }
     if(cord)cordAge+=dt
     if((held||stone)&&loosed&&cordAge>.25)hurl()
+  }
+  // Beams from the eyes for as long as the button is down: at the nearest of
+  // them ahead, else where the view looks.
+  let ardor=0,zunido=0,brasa=0,alvo=null
+  const mira=V(),olho=V()
+  function olhos(cord,dt){
+    const r=suit.raio;if(!r)return
+    if(!cord||hurt>.3){r.on=false;ardor=0;alvo=null;return}
+    const who=options.actor?.()
+    const h=who?.rig?.find(b=>b.name==='head')
+    if(h){h.getWorldPosition(olho);olho.y+=.06*(who.tall??1)}else olho.copy(motor.position).setY(motor.position.y+1.5)
+    if(!alvo||!alive(alvo)||alvo.p.distanceTo(motor.position)>70||motor.geo.occluded(olho,middle(alvo,a)))alvo=target(64)
+    const cam=ctx.camera
+    if(alvo)middle(alvo,mira)
+    else{
+      cam.getWorldDirection(d);b.copy(cam.position).addScaledVector(d,170);a.copy(cam.position).addScaledVector(d,cam.position.distanceTo(olho)+.6)
+      const far=motor.geo.cast(a,b,.05,false);mira.copy(a).addScaledVector(d,far)
+    }
+    d.subVectors(mira,olho);const len=d.length();d.normalize()
+    if(!r.on){r.b.copy(mira);shout()}
+    r.on=true;r.a.copy(olho).addScaledVector(d,.10);r.b.lerp(mira,Math.min(1,dt*18));r.dir.subVectors(r.b,olho).normalize()
+    if(motor.action.mode==='ground'||motor.velocity.length()<8){motor.yaw=Math.atan2(r.dir.x,r.dir.z)}
+    if((zunido-=dt)<=0){zunido=.13;play('raio')}
+    ardor+=dt;if((brasa-=dt)>0)return
+    brasa=.15;flash(r.b,.28)
+    if(alvo){hero={air:false};strike(alvo,'raio',c.copy(r.dir).setY(0).normalize().clone());return}
+    for(const o of foes)if(alive(o)&&o.mode!=='held'&&middle(o,a).distanceTo(r.b)<1.3)strike(o,'raio',c.copy(r.dir).setY(0).normalize().clone())
+    if(len<165&&ctx.quebra){
+      const w=ctx.quebra.parede(c.copy(r.b).addScaledVector(r.dir,-1.2).setY(r.b.y-r.dir.y*1.2-1.1),r.dir,2.6)
+      olhos.n=(olhos.n??0)+1
+      if(w)ctx.quebra.golpe(w.at,r.dir,w.s,olhos.n%4===0?{r:1.05,n:.42,cacos:7,som:.4}:{r:0,n:.05,cacos:2,som:0})
+      const car=cars.near(r.b,2.6);if(car&&olhos.n%3===0)cars.dent(car,c.copy(r.dir).setY(0).normalize().clone(),6,1.1)
+    }
   }
   const over=out=>out.copy(motor.position).setY(motor.position.y+1.86*(options.actor?.()?.tall??1))
   function hurl(){
@@ -649,6 +712,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       if(strong())hurt=.32
       else if(!motor.action.wall)motor.fling(dir.x*5.5,4.2,dir.z*5.5)
     },
+    puxa(x,y,z){if(strong()||blow)return;motor.fling(x,y,z);options.feel?.(false)},
     singed(){if(blow||hurt>0||strong()||motor.action.mode==='swing')return;hurt=.6;chain=0;state.combo=0;count()},
     harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;count();options.feel?.(true);if(strong())hurt=.32;else motor.fling(dir.x*force,force*.75,dir.z*force)}}
   const prey=p=>{let best=self,least=motor.position.distanceToSquared(p);for(const g of guests){const far=g.self.motor.position.distanceToSquared(p);if(far<least){least=far;best=g.self}}for(const g of rede.amigos){const far=g.motor.position.distanceToSquared(p);if(far<least){least=far;best=g}}return best}
@@ -675,6 +739,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(f.boss){if(f.mode==='gone')f.age+=dt;else arena.rule(f,dt);return}
     f.age+=dt;f.fresh-=dt
     if(f.mode==='gone')return
+    if(ESTRANHOS[f.kind]&&['stand','wind','punch'].includes(f.mode)&&!f.wall){ESTRANHOS[f.kind](f,dt,hunted,q);return}
     // Up again once it has shaken off the fall.
     if(f.fell&&(f.mode==='stand')&&!f.wraps){f.fell=false;f.fly=true;f.v.set(0,5,0);play('alert')}
     if(f.fly){hover(f,dt);return}
@@ -686,6 +751,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         f.hits++;d.copy(f.v).setY(0).normalize();strike(o,'dive',d.clone());o.v.y=6;o.air=true
       }
       if(met.slammed>9||met.floor&&(speed>12||f.age>.5)){
+        if(f.kind==='bomba'){estouro(f);return}
         f.hp-=speed*.16;middle(f,a);flash(a,.95);pop(a,'BLAM!');play('heavy');score(1)
         f.mode='reel';f.wait=.9;f.age=0;f.spin=0
         if(f.hp<=0)finish(f)
@@ -755,6 +821,48 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       if(far<2.2*f.size)hunted.struck(f,d.setY(0).normalize().clone())
     }else if(f.mode==='punch'&&f.age>.5){f.mode=f.wall?'cling':'stand';f.wait=1.3+1.4*Math.random()}
   }
+  // The odd ones: a spring that comes down on you, a bomb in a hurry, and a
+  // magnet that has you by the line.
+  const olha=(f,q,dt,k=9)=>{const w=Math.atan2(q.x-f.p.x,q.z-f.p.z);f.yaw+=Math.atan2(Math.sin(w-f.yaw),Math.cos(w-f.yaw))*Math.min(1,k*dt)}
+  function estouro(f){
+    if(f.foi)return;f.foi=true;middle(f,a);const at=a.clone()
+    f.mode='gone';f.age=0;scatter(f);state.score+=100;flash(at,1.5);pop(at,'BUM!');play('boom',1);suit.ring(at.clone().setY(f.p.y+.1),4.2,.4,[2.6,1.2,.3]);suit.ring(at.clone(),3,.3,[2.4,1.6,.5],false,V(0,0,1));ctx.quebra?.nuvem(at,1.8,1,V(0,1,0),.6);options.feel?.(true)
+    for(const o of foes)if(o!==f&&alive(o)&&o.mode!=='held'&&o.p.distanceTo(f.p)<4){d.subVectors(o.p,f.p).setY(0).normalize();o.guard=0;strike(o,'dive',d.clone());o.v.y=8;o.air=true;o.hp-=1.5}
+    for(const h of [self,...guests.map(g=>g.self),...rede.amigos])if(h.motor.position.distanceTo(f.p)<2.7){d.subVectors(h.motor.position,f.p).setY(0).normalize();h.harm(7,d.clone())}
+  }
+  const ESTRANHOS={
+    salta(f,dt,hunted,q){
+      f.v.y-=G*dt;const was=f.air,met=slide(f,dt);olha(f,q,dt,f.air?3:8)
+      if(met.floor){
+        if(was){f.mola=1;play('mola');if(f.salto){f.salto=false;suit.ring(f.p.clone().setY(f.p.y+.08),2.3,.3,[1.6,1.3,.5]);if(f.p.distanceTo(q)<2)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}}
+        f.v.x=f.v.z=0;f.wait-=dt;f.mode=f.wait<.35?'wind':'stand'
+        if(f.wait<=0){
+          d.subVectors(q,f.p);const far=Math.hypot(d.x,d.z),alto=clamp(d.y,-4,7),T1=clamp(.75+far*.02,.75,1.25);if(far<60){const vy=(alto+.5*G*T1*T1)/T1,go=Math.min(far,24)/T1/(far||1);f.v.set(d.x*go,Math.max(9,vy),d.z*go);f.air=true;f.salto=true;f.mode='stand';play('mola')}
+          f.wait=.7+.7*Math.random()
+        }
+      }
+      f.mola=(f.mola??0)*Math.exp(-7*dt)
+    },
+    bomba(f,dt,hunted,q){
+      if(f.air)f.v.y-=G*dt;d.subVectors(q,f.p);const far=d.length(),flat=Math.hypot(d.x,d.z)||1;olha(f,q,dt,12)
+      if(f.mode==='wind'){f.v.x=f.v.z=0;slide(f,dt);if(Math.floor(f.age*9)!==Math.floor((f.age-dt)*9))play('bipe');if(f.age>.95)estouro(f);return}
+      const v=far<40&&Math.abs(d.y)<7?6.4:0;f.v.x=d.x/flat*v;f.v.z=d.z/flat*v
+      a.copy(f.p).addScaledVector(f.v,.25);if(!f.air&&!motor.below(a.x,f.p.y+.6,a.z,1.6))f.v.x=f.v.z=0
+      slide(f,dt);if(far<1.8){f.mode='wind';f.age=0;play('alert')}
+    },
+    ima(f,dt,hunted,q){
+      if(f.air)f.v.y-=G*dt;d.subVectors(q,f.p);const far=d.length(),flat=Math.hypot(d.x,d.z)||1;olha(f,q,dt,6);f.v.x=f.v.z=0
+      if(f.mode==='stand'){
+        const go=far>11?3.4:far<5.5?-2.6:0;f.v.x=d.x/flat*go+d.z/flat*f.flip*.9;f.v.z=d.z/flat*go-d.x/flat*f.flip*.9
+        a.copy(f.p).addScaledVector(f.v,.3);if(!motor.below(a.x,f.p.y+.6,a.z,1.4)){f.v.x=f.v.z=0;f.flip*=-1}
+        f.wait-=dt;if(f.wait<=0&&far<26){f.mode='wind';f.age=0;play('ima')}
+      }else if(f.mode==='wind'){
+        if(Math.floor(f.age*7)!==Math.floor((f.age-dt)*7)){middle(f,a);a.y+=.5;b.copy(q).y+=1;c.subVectors(b,a).normalize();suit.ring(a.clone().addScaledVector(c,1+far*(1-f.age)),1.1,.3,[.4,1.3,2],false,c.clone())}
+        if(f.age>1){f.mode='punch';f.age=0;const w=motor.geo.occluded(a.copy(f.p).setY(f.p.y+1.4),b.copy(q).setY(q.y+1));if(!w&&far<30&&hunted.puxa){d.normalize();hunted.puxa(-d.x*Math.min(19,6+far),4.5+Math.max(0,-d.y*8),-d.z*Math.min(19,6+far))}}
+      }else{if(f.age>.35&&f.age-dt<=.35&&far<2.6)hunted.struck(f,d.setY(0).normalize().clone());if(f.age>.9){f.mode='stand';f.wait=2.6+1.6*Math.random()}}
+      slide(f,dt)
+    }
+  }
   // A place on the face a robot clings to, clear at its feet and its head.
   function holds(f,p){
     for(const y of [.2,1.5]){
@@ -787,6 +895,10 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       ease(s.armL,w,1.5+.1*Math.sin(t*6),0);ease(s.armR,-w,1.5+.1*Math.sin(t*6),0);ease(s.legL,.3+w,.25,.6);ease(s.legR,.3-w,.25,.6)
       a.copy(f.v).applyAxisAngle(up,-f.yaw)
       lean(f.fly?clamp(a.z*.05,-.4,.4):.2,0,0,f.fly?clamp(-a.x*.05,-.4,.4):.5,0,f.fly?.05*Math.sin(t*4+f.phase):-.62)
+    }else if(f.kind==='salta'&&f.mode!=='reel'&&f.mode!=='bound'&&f.mode!=='tied'&&f.mode!=='held'&&f.mode!=='thrown'){
+      const w=f.air?1:0;ease(s.armL,w?2.4:.4,.7,.5);ease(s.armR,w?2.4:.4,.7,.5);lean(f.air?.15:0,0,0,0,0,(f.mode==='wind'?-.26:0)-.30*(f.mola??0)+.03*Math.sin(t*6+f.phase*6))
+    }else if(f.kind==='ima'&&f.mode==='wind'){
+      ease(s.armL,1.5,.5,.2);ease(s.armR,1.5,.5,.2);ease(s.legL,.3,.15,.4);ease(s.legR,-.25,.15,.3);lean(-.10,.12)
     }else if(f.mode==='stand'||f.mode==='wind'||f.mode==='punch'){
       f.phase+=dt*pace/1.35
       if(pace>.4)stride(s,f.phase,clamp((pace-2)/4,0,1)*.6)
@@ -855,9 +967,11 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     const hit=!!input.hit&&!hitWas,cord=!!input.cord,cast=cord&&!cordWas,loosed=!cord&&cordWas
     hitWas=!!input.hit;cordWas=cord
     // Let go of what the last suit was doing.
-    if(step.suit!==suit.id){if(held){held.carried=false;held.mode='reel';held.wait=.5;held.age=0;held=null}blow=null;suit.dash=null;stone=null;chain=0;step.suit=suit.id}
+    if(step.suit!==suit.id){if(suit.raio)suit.raio.on=false;if(held){held.carried=false;held.mode='reel';held.wait=.5;held.age=0;held=null}blow=null;suit.dash=null;stone=null;chain=0;step.suit=suit.id}
     hurling-=dt
     boulders(dt)
+    // Down hard out of the sky.
+    if(solar()&&action.mode==='land'&&action.age<dt*1.5&&action.impact>17){b.copy(motor.position);shock('quake',b.clone(),aim.clone(),Math.min(1.2,.4+action.impact*.018))}
     // A long drop on those feet shakes the ground.
     if(strong()){
       if(action.mode==='land'&&action.age<dt*1.5&&action.impact>19&&boundAir>.25){b.copy(motor.position);shock('quake',b.clone(),aim.clone(),Math.min(1.15,.45+action.impact*.012))}
@@ -883,6 +997,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       // The strongman takes hold with his hands, of a robot or of a rock; the
       // runner circles for as long as the button is down.
       if(strong())lift(cast,cord,loosed,dt)
+      else if(solar())olhos(cord,dt)
       else if(quick()){if(cord&&!blow&&hurt<.4){const f=target(12);if(f&&!f.wall)circle(f)}}
       // The rope: a tap wraps, a hold keeps them on the line.
       else if(cast&&!held){cordAge=0;casting=.2;const f=blow?.foe&&alive(blow.foe)?blow.foe:target(24);step.mark=f;if(!f){play('swish',1.3)}}
@@ -897,7 +1012,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         step.mark=null
       }
       if(!host){
-      const ready=foes.filter(f=>!f.remote&&!f.fly&&!f.boss&&f.kind!=='voador').filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
+      const ready=foes.filter(f=>!f.remote&&!f.fly&&!f.boss&&f.kind!=='voador'&&!ESTRANHOS[f.kind]).filter(f=>f.mode==='stand'||f.mode==='cling'||f.mode==='wind'||f.mode==='punch')
       const busy=ready.find(f=>f.mode==='wind'||f.mode==='punch')
       const striker=busy??ready.reduce((m,f)=>!m||f.wait+.2*f.p.distanceTo(prey(f.p).motor.position)<m.wait+.2*m.p.distanceTo(prey(m.p).motor.position)?f:m,null)
       for(const f of foes)mind(f,dt,striker)
@@ -917,7 +1032,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     // More turn up once the hero has stood or hung somewhere a while.
     const settled=action.mode==='ground'||!!action.wall
     still=settled?still+dt:0
+    rua_?.step(dt)
     if(arena)arena.step(dt)
+    else if(state.chefao)calm=6
     else if(!foes.some(alive)){
       if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=9;tell('Tudo limpo!',1.8);play('cheer')}
       calm-=dt
@@ -965,6 +1082,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(busy){turn.rest=.9;return 0}
     turn.rest=(turn.rest??0)-dt
     if(turn.rest>0)return 0
+    if(rua_?.on){const x=rua_.pos.x-motor.position.x,z=rua_.pos.z-motor.position.z,want=Math.atan2(-x,-z),e=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw)),over=Math.abs(e)-.22;return x*x+z*z>1&&over>0?Math.sign(e)*Math.min(over,1.4)*3.2*dt:0}
     const f=blow?.foe||(motor.action.mode==='ground'||motor.action.mode==='air'?foes.find(o=>o.mode==='wind'):null)
     if(!f||f.wall)return 0
     const x=f.p.x-motor.position.x,z=f.p.z-motor.position.z
@@ -1109,7 +1227,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(page){
       page.style.display=hide?'none':''
       ctx.brawling=!!blow||t-clashed<1.2
-      if(!hide)way?.(performance.now(),view,motor.position,marks({foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,friend:(host??guests[0])?.self.motor.position}))
+      if(!hide)way?.(performance.now(),view,motor.position,marks({foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,friend:(host??guests[0])?.self.motor.position}))
       const w=page.clientWidth||innerWidth,h=page.clientHeight||innerHeight
       for(const o of pops){
         o.age+=dt
@@ -1121,9 +1239,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       }
     }
   }
-  function reset(){if(host){stone=null;suit.dash=null;shards.length=flashes.length=0;held=blow=null;state.combo=0;stop=0;count();return}stone=null;arena?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
+  function reset(){if(host){stone=null;suit.dash=null;shards.length=flashes.length=0;held=blow=null;state.combo=0;stop=0;count();return}stone=null;arena?.reset();rua_?.limpa();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
   function dispose(){page?.remove();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}}
-  return {self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get fighting(){return state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
+  return {self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,get heat(){return heat},get chefao(){return rua_},get fighting(){return !!state.chefao||state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
 }

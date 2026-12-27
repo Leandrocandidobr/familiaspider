@@ -55,6 +55,16 @@ function ah(ac,out,{at=0,time,pitch,mouth,gain,type='sawtooth',vib=0}){
 }
 const A=[[780,6,1],[1250,8,.6],[2700,9,.25]],E=[[520,7,1],[1900,9,.5],[2600,9,.25]],O=[[460,6,1],[860,8,.7],[2500,9,.12]],U=[[330,7,1],[760,8,.5]]
 export const sounds={
+  mola:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:180,to:620,gain:.17,time:.16});tone(ac,out,{at:.10,type:'triangle',from:560,to:300,gain:.10,time:.2})},
+  bipe:()=>(ac,out)=>tone(ac,out,{type:'square',from:1180,to:1180,gain:.06,time:.05}),
+  ima:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:70,to:210,gain:.12,time:.95});tone(ac,out,{type:'sine',from:220,to:660,gain:.09,time:.95})},
+  // A wall gone through; a building down; put up again; the air broken.
+  rompe:(k=1)=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:2600,to:160,q:.6,gain:.62*k,time:.42});tone(ac,out,{from:120,to:34,gain:.55*k,time:.38});for(let i=0;i<6;i++)burst(ac,out,{at:.08+.07*i+.03*Math.random(),type:'bandpass',from:1500+900*Math.random(),to:500,q:1.6,gain:.14*k,time:.09})},
+  desaba:(k=1)=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:420,to:70,q:.7,gain:.75*k,time:3.6});burst(ac,out,{at:.7,type:'lowpass',from:900,to:120,q:.6,gain:.5*k,time:2.6});tone(ac,out,{at:.75,from:62,to:26,gain:.6*k,time:2.4});for(let i=0;i<14;i++)burst(ac,out,{at:.5+2.4*Math.random(),type:'bandpass',from:700+1500*Math.random(),to:260,q:1.3,gain:.13*k,time:.14})},
+  refaz:()=>(ac,out)=>{[392,494,587,784,988,1175].forEach((f,i)=>tone(ac,out,{at:.18*i,type:'triangle',from:f,to:f*1.01,gain:.13,time:.6}));burst(ac,out,{type:'bandpass',from:240,to:2400,q:.7,gain:.12,time:1.6})},
+  estrondo:()=>(ac,out)=>{tone(ac,out,{from:95,to:28,gain:.62,time:.7});burst(ac,out,{type:'lowpass',from:1500,to:90,q:.5,gain:.5,time:.75})},
+  voa:()=>(ac,out)=>{burst(ac,out,{type:'bandpass',from:260,to:1300,q:.7,gain:.26,time:.5})},
+  raio:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:880,to:520,gain:.085,time:.16});tone(ac,out,{type:'square',from:1760,to:1300,gain:.03,time:.16});burst(ac,out,{type:'highpass',from:3200,to:2400,q:.7,gain:.06,time:.16})},
   // Down on a cushion; the lift's two notes and its door.
   senta:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:900,to:180,q:.7,gain:.30,time:.22});tone(ac,out,{from:150,to:70,gain:.22,time:.14})},
   elevador:()=>(ac,out)=>{burst(ac,out,{type:'bandpass',from:300,to:900,q:.8,gain:.10,time:.55});tone(ac,out,{at:.42,from:784,to:780,gain:.20,time:.5});tone(ac,out,{at:.62,from:1047,to:1040,gain:.20,time:.8})},

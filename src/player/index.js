@@ -18,7 +18,8 @@ import { dance } from './dance.js'
 import { strikes } from './strike.js'
 import { mascara, gorro, mascarado, lembrar, costura } from './mascara.js'
 import { gracas } from './gracas.js'
-import { bodyOf, headed, sculpture, sculpted, suits } from './form.js'
+import { bodyOf, headed, sculpture, sculpted, suits, solDe } from './form.js'
+import { capa } from './capa.js'
 
 const u = value => ({value})
 
@@ -126,25 +127,27 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
   player.gorro = on => hat.wear(on)
   // One whose everyday clothes are a body of their own (look.casual) has the
   // jacket for a second suit instead.
+  let manto = null
   const swapped = {corda:'traje',traje:'corda'}
   function form(id) { put(look.casual ? swapped[id] ?? id : id) }
   function put(id) {
     suit = id === 'corda' ? null : id
     const h = look.height ?? 1, tail = Math.max(0,(h-.62)/.38)
     // The second suit is a body made for this person, under their own head.
-    const made = suit === 'traje' ? 'traje-'+look.traje : suit
+    const sol = suit === 'voador', made = suit === 'traje' ? 'traje-'+look.traje : sol ? solDe(look.traje) : suit, deles = suit === 'traje' || sol
     if (suit === 'traje' && !look.traje) suit = null
-    const body = !suit || !sculpted(made) ? null : suit === 'traje' ? headed(made,own.geometry,actor.userData.parts,bones,!!look.casual) : bodyOf(made)
+    const body = !suit || !sculpted(made) ? null : deles ? headed(made,own.geometry,actor.userData.parts,bones,!sol && !!look.casual,sol ? look.traje : '') : bodyOf(made)
     if (suit && sculpted(made) && !body) sculpture(made).then(ok => { if (ok && suit === id) put(id) })
     own.shadow ??= actor.userData.shadow
     const next = body ?? own
     actor.geometry = next.geometry
-    root.userData.fists = !body || suit === 'traje'
-    mask?.show(!body || suit === 'traje')
-    hat.show(!body || suit === 'traje')
+    root.userData.fists = !body || deles
+    mask?.show(!sol && (!body || deles))
+    hat.show(!body || deles)
     actor.userData.shadow = next.shadow
-    player.tall = !body || suit === 'traje' ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
+    player.tall = !body || deles ? h : suit === 'forte' ? 1.24+.26*tail : .98+.22*tail
     asset.scene.scale.setScalar(player.tall)
+    if (sol && body) manto ??= capa(root,bones,bind); manto?.show(sol && !!body)
     paintAs(suits[suit] ?? chosen)
   }
   function wear(set) {
@@ -207,6 +210,7 @@ export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
     const pose=player.blow ?? mask?.pose ?? fun
     if(pose) blows.apply(pose.aim ? pose : {...pose,aim:nowhere})
     play?.hold()
+    manto?.step(dt,reset,action?.velocity,player.tall)
     const velocity = action?.velocity || where.set(0,0,speed).applyAxisAngle(up,root.rotation.y)
     draft.lerp(velocity,reset ? 1 : 1-Math.exp(-dt*13))
     uniforms.flow.value.copy(draft).applyAxisAngle(up,-root.rotation.y)

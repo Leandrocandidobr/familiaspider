@@ -33,16 +33,16 @@ export const CELLS = {
 }
 
 // Made-up brands, shows and lines; no real names.
-export const BRANDS = ['KIVVO','PLIMMO','WUXEL','QUOMB','FRUNDA','ZEBBLE','SNAZZO','MOXU','TWEEB','GLORP','BLINT','JIXIT',
-  'VORRA','NUMBLE','FIZZLO','YOOP','KRUNA','SOLVEE','DRIZZIO','POPPLE','ZOOVA','BRUMBO','LUXTO','QWIP']
-export const SHOWS = ['THE GLASS CROWN','MIDNIGHT ORCHARD','SEVEN LANTERNS','STARFALL','THE COPPER BIRD','HIGH WIRE',
-  'MOONLIGHT ALLEY','VELVET STORM']
-export const LINES = ['NOW PLAYING','TASTE THE NIGHT','NEW FLAVOUR','LIMITED EDITION','TONIGHT 8PM','ALL NEW',
-  'FEEL THE BEAT','GET YOURS','STREAMING SOON','TICKETS ON SALE','BIGGER. BRIGHTER.','SO FRESH','THE CITY NEVER STOPS',
-  'JUST LANDED','ONLY HERE','MEET THE NEW ONE']
+export const BRANDS = ['BIG JOSÉ','PEQUITOS','PAMONHÃO','PLIMMO','SORVETÃO','ZEBBLE','TOCA E CORRE','MOXU','BISTRÔ','GLORP','AÇAÍ JÁ','FAMÍLIA SPIDER',
+  'ATELIÊ BRUNA','PASTELÃO','FIZZLO','YOOP','BARBA DO LEANDRO','CAPITÃO SOL','DRIZZIO','PIPOKA','ZOOVA','CAJUZITO','LUXTO','TREM BÃO']
+export const SHOWS = ['A COROA DE VIDRO','POMAR DA MEIA-NOITE','SETE LANTERNAS','CHUVA DE ESTRELAS','O PÁSSARO DE COBRE','NA CORDA BAMBA',
+  'VIELA DO LUAR','FAMÍLIA SPIDER']
+export const LINES = ['EM CARTAZ','SABOR DA NOITE','SABOR NOVO','EDIÇÃO LIMITADA','HOJE ÀS 20H','TUDO NOVO',
+  'SINTA A BATIDA','GARANTA O SEU','ESTREIA EM BREVE','INGRESSOS À VENDA','MAIOR. MAIS FORTE.','FRESQUINHO','A CIDADE NÃO PARA',
+  'ACABOU DE CHEGAR','SÓ AQUI','CONHEÇA O NOVO']
 const NEWS = [
-  'CITY SWINGS HIGH TONIGHT  •  RAIN CLEARS BY NINE  •  FERRY RUNS LATE  •  NEW SHOW OPENS ON FORTY SEVENTH  •  ',
-  'BRIDGE LIGHTS UP AT NINE  •  WARM NIGHT AHEAD  •  HOLD ON TIGHT  •  SKATES OUT ON THE POND  •  BIG CROWDS DOWNTOWN  •  '
+  'FAMÍLIA SPIDER SALVA A CIDADE DE NOVO  •  A CHUVA PASSA ATÉ AS NOVE  •  A BALSA ESTÁ ATRASADA  •  ESTREIA HOJE NA RUA 47  •  ',
+  'DOUTOR SUCATA É VISTO NA PONTE  •  NOITE QUENTE PELA FRENTE  •  SEGURE FIRME NA CORDA  •  PATINS NO LAGO  •  CENTRO LOTADO  •  '
 ]
 const SANS = 'Impact,"Arial Black","Helvetica Neue",Arial,sans-serif'
 const SERIF = 'Georgia,"Times New Roman",serif'
@@ -236,9 +236,9 @@ const ICONS = [
   c => shape(c,'#fff',() => { c.moveTo(10,48); c.lineTo(70,48); c.lineTo(70,16); c.lineTo(120,64); c.lineTo(70,112); c.lineTo(70,80); c.lineTo(10,80); c.closePath() }),
   c => { shape(c,'#fff',() => { c.ellipse(40,100,22,16,-.4,0,7) }); shape(c,'#fff',() => rrect(c,54,14,10,88,3)); shape(c,'#fff',() => { c.moveTo(54,14); c.lineTo(104,30); c.lineTo(104,50); c.lineTo(64,38); c.closePath() }) },
   c => star(c,64,64,60,10,4), c => { c.strokeStyle = '#fff'; c.lineWidth = 12; for (const r of [20,40,58]) { c.beginPath(); c.arc(64,64,r,0,7); c.stroke() } },
-  c => text(c,'NEW',4,30,120,68), c => text(c,'50%',4,30,120,68), c => text(c,'LIVE',4,30,120,68), c => text(c,'WOW',4,30,120,68),
-  c => text(c,'HOT',4,30,120,68), c => star(c,64,64,58,30,8), c => shape(c,'#fff',() => c.arc(64,64,56,0,7)),
-  c => { for (let k = 0; k < 3; k++) star(c,22+k*42,64,20,8,5) }, c => text(c,'8PM',4,30,120,68)
+  c => text(c,'NOVO',4,30,120,68), c => text(c,'50%',4,30,120,68), c => text(c,'AO VIVO',4,30,120,68), c => text(c,'UAU',4,30,120,68),
+  c => text(c,'TOP',4,30,120,68), c => star(c,64,64,58,30,8), c => shape(c,'#fff',() => c.arc(64,64,56,0,7)),
+  c => { for (let k = 0; k < 3; k++) star(c,22+k*42,64,20,8,5) }, c => text(c,'20H',4,30,120,68)
 ]
 
 // Paint the sheet once.

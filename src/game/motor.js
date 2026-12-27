@@ -13,6 +13,7 @@ import { tether } from './motion/tether.js'
 import { stance } from './motion/stance.js'
 import { wallRun } from './motion/wallrun.js'
 import { borda } from './motion/borda.js'
+import { voo } from './motion/voo.js'
 
 // Bumped whenever a change to the movement would alter a timed run. Each
 // leaderboard row records the version it was set on; boards carry over.
@@ -64,7 +65,7 @@ export function createMotor(ctx) {
     cornerLeft:null, cornerRight:null, runWall:null}
   // `geo` answers what stands where, for whatever asks without moving (courses/place.js).
   const motor = {position:p, velocity:v, yaw:Math.PI, runSpeed:0, action, reset, step, cast:geo.cast, geo, street:feet.street, below:feet.below, clear:feet.clear, fling,
-    get power() { return power }, set power(next) { power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
+    get power() { return power }, set power(next) { if (power !== next) asas?.sai(); power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
     limits:limits(geo)}
   const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond)
   const canopy = awning(geo,p,v)
@@ -75,6 +76,7 @@ export function createMotor(ctx) {
   const corner = tether(geo,feet,p,v,action)
   const runner = wallRun(geo,feet,p,v,action,G)
   const ledge = borda(geo,feet,p,v)
+  const asas = motor.voo = voo(ctx,geo,feet,p,v,action,waterAt)
   const intent = new Vector3(), heading = new Vector3(), forward = new Vector3(), backward = new Vector3()
   const course = new Vector3(), delta = new Vector3()
   const launch = new Vector3(), deck = new Vector3()
@@ -148,6 +150,7 @@ export function createMotor(ctx) {
 
   function reset(position=home,yaw=Math.PI,start=0) {
     ledge.reset()
+    asas?.reset()
     if (Array.isArray(position)) p.fromArray(position)
     else p.copy(position)
     v.set(0,0,0)
@@ -1204,8 +1207,36 @@ export function createMotor(ctx) {
     }
   }
 
+  // In the air on their own (motion/voo.js): nothing of the rest applies.
+  function voando(t,dt,input,viewYaw,viewPitch) {
+    const voa = !!input.grip
+    if (!asas.on && action.wall && !voa) return false
+    if (!asas.on && voa) { ascent.clear(); runner.clear(); endLine() }
+    geo.update(t,p,dt)
+    const standing = !!support || action.mode === 'swim'
+    const was = asas.on
+    if (!asas.step(dt,{...input,voa},viewYaw,viewPitch,power,standing)) { if (was) { mode('air'); apex = p.y; leapTime = 1 } return false }
+    support = null
+    grace = buffer = 0
+    if (action.mode !== 'air' || action.wall) mode('air')
+    action.support = action.grade = action.sample = action.beam = action.beamAxis = null
+    action.dive = action.windup = action.boundary = false
+    action.touchdown = Infinity
+    action.age += dt
+    action.speed = v.length()
+    motor.runSpeed = 0
+    apex = p.y
+    action.drop = 0
+    const near = feet.below(p.x,p.y+.03,p.z,151)
+    action.clearance = clamp(p.y-(near?.y ?? -22.2),0,150)
+    if (flat(v) > 3) face(v.x,v.z,dt); else face(-Math.sin(viewYaw),-Math.cos(viewYaw),dt)
+    lastYaw = viewYaw; lastPitch = viewPitch; lastView = viewYaw; lastJump = !!input.jump
+    return true
+  }
+
   function step(t,dt,input={},viewYaw=0,viewPitch=0) {
     if (!(dt > 0)) return
+    if (power?.fly && voando(t,dt,input,viewYaw,viewPitch)) return
     if (river) {
       action.splashAge += dt
       action.wetTouch = false

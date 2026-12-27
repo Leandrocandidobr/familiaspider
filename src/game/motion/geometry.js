@@ -400,6 +400,7 @@ export function geometry(ctx,initialPosition) {
     ++stamp
     result.length = 0
     function test(s) {
+      if (ctx.caidos?.size && ctx.caidos.has(s.id)) return
       if (s.minX <= x1 && s.maxX >= x0 && s.minZ <= z1 && s.maxZ >= z0 &&
           s.minY <= y1 && s.maxY >= y0) result.push(s)
     }
@@ -444,10 +445,12 @@ export function geometry(ctx,initialPosition) {
     return result
   }
 
-  const nearby = [], future = {}
+  const nearby = [], future = {}, estado = {livre:false}
   function cast(a,b,r=.2,lens=true,seconds=0) {
     const dx = b.x-a.x, dy = b.y-a.y, dz = b.z-a.z
     const y0 = Math.min(a.y,b.y)-r, y1 = Math.max(a.y,b.y)+r
+    // Going through a building, the view goes with them.
+    if (estado.livre && lens) return Math.sqrt(dx*dx+dy*dy+dz*dz)
     let limit = 1
     query(Math.min(a.x,b.x)-r,Math.min(a.z,b.z)-r,Math.max(a.x,b.x)+r,Math.max(a.z,b.z)+r,nearby,y0,y1,seconds)
     for (const s of nearby) {
@@ -492,6 +495,7 @@ export function geometry(ctx,initialPosition) {
     const y0 = Math.min(a.y,b.y), y1 = Math.max(a.y,b.y)
     const z0 = Math.min(a.z,b.z), z1 = Math.max(a.z,b.z)
     for (const s of blockers) {
+      if (ctx.caidos?.size && ctx.caidos.has(s.id)) continue
       if (s.id === ignoreId || s.minY > y1 || s.maxY < y0 || s.minX > x1 ||
           s.maxX < x0 || s.minZ > z1 || s.maxZ < z0) continue
       if (trace(s,a,dx,dy,dz,0,0,margin,1-margin,true)) return true
@@ -512,5 +516,5 @@ export function geometry(ctx,initialPosition) {
   }
 
   update(0,initialPosition)
-  return {update,query,top,grade,bottom,overlap,sweep,cast,occluded}
+  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded})
 }
