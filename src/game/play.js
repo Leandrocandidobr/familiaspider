@@ -36,7 +36,7 @@ export function play(ctx,asset,first){
   const others=new Set()
   const later=async(id,model,look)=>{
     if(!cast.has(id)){
-      const sewn=await away(model||asset,id)
+      const sewn=look?.pacote?null:await away(model||asset,id)
       if(!cast.has(id))others.add(id)
       return build(id,model||asset,look,sewn)
     }
@@ -121,7 +121,7 @@ export function play(ctx,asset,first){
     // The solids the drawn figure may not enter, as the motor sees them now.
     motor.limits.gather(p)
     actor.limits=motor.limits
-    actor.blow=first?null:ctx.casa?.pose()??fight.pose()
+    actor.blow=first?null:ctx.casa?.pose()??fight.pose();fight.foco?.(actor)
     actor.update(t,first?0:beat,motor.runSpeed,first,motor.action)
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)
       ctx.footfall?.(actor.feet,Math.min(1.,.3+motor.runSpeed*.113),t)

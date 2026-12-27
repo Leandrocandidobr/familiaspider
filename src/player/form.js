@@ -5,21 +5,9 @@
 import * as T from 'three'
 import {shadowOf} from './shade.js'
 
-const files={
-  forte:()=>new URL('../../art/people/giant.bin',import.meta.url),
-  covid:()=>new URL('../../art/people/covid.bin',import.meta.url),
-  // The one that flies (scripts/people/traje.py, `sol`), in three sizes.
-  'sol-crianca':()=>new URL('../../art/people/sol-crianca.bin',import.meta.url),
-  'sol-homem':()=>new URL('../../art/people/sol-homem.bin',import.meta.url),
-  'sol-mulher':()=>new URL('../../art/people/sol-mulher.bin',import.meta.url),
-  // The family's second suits (scripts/people/traje.py): a body each, under
-  // their own head.
-  'traje-jose':()=>new URL('../../art/people/traje-jose.bin',import.meta.url),
-  'traje-leandro':()=>new URL('../../art/people/traje-leandro.bin',import.meta.url),
-  'traje-bruna':()=>new URL('../../art/people/traje-bruna.bin',import.meta.url),
-  'traje-miguel':()=>new URL('../../art/people/traje-miguel.bin',import.meta.url),
-  'traje-hicaro':()=>new URL('../../art/people/traje-hicaro.bin',import.meta.url)
-}
+// The family have bodies of their own now (heroi/), one for each suit: none
+// is left to fetch here.
+const files={}
 const made=new Map(),coming=new Map()
 export const sculpted=id=>id in files
 

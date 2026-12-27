@@ -9,6 +9,7 @@
 import './hud.css'
 import * as T from 'three'
 import {puppets,rest,stride,shieldShape} from './puppets.js'
+import {turma} from '../../heroi/turma.js'
 import {wreckage} from './cars.js'
 import {bed} from './bed.js'
 import {arena as arenaOf} from './arena.js'
@@ -24,32 +25,44 @@ const up=V(0,1,0),G=23.5,MOST=10,COILS=4
 const paint=[[0x8fa09c,0x6f8f94],[0xb87a4e,0xa8643c],[0x8494b0,0x5f7396],[0xb5a56c,0x98864a]]
 // How long each blow takes, how hard it hits, and where it sends them.
 const BLOWS={
-  jab:{span:.27,hurt:1,push:3.2},  kick:{span:.34,hurt:1.4,push:7},
-  spin:{span:.44,hurt:1.6,push:9,wide:2.6}, upper:{span:.36,hurt:1.6,push:1.5,lift:11.5},
-  slam:{span:.44,hurt:3,push:3,lift:-26}, dive:{span:.36,hurt:2.4,push:13},
+  jab:{span:.29,hurt:1,push:2.4}, direto:{span:.31,hurt:1.15,push:3.2}, gancho:{span:.40,hurt:1.8,push:7}, joelho:{span:.40,hurt:1.6,push:3.4,lift:2.6},
+  kick:{span:.40,hurt:1.6,push:8}, chute:{span:.42,hurt:1.7,push:8.5}, giratoria:{span:.52,hurt:1.6,push:8.5,wide:2.7}, spin:{span:.52,hurt:1.6,push:8.5,wide:2.7},
+  // The feet from under them; down with a boot on one that lies there.
+  rasteira:{span:.48,hurt:1.1,push:1.6,lift:4.4,wide:2.5,derruba:true}, pisada:{span:.46,hurt:1.7,push:1.5}, doispes:{span:.50,hurt:2.2,push:10.5,lift:4.4,derruba:true},
+  upper:{span:.44,hurt:1.6,push:1.2,lift:11.5}, mortal:{span:.56,hurt:1.7,push:1.2,lift:11.5},
+  slam:{span:.46,hurt:3,push:3,lift:-26}, dive:{span:.44,hurt:2.4,push:9.5,lift:4,derruba:true},
   // The strongman's: a sweep of the arm, a clap of thunder, both fists down.
-  swat:{span:.44,hurt:2.3,push:15,wide:3}, clap:{span:.62,hurt:2.2,push:24,lift:5,far:11},
+  swat:{span:.46,hurt:2.3,push:15,wide:3,lift:3}, clap:{span:.62,hurt:2.2,push:24,lift:5,far:11},
   quake:{span:.7,hurt:2.6,push:6,lift:11,around:8},
   // Slime: a bite with that whole mouth, and spikes in every direction.
-  bite:{span:.5,hurt:3.4,push:5}, burst:{span:.62,hurt:2.2,push:12,lift:6,around:5.5},
+  arranha:{span:.40,hurt:1.5,push:5}, bite:{span:.5,hurt:3.4,push:5}, burst:{span:.62,hurt:2.2,push:12,lift:6,around:5.5},
   // The runner's: a dozen punches in one, and rings round the whole gang.
   // The rope's: straight to them along the line, one pulled in on it, and
   // the line swung round the whole gang.
-  zip:{span:.46,hurt:2.2,push:7}, icar:{span:.46,hurt:.6,push:0}, yank:{span:.44,hurt:.7,push:0}, whip:{span:.56,hurt:1.5,push:10,lift:4,wide:4.6},
+  zip:{span:.46,hurt:2.2,push:9,lift:3.5,derruba:true}, icar:{span:.46,hurt:.6,push:0}, yank:{span:.44,hurt:.7,push:0}, whip:{span:.56,hurt:1.5,push:10,lift:4,wide:4.6},
   // The flier's: a straight punch that sends them across the street, and the eyes.
   murro:{span:.40,hurt:3.2,push:27,lift:5}, raio:{span:.2,hurt:.75,push:2.2},
   flurry:{span:.56,hurt:.62,push:1.2,times:7}, cyclone:{span:1.35,hurt:.7,push:2}
 }
 const CHAINS={
   corda:null,
-  forte:{ground:['swat','swat','clap','quake'],air:['swat','slam'],wall:['jab','kick','dive']},
-  covid:{ground:['swat','flurry','bite','burst'],air:['flurry','bite','slam'],wall:['swat','bite','dive']},
-  voador:{ground:['jab','murro','upper','quake'],air:['murro','murro','slam'],wall:['jab','kick','dive']},
-  veloz:{ground:['flurry','kick','flurry','cyclone'],air:['flurry','kick','slam'],wall:['flurry','kick','dive']}
+  forte:{ground:['swat','swat','clap','quake'],air:['swat','slam'],wall:['swat','swat','dive']},
+  covid:{ground:['arranha','swat','bite','burst'],air:['arranha','bite','slam'],wall:['swat','bite','dive']},
+  voador:{ground:['jab','direto','murro','upper'],air:['murro','jab','direto','murro','slam'],wall:['jab','kick','dive']},
+  veloz:{ground:['flurry','giratoria','flurry','rasteira','flurry','cyclone'],air:['flurry','kick','slam'],wall:['flurry','kick','dive']}
 }
-const GROUND=['jab','jab','yank','kick','whip','upper'], AIR=['jab','kick','yank','slam'], WALL=['jab','kick','jab','dive']
+// Each of the family fights in their own way on the rope: he tumbles, his
+// father boxes, his mother kicks; the last blow sends them up for more.
+const ESTILO={
+  jose:{ground:['jab','direto','giratoria','joelho','rasteira','mortal'],air:['jab','direto','giratoria','slam']},
+  leandro:{ground:['jab','direto','gancho','joelho','direto','upper'],air:['jab','direto','joelho','slam']},
+  bruna:{ground:['chute','giratoria','jab','direto','rasteira','mortal'],air:['kick','giratoria','jab','slam']},
+  miguel:{ground:['direto','jab','joelho','chute','giratoria','upper'],air:['direto','kick','jab','slam']},
+  hicaro:{ground:['chute','direto','gancho','giratoria','rasteira','mortal'],air:['kick','direto','giratoria','slam']}
+}
+const WALL=['jab','direto','kick','dive'],SOBE=new Set(['upper','mortal'])
 // Up in the air on the rope, with one that was hauled up there.
-const ALTO=['jab','kick','jab','spin','kick','slam']
+const ALTO=['jab','direto','joelho','giratoria','kick','slam']
 const NEVE=[0xffffff,0xffffff,0xe8f2ff,0xb81f26,0x2f8f55,0xe0a92e].map(c=>new T.Color(c))
 const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
@@ -58,7 +71,7 @@ export function brawl(ctx,motor,options={}){
   // A second hero fights the same robots: the first one's fight (`host`)
   // keeps them, moves them and draws them, and this one only strikes.
   const host=options.host??null
-  const crews=host?{}:{sucata:puppets(ctx,'robot',MOST),voador:puppets(ctx,'drone',6),blindado:puppets(ctx,'tank',4),...!ctx.arena&&{salta:puppets(ctx,'mola',6),bomba:puppets(ctx,'bomba',8),ima:puppets(ctx,'ima',4),verde:puppets(ctx,'verde',8),polvo:puppets(ctx,'polvo',6),bruto:puppets(ctx,'bruto',3),apagao:puppets(ctx,'apagao',1),vespa:puppets(ctx,'vespa',1),fantasma:puppets(ctx,'fantasma',4)},...ctx.arena&&{noel:puppets(ctx,'noel',16)}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
+  const crews=host?{}:{sucata:turma(ctx,'robo',MOST,'robo',()=>puppets(ctx,'robot',MOST)),voador:puppets(ctx,'drone',6),blindado:turma(ctx,'tanque',4,'robo',()=>puppets(ctx,'tank',4)),...!ctx.arena&&{salta:puppets(ctx,'mola',6),bomba:puppets(ctx,'bomba',8),ima:puppets(ctx,'ima',4),verde:puppets(ctx,'verde',8),polvo:puppets(ctx,'polvo',6),bruto:puppets(ctx,'bruto',3),apagao:puppets(ctx,'apagao',1),vespa:puppets(ctx,'vespa',1),fantasma:puppets(ctx,'fantasma',4)},...ctx.arena&&{noel:turma(ctx,'noel',12,'noel',()=>puppets(ctx,'noel',16))}}, street=host?.street??walkers(ctx,motor), foes=host?.foes??[]
   const guests=[]
   // Friends on other phones (junto/luta.js): their heroes, whom the robots
   // go for too, and a word to whoever keeps the robot that is struck here.
@@ -241,7 +254,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     return n
   }
 
-  const alive=f=>f.mode!=='gone'&&f.mode!=='tied'
+  const alive=f=>f.mode!=='gone'&&f.mode!=='tied',DEITA=new Set(['sucata','blindado','noel'])
   const middle=(f,out)=>out.copy(f.p).setY(f.p.y+.95*f.size)
   function target(reach,skip=null){
     const q=motor.position
@@ -252,7 +265,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       const far=d.length()
       if(far>reach)continue
       const ahead=far>.01?(d.x*aim.x+d.z*aim.z)/far:1
-      const cost=far*(1.35-.45*ahead)-(f===blow?.foe?1.2:0)
+      const cost=far*(1.35-.45*ahead)-(f===blow?.foe?1.2:0)+(f.caido?2.2:0)
       if(cost<least&&!motor.geo.occluded(b,a)){least=cost;best=f}
     }
     return best
@@ -288,7 +301,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     finally{calado=false;quem=null;stop=s;hero=h;casting=c0}
   }
   function bate(f,kind,dir){
-    const k=BLOWS[kind],heavy=k.hurt>=2||kind==='upper'
+    const k=BLOWS[kind],heavy=k.hurt>=1.6
     if(f.copia){inva.errou(f);stop=.03;return}
     if(f.chefe){f.chefe.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=kind==='raio'?0:heavy?.085:.045;score(1);return}
     if(f.giant){if(f.remote)return void(stop=heavy?.085:.045,score(1),arena?.santa?.toque(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy));arena?.santa?.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=heavy?.085:.045;score(1);return}
@@ -322,9 +335,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(k.lift)f.v.y=k.lift*(f.big&&k.lift>0?.8:1);else if(f.air||hero?.air)f.v.y=2.5
     f.air=f.air||!!k.lift||(!!hero?.air&&!f.wall)
     if(f.wall&&(kind==='dive'||kind==='slam'||f.hp<=0)){f.v.addScaledVector(f.wall,8).setY(5);f.wall=null;f.air=true}
-    f.mode='reel';f.wait=f.kind==='voador'?4.2:.45+(kind==='jab'?0:.25)
-    f.spin=heavy||f.hp<=0?9:0;f.tumble.set(dir.z,0,-dir.x)
-    if(f.hp<=0)f.last=.5
+    f.mode='reel';f.wait=f.kind==='voador'?4.2:.42+(k.hurt<1.3?0:.25);f.voa=!!k.derruba||(k.lift??0)>8;if(f.caido&&!f.air)f.wait=1.1
+    f.spin=k.derruba||kind==='slam'||kind==='murro'||f.hp<=0&&heavy?8:0;f.tumble.set(dir.z,0,-dir.x)
+    if(f.hp<=0){f.last=.5;ultimo()}
   }
   function finish(f){
     if(f.mode==='gone')return
@@ -334,6 +347,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     f.mode='gone';scatter(f);if(f.kind==='noel'){play('neve');middle(f,a);suit.ring(a,2.2,.35,[1.6,1.8,2.2],false,V(0,0,1))}else if(f.kind!=='sucata'){middle(f,a);play('boom',.5);suit.ring(a,2.6,.3,[2.2,1.2,.4],false,V(0,0,1))};play('scrap');state.score+=f.big?300:100
     middle(f,a);flash(a,.95)
   }
+  let salto=0,puxoes=0,saltou=-9
   function begin(){
     const action=motor.action,wall=!!action.wall,air=!wall&&action.mode!=='ground'&&action.mode!=='land'
     // Whoever is about, they go straight for them: farther off for those who
@@ -359,13 +373,19 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         play('swish',.7);shout();return
       }
     }
-    const own=CHAINS[suit.id],list=own?own[wall?'wall':air?'air':'ground']:wall?WALL:air?AIR:GROUND
+    const own=CHAINS[suit.id]??ESTILO[options.actor?.()?.quem]??ESTILO.jose,list=wall?own.wall??WALL:own[air?'air':'ground']
     let kind=list[chain%list.length]
+    const longe=f?f.p.distanceTo(motor.position):0
+    // One on the ground is stamped on; a step or two off, they leap in.
+    if(f&&f.caido&&!f.air&&!air&&!wall&&!strong())kind='pisada'
+    else if(f&&!air&&!wall&&!strong()&&!slimy()&&longe>2.7&&longe<=5.2&&!f.wall&&(chain===0||chain%4===0)&&t-saltou>1.1){kind=salto++%2?'doispes':'dive';saltou=t}
     // From a swing or a long way off, the first blow is a flying kick.
-    if(f&&(air&&(action.anchor||motor.velocity.length()>15)||f.p.distanceTo(motor.position)>6.5)&&!wall)kind='dive'
+    if(f&&(air&&(action.anchor||motor.velocity.length()>15)||longe>5.2)&&!wall)kind=strong()?(air?'slam':'quake'):'dive'
     // On the rope: along the line to anyone far off or overhead.
     const above=f?f.p.y-motor.position.y:0
-    if(f&&roped()&&!wall&&(kind==='dive'||above>1.5&&f.p.distanceTo(motor.position)>2.6))kind='zip'
+    if(f&&roped()&&!wall&&(kind==='dive'&&longe>5.2||above>1.5&&longe>2.6))kind=!air&&above<1.5&&!f.boss&&!f.giant&&!f.wall&&++puxoes%3===0?'yank':'zip'
+    // The whole gang about: the line goes round.
+    if(roped()&&!slimy()&&!air&&!wall&&chain%6===3&&foes.filter(o=>alive(o)&&!o.caido&&!o.wall&&o.p.distanceToSquared(motor.position)<21).length>2)kind='whip'
     // In the air with one below: it is hauled up here on the line, and kept
     // up for as long as the blows go on.
     if(f&&roped()&&air&&!wall&&!f.boss&&!f.giant&&!f.wall&&!f.big){
@@ -379,10 +399,10 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     chain++
     const side=last==='l'?-1:1;last=side>0?'l':'r'
     const start=motor.position.clone()
-    blow={kind,foe:f,side,age:0,span:BLOWS[kind].span,start,end:start.clone(),air:air||kind==='upper',wall,done:false,dir:aim.clone()}
+    blow={kind,foe:f,side,age:0,span:BLOWS[kind].span,start,end:start.clone(),air:air||SOBE.has(kind),wall,done:false,dir:aim.clone()}
     if(kind==='yank'||kind==='icar'){blow.dir.subVectors(f.p,motor.position).setY(0);if(blow.dir.lengthSq()<.01)blow.dir.copy(aim);blow.dir.normalize();blow.line=f;play('rope');if(kind==='icar'){blow.air=true;altura=1.1;motor.fling(0,Math.max(2.4,Math.min(6,motor.velocity.y)),0)}}
     else if(f){
-      const gap=(f.folga??0)+(.82+.2*f.size)+(kind==='jab'||kind==='flurry'?0:.2)+(strong()?.55:0)+(kind==='clap'?1.6:kind==='quake'?.9:0)
+      const gap=(f.folga??0)+(.82+.2*f.size)+(kind==='jab'||kind==='direto'||kind==='flurry'?0:kind==='chute'||kind==='giratoria'||kind==='doispes'||kind==='dive'?.34:.12)+(strong()?.55:0)+(kind==='clap'?1.6:kind==='quake'?.9:0)
       d.subVectors(f.p,motor.position)
       if(wall||f.wall){
         const n=f.wall||action.wall
@@ -404,7 +424,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       const open=motor.geo.cast(a,b,.3,false)
       if(open<far-.01)blow.gap=0,blow.end.lerpVectors(start,blow.end,Math.max(0,open-.05)/far)
     }
-    play('swish',kind==='jab'?1:.75)
+    play('swish',kind==='jab'||kind==='direto'?1:.75)
     if(['clap','quake','bite','burst'].includes(kind))shout()
   }
   // Round and round them, too quick to follow, a blow for each at every pass.
@@ -519,12 +539,12 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
           // Kept up there for the next one; or sent down into the street.
           if(roped()&&!o.boss&&!o.giant&&!blow.wall){
             if(blow.kind==='slam'&&blow.air){o.marreta=o.leve>0||alto>3;o.leve=0;if(o.marreta){altura=.5;tell('Combo no alto!',1.5);play('cheer')}}
-            else if(blow.kind==='upper'||blow.air&&o.air&&blow.kind!=='zip'&&blow.kind!=='dive'){o.leve=1.05;altura=1;o.v.multiplyScalar(blow.kind==='upper'?1:.45);if(blow.kind!=='upper')o.v.y=1.1}
+            else if(SOBE.has(blow.kind)||blow.air&&o.air&&blow.kind!=='zip'&&blow.kind!=='dive'){o.leve=1.05;altura=1;o.v.multiplyScalar(SOBE.has(blow.kind)?1:.45);if(!SOBE.has(blow.kind))o.v.y=1.1}
           }
         }
       }
       // An uppercut takes the hero up after them.
-      if(blow.kind==='upper'&&f){motor.fling(0,10.6,0);blow.foe=null;blow.air=true;chain=0;alto=0}
+      if(SOBE.has(blow.kind)&&f){motor.fling(0,10.6,0);blow.foe=null;blow.air=true;chain=0;alto=0}
       if(blow.kind==='slam'&&strong()){motor.fling(0,-34,0);blow.foe=null}
       else if(blow.kind==='slam'&&f){motor.fling(blow.dir.x*2,4,blow.dir.z*2);blow.foe=null}
     }
@@ -872,6 +892,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     },
     // Struck by a robot, unless in the middle of something better.
     struck(f,dir){
+      if(fuga){if(!fuga.livre)perfeita(f);return}
       if(blow||hurt>0||motor.action.mode==='swing')return
       clashed=t;hurt=.75;chain=0;state.combo=0;count();play('hit',.8)
       middle(f,a);a.lerp(motor.position,.5);flash(a,.7)
@@ -942,6 +963,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         const met=slide(f,dt)
         if(met.floor){
           f.v.x*=Math.exp(-7*dt);f.v.z*=Math.exp(-7*dt)
+          if(DEITA.has(f.kind)&&(f.voa||met.fall>7)&&f.hp>0){f.voa=false;f.caido=true;f.spin=0;f.wait=f.age+1.15+.35*Math.random();if(met.fall>4)play('baque')}
           if(met.fall>13){middle(f,a);a.y=f.p.y+.2;flash(a,.8);play('heavy');f.hp-=1.2;stop=.05}
           // Struck down out of the sky: the street shows it.
           if(f.marreta){f.marreta=false;b.copy(f.p);suit.racha?.(b,1.7,up,6);suit.shatter(b,8,4,b.y);suit.ring(b.clone().setY(b.y+.08),2.6,.35,[1.4,1.1,.6]);play('quake',.5);options.feel?.(true);f.hp-=1.5}
@@ -950,7 +972,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         if(met.slammed>7){middle(f,a);flash(a,.7);play('hit',1.2);f.hp-=1;f.spin=0}
       }
       if(f.hp<=0&&(f.last-=dt)<=0)return finish(f)
-      if(f.mode==='reel'&&f.age>f.wait&&(!f.air||f.wall)&&f.hp>0){f.mode=f.wall?'cling':'stand';f.wait=.3+.8*Math.random();f.spin=0;f.wraps=0}
+      if(f.mode==='reel'&&f.age>f.wait&&(!f.air||f.wall)&&f.hp>0){f.mode=f.wall?'cling':'stand';f.wait=.3+.8*Math.random();f.spin=0;f.wraps=0;f.caido=f.voa=false}
       if(f.p.y<q.y-120)f.mode='gone',f.age=1
       return
     }
@@ -986,7 +1008,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       const facing=Math.atan2(d.x,d.z),e=Math.atan2(Math.sin(facing-f.yaw),Math.cos(facing-f.yaw))
       f.yaw+=e*Math.min(1,9*dt)
     }
-    if(f===striker&&f.wait<=0&&far<2.5*f.size&&(f.mode==='stand'||f.mode==='cling')){f.mode='wind';f.age=0;play('alert')}
+    if(f===striker&&f.wait<=0&&far<2.5*f.size&&(f.mode==='stand'||f.mode==='cling')){f.mode='wind';f.age=0;play('alert');if(hunted===self){aviso=.72;play('sentido')}}
     else if(f.mode==='wind'&&f.age>.72){
       f.mode='punch';f.age=0
       play('swish',.6)
@@ -1136,6 +1158,39 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   const ESPACO=new Set(['verde','polvo','bruto'])
   const inva=host||ctx.arena?null:invasores(ctx,{motor,suit,foes,sparks,play:(...x)=>play(...x),flash,pop,tell,feel:h=>options.feel?.(h),recruit,middle,alive,prey,herois:()=>[self,...guests.map(g=>g.self),...rede.amigos],slide,scatter,barra:mostraBarra,vista:()=>Math.atan2(-Math.sin(view),-Math.cos(view))})
 
+  // --- Out of the way ---------------------------------------------------------
+  // On their feet with foes about, the dive button is a dodge: a leap back, a
+  // cartwheel or a roll, the way the stick says. Just before a blow lands,
+  // all goes slow and the one who swung is left open.
+  let segura2=0,fuga=null,mergAntes=false,lento=0,ritmo=1,aviso=0
+  function foge(dt,input,action){
+    const aperta=!!input.dive&&!mergAntes;mergAntes=!!input.dive
+    lento-=dt/Math.max(.2,ritmo);const quer=lento>0?.38:1;ritmo+=(quer-ritmo)*(quer<ritmo?1:Math.min(1,dt*10))
+    const chao=action.mode==='ground'||action.mode==='land'
+    if(aperta&&chao&&!fuga&&!held&&!stone&&!pega&&!lanca&&!state.paz&&(!blow||blow.done||blow.age<.10)){
+      const perto=foes.filter(f=>alive(f)&&f.p.distanceToSquared(motor.position)<100)
+      if(perto.length){
+        const bravo=perto.filter(f=>f.mode==='wind'||f.mode==='punch'&&f.age<.2).sort((x,y)=>x.p.distanceToSquared(motor.position)-y.p.distanceToSquared(motor.position))[0]
+        const x=input.x||0,y=input.y||0,go=V()
+        if(Math.hypot(x,y)>.3)go.copy(aim);else if(bravo)go.subVectors(motor.position,bravo.p).setY(0).normalize();else go.set(-Math.sin(motor.yaw),0,-Math.cos(motor.yaw))
+        if(bravo)motor.yaw=Math.atan2(bravo.p.x-motor.position.x,bravo.p.z-motor.position.z)
+        const fx=Math.sin(motor.yaw),fz=Math.cos(motor.yaw),frente=go.x*fx+go.z*fz,lado=go.x*fz-go.z*fx
+        fuga={t:0,T:.56,go,tipo:Math.abs(lado)>.6?'lado':frente<0?'tras':'frente',side:lado>0?1:-1};blow=null;queued=0;play('esquiva')
+        if(bravo&&(bravo.mode==='punch'||bravo.age>.22))perfeita(bravo)
+      }
+    }
+    if(fuga){
+      fuga.t+=dt;const u=fuga.t/fuga.T;if(u>=1||!chao&&u>.5)fuga=null
+      else{const v=9.5*(1-u*u*.8);motor.velocity.x=fuga.go.x*v;motor.velocity.z=fuga.go.z*v}
+    }
+  }
+  function perfeita(f){
+    lento=.55;middle(f,a);a.copy(motor.position).setY(motor.position.y+1.7*(options.actor?.()?.tall??1));pop(a,'ESQUIVOU!');play('sentido');suit.ring(motor.position.clone().setY(motor.position.y+.08),2.6,.4,[.5,1.3,1.6]);score(1)
+    f.mode='reel';f.age=0;f.wait=1.5;f.spin=0;f.v.set(0,0,0);fuga&&(fuga.livre=1)
+  }
+  // The last one down: a moment to look at it.
+  function ultimo(){if(!host&&!calado&&!foes.some(f=>alive(f)&&f.hp>0&&f.mode!=='gone')){lento=.7;options.feel?.(true)}}
+
   // One tick, after the motor's own. `yaw` is the view's.
   function step(dt,input,yaw){
     t+=dt;motor.clock=t;view=yaw
@@ -1162,13 +1217,16 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
 
     // Blows are asked for a little ahead, so mashing chains cleanly.
     if(hit)queued=.32
+    // Held down, one follows another by itself.
+    segura2=input.hit?segura2+dt:0;if(segura2>.24&&!blow&&!held&&!stone&&!pega&&!lanca)queued=.1;else if(segura2>.24&&blow?.done)queued=.1
+    foge(dt,input,action)
     queued-=dt
     if(stop>0){
       stop-=dt
       if(blow?.foe){motor.velocity.set(0,0,0);if(blow.air||blow.wall)motor.position.copy(blow.end)}
     }else{
       swing(dt)
-      if(queued>0&&hurt<.4&&action.mode!=='swim'&&(!blow||blow.done&&blow.age>blow.span*.68)){
+      if(queued>0&&hurt<.4&&!fuga&&action.mode!=='swim'&&(!blow||blow.done&&blow.age>blow.span*.70)){
         queued=0
         if(pega||lanca){/* Both hands full. */}
         else if(held||stone){hurl()}
@@ -1250,9 +1308,11 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   const shown={kind:'',u:0,side:1,aim:V()}
   function pose(){
     if(blow?.kind==='cyclone')return suit.pose()
+    shown.w=1;shown.tipo=undefined
+    if(fuga&&!blow){shown.kind='esquiva';shown.tipo=fuga.tipo;shown.side=fuga.side;shown.u=Math.min(1,fuga.t/fuga.T);shown.aim.set(0,0,0);return shown}
     if(blow?.kind==='flurry'){
       const c=Math.max(0,blow.age/blow.span-.12)*11.8,n=Math.floor(c)
-      shown.kind='jab';shown.side=n%2?1:-1;shown.u=.16+.5*(c-n);shown.aim.copy(blow.dir)
+      shown.kind='jab';shown.side=n%2?1:-1;shown.u=.22+.44*(c-n);shown.aim.copy(blow.dir)
       return shown
     }
     if(lanca&&strong()){shown.kind='hurl';shown.u=lanca.t/.42;shown.side=1;shown.aim.copy(lanca.dir??aim);return shown}
@@ -1260,16 +1320,17 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       const p=pega.kind==='pedra'&&pega.t<PISA;shown.kind=p?'pisa':'ergue';shown.u=p?pega.t/PISA:Math.min(1,(pega.t-(pega.kind==='pedra'?PISA:0))/ERGUE);shown.side=-1;shown.aim.copy(pega.dir);return shown
     }
     if(strong()&&(held||stone)){shown.kind='carry';shown.u=.5;shown.aim.set(Math.sin(motor.yaw),0,Math.cos(motor.yaw));return shown}
-    if(blow){shown.kind=blow.kind;shown.u=Math.min(1,blow.age/blow.span);
+    if(blow){shown.kind=blow.kind;shown.u=Math.min(1,blow.age/blow.span);shown.side=blow.side
       if(blow.kind==='icar')shown.kind='yank'
-      if(blow.kind==='zip'){const u=shown.u;shown.kind=u<.24?'cast':'dive';shown.u=u<.24?.45:.16+(u-.24)*1.1}
-      shown.side=blow.side
-      if(blow.foe){middle(blow.foe,a);b.copy(motor.position).y+=1.25;shown.aim.subVectors(a,b).normalize()}else shown.aim.copy(blow.dir)
+      else if(blow.kind==='jab')shown.side=1
+      // Along the line: the throw of it, the pull, and both feet or one.
+      else if(blow.kind==='zip'){const u=shown.u;if(u<.20){shown.kind='cast';shown.side=1;shown.u=.45}else if(u<.40){shown.kind='vaiteia';shown.u=(u-.2)/.2}else{shown.kind=blow.side>0?'doispes':'dive';shown.u=u<.60?.20+(u-.40)/.20*.23:.43+(u-.60)/.40*.57}}
+      if(blow.foe){middle(blow.foe,a);if(blow.foe.caido)a.y=blow.foe.p.y+.2;b.copy(motor.position).y+=1.25*(options.actor?.()?.tall??1);shown.aim.subVectors(a,b).normalize()}else shown.aim.copy(blow.dir)
       return shown}
     if(held&&held.angle!==undefined){shown.kind='gira';shown.u=.5;shown.w=clamp(whirl/2.4,0,1);shown.phase=held.angle/2.1;shown.side=1;shown.aim.set(Math.sin(motor.yaw),clamp((held.p.y+.6-motor.position.y-1.3)/3,-.5,.3),Math.cos(motor.yaw)).normalize();return shown}
     if(lanco>0&&roped()){shown.kind='larga';shown.u=1-lanco/.34;shown.side=1;shown.aim.copy(lancoDir);return shown}
     if(held){shown.kind='hold';shown.u=.5;middle(held,a);b.copy(motor.position).y+=1.2;shown.aim.subVectors(a,b).normalize();return shown}
-    if(hurt>.3){shown.kind='hurt';shown.u=(.75-hurt)/.45;shown.side=1;shown.aim.copy(aim);return shown}
+    if(hurt>.3){shown.kind='hurt';shown.n=Math.floor(clashed*7)%3;shown.u=(.75-hurt)/.45;shown.side=1;shown.aim.copy(aim);return shown}
     if(casting>0){shown.kind='cast';shown.u=.45;shown.side=1;if(step.mark){middle(step.mark,a);b.copy(motor.position).y+=1.2;shown.aim.subVectors(a,b).normalize()}else shown.aim.copy(aim);return shown}
     return suit.pose()
   }
@@ -1372,9 +1433,27 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     }
     options.sound?.((ac,out)=>under(ac,out,{dt,car,heat:ctx.themed?0:heat,speed:motor.velocity.length(),raio:quick()?motor.velocity.length():0,street:clamp(1-(motor.position.y+19)/70,0,1)}))
   }
+  // Little lines about the head when a blow is on its way.
+  const raios=new T.InstancedMesh(new T.PlaneGeometry(.022,.105),new T.MeshBasicMaterial({color:0xffe14a,transparent:true,depthTest:false}),14);raios.frustumCulled=false;raios.count=0;raios.renderOrder=6;ctx.scene.add(raios)
+  function avisa(dt,camera,actor){
+    aviso-=dt;const k=actor?.eyes&&!actor.alheio?clamp((aviso-.30)*7,0,1)*clamp((.72-aviso)*14,0,1):0;raios.count=0;raios.visible=k>0;if(!k)return
+    const tall=Math.max(.72,actor.tall??1);chest.copy(actor.eyes);chest.y+=.05*tall
+    for(let i=0;i<7;i++)for(let z=0;z<2;z++){
+      const w=-1.25+2.5*i/6,r=(.27+.08*z+.02*Math.sin(t*38+i))*tall,x=Math.sin(w)*r,y=Math.cos(w)*r;a.set(x,y,0).applyQuaternion(camera.quaternion).add(chest)
+      raios.setMatrixAt(raios.count++,mat.compose(a,quat.setFromAxisAngle(b.set(0,0,1),-w+(z?-.5:.5)).premultiply(camera.quaternion),screen.setScalar(k*tall)))
+    }
+    raios.instanceMatrix.needsUpdate=true
+  }
+  function foco(actor){
+    if(!actor)return
+    let best=null,least=144;for(const f of foes){if(!alive(f)||f.mode==='held')continue;const r=f.p.distanceToSquared(motor.position)+(f.caido?20:0);if(r<least){least=r;best=f}}
+    actor.guarda=!!best&&!best.fly&&(roped()||solar()||quick()||strong()||slimy());actor.olhar=best?middle(best,olhoF).setY(best.p.y+1.5*best.size):null
+  }
+  const olhoF=V()
   function draw(dt,camera,actor,hide){
+    avisa(dt,camera,actor)
     if(!host)ambience(dt);else strings()
-    for(const k in crews)crews[k].begin()
+    for(const k in crews)crews[k].begin(dt,camera)
     let shields=0
     let n=0,m=0
     if(!host)for(const f of foes){
@@ -1383,7 +1462,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
         a.set(-.05,.95*f.size,.52*f.size).applyQuaternion(f.turn).add(f.p)
         shield.setMatrixAt(shields,mat.compose(a,f.turn,screen.setScalar(f.size)));shield.setColorAt(shields++,f.colours.top)
       }
-      if((f.some??1)>.04)crews[f.kind].set({p:f.p,turn:f.turn,size:f.size*Math.min(1,.25+(.5-Math.max(0,f.fresh))*1.5)*(f.some??1),pose:f.pose,colours:f.colours})
+      if((f.some??1)>.04)crews[f.kind].set({f,p:f.p,turn:f.turn,size:f.size*Math.min(1,.25+(.5-Math.max(0,f.fresh))*1.5)*(f.some??1),pose:f.pose,colours:f.colours})
       const turns=f.mode==='tied'?COILS:f.wraps?f.wraps+1:0
       for(let i=0;i<turns&&n<MOST*COILS;i++){
         a.set(0,(.82+.17*i)*f.size,0).applyQuaternion(f.turn).add(f.p)
@@ -1422,7 +1501,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     bits.count=shards.length
     shards.forEach((o,i)=>{const k=1-Math.max(0,o.age-1.4)/.5;bits.setMatrixAt(i,mat.compose(o.p,o.q,screen.copy(o.s).multiplyScalar(k)));bits.setColorAt(i,o.color)})
     star.count=flashes.length
-    flashes.forEach((o,i)=>{const k=o.age/.24;star.setMatrixAt(i,mat.compose(o.p,camera.quaternion,screen.setScalar(o.size*.66*(.55+.65*Math.min(1,k*2.4)))));star.setColorAt(i,col.setRGB(1,o.seed,k>.35?(k-.35)*1.5:0))})
+    flashes.forEach((o,i)=>{const k=o.age/.24;star.setMatrixAt(i,mat.compose(o.p,camera.quaternion,screen.setScalar(Math.min(o.size*.66*(.55+.65*Math.min(1,k*2.4)),Math.max(0,o.p.distanceTo(camera.position)-1.6)*.13))));star.setColorAt(i,col.setRGB(1,o.seed,k>.35?(k-.35)*1.5:0))})
     for(const mesh of [lines,coils,bits,star]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
     if(page){
       page.style.display=hide?'none':''
@@ -1439,9 +1518,9 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       }
     }
   }
-  function reset(){pega=lanca=null;segura=false;solto=altura=lanco=0;motor.lento=1;if(host){stone=null;suit.dash=null;shards.length=flashes.length=0;held=blow=null;state.combo=0;stop=0;count();return}stone=null;arena?.reset();rua_?.limpa();inva?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
+  function reset(){fuga=null;lento=aviso=0;ritmo=1;pega=lanca=null;segura=false;solto=altura=lanco=0;motor.lento=1;if(host){stone=null;suit.dash=null;shards.length=flashes.length=0;held=blow=null;state.combo=0;stop=0;count();return}stone=null;arena?.reset();rua_?.limpa();inva?.reset();cars.reset();sparks.length=0;suit.dash=null;foes.length=shards.length=flashes.length=0;held=blow=null;state.combo=0;calm=3;still=0;stop=0;street.clear();count()}
   // Robots on or off, from the menu's settings or the keyboard.
   function toggle(on=!state.enabled){state.enabled=on;if(!on){inva?.reset();foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
-  function dispose(){page?.remove();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}}
-  return {self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,inva,get heat(){return heat},get chefao(){return rua_},get fighting(){return !!state.chefao||state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
+  function dispose(){page?.remove();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}ctx.scene.remove(raios)}
+  return {foco,get ritmo(){return ritmo},self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,inva,get heat(){return heat},get chefao(){return rua_},get fighting(){return !!state.chefao||state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone}}
 }

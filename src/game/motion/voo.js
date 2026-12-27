@@ -1,5 +1,5 @@
-// Flight, in the suit that has it. The stick goes where the view looks, up
-// and down with it; jump climbs, dive comes down, the great button is flat
+// Flight, in the suit that has it. The stick goes where the view looks:
+// level, unless it is turned well up or down; jump climbs, dive comes down, the great button is flat
 // out. At that speed a building does not stop them: they go in at one side
 // and out at the other (game/quebra).
 import {Vector3} from 'three'
@@ -11,7 +11,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export function voo(ctx,geo,feet,p,v,action,waterAt){
   let alto=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
   const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
-  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,reset,sai,entra}
+  const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,reset,sai,entra}
   function reset(){on=false;held=turbo=bank=depois=0;passa=null;geo.livre=false}
   function sai(){on=false;turbo=0;passa=null;geo.livre=false}
   function entra(){on=true;folga=.35}
@@ -57,7 +57,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     if(!on){
       // Off the ground on the great button, or in the air on jump.
       held=input.jump?held+dt:0
-      if(input.voa&&!input.dive){entra();if(standing){v.y=Math.max(v.y,9);p.y+=.06}}
+      if(input.voa&&!input.dive){entra();if(standing){v.y=Math.max(v.y,17);p.y+=.06;estado.saltou=true}}
       else if(!standing&&(input.jumpDown&&action.age>.08||held>.30))entra()
       if(!on)return false
       action.mode='air';action.age=0
@@ -70,7 +70,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
       turbo=1;return true
     }
     turbo+=((input.voa?1:0)-turbo)*Math.min(1,dt*(input.voa?5:3))
-    const x=input.x||0,y=input.y||0,push=Math.hypot(x,y),tilt=clamp(-(pitch-.16)*1.15,-1.2,1.2),c=Math.cos(tilt)
+    const x=input.x||0,y=input.y||0,push=Math.hypot(x,y),[meio,folgado]=input.locked?[.16,.03]:[.34,.17],d=pitch-meio,tilt=clamp(-Math.sign(d)*Math.max(0,Math.abs(d)-folgado)*1.4,-1.25,1.25),c=Math.cos(tilt)
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw)
     // With no stick, flat out still goes where the view looks.
     const f=input.voa&&push<.2?1:y,s=input.voa&&push<.2?0:x

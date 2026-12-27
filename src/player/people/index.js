@@ -4,19 +4,20 @@
 // their portrait, painted by the game itself (head and shoulders, in their
 // own outfit), for the Character panel and its menu entry. `outfit` is the
 // one they wear until the player picks another.
-// One whose first clothes are a body of their own comes with it at hand.
-const dressed = (id,module) => import('../form.js').then(m=>m.sculpture(id)).then(()=>module).then(m=>m.look)
+// The family: bodies of their own (heroi/), with what they wear at first.
+const novo = (id,height,energy) => ({novo:true, look:(roupa,alheio) => Promise.all([import('../../heroi/pacote.js'),import('../mascara.js')]).then(([m,k]) =>
+  m.pacote([roupa==='casual' && m.tem(id+'-casual') ? id+'-casual' : id]).then(pacote => ({traje:id,height,energy,pacote,mascarado:k.mascarado(id),lembra:on => k.lembrar(id,on)})))})
 export const people = [
   {id:'rook', picture:new URL('../../../art/people/rook.webp',import.meta.url).href, name:'Rook', outfit:'tide'},
   {id:'tam', picture:new URL('../../../art/people/tam.webp',import.meta.url).href, name:'Tam', outfit:'tide', look:()=>import('./tam.js').then(m=>m.look)},
   {id:'nia', picture:new URL('../../../art/people/nia.webp',import.meta.url).href, name:'Nia', outfit:'chalk', look:()=>import('./nia.js').then(m=>m.look)},
   {id:'kai', picture:new URL('../../../art/people/kai.webp',import.meta.url).href, name:'Kai', outfit:'moss', look:()=>import('./kai.js').then(m=>m.look)},
   {id:'caio', picture:new URL('../../../art/people/caio.webp',import.meta.url).href, name:'Caio', outfit:'pulso', look:()=>import('./caio.js').then(m=>m.look)},
-  {id:'jose', picture:new URL('../../../art/people/jose.webp',import.meta.url).href, name:'José', outfit:'jose', look:()=>import('./jose.js').then(m=>m.look)},
-  {id:'leandro', picture:new URL('../../../art/people/leandro.webp',import.meta.url).href, name:'Leandro', outfit:'leandro', look:()=>import('./leandro.js').then(m=>m.look)},
-  {id:'bruna', picture:new URL('../../../art/people/bruna.webp',import.meta.url).href, name:'Bruna', outfit:'bruna', look:()=>import('./bruna.js').then(m=>m.look)},
-  {id:'miguel', picture:new URL('../../../art/people/miguel.webp',import.meta.url).href, name:'J. Miguel', outfit:'miguel', look:()=>dressed('traje-miguel',import('./miguel.js'))},
-  {id:'hicaro', picture:new URL('../../../art/people/hicaro.webp',import.meta.url).href, name:'Hicaro', outfit:'hicaro', look:()=>dressed('traje-hicaro',import('./hicaro.js'))},
+  {id:'jose', picture:new URL('../../../art/people/jose.webp',import.meta.url).href, name:'José', outfit:'jose', ...novo('jose',.62,[.5,.66,.95])},
+  {id:'leandro', picture:new URL('../../../art/people/leandro.webp',import.meta.url).href, name:'Leandro', outfit:'leandro', ...novo('leandro',1.03,[.9,.5,.5])},
+  {id:'bruna', picture:new URL('../../../art/people/bruna.webp',import.meta.url).href, name:'Bruna', outfit:'bruna', ...novo('bruna',.98,[.95,.62,.74])},
+  {id:'miguel', picture:new URL('../../../art/people/miguel.webp',import.meta.url).href, name:'J. Miguel', outfit:'miguel', ...novo('miguel',.85,[.7,1,.35])},
+  {id:'hicaro', picture:new URL('../../../art/people/hicaro.webp',import.meta.url).href, name:'Hicaro', outfit:'hicaro', ...novo('hicaro',1,[.55,.85,1])},
 ]
 export const rook = people[0]
 // Who a player starts as, until they pick someone.

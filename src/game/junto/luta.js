@@ -68,7 +68,7 @@ export function luta({me,born,game,others,map}){
 
   // --- Saying ---------------------------------------------------------------
   const pack=f=>[f.id,KINDS.indexOf(f.kind),...f3(f.p),r2(f.yaw),MODES.indexOf(f.mode),...f3(f.v),r2(f.hp),f.wraps,r2(f.size),f.big?1:0,f.colours.top.getHex(),f.colours.legs.getHex(),
-    f.guard>0?f.guard:0,f.fly?1:0,f.wall?[r2(f.wall.x),r2(f.wall.z)]:0,f.air?1:0,f.spin?1:0,f3(f.tumble)]
+    f.guard>0?f.guard:0,f.fly?1:0,f.wall?[r2(f.wall.x),r2(f.wall.z)]:0,f.air?1:0,(f.spin?1:0)|(f.caido?2:0)|(f.voa?4:0),f3(f.tumble)]
   let shots=0
   function speak(now){
     const g=fight(),near=here(),out={}
@@ -139,7 +139,7 @@ export function luta({me,born,game,others,map}){
       f.ali.set(px,py,pz);f.vai.set(vx,vy,vz);f.rumo=yaw;f.dita=0;f.visto=now;f.hp=num(hp,.1,50)
       if(f.prev>0)continue
       const was=f.mode;f.mode=MODES[mode]??'stand';if(was!==f.mode)f.age=0
-      f.wraps=num(wraps,0,3);f.guard=num(guard,0,9);f.fly=!!fly;f.air=!!air;f.spin=spin?9:0;if(Array.isArray(tumble))f.tumble.set(num(tumble[0]),num(tumble[1]),num(tumble[2]))
+      f.wraps=num(wraps,0,3);f.guard=num(guard,0,9);f.fly=!!fly;f.air=!!air;f.spin=spin&1?9:0;f.caido=!!(spin&2);f.voa=!!(spin&4);if(Array.isArray(tumble))f.tumble.set(num(tumble[0]),num(tumble[1]),num(tumble[2]))
       f.wall=Array.isArray(wall)?(f.wall??new Vector3()).set(num(wall[0],-1,1),0,num(wall[1],-1,1)):null
       // Held on a phone far away: shown as bound, on that line.
       if(f.mode==='held'){f.by=null;f.carried=false}

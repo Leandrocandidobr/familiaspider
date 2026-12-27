@@ -32,7 +32,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     const b=game.actor.blow??game.fight.pose()
     return {i:me,n:++seq,h:game.playing,w:game.suit.id,d:wear.now(),k:game.actor.mask?.on?1:0,
       p:vec(m.position),v:vec(m.velocity),y:r3(m.yaw),s:r2(m.runSpeed??0),a:act,l:vec(a.anchor),x:vec(a.runWall),q:vec(a.wall),
-      b:b?[b.kind,r2(b.u),b.side,vec(b.aim),b.w==null?null:r2(b.w),b.phase==null?null:r2(b.phase)]:0}
+      b:b?[b.kind,r2(b.u),b.side,vec(b.aim),b.w==null?null:r2(b.w),b.phase==null?null:r2(b.phase),b.tipo??null,b.n??null]:0}
   }
   function speak(now){
     if(!line?.ligada)return
@@ -99,8 +99,8 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
       if(stopped||o.hero!==hero||!others.has(o.id))return
       const p=people.find(x=>x.id===hero)
       if(!p?.look)return
-      const [asset,look]=await Promise.all([model(hero),p.look()])
-      const sewn=await away(asset,hero)
+      const [asset,look]=await Promise.all([model(hero),p.look(null,true)])
+      const sewn=look.pacote?null:await away(asset,hero)
       if(stopped||o.hero!==hero||!others.has(o.id))return
       const actor=makePlayer(asset,ctx.u,{...look,alheio:true},sewn)
       if(o.actor)scene.remove(o.actor.root)
@@ -142,7 +142,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
       act.runWall=m.x?new Vector3().fromArray(m.x):null;act.wall=m.q?new Vector3().fromArray(m.q):null
     }else{act.age+=dt;if(act.moveAge!=null)act.moveAge+=dt;if(Number.isFinite(act.touchdown))act.touchdown=Math.max(0,act.touchdown-dt)}
     if(m.b){
-      blow.kind=m.b[0];blow.side=m.b[2];blow.aim.fromArray(m.b[3]||[0,0,1]);blow.w=m.b[4]??undefined;blow.phase=m.b[5]??undefined
+      blow.kind=m.b[0];blow.side=m.b[2];blow.aim.fromArray(m.b[3]||[0,0,1]);blow.w=m.b[4]??undefined;blow.phase=m.b[5]??undefined;blow.tipo=m.b[6]??undefined;blow.n=m.b[7]??undefined
       const p=prev.m.b;blow.u=p&&p[0]===m.b[0]&&p[1]<=m.b[1]&&k<=1?p[1]+(m.b[1]-p[1])*Math.max(0,k):Math.min(1,m.b[1]+Math.max(0,at-next.at)/420)
       o.blow=blow
     }else o.blow=null

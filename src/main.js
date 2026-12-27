@@ -210,7 +210,7 @@ screen.querySelector('button').onclick=()=>location.reload()
 const arrivals=new Map()
 function join(who){
   if(!who.look)return Promise.resolve(null)
-  if(!arrivals.has(who.id))arrivals.set(who.id,Promise.all([person(who.id),who.look()])
+  if(!arrivals.has(who.id))arrivals.set(who.id,Promise.all([who.novo?null:person(who.id),who.look(roupaDe(who.id).corpo)])
     .then(([asset,look])=>({id:who.id,asset,look})).catch(()=>{
       arrivals.delete(who.id)
       return null
@@ -408,7 +408,7 @@ function realtime(ctx,game,wardrobe){
     if(alone)ui.pad.yield()
     remembered(alone||mine===undefined?'keys':'pads')
     try{
-      const order=['jose','leandro','bruna','hicaro','miguel'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&p.id!==game.playing&&(!p.look||__PEOPLE__[p.id]))
+      const order=['jose','leandro','bruna','hicaro','miguel'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&p.id!==game.playing&&(!p.look||p.novo||__PEOPLE__[p.id]))
       const joined=who?.look?await join(who):null
       if(who&&joined)await game.castLater(joined.id,joined.asset,joined.look)
       const id=joined?.id??(game.playing==='rook'?'jose':'rook')
@@ -486,7 +486,7 @@ function realtime(ctx,game,wardrobe){
       return answer
     },
     // Only the people whose models were packed with this build.
-    people:wardrobe.people.filter(p=>!p.look||__PEOPLE__[p.id]),
+    people:wardrobe.people.filter(p=>!p.look||p.novo||__PEOPLE__[p.id]),
     get person(){return wardrobe.person},
     // Rook changes at once; anyone else once their model has arrived.
     async cast(id){
@@ -618,7 +618,7 @@ function realtime(ctx,game,wardrobe){
     act:{ate(id){if(familia?.ate(id))refresh=true}}})
   if(palavra&&params.get('junto')!=='nao')setTimeout(()=>import('./game/junto/index.js').then(m=>{
     const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&params.get('linha')
-    familia=ctx.familia=ctx.others=m.junto({ctx,game,word:palavra,people:heroes,model:id=>person(id),map:mapName,travel:travelTo,
+    familia=ctx.familia=ctx.others=m.junto({ctx,game,word:palavra,people:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),map:mapName,travel:travelTo,
       houses:local?[local]:undefined,wear:{now:()=>roupaDe(game.playing).id,on:(actor,hero,power,id)=>vestir(actor,power,id)},
       say(text){game.fight.tell(text,2.6)},onchange(){refresh=true}})
   }).catch(e=>console.warn('Junto',e)),low?2500:1200)
@@ -891,7 +891,7 @@ function realtime(ctx,game,wardrobe){
       courses.frame(elapsed,again)
       return
     }
-    if(!state.paused&&!halted&&!ctx.parado)pending+=Math.min(elapsed,12*beat)
+    if(!state.paused&&!halted&&!ctx.parado)pending+=Math.min(elapsed,12*beat)*(game.fight?.ritmo??1)
     // Rounded timestamps can alternate missed and double ticks at 60 Hz.
     // Within 1 ms of a tick, favour a regular cadence and carry the error.
     const span=(now-lastStep)*.001

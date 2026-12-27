@@ -10,6 +10,7 @@
 // comes with it. The blows themselves are the fight's (brawl/).
 import * as T from 'three'
 import {rachaduras} from './racha.js'
+import {ventania} from './vento.js'
 
 export const list=[
   {id:'corda',name:'Original'},
@@ -170,7 +171,18 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     }
   }
 
-  const spinQ=new T.Quaternion()
+  // The one that flies: the street cracks as they leave it, and the air rings
+  // when they lie down on it for good.
+  const sol={rapido:false}
+  function solar(){
+    const f=motor.voo,p=motor.position,q=motor.velocity.length();if(!f)return
+    if(f.saltou){f.saltou=false;const y=motor.below(p.x,p.y+.5,p.z,3)?.y;if(y!=null){racha(V(p.x,y,p.z),1.7,up,8);break_(V(p.x,y,p.z),9,5.5,y);ring(V(p.x,y+.08,p.z),3.4,.5,[2,1.25,.45])}dita('salto')}
+    if(!f.on)sol.rapido=false
+    else if(q>34&&!sol.rapido){sol.rapido=true;ring(a.copy(p).setY(p.y+.9*(actor?.()?.tall??1)),2.6,.38,[2.1,1.5,.7],false,b.copy(motor.velocity).normalize());dita('voa')}
+    else if(q<24)sol.rapido=false
+  }
+
+  const spinQ=new T.Quaternion(),vento=ventania(ctx,motor)
   function step(dt){
     t+=dt
     const speed=motor.velocity.length(),a=motor.action
@@ -184,6 +196,8 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
         ring(V(motor.position.x,a.water+.05,motor.position.z),1.5,.45,[.8,.9,1])
     }else{charge=0;past.length=0}
     if(on.id==='forte')forte(dt)
+    if(on.id==='voador')solar()
+    vento.step(dt,on.id)
     marcas.step(dt)
     for(let i=lajes.length-1;i>=0;i--){lajes[i].age+=dt;if(lajes[i].age>lajes[i].life)lajes.splice(i,1)}
     for(const o of waves)o.age+=dt
@@ -279,6 +293,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
       }
     }
     bolts.count=j
+    vento.draw(camera,who)
     for(const mesh of [bolts,rings,rocks,conta]){mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
   }
   // The body at speed, for player/strike.js: legs that keep up with it.

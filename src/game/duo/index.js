@@ -58,7 +58,7 @@ export function duo(first,{id,model,look,input,standoff}){
     actor.root.rotation.y=motor.yaw
     motor.limits.gather(motor.position)
     actor.limits=motor.limits
-    actor.blow=now?null:fight.pose()
+    actor.blow=now?null:fight.pose();fight.foco?.(actor)
     actor.update(clock,now?0:beat,motor.runSpeed,now,motor.action)
     fiber.step(clock,now?0:beat,motor,actor,eye)
   }

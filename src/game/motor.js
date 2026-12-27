@@ -1248,6 +1248,18 @@ export function createMotor(ctx) {
     } else if (cling > 0 && action.mode === 'wall' && intent.lengthSq() < .01) {
       cling -= dt
       v.set(0,0,0)
+    } else if (action.mode === 'wall' && !power?.scale && !power?.fly && !walls.covering() && !action.lip &&
+        (intent.lengthSq() < .01 || intent.dot(action.wall) > -.42)) {
+      // They stick: still, sideways, and backwards down it. A jump kicks
+      // off, a dive lets go.
+      const out = intent.dot(action.wall)
+      const going = walls.rasteja(dt,intent,out > .42 ? -5.6*out : 0)
+      if (going?.support) land(going.support,3)
+      else if (!going) {
+        v.y = Math.min(v.y,0)
+        mode('air')
+        wallWait = .12
+      }
     } else if (intent.dot(action.wall) > -.18) {
       if (walls.covering()) v.x = v.z = 0
       v.y = Math.min(v.y,0)

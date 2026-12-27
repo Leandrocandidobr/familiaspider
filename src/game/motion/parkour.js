@@ -731,6 +731,27 @@ export function parkour(geo,body,p,v,action,wind) {
     return false
   }
 
+  // Holding on, along the face, or down it: hands and feet, as long as there
+  // is wall for them. At its edge they stop. Says what is met underfoot.
+  function rasteja(dt,intent,rise) {
+    const gap = geo.overlap(wall,p.x,p.z,.85)
+    if (!gap) return false
+    side += (intent.dot(across)*5.2*haste-side)*(1-Math.exp(-dt*9))
+    if (Math.abs(side) < .05 && Math.abs(intent.dot(across)) < .1) side = 0
+    if (side) {
+      const x = p.x+across.x*side*dt*3, z = p.z+across.z*side*dt*3, next = geo.overlap(wall,x,z,.86)
+      if (!next || next.nx*normal.x+next.nz*normal.z < .99) side = 0
+    }
+    if (rise > 0 && p.y+rise*dt > geo.top(wall,p.x,p.z)-.4) rise = 0
+    v.copy(across).multiplyScalar(side)
+    if (gap.depth < .499) v.addScaledVector(normal,-Math.min(.5-gap.depth,6*dt)/dt)
+    v.y = rise
+    const result = body.move(p,v,dt,false,null,wall.tag === 'bridge')
+    const contact = geo.overlap(wall,p.x,p.z,.86)
+    if (result.support && rise < 0) return result
+    return !!contact && contact.nx*normal.x+contact.nz*normal.z > .99 && p.y > wall.minY-1.2
+  }
+
   function launch(heading,power,dt) {
     // Push across from the planted foot. Keep the shoulders below
     // the brace until the other hand has a clear line up the wall.
@@ -756,5 +777,5 @@ export function parkour(geo,body,p,v,action,wind) {
     v.copy(normal).multiplyScalar(10+5*out).addScaledVector(across,heading.dot(across)*9+side*.6)
     v.y = 12.4
   }
-  return {normal,reset,canvas,covering,shelter,cornerStep,approach,launch,mount,catchWall,canVault,ascend,hurry,cross,rebound,vault,short:()=>short,curved:()=>wall?.tag === 'bay'}
+  return {normal,across,rasteja,reset,canvas,covering,shelter,cornerStep,approach,launch,mount,catchWall,canVault,ascend,hurry,cross,rebound,vault,short:()=>short,curved:()=>wall?.tag === 'bay'}
 }

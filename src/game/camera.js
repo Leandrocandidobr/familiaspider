@@ -65,8 +65,10 @@ export function createLens(camera,motor,ctx={}){
   let shield,height,ground,shock,lastYaw,captured=false,panRate,tiltSpeed,reachSpeed,bankLimit
   let rush,plunge,curl,previousProbe,tip,following,override,reframe,stepHeight
   let sag,ease,grab,line,lineAge,heed,regard,slack,bend,duck,roof,roofed,span,below,aloft
+  // In flight: nearer to them, and, flat out, seen from a little higher.
+  let sol=0,deitado=0
   // `assist` is the player's choice to have the view follow by itself.
-  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0}
+  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0,sol:0}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0
@@ -316,12 +318,13 @@ export function createLens(camera,motor,ctx={}){
     const cy=cos(drawYaw),sy=sin(drawYaw)
     const lateral=v.x*cy-v.z*sy
     const forward=-v.z*cy-v.x*sy
+    const voaLonge=motor.voo?.on&&motor.voo.turbo>.5
     if(aerial&&!captured){
       const drop=clamp(-v.y/29,-.78,1.)
       const low=1-smoothstep((a.clearance??150)/max(-v.y,1),.18,.91)
       const angle=.225+.318*drop+.23*smoothstep(p.y,4,50)+plunge*(.31-.508*low)
       const aim=clamp(angle,.015,1.115)
-      const adjust=approach(pitch,aim,(3.9+1.45*load)*flight*smoothstep(pitchRest,.36,1.18),dt)
+      const adjust=approach(pitch,aim,(3.9+1.45*load)*flight*(voaLonge?0:1)*smoothstep(pitchRest,.36,1.18),dt)
       pitch+=clamp(adjust-pitch,-1.84*dt,1.68*dt)
       travel=max(travel,flight)
     }else if(!captured&&travel>.2){
@@ -444,7 +447,8 @@ export function createLens(camera,motor,ctx={}){
     const drawPitch=pitch-heldPitch
     duck=instant?0:duck+clamp((roofed>0?min(0,roof-drawPitch-tip-heed):0)-duck,-3.2*dt,1.6*dt)
     if(abs(duck)<1e-6)duck=0
-    const sight=drawPitch+tip+heed+duck
+    const voa=motor.voo?.on?1:0;sol=instant?voa:approach(sol,voa,2.6,dt);deitado=instant?0:approach(deitado,voa*smoothstep(speed,24,46),2.4,dt)
+    const sight=min(max(drawPitch,1.2),drawPitch+.13*deitado)+tip+heed+duck
     const close=1-smoothstep(zoom,1.3,3.85)
     const portrait=1-smoothstep(camera.aspect,.58,1.49)
     const sprint=smoothstep(planar,8,17.4)*(1-flight)*(swim?0:1)
@@ -461,7 +465,7 @@ export function createLens(camera,motor,ctx={}){
       -.5*calm+.4*sag*wide
     const drawIn=rush*plunge
     const plungeArm=0.58*drawIn*smoothstep(zoom,2.7,4.38)
-    const want=max(zoom+4.6*lens.longe-.52*drawIn,follow-min(follow-3.47+1.34*drawIn,1.61+1.26*drawIn)*(.62*rush+.38*plunge))-plungeArm
+    const want=(1-(.24*upright+.12*(1-upright))*sol)*max(zoom+4.6*lens.longe-.52*drawIn,follow-min(follow-3.47+1.34*drawIn,1.61+1.26*drawIn)*(.62*rush+.38*plunge))-plungeArm
     const orbitUp=smoothstep(sight,.34,1.1)
     const seat=swim?water+.15-p.y:.948+.408*(1-orbitUp)+.18*close-.29*flight
     if(a.mode==='land'&&a.age<.018)shock=min(.17,a.impact*.006)

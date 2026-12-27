@@ -55,6 +55,10 @@ function ah(ac,out,{at=0,time,pitch,mouth,gain,type='sawtooth',vib=0}){
 }
 const A=[[780,6,1],[1250,8,.6],[2700,9,.25]],E=[[520,7,1],[1900,9,.5],[2600,9,.25]],O=[[460,6,1],[860,8,.7],[2500,9,.12]],U=[[330,7,1],[760,8,.5]]
 export const sounds={
+  // A body flat on the ground; a dodge; the tingle before a blow.
+  baque:()=>(ac,out)=>{burst(ac,out,{time:.16,gain:.26,type:'lowpass',from:520,to:120,q:.8});tone(ac,out,{type:'sine',from:92,to:44,gain:.26,time:.15})},
+  esquiva:()=>(ac,out)=>{burst(ac,out,{time:.24,gain:.20,type:'bandpass',from:600,to:2600,q:1.4});tone(ac,out,{type:'triangle',from:420,to:980,gain:.09,time:.18})},
+  sentido:()=>(ac,out)=>{for(const [k,f] of [1320,1760,1320].entries())tone(ac,out,{at:k*.055,type:'sine',from:f,to:f*1.04,gain:.07,time:.07})},
   // Fingers into brick; a street torn up; something heavy let fly.
   crava:()=>(ac,out)=>{burst(ac,out,{time:.13,gain:.30,type:'bandpass',from:900,to:260,q:1.1});tone(ac,out,{type:'sine',from:120,to:46,gain:.30,time:.16});burst(ac,out,{at:.05,time:.22,gain:.10,type:'highpass',from:2600})},
   arranca:()=>(ac,out)=>{burst(ac,out,{time:.62,gain:.34,type:'bandpass',from:240,to:1100,q:.8});burst(ac,out,{at:.08,time:.5,gain:.2,type:'lowpass',from:420});tone(ac,out,{type:'sawtooth',from:46,to:88,gain:.16,time:.55});for(let i=0;i<6;i++)burst(ac,out,{at:.08*i+.03,time:.05,gain:.16,type:'bandpass',from:1400+300*i,q:3})},

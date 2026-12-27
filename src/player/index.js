@@ -20,6 +20,7 @@ import { mascara, gorro, mascarado, lembrar, costura } from './mascara.js'
 import { gracas } from './gracas.js'
 import { bodyOf, headed, sculpture, sculpted, suits, solDe } from './form.js'
 import { capa } from './capa.js'
+import { heroi } from '../heroi/index.js'
 
 const u = value => ({value})
 
@@ -67,6 +68,7 @@ function accent(actor, hex) {
 // features (see people/). Without one, the player is Rook. `sewn`, if
 // given, is their figure cut already (cut.js, away()).
 export function makePlayer(asset, shared = {}, look = {}, sewn = null) {
+  if (look.pacote) return heroi(look,shared)
   const root = new T.Group()
   root.name = 'Rook'
   root.add(asset.scene)

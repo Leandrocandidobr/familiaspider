@@ -33,7 +33,7 @@ export async function build(ctx,progress){
   verde(ctx,d)
   // Overhead, and on the road: they drive on the left.
   const altas=expressa(ctx,d,{Y});passarelas(ctx,d,{Y});const trens=ferrovia(ctx,d,{Y});await progress?.(.75)
-  const K=1/d.k,praca=d.grupos.reduce((m,g,i)=>{const q=Math.min(...g.map(([x,z])=>Math.hypot(x-4,z+6)));return q<m[0]?[q,i]:m},[1e9,-1])[1],rede=transito(ctx,d,{Y,praca,altas,fechado:()=>ctx.chefaoLigado}),parados=[]
+  const K=1/d.k,praca=d.grupos.reduce((m,g,i)=>{const q=Math.min(...g.map(([x,z])=>Math.hypot(x-4,z+6)));return q<m[0]?[q,i]:m},[1e9,-1])[1],rede=transito(ctx,d,{Y,praca,altas,raio:ctx.low?210:270,fechado:()=>ctx.chefaoLigado}),parados=[]
   for(let i=0;i<d.oyaw.length;i++)if(d.ok[2*i]===15)parados.push([d.ox[2*i]*K,d.ox[2*i+1]*K,-d.oyaw[i]/1e4,d.ok[2*i+1]])
   cars(ctx,[],[],rng(1932),{rede,parados,povo:'jp',cores:[0xf4f4f2,0xf4f4f2,0x1c1d21,0x8d9299,0xd9dadd,0x2f4f7a,0x7a1f24,0xc9cdd2,0x2b2d33]})
   {const antes=ctx.movers;ctx.movers=(t,p)=>{const l=antes(t,p),m=trens.solidos(t,p);return m.length?l.concat(m):l}}
