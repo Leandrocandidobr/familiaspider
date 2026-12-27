@@ -120,7 +120,7 @@ export function espaco({ctx,game,ui,toca}){
   // --- Being there -----------------------------------------------------------------------
   let on=false,fase='',t=0,relogio=0,lat=0,lon=0,d=R*2,longe=R*2.6,mira=null,rumo=null,casa=null,sobra=0,giro=0,subiu=0,pronto=null,antes=null,alvoD=null
   const heroi=V(),vel=V(),pose={kind:'voo',w:0,u:0,t:0,phase:0,side:1,aim:V(0,0,-1)}
-  const carregado=()=>pronto??=Promise.all([carrega(new URL('../../../art/espaco/terra.webp',import.meta.url).href),carrega(new URL('../../../art/espaco/nuvens.webp',import.meta.url).href),carrega(new URL('../../../art/espaco/regioes.png',import.meta.url).href,'mapa')]).then(([a,b,c])=>{u.terra.value=a;u.nuvens.value=b;u.regioes.value=c}).catch(e=>{pronto=null;throw e})
+  const carregado=()=>pronto??=Promise.all([carrega(new URL('../../../art/espaco/terra.webp',import.meta.url).href),carrega(new URL('../../../art/espaco/nuvens.webp',import.meta.url).href),carrega(new URL('../../../art/espaco/regioes.webp',import.meta.url).href,'mapa')]).then(([a,b,c])=>{u.terra.value=a;u.nuvens.value=b;u.regioes.value=c}).catch(e=>{pronto=null;throw e})
   function mede(){
     const w=ctx.canvas.width,h=ctx.canvas.height;if(alvo.width!==w||alvo.height!==h)alvo.setSize(w,h)
     camera.aspect=w/h;camera.fov=w<h?60:46;camera.updateProjectionMatrix();u.px.value=Math.max(1,h/760)
