@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 

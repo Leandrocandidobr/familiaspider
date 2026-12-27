@@ -74,6 +74,24 @@ export function coisas(ctx){
     const m=new T.Mesh(sacada,mat);m.name='Varanda do resgate';m.castShadow=m.receiveShadow=true;m.userData.dynamic=true;return m
   }
 
+  // --- A painter's scaffold: hung by the top of its near frame, which is its middle ----
+  let prancha=null
+  function andaime(alto){
+    if(!prancha){
+      const b=new Batch(),L=4.2,Y=-1.25,m={color:0xb98a52,kind:'wood'},a=ferro(0xf0b429,.05),c=ferro(0x8d939a);for(let k=0;k<4;k++)b.box(L/2,Y,-.27+.18*k,L+.3,.06,.165,m);for(const x of [.1,L/2,L-.1])b.box(x,Y-.06,0,.10,.07,.80,c)
+      for(const x of [0,L]){for(const z of [-.36,.36])b.rod([x,Y,z],[x,-.12,z*.55],.028,a,6);b.rod([x,-.12,-.2],[x,-.12,.2],.028,a,6).rod([x,-.12,0],[x,.02,0],.035,c,6)}
+      for(const z of [-.36,.36]){for(const h of [.48,.92])b.rod([0,Y+h,z*(1-.36*h)],[L,Y+h,z*(1-.36*h)],.022,a,6);b.rod([L/2,Y,z],[L/2,Y+.92,z*.67],.022,a,6)}
+      // A pail of paint that has tipped over, tied on; a roller; the end of the rope that broke.
+      const t=tinta(0x2f7fd8,.08);b.rod([1.1,Y+.05,.08],[1.1,Y+.33,.08],.13,ferro(0xd7dbe0),12,.15).rod([1.1,Y+.31,.08],[1.1,Y+.335,.08],.135,t,12).rod([1.7,Y+.06,-.1],[2.3,Y+.09,.12],.018,m,6).rod([2.26,Y+.09,-.02],[2.36,Y+.09,.26],.05,t,8)
+      b.rod([L,.02,0],[L+.05,.42,.03],.020,{color:0xe9e0c8,kind:'cloth'},6).rod([L+.05,.42,.03],[L+.16,.60,.10],.012,{color:0xe9e0c8,kind:'cloth'},5).rod([L+.05,.42,.03],[L-.05,.62,-.04],.010,{color:0xe9e0c8,kind:'cloth'},5);prancha=b.geometry(true)
+    }
+    const o=new T.Group(),t=new T.Group(),m=new T.Mesh(prancha,mat),r=new Batch();o.name='Andaime';m.castShadow=m.receiveShadow=true;m.userData.dynamic=true;t.add(m);r.rod([0,0,0],[0,alto,0],.022,{color:0xe9e0c8,kind:'cloth'},6);const corda=malha(r,'Corda do andaime');o.add(t,corda);Object.assign(o.userData,{tabua:t,corda});return o
+  }
+  // The arm on the roof one of its ropes comes down from; on one, what is left of it.
+  function braco(solta){
+    const b=new Batch(),c=ferro(0xf0b429,.05);b.box(0,0,-.75,.12,.14,1.7,c).box(0,-.14,-1.35,.5,.16,.5,ferro(0x5b6068)).rod([0,.0,.02],[0,-.12,.02],.05,ferro(0x8d939a),8);if(solta)b.rod([0,-.1,.02],[.05,-.9,.05],.020,{color:0xe9e0c8,kind:'cloth'},6).rod([.05,-.9,.05],[.16,-1.35,.02],.014,{color:0xe9e0c8,kind:'cloth'},5)
+    return malha(b,'Braço do andaime')
+  }
   // --- Animals: a body that breathes, a head that turns, a tail that goes -------------------
   const peles={pacoca:{a:0xe8973c,b:0xf8e7cd,c:0xb9621f},mochi:{a:0xf4efe6,b:0xffffff,c:0x4a4a52},pipoca:{a:0xf6f0e4,b:0xffffff,c:0x9a5a2c}}
   function bicho(tipo='gato',pele='pacoca'){
@@ -159,5 +177,5 @@ export function coisas(ctx){
   const poe=o=>{cena.add(o);return o},tira=o=>{if(o)cena.remove(o)}
   // The lamps on the engine's roof, in turn.
   function pisca(o,t){const k=Math.floor(t*4.6)%2?1:-1;for(const m of o.children)if(m.userData.lado)m.visible=m.userData.lado===k}
-  return {mat,malha,caminhao,varanda,bicho,pipa,balao,bolsa,roda,farol,seta,bolha,poe,tira,pisca,V}
+  return {mat,malha,caminhao,varanda,andaime,braco,bicho,pipa,balao,bolsa,roda,farol,seta,bolha,poe,tira,pisca,V}
 }

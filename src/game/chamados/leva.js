@@ -31,7 +31,8 @@ export function cabePar(L,F){
 }
 
 const fala=(gente,g)=>()=>V(g.p.x,g.p.y+gente.alto(g)+.12,g.p.z)
-const noChao=(m,y)=>m.position.y<y+1.9&&(m.action.mode==='ground'||m.action.mode==='land'||m.voo?.on)
+// Come down to them; the awning over their heads will do too.
+const noChao=(m,y)=>m.position.y<y+(m.voo?.on?2.4:4.6)&&(m.action.mode==='ground'||m.action.mode==='land'||m.voo?.on)
 
 // --- Something of theirs, up there ------------------------------------------------------
 export function busca(K,F,{oque='gato'}={}){

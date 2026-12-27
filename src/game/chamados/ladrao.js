@@ -54,7 +54,7 @@ export function ladrao(K,F){
       a.copy(h.motor.position);a.y+=1;bolsa.position.lerp(a,1-Math.exp(-dt*(3+cai*6)));bolsa.rotation.y+=dt*9;if(bolsa.position.distanceTo(a)<.9||cai>1.6){com=h;garupa.pega(h,{coisa:bolsa,tipo:'mao'});fase='leva';som('oba')}
     }else if(fase==='leva'){
       const m=com.motor;ela.rumo=atan2(m.position.x-ela.p.x,m.position.z-ela.p.z);if(!garupa.de(com)){fase='caiu';cai=0;return}
-      if(hypot(m.position.x-ela.p.x,m.position.z-ela.p.z)<3.8&&m.position.y<ela.p.y+2){
+      if(hypot(m.position.x-ela.p.x,m.position.z-ela.p.z)<3.8&&m.position.y<ela.p.y+4.6){
         garupa.solta(com);fase='festa';t=0;farol.visible=false;bolsa.position.set(ela.p.x+cos(ela.yaw)*.36,ela.p.y+.45,ela.p.z-sin(ela.yaw)*.36);bolsa.rotation.set(0,ela.yaw,0);gente.faz(ela,'festa');brilha(ela.p.clone());conta(1);balao.diz(ela,'Minha bolsa! Obrigada, meu anjo!',fala,{tempo:4,icon:'coracao'});K.venceu(o,'Bolsa devolvida!')
       }
     }else if(t>8)o.pronto=true

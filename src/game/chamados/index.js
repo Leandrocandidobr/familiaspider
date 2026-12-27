@@ -16,6 +16,7 @@ import {lugares} from './lugares.js'
 import {incendio,cabe as cabeFogo} from './incendio.js'
 import {busca as buscaAlgo,crianca,cabeAlto,cabePar} from './leva.js'
 import {ladrao,cabeRua} from './ladrao.js'
+import {andaime,cabeAndaime} from './andaime.js'
 import {heroiPreso,chamaHeroi,cabeLuta} from './heroi.js'
 import {LISTA,CHAVE,salvas,atendidos,soma} from './lista.js'
 import './chamados.css'
@@ -28,6 +29,7 @@ const PRIMEIRO=22,INTERVALO=[55,95],PREMIO=5
 const TIPOS={
   fogo:{icon:'fogo',cor:'#ff8a2f',grito:'Tem um prédio pegando fogo! Siga o foguinho!',busca:L=>({de:62,ate:230,alto:[13,75],largura:11,serve:F=>cabeFogo(L,F)}),faz:incendio,sirene:true},
   heroi:{icon:'heroi',cor:'#6cc4ff',grito:'Um dos nossos foi capturado! Siga a luz azul!',busca:L=>({de:55,ate:190,alto:[4,300],largura:6,serve:F=>cabeLuta(L,F)}),faz:heroiPreso,prepara:chamaHeroi},
+  andaime:{icon:'socorro',cor:'#ffe14a',grito:'O andaime quebrou! Tem um homem pendurado!',busca:L=>({de:50,ate:200,alto:[14,140],largura:8,serve:F=>cabeAndaime(L,F)}),faz:andaime},
   ladrao:{icon:'bolsa',cor:'#ff7ac0',grito:'Pega ladrão! Um robô roubou uma bolsa!',busca:L=>({de:45,ate:160,alto:[4,300],largura:6,serve:F=>cabeRua(L,F)}),faz:ladrao},
   crianca:{icon:'crianca',cor:'#ffcf4a',grito:'Uma criança se perdeu! Vá até ela!',busca:L=>({de:45,ate:150,alto:[4,300],largura:6,serve:F=>cabePar(L,F)}),faz:crianca},
   gato:{icon:'gato',cor:'#ffa34d',grito:'Tem um bichinho preso no telhado!',busca:(L,map)=>({de:45,ate:160,alto:[6.5,map==='manhattan'?64:30],largura:6,serve:F=>cabeAlto(L,F)}),faz:(K,F)=>buscaAlgo(K,F,{oque:'gato'})},
