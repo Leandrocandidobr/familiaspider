@@ -20,9 +20,9 @@ const done=id=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),[id]:feit
 // Asked for from another map: it begins on arrival.
 export const marcar=id=>{try{sessionStorage.setItem(GO,id)}catch{/* The star is there anyway. */}}
 
-const LUCIA=[9,84],CHILDREN=[[6.6,85.2],[11.4,85.4],[5.4,82.6]]
+const LUCIA=[-7,27],CHILDREN=[[-9.4,28.2],[-4.6,28.4],[-10.6,25.6]]
 // x, z, and how many robots keep it. Two are up on roofs.
-const PLACES=[[20,-20,0],[47,-27,0],[-60,124,3],[-40,162,0],[60,124,4]],LEADER=[0,150]
+const PLACES=[[.6,-52,0],[-29,-74,0],[-92,72,3],[-30,122,0],[90,66,4]],LEADER=[33,88]
 const COLOURS=[[0xd8322a,0xf4f1e8],[0x2f8f55,0xf2c21f],[0x1f6fc4,0xf4f1e8],[0x9a4fb0,0xf2c21f],[0xe2571c,0xf4f1e8]]
 
 const tint=(g,hex,glow=.12)=>{

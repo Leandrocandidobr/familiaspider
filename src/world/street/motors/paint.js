@@ -583,7 +583,7 @@ function lacquer(c,tile,w,h) {
   }
 }
 
-function graphics(c,tile,w,h,r) {
+function graphics(c,tile,w,h,r,povo) {
   if (['glaze','ledge','cowl','bonnet'].includes(tile)) return lacquer(c,tile,w,h)
   if (tile==='flank') return flank(c,w,h,r)
   if (tile==='spoke'||tile==='turbine'||tile==='hub') return rim(c,tile,r)
@@ -664,20 +664,25 @@ function graphics(c,tile,w,h,r) {
     return
   }
   if (tile==='plate'||tile.startsWith('letter')) {
-    gradient(c,w,h,['#ffa953','#ffdc9b','#ffc175'])
+    gradient(c,w,h,povo?['#e9e8e3','#fbfaf6','#eceae4']:['#ffa953','#ffdc9b','#ffc175'])
     if (tile==='plate') {
-      c.fillStyle = '#213553'
+      c.fillStyle = povo==='jp' ? '#fbfaf6' : povo ? '#1b4aa0' : '#213553'
       c.fillRect(3,2,w-6,10)
-      lettering(c,'NEW YORK',39,4,93,7,'#ffe5ab')
+      if (povo==='jp') lettering(c,'渋谷 330',56,3,58,9,'#1f6b45')
+      else lettering(c,povo?'BRASIL':'NEW YORK',povo?58:39,4,povo?54:93,7,povo?'#ffffff':'#ffe5ab')
       c.fillRect(79,22,10,3)
       for(const x of [11,157]) c.fillRect(x,15,4,3)
-    } else lettering(c,tile.at(-1),2,2,w-4,h-4,'#182540')
+    } else {
+      // Japan writes figures only.
+      const g=tile.at(-1),jp=povo==='jp'
+      lettering(c,jp&&g>'9'?String(g.charCodeAt(0)%10):g,2,2,w-4,h-4,jp?'#1f6b45':'#182540')
+    }
     return
   }
   if (tile==='inspection') {
     gradient(c,w,h,['#8bded3','#6ebace'])
     lettering(c,'07',5,5,18,21,'#2a3762')
-    lettering(c,'NYC',26,6,21,8,'#17515b')
+    lettering(c,povo==='br'?'GYN':povo==='jp'?'東京':'NYC',26,6,21,8,'#17515b')
     for (let j=0;j<4;j++) c.fillRect(26,18+4*j,22,2)
     c.fillRect(4,34,44,5)
     return
@@ -700,7 +705,7 @@ function graphics(c,tile,w,h,r) {
   }
 }
 
-export function motorPaint(borough=false) {
+export function motorPaint(borough=false,povo) {
   if (typeof document === 'undefined') return null
   const regions=[]
   const canvas = document.createElement('canvas')
@@ -718,7 +723,7 @@ export function motorPaint(borough=false) {
     c.clip()
     if (['side','screen','back','windshield'].includes(tile) || tile.startsWith('pane'))
       glazing(c,w,h,tile,r)
-    else graphics(c,tile,w,h,r)
+    else graphics(c,tile,w,h,r,povo)
     c.restore()
     regions.push([x,y,w,h])
   }

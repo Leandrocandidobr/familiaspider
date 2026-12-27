@@ -3,7 +3,7 @@
 import json, math, os, random, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-F = '/home/claude/fontes/jp/ttf/'
+F = 'ttf/'
 NOTO = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
 JP = dict(dela='dela-gothic-one', reggae='reggae-one', rock='rocknroll-one', potta='potta-one',
           pop='mochiy-pop-one', magic='yusei-magic', deco='kaisei-decol', ramp='rampart-one', min='shippori-mincho-b1')
@@ -238,7 +238,7 @@ def publicas():
 
 
 def heroi(n):
-    p = '/home/claude/shibuya/posters/' + n + '.png'
+    p = 'posters/' + n + '.png'
     return Image.open(p).convert('RGBA') if os.path.exists(p) else None
 
 

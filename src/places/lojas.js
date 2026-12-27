@@ -5,13 +5,6 @@
 // shop's metres: x along the front, z out to the street, y from the floor.
 import {STREET} from './index.js'
 
-export const LOJAS=[
-  {id:'pamonharia',x:-34,z:-21.6,w:12.4,d:12.6,yaw:Math.PI/2},
-  {id:'barbearia',x:-34,z:-34.8,w:12.4,d:12.6,yaw:Math.PI/2},
-  {id:'brinquedos',x:-34,z:-48,w:12.4,d:12.6,yaw:Math.PI/2},
-  {id:'atelie',x:-34,z:-82,w:12.4,d:12.6,yaw:Math.PI/2},
-  {id:'estudio',x:-34,z:-95.2,w:12.4,d:12.6,yaw:Math.PI/2}
-]
 const F=.12,H=3.9
 
 // What every shop is put together with, here and in Manhattan (ny.js).

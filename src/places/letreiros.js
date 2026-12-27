@@ -3,7 +3,6 @@
 // their lamps and all their wires. The shops are made up, as any on those
 // avenues might be; three of them are the family's.
 import * as T from 'three'
-import {AVENUES} from './avenidas.js'
 
 // name, line under it, ground, letters, second colour, manner
 const SHOPS=[
@@ -60,14 +59,65 @@ const SHOPS=[
   ['Aluga-se','tratar aqui','#ffffff','#d4141c','#d4141c','liso'],
   ['Peixaria Rio Araguaia','pintado · tucunaré','#1f7fa8','#ffffff','#9fe0f0','faixa'],
   ['Cafezinho da Praça','pão de queijo na hora','#4a2a1a','#ffe6c0','#c98a4a','letra'],
-  ['Banca do Goiás','revistas · figurinhas','#1f6f4a','#ffffff','#ffd21f','faixa']]
-export const PIT=1,NEWS=53
-const plate=name=>/^\d+$/.test(name)?'Av. '+name:/^Rua/.test(name)?name:'Av. '+name
-const COLS=4,ROWS=17
+  ['Banca do Goiás','revistas · figurinhas','#1f6f4a','#ffffff','#ffd21f','faixa'],
+  ['Jantinha da Praça','espetinho, feijão e mandioca','#7a1f10','#ffe6b0','#ffb81f','xadrez'],
+  ['Frango Assado do Nivaldo','sábado e domingo','#ffd21f','#b01f14','#b01f14','raio'],
+  ['Pequi de Ouro','restaurante de comida goiana','#2f6a34','#ffd93b','#f4b81f','letra'],
+  ['Sucos do Mercado','laranja · cana · abacaxi','#ff9a1f','#ffffff','#3f9a3a','bola'],
+  ['Chopp do Bandeirante','música ao vivo','#1d1b1a','#ffcf3f','#ffcf3f','raio'],
+  ['Moda da 44','atacado','#111318','#ff5aa8','#ff5aa8','liso'],
+  ['Flor do Cerrado','vestidos de festa','#f6dfe8','#8a1f52','#c65aa8','letra'],
+  ['Boné & Cia','bordado na hora','#1f4fa8','#ffffff','#ffd21f','faixa'],
+  ['Calça Boa','jeans direto da fábrica','#23406e','#ffe6b0','#d9641f','xadrez'],
+  ['Brilho Meu','bijuterias','#8a4fb0','#ffffff','#ffe3f4','bola'],
+  ['Malhas Vitória','camisetas no atacado','#ffffff','#1f7a3a','#1f7a3a','faixa'],
+  ['Casa do Fazendeiro','ração · semente · ferramenta','#1f5a2c','#ffffff','#ffd21f','faixa'],
+  ['Agropecuária Boi Bravo','sal · arame · vacina','#c4201f','#ffffff','#1d1b1a','raio'],
+  ['Tintas Arco-Íris','a cor da sua casa','#1fa8d8','#ffffff','#ffe14d','bola'],
+  ['Vidraçaria Cristal','box · espelho · fachada','#d7ecf2','#1f5a7a','#1f7fa8','liso'],
+  ['Elétrica Faísca','fios · lâmpadas · chuveiro','#ffe11f','#1d1b1a','#1d1b1a','raio'],
+  ['Auto Peças Tocantins','nacionais e importadas','#1f3f8a','#ffffff','#d42a1c','faixa'],
+  ['Borracharia do Cabeça','24 horas','#2b2d31','#ffd21f','#ffd21f','liso'],
+  ['Moto Peças Relâmpago','entrega rápida','#d4141c','#ffffff','#ffe11f','raio'],
+  ['Som do Jadir','alarme · som · insulfilm','#17171a','#3fe0d0','#e23a7a','faixa'],
+  ['Colchões Soneca','durma bem','#2a4f9a','#ffffff','#9fd0f0','bola'],
+  ['Casa das Panelas','alumínio batido','#e2571c','#ffffff','#ffe14d','faixa'],
+  ['Embalagens União','festas e descartáveis','#1f8a7a','#ffffff','#ffe14d','liso'],
+  ['Festa Pronta','balões · doces · temas','#ff6fa8','#ffffff','#ffe14d','bola'],
+  ['Brechó da Vovó','roupa boa e barata','#d9c39a','#5a2a16','#a8482a','letra'],
+  ['Relojoaria Pontual','consertos em geral','#12355e','#f2d98a','#f2d98a','letra'],
+  ['Perfumaria Cheirosa','importados','#f3e3ee','#7a2f6a','#c65aa8','bola'],
+  ['Cabelo & Cia','escova · corte · cor','#1d1b1a','#ffffff','#e23a7a','liso'],
+  ['Unha Feita','esmalteria','#ffd9e4','#c2185b','#c2185b','letra'],
+  ['Tatu do Bem','tatuagem e piercing','#111318','#f2efe6','#d4141c','xadrez'],
+  ['Viola Caipira','escola de música','#6a3a1a','#ffe6b0','#ffcf3f','letra'],
+  ['Hello Uai','curso de inglês','#1f4fa8','#ffffff','#d4141c','faixa'],
+  ['Bit & Byte','notebook · impressora','#0f2a3a','#5ae0a0','#5ae0a0','liso'],
+  ['Games do José','videogame e figurinhas','#d8322a','#ffffff','#1f6fe0','raio'],
+  ['Gráfica Rápida','convite · banner · cartão','#ffffff','#d4141c','#1f6fc4','faixa'],
+  ['Cartório do Bairro','firma e autenticação','#e8e4d8','#23303a','#6a5a3a','liso'],
+  ['Advocacia Justa','causas em geral','#1f2a3a','#e0c27a','#e0c27a','letra'],
+  ['Contabilidade Certa','abra a sua empresa','#f4f4f0','#1f5a4a','#1f8a6a','faixa'],
+  ['Lar Doce Lar','imobiliária · vende e aluga','#1f7a5a','#ffffff','#ffd21f','bola'],
+  ['Laboratório Vida','exames','#ffffff','#1f7fa8','#7ac943','bola'],
+  ['Óticas Visão Clara','armações e lentes','#e23a2c','#ffffff','#ffffff','liso'],
+  ['Posto Ipê','gasolina · etanol · troca de óleo','#f2c21f','#1f5a2c','#1f7a3a','faixa'],
+  ['Super Cerrado','todo dia barato','#1f7a3a','#ffe14d','#d4141c','raio'],
+  ['Galeria da 44','moda no atacado e no varejo','#e2571c','#ffffff','#ffe14d','faixa'],
+  ['Mercadão do Bairro','frutas · queijos · doces','#d42a1c','#ffffff','#ffd21f','faixa'],
+  ['Hotel Bandeirante','diárias e pernoites','#23303a','#f2d98a','#f2d98a','liso'],
+  ['Hotel Flor de Goiás','café da manhã incluso','#7a1f4a','#ffffff','#f2b8c8','letra'],
+  ['Pensão da Dona Zefa','quartos e marmita','#f0c98a','#5a2a16','#a8482a','xadrez'],
+  ['Casa do Queijo','minas · trança · requeijão','#fff1b8','#8a4a1c','#e0a040','letra'],
+  ['Rapadura & Mel','da roça pra cidade','#a8641f','#fff1d0','#ffd93b','faixa'],
+  ['Rede de Pesca Araguaia','varas · iscas · barracas','#1f6a7a','#ffffff','#ffd21f','liso'],
+  ['Sapataria do Tonho','conserto e engraxate','#4a2a1a','#ffe0a8','#c98a3f','faixa']]
+export const PIT=1,NEWS=53,POSTO=54+41,QUANTAS=SHOPS.length
+const COLS=8,ROWS=14
 
-// All of them on one sheet, 4 by 16.
+// All of them on one sheet, 8 by 14.
 export async function sheet(ctx){
-  const W=ctx.low?256:512,H=W/4,c=document.createElement('canvas');c.width=W*COLS;c.height=H*ROWS
+  const W=ctx.low?192:384,H=W/4,c=document.createElement('canvas');c.width=W*COLS;c.height=H*ROWS
   const g=c.getContext('2d'),face="'Barlow Condensed',sans-serif"
   await Promise.race([Promise.all([document.fonts?.load('800 60px '+face),document.fonts?.load('italic 800 60px '+face)]).catch(()=>{}),new Promise(go=>setTimeout(go,2500))])
   const write=(text,font,size,x,y,w,colour)=>{
@@ -93,11 +143,6 @@ export async function sheet(ctx){
     write(sub,'600 $px '+face,27,at,how==='faixa'?115:how==='xadrez'?98:100,wide-30,how==='faixa'?(parseInt(second.slice(1,3),16)+parseInt(second.slice(3,5),16)>330?'#1d1b1a':'#ffffff'):ink)
     g.restore()
   })
-  AVENUES.forEach(([name],k)=>{
-    const [x,y]=cell(SHOPS.length+k);g.save();g.translate(x,y);g.scale(u,u)
-    g.fillStyle='#f4f4f0';g.fillRect(0,0,512,128);g.fillStyle='#17489a';g.fillRect(7,7,498,114)
-    write(plate(name),'800 $px '+face,72,256,56,460,'#ffffff');write('Goiânia','600 $px '+face,24,256,103,300,'#cfe0ff');g.restore()
-  })
   {const [x,y]=cell(COLS*ROWS-2);g.save();g.translate(x,y);g.scale(u,u);g.fillStyle='#1d3f78';g.fillRect(0,0,512,128);g.fillStyle='#f2c21f';g.fillRect(0,0,512,10);g.fillRect(0,118,512,10);write('BIG JOSÉ STUDIO','italic 800 $px '+face,66,256,54,470,'#ffffff');write('aqui nascem os jogos','600 $px '+face,28,256,98,440,'#f2c21f');g.restore()}
   {const [x,y]=cell(COLS*ROWS-3);g.save();g.translate(x,y);g.scale(u,u);g.fillStyle='#1d3f78';g.fillRect(0,0,512,128);g.fillStyle='#f2c21f';g.fillRect(0,0,512,8);g.fillRect(0,120,512,8);write('BASE DA FAMÍLIA','800 $px '+face,64,256,54,470,'#ffffff');write('entrada só para heróis','600 $px '+face,28,256,99,430,'#f2c21f');g.restore()}
   // The family's building, in the last cell.
@@ -122,7 +167,6 @@ export function sign(b,i,x,y,z,yaw,w,deep=0,h=w/4){
   }
   b.pop()
 }
-export const plates=k=>SHOPS.length+k
 const tone=c=>parseInt(c.slice(1),16)
 
 // The front a shop paints round its door: posts, a panel over it, and now
@@ -160,7 +204,7 @@ export function wares(b,kind,x,Y,z,yaw,r){
   b.pop()
 }
 // A shelter at a bus stop, its back to the shops.
-export function shelter(ctx,b,signs,i,x,Y,z,yaw){
+export function shelter(ctx,b,signs,i,x,Y,z,yaw,solido=true){
   const steel={color:0x3f6f4a,kind:'iron'},glass={color:0xa9c4c6,kind:'zinc'}
   b.push(x,Y,z,yaw)
   for(const s of [-1,1])for(const Z of [-.6,.5])b.rod([s*2.1,0,Z],[s*2.1,2.5,Z],.05,steel,6)
@@ -168,41 +212,12 @@ export function shelter(ctx,b,signs,i,x,Y,z,yaw){
   b.box(1.5,1.3,-.62,1.3,1.9,.12,{color:0x2b2d31,kind:'iron'})
   b.pop()
   const c=Math.cos(yaw),s=Math.sin(yaw),at=(X,Z)=>[x+X*c+Z*s,z-X*s+Z*c]
-  const [ax,az]=at(1.5,-.55);sign(signs,i,ax,Y+1.75,az,yaw,1.2,0,.42);const [bx,bz]=at(1.5,-.55);sign(signs,(i*7+3)%53,bx,Y+1.05,bz,yaw,1.2,0,.42)
-  const [tx,tz]=at(0,1.06);sign(signs,(i*5+11)%53,tx,Y+2.58,tz,yaw,1.6,0,.3)
+  const [ax,az]=at(1.5,-.55);sign(signs,i,ax,Y+1.75,az,yaw,1.2,0,.42);const [bx,bz]=at(1.5,-.55);sign(signs,(i*7+3)%QUANTAS,bx,Y+1.05,bz,yaw,1.2,0,.42)
+  const [tx,tz]=at(0,1.06);sign(signs,(i*5+11)%QUANTAS,tx,Y+2.58,tz,yaw,1.6,0,.3)
+  if(!solido)return
   ctx.solid(...[x-s*.6,Y+1.3,z-c*.6],4.4,2.6,.2,{yaw,tag:'prop',grip:false});ctx.solid(x,Y+2.6,z,4.8,.14,1.9,{yaw,tag:'prop',grip:false})
 }
 
-// The posts of one side of every avenue, and the wires between them.
-export function wires(ctx,b,{Y,gap,r}){
-  const wood={color:0xa7a299,kind:'stone'},arm={color:0x7d776c,kind:'wood'},wire={color:0x24252a,kind:'iron'},lit=[],steel={color:0x9aa0a4,kind:'zinc'}
-  AVENUES.forEach((a,k)=>{
-    const [,x0,z0,x1,z1,w]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,s=k%2?1:-1
-    const ix=uz*s,iz=-ux*s,yaw=Math.atan2(ux,uz)
-    let last=null,n=0
-    for(let t=9;t<l-6;t+=34){
-      const x=x0+ux*t-uz*s*(w+.75),z=z0+uz*t+ux*s*(w+.75)
-      if(gap(x,z)<.3)continue
-      b.rod([x,Y-.1,z],[x,Y+9.6,z],.17,wood,8,.11)
-      const lx=ix,lz=iz
-      for(const y of [9.3,8.6])b.beam([x-lx*1.15,Y+y,z-lz*1.15],[x+lx*1.15,Y+y,z+lz*1.15],.09,.11,arm)
-      for(const o of [-1.05,-.45,.45,1.05])b.rod([x+lx*o,Y+9.35,z+lz*o],[x+lx*o,Y+9.52,z+lz*o],.045,{color:0x6d4a38,kind:'iron'},5)
-      // The lamp, reaching out over the road.
-      let p=[x,Y+7.2,z];for(let i=1;i<=4;i++){const u=i/4,q=[x+lx*2.7*u,Y+7.2+1.25*Math.sin(u*1.5),z+lz*2.7*u];b.rod(p,q,.045,steel,5);p=q}
-      b.beam([p[0]-lx*.1,p[1]-.02,p[2]-lz*.1],[p[0]+lx*.6,p[1]+.02,p[2]+lz*.6],.26,.11,steel).beam([p[0],p[1]-.09,p[2]],[p[0]+lx*.5,p[1]-.05,p[2]+lz*.5],.2,.04,{color:0xfff2cf,kind:'paint',glow:.8})
-      lit.push([p[0]+lx*.2,p[1]-.1,p[2]+lz*.2])
-      if(n%4===2)b.rod([x-lx*.42,Y+6.9,z-lz*.42],[x-lx*.42,Y+7.9,z-lz*.42],.33,{color:0x8d9296,kind:'zinc'},10)
-      ctx.solid(x,Y+4.8,z,.34,9.6,.34,{r:.17,tag:'prop',grip:false,roof:false,camera:false})
-      const here=[[-1.05,9.5,.012],[-.45,9.5,.012],[.45,9.5,.012],[1.05,9.5,.012],[.12,7.35,.035],[.12,7.0,.045],[-.1,6.75,.028]].map(([o,y,R])=>[x+lx*o,Y+y,z+lz*o,R])
-      if(last&&t-last.t<70)here.forEach((e,i)=>{
-        const f=last.here[i],sag=(i>3?.62:.42)*(.8+.4*r()),N=ctx.low?4:6;let p=f
-        for(let j=1;j<=N;j++){const u=j/N,q=[f[0]+(e[0]-f[0])*u,f[1]+(e[1]-f[1])*u-4*sag*u*(1-u),f[2]+(e[2]-f[2])*u];b.rod(p,q,Math.max(.016,e[3]),wire,3);p=q}
-      })
-      last={t,here};n++
-    }
-  })
-  return lit
-}
 // After dark each lamp lights the road under it, and has a halo.
 export function lamplight(ctx,lit,Y){
   const g=new T.PlaneGeometry(2,2),mat=new T.ShaderMaterial({name:'Luz dos postes',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{night:ctx.u.night},
@@ -211,35 +226,6 @@ export function lamplight(ctx,lit,Y){
   const mesh=new T.InstancedMesh(g,mat,2*lit.length),halo=new Float32Array(2*lit.length),m=new T.Matrix4()
   lit.forEach(([x,y,z],i)=>{mesh.setMatrixAt(2*i,m.makeTranslation(x,Y+.12,z));mesh.setMatrixAt(2*i+1,m.makeTranslation(x,y,z));halo[2*i+1]=1})
   g.setAttribute('halo',new T.InstancedBufferAttribute(halo,1));mesh.name='Luz dos postes';mesh.frustumCulled=false;mesh.castShadow=false;mesh.renderOrder=3;ctx.scene.add(mesh)
-}
-// The plates at the corners, on posts of their own: each avenue's name along it.
-export function corners(ctx,b,signs,{Y,parks,ground}){
-  const iron={color:0x5d6468,kind:'iron'}
-  AVENUES.forEach((a,i)=>AVENUES.forEach((c,j)=>{
-    if(j<=i)return
-    const [,x0,z0,x1,z1,w]=a,[,X0,Z0,X1,Z1,W]=c,l=Math.hypot(x1-x0,z1-z0),L=Math.hypot(X1-X0,Z1-Z0),ux=(x1-x0)/l,uz=(z1-z0)/l,vx=(X1-X0)/L,vz=(Z1-Z0)/L,k=ux*vz-uz*vx
-    if(Math.abs(k)<.3)return
-    const s=((X0-x0)*vz-(Z0-z0)*vx)/k,q=((X0-x0)*uz-(Z0-z0)*ux)/k
-    if(s<-2||s>l+2||q<-2||q>L+2)return
-    const px=x0+ux*s,pz=z0+uz*s
-    // Where people cross: white bars over each arm, and the line cars stop at.
-    for(const [X,Z,dx,dz,half,mid,far,len,at] of [[px,pz,ux,uz,w,a[6],W,l,s],[px,pz,vx,vz,W,c[6],w,L,q]])for(const f of [-1,1]){
-      const d=(far/Math.abs(k)+3.1)*f,pos=at+d;if(pos<6||pos>len-6)continue
-      const cx=X+dx*d,cz=Z+dz*d;if(parks.some(([X2,Z2,R])=>Math.hypot(cx-X2,cz-Z2)<R+3))continue
-      ground.push(cx,Y,cz,Math.atan2(dx,dz))
-      const bar=(x0,x1,z0,z1)=>ground.quad([x0,.022,z1],[x1,.022,z1],[x1,.022,z0],[x0,.022,z0],{color:0xe9e6dc,kind:'paint'})
-      for(let o=-half+.5;o<half-.6;o+=1.05)if(!mid||Math.abs(o+.25)>mid+.2)bar(o,o+.52,-1.5,1.5)
-      ground.pop()
-    }
-    for(const [m,n] of [[1,1],[-1,-1]]){
-      // The corner where the two kerbs meet, on the pavement.
-      const A=(w+1.5)/Math.abs(k),B=(W+1.5)/Math.abs(k),x=px+vx*A*n+ux*B*m,z=pz+vz*A*n+uz*B*m
-      if(parks.some(([X,Z,R])=>Math.hypot(x-X,z-Z)<R))continue
-      b.rod([x,Y,z],[x,Y+3.5,z],.045,iron,6)
-      for(const [id,dx,dz,y] of [[i,ux,uz,3.3],[j,vx,vz,2.95]])for(const f of [0,Math.PI])sign(signs,plates(id),x+dx*.66,Y+y,z+dz*.66,Math.atan2(dx,dz)-Math.PI/2+f,1.25,0,.31)
-      ctx.solid(x,Y+1.7,z,.12,3.4,.12,{r:.06,tag:'prop',grip:false,roof:false,camera:false})
-    }
-  }))
 }
 // A pit dog, Goiânia's own: a painted trailer selling sandwiches, its awning
 // up and its plastic tables out in front.
@@ -260,7 +246,26 @@ export function pitdog(ctx,b,signs,x,Y,z,yaw,id=PIT,colour=0xd8302a){
   ctx.solid(x,Y+1.4,z,4.7,2.7,2.3,{yaw,tag:'prop',grip:false})
 }
 // An orelhão: the blue egg over a public telephone.
-export function orelhao(ctx,b,x,Y,z,yaw){
+export function orelhao(ctx,b,x,Y,z,yaw,solido=true){
   b.push(x,Y,z,yaw).rod([0,0,-.2],[0,1.6,-.2],.05,{color:0x8d9296,kind:'zinc'},6).sphere(0,1.75,0,.48,.56,.42,{color:0x1f6fd0,kind:'paint'},12,8).box(0,1.55,.3,.5,.62,.3,{color:0x15181d,kind:'plain'}).box(0,1.52,.36,.26,.36,.22,{color:0xc9ccd0,kind:'zinc'}).pop()
-  ctx.solid(x,Y+1.1,z,.8,2.2,.8,{r:.4,tag:'prop',grip:false,roof:false,camera:false})
+  if(solido)ctx.solid(x,Y+1.1,z,.8,2.2,.8,{r:.4,tag:'prop',grip:false,roof:false,camera:false})
+}
+
+// The blue plates with the streets' names, and the names cut over the doors
+// of the city's own buildings: another sheet, 4 to a row.
+export function nomes(ctx,ruas,casas){
+  const N=ruas.length+casas.length,LIN=Math.ceil(N/4),W=ctx.low?144:256,H=W/4,c=document.createElement('canvas');c.width=W*4;c.height=H*LIN
+  const g=c.getContext('2d'),face="'Barlow Condensed',sans-serif",u=W/256;g.textAlign='center';g.textBaseline='middle'
+  const escreve=(t,font,y,w,cor)=>{g.fillStyle=cor;g.font=font;const m=g.measureText(t).width;g.save();g.translate(128,y);if(m>w)g.scale(w/m,Math.max(w/m,.8));g.fillText(t,0,0);g.restore()}
+  const pinta=()=>[...ruas,...casas].forEach((t,i)=>{
+    g.save();g.translate(i%4*W,Math.floor(i/4)*H);g.scale(u,u);g.beginPath();g.rect(0,0,256,64);g.clip()
+    if(i<ruas.length){g.fillStyle='#f4f4f0';g.fillRect(0,0,256,64);g.fillStyle='#17489a';g.fillRect(3,3,250,58);escreve(t,'800 34px '+face,27,234,'#ffffff');escreve('Goiânia','600 13px '+face,51,150,'#cfe0ff')}
+    else{g.fillStyle='#efe8d6';g.fillRect(0,0,256,64);escreve(t,'800 40px '+face,34,240,'#4a4034')}
+    g.restore()
+  })
+  pinta();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=ctx.low?2:4
+  // The face may come later than the city.
+  document.fonts?.load('800 60px '+face).then(()=>{pinta();t.needsUpdate=true}).catch(()=>{})
+  const placa=(b,i,x,y,z,yaw,w,h=w/4)=>{const e=.01,u0=(i%4+e)/4,u1=(i%4+1-e)/4,l=Math.floor(i/4),v1=1-(l+e*3)/LIN,v0=1-(l+1-e*3)/LIN;b.push(x,y,z,yaw).quad([-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0],{color:0xffffff,kind:'paint',glow:.14},[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]).pop()}
+  return {textura:t,placa,casa:k=>ruas.length+k,estacao:n=>{const k=casas.indexOf(n?.toUpperCase());return k<0?-1:ruas.length+k}}
 }

@@ -44,7 +44,47 @@ function shadow(c,d,face,dark,dx=2,dy=3) {
 }
 
 const cream='#ffefbb', navy='#1c243d', marigold='#ffb438'
-function octave(c) {
+// The same four paintings carry other names in other countries. [name, line below]
+const nomes={
+  ny:[['PIANO E CIA','MUDANÇAS PERTO E LONGE'],['PEIXE DO MAR','FRESQUINHO TODO DIA'],['FRUTAS DA RUBI','DIRETO DO SÍTIO'],['PÃO DA LUA','QUENTINHO TODA HORA']],
+  br:[['TREM BÃO','MUDANÇAS E CARRETOS'],['PEIXE DO ARAGUAIA','FRESQUINHO TODO DIA'],['HORTIFRUTI DO ZÉ','DIRETO DA ROÇA'],['PÃO DA LUA','QUENTINHO TODA HORA']],
+  jp:[['そらいろ便','おひっこし'],['うみかぜ鮮魚','毎朝とれたて'],['りんご青果','やさい・くだもの'],['みかづきパン','やきたて']]
+}
+const jeito=[[14,164,cream,'#141d34',marigold],[116,268,'#fff8e2',navy,navy],[14,160,cream,'#5a1428',cream],[118,268,'#b8372c','#fff3cf','#6e3744']]
+function nome(c,i,povo) {
+  const [grande,baixo]=nomes[povo][i],[x0,x1,cor,fundo,cb]=jeito[i],largo=x1-x0
+  // Long names break where the halves come out most even.
+  const p=grande.split(' ');let linhas=[grande]
+  if(p.length>1&&grande.length>9) {
+    let melhor=1e9
+    for(let k=1;k<p.length;k++) {
+      const a=p.slice(0,k).join(' '),b=p.slice(k).join(' '),d=Math.abs(a.length-b.length)
+      if(d<melhor) { melhor=d; linhas=[a,b] }
+    }
+  }
+  const alto=linhas.length>1?25:38
+  let y=linhas.length>1?19:32
+  c.save()
+  c.transform(1,-.06,-.1,1,8,4+x0*.06)
+  for(const l of linhas) {
+    c.font="italic 900 48px 'Barlow Condensed',sans-serif"
+    const m=c.measureText(l).width,h=alto/35,w=Math.min(largo/m,h*1.35)
+    for(const [dx,dy,t] of [[2.2,2.8,fundo],[0,0,cor]]) {
+      c.save()
+      c.translate(x0+(largo-m*w)/2+dx,y+alto+dy)
+      c.scale(w,h)
+      c.fillStyle=t
+      c.fillText(l,0,0)
+      c.restore()
+    }
+    y+=alto+8
+  }
+  line(c,cor,'M'+x0+' '+(y-2)+'H'+x1+'V'+(y-.4)+'H'+x0+'Z')
+  type(c,baixo,cb,x0+largo*.08,y+4,largo*.84,9)
+  c.restore()
+}
+
+function octave(c,povo) {
   c.fillStyle=wash(c,116,'#44738d','#2d4e75','#1d2748')
   c.fillRect(0,0,276,116)
   // Rush of air through a polished grand, the keys exaggerated into a stripe.
@@ -60,6 +100,7 @@ function octave(c) {
     c.fillStyle=navy
     c.fillRect(178+i*2.3,55+i*.31,1.25,2.4)
   }
+  if(povo) return nome(c,0,povo)
   c.save()
   c.transform(.922,-.048,-.125,1,23,40)
   shadow(c,'M0 14Q0 0 12 0H16Q27 0 27 14V20Q27 34 15 34H12Q0 34 0 20Z M9 12V22Q9 27 13.5 27T18 22V12Q18 7 13.5 7T9 12Z M56 13H47Q47 6 43 7Q39 7 39 14V21Q39 27 43 27Q47 27 47 20H56Q56 34 43 34T30 20V14Q30 0 43 0T56 13 M58 1H84V9H75V33H66V9H58Z M78 33L89 1H100L109 33H99L98 27H89L87 33Z M90 21H97L94 8Z M103 1H113L118 23L124 1H133L123 33H112Z M135 1H157V8H144V13H155V20H144V26H158V33H135Z',cream,navy)
@@ -68,7 +109,7 @@ function octave(c) {
   c.restore()
 }
 
-function seaBell(c) {
+function seaBell(c,povo) {
   c.fillStyle=wash(c,116,'#afd9cf','#7ac9c1','#47a4ac')
   c.fillRect(0,0,276,116)
   disc(c,'#ea654a',57,50,48)
@@ -85,6 +126,7 @@ function seaBell(c) {
   disc(c,cream,90,36,1.45)
   for(const [x,y,s] of [[30,80,4],[35,52,3],[16,41,2],[49,87,4],[85,72,2],[100,56,2]])
     disc(c,cream,x,y,s,s*.42,.8)
+  if(povo) return nome(c,1,povo)
   c.save()
   c.transform(.94,-.085,-.23,1,116,40)
   // S E A   B E L L
@@ -94,7 +136,7 @@ function seaBell(c) {
   c.restore()
 }
 
-function rubys(c) {
+function rubys(c,povo) {
   c.fillStyle=wash(c,116,'#8a213b','#bd3541','#982a38')
   c.fillRect(0,0,276,116)
   line(c,'#e8664b','M0 103L158 94L218 29L276 4V116H0Z')
@@ -111,6 +153,7 @@ function rubys(c) {
   line(c,'#ff9370','M180 61Q189 43 209 50L202 54L199 53L195 61L182 66Z')
   line(c,'#224c45','M179 51Q196 65 207 49L194 51Q209 38 205 26Q188 36 193 49Q185 37 163 45L189 52Z')
   line(c,cream,'M166 43L183 56L177 59Z')
+  if(povo) return nome(c,2,povo)
   c.save()
   c.transform(.97,-.065,-.03,1,15,36)
   type(c,'BROOKLYN','#ffb65a',37,-13,72,7)
@@ -119,7 +162,7 @@ function rubys(c) {
   c.restore()
 }
 
-function luna(c) {
+function luna(c,povo) {
   c.fillStyle=wash(c,116,'#ffe6a6','#ffe6b7','#eeb377')
   c.fillRect(0,0,276,116)
   disc(c,'#b6493b',64,62,48)
@@ -135,6 +178,7 @@ function luna(c) {
     disc(c,cream,0,-52,2,6)
     c.restore()
   }
+  if(povo) return nome(c,3,povo)
   c.save()
   c.transform(1,-.08,-.23,1,124,39)
   shadow(c,'M9 33Q0 18 15 6Q30-6 35 5Q39 13 22 29Q19 40 15 42Q28 47 38 45L45 47Q33 59 6 50Q-3 51-1 43Q4 37 10 38L12 32Z M16 29Q18 8 27 8Q34 8 16 29 M37 24L48 22Q39 46 46 41L55 22L65 20L59 42Q64 42 69 23L78 22L77 27Q92 12 94 27Q85 48 94 38Q101 20 113 22L118 25L120 22L130 21Q118 50 137 36Q130 59 115 47Q103 55 98 45Q77 58 79 42Q89 20 78 35L72 49L61 51L63 46Q54 54 49 46Q37 57 32 47Z M115 28Q108 27 105 42Q110 46 115 28', '#932a3e','#ffa434',2,3)

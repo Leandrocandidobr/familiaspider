@@ -1,7 +1,7 @@
 // The guide: every map with its portals and missions, and what each picture
 // in the game stands for.
 import {icone,poderes,cores,pinta} from './icones.js'
-import {AVENUES} from '../../places/avenidas.js'
+import {RUAS_GYN,PRACA,BOSQUE,LAGOS} from '../../places/goiania-plano.js'
 import {RUAS,TRILHO,EXPRESSA} from '../../places/shibuya-plano.js'
 import {MISSOES,feitas,marcar} from '../missao/index.js'
 
@@ -13,7 +13,7 @@ const LEGEND=[
 ]
 const MAPS=[
   {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal],['Shibuya',cores.portal]]},
-  {id:'goiania',name:'Goiânia',text:'Praça Cívica, avenidas e a casa da família.',goes:[['Manhattan',cores.portal],['Arena',cores.arena],['Shibuya',cores.portal]]},
+  {id:'goiania',name:'Goiânia',text:'O centro de verdade, da Praça Cívica à Estação Ferroviária: Av. Goiás, Bosque dos Buritis, Teatro Goiânia e a casa da família.',fonte:'Mapa feito com dados abertos: © OpenStreetMap',goes:[['Manhattan',cores.portal],['Arena',cores.arena],['Shibuya',cores.portal]]},
   {id:'shibuya',name:'Shibuya, Japão',text:'As ruas de Tóquio de verdade: a grande travessia, os trens, os telões da família e o Lagartão.',fonte:'Mapa feito com dados abertos: © OpenStreetMap, PLATEAU (MLIT) e GSI, Japão',goes:[['Manhattan',cores.portal],['Goiânia',cores.portal],['Arena',cores.arena]]},
   {id:'bistro',name:'Arena',text:'Cinco ondas de Papais Noéis e o gigante.',goes:[['Manhattan',cores.portal]],boss:true}
 ]
@@ -28,10 +28,12 @@ function plan(canvas,id,others=[]){
     c.fillStyle='#79a85a';c.fillRect(24,-18,58,22);c.restore()
     mark(112,96,'portal',cores.arena);mark(152,70,'portal',cores.portal);mark(214,102,'missao',cores.missao,22)
   }else if(id==='goiania'){
-    c.fillStyle='#a9bd86';c.fillRect(0,0,w,h);const k=h/1010,X=x=>w/2+x*k*1.35,Z=z=>h*.52+z*k
-    c.lineCap='round';for(const [,x0,z0,x1,z1,wide] of AVENUES){c.strokeStyle='#5b5a63';c.lineWidth=Math.max(3,wide*.36);c.beginPath();c.moveTo(X(x0),Z(z0));c.lineTo(X(x1),Z(z1));c.stroke()}
-    c.fillStyle='#d8a78c';c.beginPath();c.arc(X(0),Z(124),13,0,7);c.fill();c.fillStyle='#4f93cf';for(const [x,z,q] of [[-250,62,9],[318,330,12]]){c.beginPath();c.ellipse(X(x),Z(z),q*1.4,q,0,0,7);c.fill()}
-    mark(X(60),Z(-6),'casa',cores.casa,24);mark(X(75),Z(96),'portal',cores.portal);mark(X(-75),Z(96),'portal',cores.arena)
+    // Lying on its side, north to the right: it is a long city.
+    c.fillStyle='#d6cbb6';c.fillRect(0,0,w,h);const k=Math.min(w/2860,h/1560),X=(x,z)=>w*.262-z*k,Z=(x,z)=>h/2+x*k,poli=(l,i0)=>{c.beginPath();for(let i=i0;i<l.length;i+=2)i===i0?c.moveTo(X(l[i],l[i+1]),Z(l[i],l[i+1])):c.lineTo(X(l[i],l[i+1]),Z(l[i],l[i+1]))}
+    c.fillStyle='#7fae5a';poli(BOSQUE,0);c.fill();c.fillStyle='#4f93cf';for(const l of LAGOS){poli(l,0);c.fill()}
+    c.lineCap=c.lineJoin='round';for(const l of RUAS_GYN){c.strokeStyle='#5b5a63';c.lineWidth=[1.6,2.6,4][l[0]];poli(l,1);c.stroke()}
+    c.fillStyle='#d8a78c';poli(PRACA,0);c.closePath();c.fill()
+    mark(X(0,-140),Z(0,-140)-13,'casa',cores.casa,22);mark(X(0,60)-2,Z(0,60)-9,'portal',cores.portal,20);mark(X(0,60)-2,Z(0,60)+12,'portal',cores.arena,20)
   }else if(id==='shibuya'){
     c.fillStyle='#cfc7bb';c.fillRect(0,0,w,h);const k=h/760,X=x=>w*.46+x*k,Z=z=>h*.52+z*k,linha=(l,i0,cor,g)=>{c.strokeStyle=cor;c.lineWidth=g;c.beginPath();for(let i=i0;i<l.length;i+=2)i===i0?c.moveTo(X(l[i]),Z(l[i+1])):c.lineTo(X(l[i]),Z(l[i+1]));c.stroke()}
     c.lineCap=c.lineJoin='round';for(const l of RUAS)linha(l,1,'#5b5a63',l[0]===2?5:2.6);linha(EXPRESSA,0,'#8d8f98',7);linha(TRILHO,0,'#3a3440',7);linha(TRILHO,0,'#6fd08a',2.4)

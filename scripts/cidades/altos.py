@@ -21,12 +21,12 @@ for i in range(n+1):
 ab=[v[3] for v in V]
 for i in range(len(V)): V[i][3]=1 if any(ab[max(0,i-1):i+2]) else 0
 print('viaduto',len(V),'abertos',sum(v[3] for v in V),V[0],V[-1],'larg',min(v[2] for v in V),max(v[2] for v in V))
-tb=open('/home/claude/fontes/gp/tiles/shibuya/terrain.bin','rb').read();TX0,TZ0,TS,TW,TH=-1172.62,-1721.99,5,680,555
+tb=open('tiles/shibuya/terrain.bin','rb').read();TX0,TZ0,TS,TW,TH=-1172.62,-1721.99,5,680,555
 terr=np.frombuffer(tb,dtype='<f4')[-TW*TH:].reshape(TH,TW)
 def chao(x,z):
     fx=min(max((x-TX0)/TS,0),TW-1.001);fz=min(max((z-TZ0)/TS,0),TH-1.001);i,j=int(fx),int(fz);a,b=fx-i,fz-j
     return (terr[j,i]*(1-a)+terr[j,i+1]*a)*(1-b)+(terr[j+1,i]*(1-a)+terr[j+1,i+1]*a)*b
-TR=json.load(open('/home/claude/fontes/gp/tiles/shibuya/rails.json'))
+TR=json.load(open('tiles/shibuya/rails.json'))
 seg=[[(p[i],p[i+1],p[i+2]) for i in range(0,len(p),3)] for p in (r['pts'] for r in TR if r['name']=='東京メトロ銀座線')]
 def cadeia(ini,fim_x):
     at=ini;out=[];us=set()

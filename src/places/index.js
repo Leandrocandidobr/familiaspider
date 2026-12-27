@@ -25,7 +25,19 @@ export async function place(ctx,progress){
   ctx.towers=[]
   const u=ctx.u,all=()=>fit(new T.Vector3(x0-10,STREET-3,z0-10),new T.Vector3(x1+10,STREET+top,z1+10),u)
   const near=made.near??[x0,z0,x1,z1]
-  ctx.shadowFrame=()=>({city:{...all(),rows:2048},core:all(),roofs:fit(new T.Vector3(near[0],STREET-2,near[1]),new T.Vector3(near[2],STREET+Math.min(top,60),near[3]),u)})
+  if(made.anda){
+    // A city too wide for one sharp drawing of its shadows: the nearer ones go
+    // with whoever plays, drawn again as they travel.
+    const longe=new T.Vector3(...made.start.position),junto=longe.clone();let toda=true,deve=''
+    const volta=(c,R,alto)=>fit(new T.Vector3(c.x-R,STREET-3,c.z-R),new T.Vector3(c.x+R,STREET+alto,c.z+R),u)
+    ctx.shadowFrame=()=>{const city=toda?{...all(),rows:2048}:null;toda=false;return {city,core:volta(longe,470,top),roofs:volta(junto,ctx.low?95:135,Math.min(top,70))}}
+    ctx.tick(()=>{
+      const p=ctx.actor?.root?.position??ctx.camera?.position;if(!p)return
+      if(deve){const q=deve;deve='';ctx.rebake?.(q);return}
+      if(Math.hypot(p.x-longe.x,p.z-longe.z)>240){longe.set(Math.round(p.x/32)*32,0,Math.round(p.z/32)*32);deve='core'}
+      else if(Math.hypot(p.x-junto.x,p.z-junto.z)>(ctx.low?55:75)){junto.set(Math.round(p.x/16)*16,0,Math.round(p.z/16)*16);deve='roofs'}
+    })
+  }else ctx.shadowFrame=()=>({city:{...all(),rows:2048},core:all(),roofs:fit(new T.Vector3(near[0],STREET-2,near[1]),new T.Vector3(near[2],STREET+Math.min(top,60),near[3]),u)})
   ctx.summit=made.start
   const door=portals(ctx)
   if(made.portal)ctx.exit=door.add({...made.portal,go:()=>travelTo('manhattan')})

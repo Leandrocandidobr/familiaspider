@@ -9,7 +9,7 @@ from predios import dentro,fora,J,D
 import struct as st
 K=50
 P=pickle.load(open('dentro.pkl','rb'));F,MEIO=pickle.load(open('chao.pkl','rb'));A=pickle.load(open('areas.pkl','rb'));V=json.load(open('vias.json'));G=json.load(open('gente.json'));PL=json.load(open('placas.json'))
-tb=open('/home/claude/fontes/gp/tiles/shibuya/terrain.bin','rb').read();TX0,TZ0,TS,TW,TH=-1172.62,-1721.99,5,680,555
+tb=open('tiles/shibuya/terrain.bin','rb').read();TX0,TZ0,TS,TW,TH=-1172.62,-1721.99,5,680,555
 terr=np.frombuffer(tb,dtype='<f4');terr=terr[-TW*TH:].reshape(TH,TW);print('terreno',terr.min(),terr.max())
 def chao(x,z):
     fx=min(max((x-TX0)/TS,0),TW-1.001);fz=min(max((z-TZ0)/TS,0),TH-1.001);i,j=int(fx),int(fz);a,b=fx-i,fz-j
@@ -152,7 +152,7 @@ for k,v,r,x,z,s in D['p']:
 print('objetos',collections.Counter(N[o[0]] for o in OB))
 FI=[w for w in D['w'] if J[0]<w[0]<J[2] and J[1]<w[1]<J[3]]
 # ---- trilhos, via expressa, passarelas ----
-T=json.load(open('/home/claude/fontes/gp/tiles/shibuya/rails.json'))
+T=json.load(open('tiles/shibuya/rails.json'))
 def cadeia(nome,ini):
     seg=[[(p[i],p[i+1],p[i+2]) for i in range(0,len(p),3)] for p in (r['pts'] for r in T if r['name']==nome)];out=None;at=ini
     usado=set()
@@ -177,14 +177,14 @@ def corta(c,z0,z1): return [q for q in c if z0<=q[2]<=z1]
 def reamostra(p,passo):
     L=LineString([(a[0],a[-1]) for a in p]);n=max(2,int(L.length/passo)+1);return [(L.interpolate(i/(n-1),normalized=True).x,L.interpolate(i/(n-1),normalized=True).y) for i in range(n)]
 JR=[[ [round(x,2),round(z,2)] for x,z in reamostra(corta(c,-640,560),10)] for c in linhas if c]
-R2=json.load(open('/home/claude/fontes/gp/tiles/shibuya/roads.json'));EX=[]
+R2=json.load(open('tiles/shibuya/roads.json'));EX=[]
 for e in R2['edges']:
     if not(e['highway'].startswith('motorway')): continue
     p=[(e['pts'][i],e['pts'][i+1],e['pts'][i+2]) for i in range(0,len(e['pts']),3)]
     if not any(-660<a[0]<660 and -660<a[2]<580 for a in p): continue
     EX.append(dict(a=e['a'],b=e['b'],h=e['highway'],l=e['lanes'] or 1,f=e['flyover'],p=[[round(a[0],2),round(float(a[1]-chao(a[0],a[2])),2),round(a[2],2)] for a in p]))
 for e in EX: print(e['h'],e['a'],e['b'],e['l'],e['f'],len(e['p']),e['p'][0],e['p'][-1],'ymax',max(q[1] for q in e['p']))
-S2=json.load(open('/home/claude/fontes/gp/tiles/shibuya/structures.json'));PA=[]
+S2=json.load(open('tiles/shibuya/structures.json'));PA=[]
 for f in S2['footbridges']:
     p=[(f['pts'][i],f['pts'][i+1],f['pts'][i+2]) for i in range(0,len(f['pts']),3)]
     if not all(J[0]<a[0]<J[2] and J[1]<a[2]<J[3] for a in p): continue

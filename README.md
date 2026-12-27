@@ -14,11 +14,12 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `site/` é o jogo já montado para a Cloudflare, e `docs/` o mesmo jogo para o GitHub Pages e os aplicativos.
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
-- `src/places/` são os mapas menores (arena e Goiânia); `scripts/places/` prepara a arena.
+- `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
 
 ## Créditos
 
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os personagens usam modelos da Renderpeople, que seguem a licença deles e não estão aqui como arquivos separados.
 - O planeta visto do espaço foi pintado a partir dos contornos do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).
+- Goiânia: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0). As ruas, as quadras, os parques e os nomes de rua do centro são os de verdade; os prédios comuns, as lojas, os letreiros e os murais são inventados. `art/places/goiania.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades/goiania`.
 - Shibuya: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0), prédios do [Project PLATEAU](https://www.mlit.go.jp/plateau/) (MLIT, Japão, CC BY 4.0) e relevo do [GSI](https://maps.gsi.go.jp/), através do projeto [jeantimex/tokyo](https://github.com/jeantimex/tokyo) (MIT). As lojas, os letreiros e os telões são inventados; as letras são fontes livres (OFL) do Google Fonts e Noto. `art/places/shibuya.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades`.

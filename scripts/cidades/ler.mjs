@@ -1,6 +1,6 @@
 import {readFileSync,readdirSync} from 'fs'
-import {decodeTile,AREA,PROP,BFLAG} from '/home/claude/fontes/t/src/shared/tileformat.js'
-const D='/home/claude/fontes/gp/tiles/shibuya/'
+import {decodeTile,AREA,PROP,BFLAG} from 'tokyo/src/shared/tileformat.js'
+const D='tiles/shibuya/'
 export function tudo(){const l=[];for(const f of readdirSync(D))if(/^t_.*\.bin$/.test(f)){const b=readFileSync(D+f);l.push(decodeTile(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)))}return l}
 if(process.argv[1].endsWith('ler.mjs')){
   const T=tudo();let n=0,l2=0,k={},p={},s=0,h=[]

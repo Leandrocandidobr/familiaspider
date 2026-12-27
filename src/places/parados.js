@@ -6,7 +6,8 @@ import * as T from 'three'
 import {rng} from '../world/batch.js'
 
 const REACH=78
-export async function parados(ctx,{stops,lines,Y,low}){
+// `lado`: how far to the side of a line they stand to talk.
+export async function parados(ctx,{stops,lines,Y,low,lado=1.7}){
   let file
   try{
     const r=await fetch(new URL('assets/gente.bin',document.baseURI));if(!r.ok||/html/.test(r.headers.get('content-type')??''))return
@@ -42,7 +43,7 @@ export async function parados(ctx,{stops,lines,Y,low}){
     for(let k=0,m=2+Math.floor(r()*3);k<m;k++){const X=-1.9+k*1.15+r()*.4,Z=.35+.5*r();stand(x+X*c+Z*s,z-X*s+Z*c,yaw)}
   }
   for(const [x,z,ux,uz,l,s] of lines)for(let t=9+r()*14;t<l-8;t+=20+26*r()){
-    const X=x+ux*t+uz*s*1.7,Z=z+uz*t-ux*s*1.7,m=r()<.25?3:2,a=r()*6.283
+    const X=x+ux*t+uz*s*lado,Z=z+uz*t-ux*s*lado,m=r()<.25?3:2,a=r()*6.283
     if(stops.some(([p,q])=>(p-X)**2+(q-Z)**2<30))continue
     // Round one another, talking.
     for(let k=0;k<m;k++){const b=a+k*2*Math.PI/m;stand(X+.52*Math.sin(b),Z+.52*Math.cos(b),b+Math.PI)}

@@ -617,7 +617,7 @@ export function fleet(ctx,edges,lights) {
     poses.set([x,z,dx,dz],4*i)
   }
   const material=vehicleMaterial(ctx,motorPaint(ctx.borough),motorBend)
-  const cargo=vehicleMaterial(ctx,haulPaint(),haulBend)
+  const cargo=vehicleMaterial(ctx,haulPaint('ny'),haulBend)
   const shadows=wheelShadows(ctx,cars.length), active=[]
   const all=[],models={}
   for (const type of Object.keys(sizes)) {

@@ -25,7 +25,8 @@ const quadro=i=>{const u=i%2*.5,v=.5-Math.floor(i/2)*.5,e=.004;return [[u+e,v+e]
 const BRANCO=[[.02,.48],[.03,.48],[.03,.49],[.02,.49]]
 const VENTO='float alto=max(0.,position.y-1.);float onda=sin(time*1.3+wp.x*.11+wp.z*.09),miudo=sin(time*4.6+wp.x*1.9+wp.z*2.3+wp.y*1.4);wp+=vec3(.8,.0,.5)*(.012*onda*alto*(.4+wind)+.010*miudo*step(1.8,position.y));'
 
-export function plantar(ctx,lists,{low,gramado,flores=[]}){
+// `grande`: over a whole city: the trees that are drawn go with the eye.
+export function plantar(ctx,lists,{low,gramado,flores=[],grande=false}){
   const map=folhas(ctx),up=new T.Vector3(0,1,0),groves=[],reach=(low?72:115)**2
   const mat=(name,side,bend,alphaTest=.36)=>{const m=ctx.material({name,map,side,alphaTest,bend});m.fragmentShader=m.fragmentShader.replace('if(!gl_FrontFacing)N=-N;','');return m}
   const copa=mat('Trees',T.DoubleSide,VENTO)
@@ -89,7 +90,8 @@ export function plantar(ctx,lists,{low,gramado,flores=[]}){
     flores.forEach(([x,y,z,s,a,cor],i)=>{mesh.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,a),new T.Vector3(s,s,s)));if(flor)tint.set(cor).convertLinearToSRGB();else tint.setRGB(1,1,1);mesh.setColorAt(i,tint)})
     mesh.name='Flores';mesh.castShadow=false;mesh.computeBoundingSphere();ctx.scene.add(mesh)
   }
-  lists.forEach((list,k)=>{
+  if(grande)rondar(ctx,lists,[0,1,2].map(k=>[arvore(k,true),arvore(k,false)]).concat([[palmeira(true),palmeira(false)]]),copa,low)
+  else lists.forEach((list,k)=>{
     if(!list.length)return
     const formas=k<3?[arvore(k,true),arvore(k,false)]:[palmeira(true),palmeira(false)],plots=new Map(),r=rng(5+k)
     for(const o of list){const key=Math.floor(o[0]/60)+','+Math.floor(o[2]/60);if(!plots.has(key))plots.set(key,[]);plots.get(key).push(o)}
@@ -129,5 +131,51 @@ export function plantar(ctx,lists,{low,gramado,flores=[]}){
     ci=i;cj=j;let n=0;const k=Math.ceil(R/LADO),M=campo.instanceMatrix.array,K=campo.instanceColor.array
     for(let a=-k;a<=k;a++)for(let b=-k;b<=k;b++){if(Math.hypot(a,b)*LADO>R+LADO)continue;for(const t of trecho(i+a,j+b)){if(n>=MAX)break;M.set(t[0],n*16);K[n*3]=t[1];K[n*3+1]=t[2];K[n*3+2]=t[3];n++}}
     campo.count=n;campo.instanceMatrix.needsUpdate=campo.instanceColor.needsUpdate=true
+  })
+}
+
+// Trees by the thousand. Each mesh is filled again as the eye moves or turns:
+// whole ones near it, lighter ones as far as leaves can be told, and beyond
+// that a crown of a dozen faces, which is always there. Their shadows are
+// cast by meshes of their own, that are never seen.
+function rondar(ctx,lists,formas,copa,low){
+  const R0=low?58:104,R1=low?240:420,LADO=60,GRANDE=520,MEIO=260,up=new T.Vector3(0,1,0),q=new T.Quaternion(),m=new T.Matrix4(),p=new T.Vector3(),s3=new T.Vector3(),tint=new T.Color(),cells=new Map(),blocos=new Map(),sombras=new Map(),r=rng(5)
+  lists.forEach((list,k)=>{for(const [i,o] of list.entries()){
+    const [x,y,z,s,a]=o,e=k<3?.92+.2*((i*7)%5)/5:1,t={k,x,z,m:new Float32Array(m.compose(p.set(x,y,z),q.setFromAxisAngle(up,a),s3.set(s,s*e,s)).elements),c:[.86+.26*r(),.9+.2*r(),.84+.26*r()]},j=Math.floor(x/LADO)+','+Math.floor(z/LADO),g=Math.floor(x/GRANDE)+','+Math.floor(z/GRANDE)
+    if(!cells.has(j))cells.set(j,[]);cells.get(j).push(t);if(!blocos.has(g))blocos.set(g,[]);blocos.get(g).push(t)
+    const h=Math.floor(x/MEIO)+','+Math.floor(z/MEIO);if(!sombras.has(h))sombras.set(h,[]);sombras.get(h).push(t)
+  }})
+  // The crown from far off, and what a palm is from there.
+  const bola=(n,R,H,y,sobe)=>{const pos=[0,y+H,0],nor=[0,1,0],idx=[];for(let i=0;i<n;i++){const a=i/n*6.283;pos.push(R*Math.cos(a),y+sobe,R*Math.sin(a));nor.push(Math.cos(a)*.86,.5,Math.sin(a)*.86)}pos.push(0,y-H*.62,0);nor.push(0,-1,0);for(let i=0;i<n;i++){const a=1+i,b=1+(i+1)%n;idx.push(0,b,a,n+1,a,b)}const g=new T.BufferGeometry(),c=pos.length/3;g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(nor),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(3*c).fill(1),3));const su=new Float32Array(3*c);for(let i=0;i<c;i++)su.set([10,0,1],3*i);g.setAttribute('surface',new T.BufferAttribute(su,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*c),2));g.setIndex(idx);return g}
+  const LONGE=[bola(6,2.6,1.75,4.6,-.1),bola(5,2.5,.9,9.2,-.25)],massa=ctx.material({name:'Copas ao longe',side:T.FrontSide,bend:`vec2 ate=instanceMatrix[3].xz-cameraPosition.xz;float alto=cameraPosition.y+${(-STREET).toFixed(1)};wp.y-=step(dot(ate,ate)+alto*alto*.6,${(R1*R1).toFixed(1)})*5000.;`})
+  const TOM=[[.105,.255,.055],[.70,.20,.40],[.80,.50,.04],[.14,.27,.07]]
+  const TIPO=[[0,[0,1,2]],[1,[3]]]
+  for(const l of blocos.values())for(const [tipo,ks] of TIPO){
+    const mine=l.filter(t=>ks.includes(t.k));if(!mine.length)continue
+    const far=new T.InstancedMesh(LONGE[tipo],massa,mine.length)
+    mine.forEach((t,i)=>{far.setMatrixAt(i,m.fromArray(t.m));const c=TOM[t.k];far.setColorAt(i,tint.setRGB(c[0]*t.c[0],c[1]*t.c[1],c[2]*t.c[2]))})
+    far.name='Copas ao longe';far.castShadow=false;far.computeBoundingSphere();ctx.scene.add(far)
+  }
+  for(const l of sombras.values())for(const [tipo,ks] of TIPO){
+    const mine=l.filter(t=>ks.includes(t.k));if(!mine.length)continue
+    const o=new T.InstancedMesh(low?LONGE[tipo]:formas[tipo?3:0][1],low?massa:copa,mine.length);mine.forEach((t,i)=>o.setMatrixAt(i,m.fromArray(t.m)));o.name='Sombra das árvores';o.castShadow=true;o.computeBoundingSphere();o.layers.set(5);ctx.scene.add(o)
+  }
+  const CAP=[low?90:360,low?560:2300],malhas=formas.map(par=>par.map((g,j)=>{const o=new T.InstancedMesh(g,copa,CAP[j]);o.name='Trees';o.frustumCulled=false;o.castShadow=false;o.count=0;o.setColorAt(0,tint.setRGB(1,1,1));for(const a of [o.instanceMatrix,o.instanceColor])a.setUsage(T.DynamicDrawUsage);ctx.scene.add(o);return o}))
+  const era=new T.Vector3(1e9,0,0),rumo=new T.Vector3(),dir=new T.Vector3(),f=new T.Vector3()
+  ctx.tick(()=>{
+    const cam=ctx.camera,e=cam?.position;if(!e)return
+    cam.getWorldDirection(dir);if(e.distanceToSquared(era)<64&&dir.dot(rumo)>.988)return
+    era.copy(e);rumo.copy(dir)
+    const n=malhas.map(()=>[0,0]),alto=(e.y-STREET)**2,plano=Math.hypot(dir.x,dir.z),fx=dir.x/(plano||1),fz=dir.z/(plano||1),tan=Math.min(6,1/(cam.projectionMatrix.elements[0]||1)*1.18+.12),corta=Math.abs(dir.y)<.62
+    if(alto<R1*R1){
+      const a=Math.floor((e.x-R1)/LADO),b=Math.floor((e.x+R1)/LADO),c=Math.floor((e.z-R1)/LADO),d=Math.floor((e.z+R1)/LADO)
+      for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){
+        const l=cells.get(i+','+j);if(!l)continue
+        // Nothing for what is behind, or well to one side.
+        const X=(i+.5)*LADO-e.x,Z=(j+.5)*LADO-e.z,F=X*fx+Z*fz,S=Math.abs(X*fz-Z*fx);if(corta&&F<-50)continue;if(corta&&S>(F+70)*tan+60)continue
+        for(const t of l){const dx=t.x-e.x,dz=t.z-e.z,D=dx*dx+dz*dz+alto*.6;if(D>R1*R1)continue;const j=D<R0*R0?0:1,o=malhas[t.k][j],k=n[t.k][j];if(k>=CAP[j])continue;o.instanceMatrix.array.set(t.m,16*k);o.instanceColor.array.set(t.c,3*k);n[t.k][j]++}
+      }
+    }
+    malhas.forEach((par,k)=>par.forEach((o,j)=>{o.count=n[k][j];o.visible=o.count>0;if(!o.count)return;o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*o.count);o.instanceMatrix.needsUpdate=true;o.instanceColor.clearUpdateRanges();o.instanceColor.addUpdateRange(0,3*o.count);o.instanceColor.needsUpdate=true}))
   })
 }

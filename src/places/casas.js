@@ -7,23 +7,16 @@
 // ctx.casas = {assentos: places to sit or lie, portas: the marks on the
 // floor at the doors, two of which are a lift, one to the other}
 import {STREET} from './index.js'
-import {LOJAS,lojas} from './lojas.js'
+import {lojas} from './lojas.js'
 import {base} from './base.js'
 
-// x, z, width along the street, depth, turn; what it is, and its colours.
-export const LUGARES=[
-  {id:'familia',x:39,z:4,w:27,d:24,yaw:-Math.PI/2},
-  {id:'casa',x:-34.6,z:27.2,w:13,d:14,yaw:Math.PI/2,cor:0xf3d9a4,tinta:0xf6ead2,porta:0x3f5f7a,telha:0xb5532f},
-  {id:'casa',x:104.3,z:84.4,w:13.4,d:14,yaw:.176,cor:0xbfd8d0,tinta:0xe6f0ea,porta:0x8a3b2a,telha:0xa8492a,vira:true},
-  {id:'casa',x:-126,z:106,w:13.4,d:14,yaw:.281,cor:0xf0c0a0,tinta:0xfaeade,porta:0x4d6b4a,telha:0xc0603a},
-  {id:'casa',x:-33,z:-66,w:13,d:13.4,yaw:Math.PI/2,cor:0xd9c3e0,tinta:0xf0e8f3,porta:0x6b4226,telha:0x9c4a33,vira:true},
-  {id:'padaria',x:-34,z:-8.4,w:12.4,d:12.6,yaw:Math.PI/2},
-  ...LOJAS
-]
+// The colours of the houses that can be gone into: walls outside and in,
+// door, tiles; `vira`: the rooms the other way about.
+export const CORES=[{cor:0xf3d9a4,tinta:0xf6ead2,porta:0x3f5f7a,telha:0xb5532f},{cor:0xbfd8d0,tinta:0xe6f0ea,porta:0x8a3b2a,telha:0xa8492a,vira:true},{cor:0xf0c0a0,tinta:0xfaeade,porta:0x4d6b4a,telha:0xc0603a},{cor:0xd9c3e0,tinta:0xf0e8f3,porta:0x6b4226,telha:0x9c4a33,vira:true}]
 const FLOOR=15.25,HIGH=3.75
 
 // `lugares` and `outras`: another city's own rooms (ny.js).
-export function casas(ctx,{cell,sign,facade,lugares=LUGARES,outras}){
+export function casas(ctx,{cell,sign,facade,lugares,outras}){
   const out=ctx.casas={assentos:[],portas:[],comodos:[]}
   const tinta=(c,glow=.10)=>({color:c,kind:'paint',glow}),madeira=(c=0x9a6a3e,glow=.05)=>({color:c,kind:'wood',glow}),pano=(c,glow=.06)=>({color:c,kind:'cloth',glow}),metal=c=>({color:c,kind:'iron',glow:.03}),vidro={color:0x9cc4d4,kind:'glass',glow:.08},folha={color:0x4f8a3a,kind:'leaf',glow:.05}
   const kit={obra,mobilia,tinta,madeira,pano,metal,vidro,folha,out,cell,sign,ctx},feitas={familia,casa,padaria,...lojas(kit),...outras?.(kit)}

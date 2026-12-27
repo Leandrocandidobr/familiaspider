@@ -3,13 +3,12 @@
 import * as T from 'three'
 import {fachadas} from './fachadas.js'
 
-const LADO=170
 // Colours are picked as seen; the wash takes them deeper.
 const funda=v=>Math.round(255*.93*(v/255)**1.75)
-const funda3=c=>[funda(c>>16&255),funda(c>>8&255),funda(c&255)]
+export const funda3=c=>[funda(c>>16&255),funda(c>>8&255),funda(c&255)]
 
 // Arrays that grow.
-class Lote{
+export class Lote{
   constructor(n=4096){this.n=this.m=0;this.pos=new Float32Array(3*n);this.nor=new Int8Array(3*n);this.uv=new Float32Array(2*n);this.cor=new Uint8Array(3*n);this.sur=new Uint8Array(3*n);this.lug=new Float32Array(4*n);this.idx=new Uint32Array(6*n)}
   cabe(v,i){
     const dobra=(a,q)=>{const b=new a.constructor(Math.max(q,a.length*2));b.set(a);return b}
@@ -30,8 +29,13 @@ class Lote{
   }
 }
 
-export function predios(ctx,d,{Y,fora=()=>false,perto=260}){
-  const mat=fachadas(ctx),K=1/d.k,cel=new Map(),celula=(x,z)=>{const k=Math.floor(x/LADO)+','+Math.floor(z/LADO);if(!cel.has(k))cel.set(k,{paredes:new Lote(16384),frisos:new Lote(4096)});return cel.get(k)}
+// asphalt, pavement, island, green, water, sports court, tactile, white, yellow
+const CAMADAS=[[0x45464c,12,.0,20],[0xc4bcae,2,.055,21],[0xb9b4a4,2,.06,22],[0x5f8a40,10,.03,23],[0x3f8496,0,.02,24],[0xb07a52,13,.03,25],[0xe8c02c,3,.075,26],[0xf1efe8,3,.016,27],[0xf2b820,3,.018,28]]
+// `mais`: what else stands there, told by its own maker: ({celula, lotes}).
+// `terra`: the land under it all, [reach, height, colour]; `base`: the road,
+// where it is one sheet, [x0, z0, x1, z1].
+export function predios(ctx,d,{Y,fora=()=>false,perto=260,lado=170,camadas=CAMADAS,brasil=false,mais,terra=[[3200,-.16,0x8d8f8c],[660,-.035,0xa9a39a]],base,meio=0xe9e4d8,ladrilho=1e9}){
+  const mat=fachadas(ctx,{brasil}),K=1/d.k,cel=new Map(),celula=(x,z)=>{const k=Math.floor(x/lado)+','+Math.floor(z/lado);if(!cel.has(k))cel.set(k,{paredes:new Lote(16384),frisos:new Lote(4096)});return cel.get(k)}
   const lotes=ctx.lotes=[],COPA=funda3(0xf2efe6)
   let f=0,v=0,u=0,t=0,s=0
   for(let p=0;p<d.pns.length;p++){
@@ -62,6 +66,7 @@ export function predios(ctx,d,{Y,fora=()=>false,perto=260}){
     }
     if(!sai)lotes.push(lote)
   }
+  mais?.({celula,lotes,COPA})
   const finos=[]
   for(const c of cel.values()){
     const m=c.paredes.mesh(mat,'Prédios');if(m)ctx.scene.add(m)
@@ -70,32 +75,33 @@ export function predios(ctx,d,{Y,fora=()=>false,perto=260}){
   ctx.tick(()=>{const e=ctx.camera?.position;if(e)for(const [m,c,R] of finos)m.visible=c.distanceToSquared(e)<R*R})
 
   // --- The ground: everything painted or paved, in its layers ---------------
-  // asphalt, pavement, island, green, water, sports court, tactile, white, yellow
-  const CAMADA=[[0x45464c,12,.0],[0xc4bcae,2,.055],[0xb9b4a4,2,.06],[0x5f8a40,10,.03],[0x3f8496,0,.02],[0xb07a52,13,.03],[0xe8c02c,3,.075],[0xf1efe8,3,.016],[0xf2b820,3,.018]].map(([c,k,h],i)=>[funda3(c),k,h,20+i])
-  const chao=new Lote(48000);let gv=0,gi=0
+  const CAMADA=camadas.map(l=>l&&[funda3(l[0]),l[1],l[2],l[3]]),pisos=new Map(),piso=(x,z)=>{const k=Math.floor(x/ladrilho)+','+Math.floor(z/ladrilho);if(!pisos.has(k))pisos.set(k,new Lote(ladrilho>1e6?48000:8000));return pisos.get(k)}
+  let gv=0,gi=0
   for(let i=0;i<d.gc.length;i++){
-    const [cor,kind,alto,tipo]=CAMADA[d.gc[i]],n=d.gnv[i],m=3*d.gnt[i];chao.cabe(n,m);const b=chao.n
+    const [cor,kind,alto,tipo]=CAMADA[d.gc[i]],n=d.gnv[i],m=3*d.gnt[i],chao=piso(d.gv[2*gv]*K,d.gv[2*gv+1]*K);chao.cabe(n,m);const b=chao.n
     for(let k=0;k<n;k++){const X=d.gv[2*(gv+k)]*K,Z=d.gv[2*(gv+k)+1]*K;chao.v(X,Y+alto,Z,0,127,0,X,Z,cor,kind,tipo,0,0,0)}
     // Drawn from above.
     for(let k=0;k<m;k+=3){const a=d.gi[gi+k],q=d.gi[gi+k+1],c=d.gi[gi+k+2],A=2*(gv+a),B=2*(gv+q),C=2*(gv+c),s=(d.gv[B]-d.gv[A])*(d.gv[C+1]-d.gv[A+1])-(d.gv[B+1]-d.gv[A+1])*(d.gv[C]-d.gv[A]);s>0?chao.tri(b+a,b+c,b+q):chao.tri(b+a,b+q,b+c)}
     gv+=n;gi+=m
   }
-  const GUIA=funda3(0xe9e4d8)
+  const GUIA=funda3(meio)
   for(let i=0;i<d.meio.length;i+=4){
     // The kerb: a pale strip, and its face to the road.
-    const x0=d.meio[i]*K,z0=d.meio[i+1]*K,x1=d.meio[i+2]*K,z1=d.meio[i+3]*K,l=Math.hypot(x1-x0,z1-z0)||1,nx=(z1-z0)/l,nz=-(x1-x0)/l,y0=Y-.02,y1=Y+.075,q=.17;chao.cabe(8,12)
+    const x0=d.meio[i]*K,z0=d.meio[i+1]*K,x1=d.meio[i+2]*K,z1=d.meio[i+3]*K,l=Math.hypot(x1-x0,z1-z0)||1,nx=(z1-z0)/l,nz=-(x1-x0)/l,y0=Y-.02,y1=Y+.075,q=.17,chao=piso(x0,z0);chao.cabe(8,12)
     const a=chao.v(x0,y0,z0,127*nx,0,127*nz,0,0,GUIA,2,17,0,0,0);chao.v(x1,y0,z1,127*nx,0,127*nz,l,0,GUIA,2,17,0,0,0);chao.v(x1,y1,z1,127*nx,0,127*nz,l,1,GUIA,2,17,0,0,0);chao.v(x0,y1,z0,127*nx,0,127*nz,0,1,GUIA,2,17,0,0,0)
     chao.v(x0,y1,z0,0,127,0,0,0,GUIA,2,17,0,0,0);chao.v(x1,y1,z1,0,127,0,l,0,GUIA,2,17,0,0,0);chao.v(x1-nx*q,y1,z1-nz*q,0,127,0,l,1,GUIA,2,17,0,0,0);chao.v(x0-nx*q,y1,z0-nz*q,0,127,0,0,1,GUIA,2,17,0,0,0)
     chao.tri(a,a+1,a+2);chao.tri(a,a+2,a+3);chao.tri(a+4,a+5,a+6);chao.tri(a+4,a+6,a+7)
   }
   // The lots, and the land out to the haze.
-  const TERRA=funda3(0xa9a39a),LONGE=funda3(0x8d8f8c);chao.cabe(8,12);{const q=(R,y,c)=>{const a=chao.v(-R,Y+y,R,0,127,0,-R,R,c,2,29,0,0,0);chao.v(R,Y+y,R,0,127,0,R,R,c,2,29,0,0,0);chao.v(R,Y+y,-R,0,127,0,R,-R,c,2,29,0,0,0);chao.v(-R,Y+y,-R,0,127,0,-R,-R,c,2,29,0,0,0);chao.tri(a,a+1,a+2);chao.tri(a,a+2,a+3)};q(3200,-.16,LONGE);q(660,-.035,TERRA)}
-  {const m=chao.mesh(mat,'Chão',{sombra:false});ctx.scene.add(m)}
+  {const chao=piso(0,0),folha=(x0,z0,x1,z1,y,c,tipo)=>{chao.cabe(4,6);const a=chao.v(x0,Y+y,z1,0,127,0,x0,z1,c,tipo===20?12:2,tipo,0,0,0);chao.v(x1,Y+y,z1,0,127,0,x1,z1,c,tipo===20?12:2,tipo,0,0,0);chao.v(x1,Y+y,z0,0,127,0,x1,z0,c,tipo===20?12:2,tipo,0,0,0);chao.v(x0,Y+y,z0,0,127,0,x0,z0,c,tipo===20?12:2,tipo,0,0,0);chao.tri(a,a+1,a+2);chao.tri(a,a+2,a+3)}
+    for(const [R,y,c] of terra)folha(-R,-R,R,R,y,funda3(c),29)
+    if(base)folha(...base,0,CAMADA[0][0],20)}
+  for(const chao of pisos.values()){const m=chao.mesh(mat,'Chão',{sombra:false});if(m)ctx.scene.add(m)}
 
   // --- Past the edge: each building as a box --------------------------------
-  const longe=new Lote(48000),N=d.lyaw.length
+  const longe=new Lote(48000),N=d.lyaw.length,KL=d.kl??20
   for(let i=0;i<N;i++){
-    const x=d.lx[2*i]/20,z=d.lx[2*i+1]/20,w=d.lw[3*i]/40,p=d.lw[3*i+1]/40,h=d.lw[3*i+2]/20,a=d.lyaw[i]/1e4,co=Math.cos(a),si=Math.sin(a),cor=funda3(d.lcor[4*i]<<16|d.lcor[4*i+1]<<8|d.lcor[4*i+2]),tipo=d.lcor[4*i+3],sem=(i*.618)%1
+    const x=d.lx[2*i]/KL,z=d.lx[2*i+1]/KL,w=d.lw[3*i]/KL/2,p=d.lw[3*i+1]/KL/2,h=d.lw[3*i+2]/KL,a=d.lyaw[i]/1e4,co=Math.cos(a),si=Math.sin(a),cor=funda3(d.lcor[4*i]<<16|d.lcor[4*i+1]<<8|d.lcor[4*i+2]),tipo=d.lcor[4*i+3],sem=(i*.618)%1
     const q=[[-w,-p],[w,-p],[w,p],[-w,p]].map(([u,v])=>[x+u*co-v*si,z+u*si+v*co]);longe.cabe(20,30)
     for(let k=0;k<4;k++){const A=q[k],B=q[(k+1)%4],l=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=(B[1]-A[1])/l*127,nz=-(B[0]-A[0])/l*127,n=Math.max(1,Math.round(l/3.2)),b=longe.v(A[0],Y-.1,A[1],nx,0,nz,0,0,cor,3,tipo,sem,h,3.3);longe.v(B[0],Y-.1,B[1],nx,0,nz,n,0,cor,3,tipo,sem,h,3.3);longe.v(B[0],Y+h,B[1],nx,0,nz,n,h,cor,3,tipo,sem,h,3.3);longe.v(A[0],Y+h,A[1],nx,0,nz,0,h,cor,3,tipo,sem,h,3.3);longe.tri(b,b+2,b+1);longe.tri(b,b+3,b+2)}
     const b=longe.n;for(const [X,Z] of q)longe.v(X,Y+h,Z,0,127,0,X,Z,funda3([0xa3a5a4,0x8f9293,0xb9b7b0,0x8aa394][i%4]),7,16,sem,0,0);longe.tri(b,b+2,b+1);longe.tri(b,b+3,b+2)

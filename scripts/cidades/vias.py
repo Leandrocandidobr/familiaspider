@@ -3,7 +3,7 @@ import json,math,collections,pickle
 import numpy as np, shapely
 from shapely.geometry import LineString,Point
 from shapely.prepared import prep
-R=json.load(open('/home/claude/fontes/gp/tiles/shibuya/roads.json'));N=R['nodes'];E=R['edges'];SIG=set(R['signals'])
+R=json.load(open('tiles/shibuya/roads.json'));N=R['nodes'];E=R['edges'];SIG=set(R['signals'])
 A=pickle.load(open('areas.pkl','rb'));asf=A['asf'].union(A['cal'].buffer(0)) if False else A['asf'].difference(A['cal'].buffer(-.05)).difference(A['ilha'].buffer(-.05));borda=asf.boundary;pa=prep(asf)
 J=(-600,-600,600,520);dentro=lambda x,z:J[0]<x<J[2] and J[1]<z<J[3]
 OK={'trunk':3,'primary':3,'secondary':2.5,'tertiary':1.6,'trunk_link':1,'tertiary_link':.7,'primary_link':.8,'unclassified':.6,'residential':.45}

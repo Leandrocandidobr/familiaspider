@@ -6,18 +6,17 @@
 import * as T from 'three'
 import {Batch,rng} from '../../world/batch.js'
 import {STREET} from '../../places/index.js'
-import {LUGARES} from '../../places/casas.js'
 import {sounds} from '../brawl/sounds.js'
 const CIDADES={shibuya:[[-48.6,28.7,16]]}
 
 const FUROS=12,QUEDAS=4,VOLTA=48
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const TAGS=new Set(['building','parapet','casa','bridgewall','trim','casing','skylight','piso','parede','platform','movel'])
-// Left standing: what the missions need, and the places that are gone into.
-const GUARDA={goiania:[[20,-20,10],[47,-27,14],[-60,124,16],[-40,162,20],[60,124,16],[0,150,18],[9,84,10],[0,212,40],[-44,162,24],[44,162,24],...LUGARES.map(l=>[l.x,l.z,Math.max(l.w,l.d)*.62])]}
+// What the missions need and the places that are gone into are left standing:
+// a map says which (ctx.guarda: x, z, how far round).
 
 export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{}}){
-  const u=ctx.u,scene=ctx.scene,caidos=ctx.caidos=new Set(),guarda=GUARDA[mapa]??CIDADES[mapa]??[]
+  const u=ctx.u,scene=ctx.scene,caidos=ctx.caidos=new Set(),guarda=ctx.guarda??CIDADES[mapa]??[]
   const furos=[],quedas=[],predios=new Map(),lista=[],near=[]
   const a=V(),b=V(),c=V(),q=new T.Quaternion(),e=new T.Euler(),m=new T.Matrix4(),s=V(),up=V(0,1,0),col=new T.Color()
   const guardado=(x,z)=>guarda.some(([X,Z,r])=>(x-X)**2+(z-Z)**2<r*r)

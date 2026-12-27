@@ -37,4 +37,4 @@ for a in A:
     out+=a.astype(a.dtype.newbyteorder('<')).tobytes()
     while len(out)%4: out+=b'\0'
 z=gzip.compress(bytes(out),9);import os
-D='/home/claude/earthtojake/swingverse/art/places/';open(D+'shibuya.bin','wb').write(z);print('cru',len(out),'gz',len(z),'json',len(h))
+D='../../art/places/';open(D+'shibuya.bin','wb').write(z);print('cru',len(out),'gz',len(z),'json',len(h))

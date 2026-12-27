@@ -6,18 +6,21 @@ import {rng} from '../../world/batch.js'
 
 const CICLO=28,GRANDE=52
 // `praca`: the junction where everyone on foot crosses at once.
-// `fechado`: while it is true nobody drives into that junction.
-export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>false}){
-  const r=rng(77),F=[],n=d.vnp.length;let p=0,q=0
+// `fechado`: while it is true nobody drives into that junction. `mao`: the
+// side they drive on, -1 the left, 1 the right. `raio`: in a city too wide to
+// fill, how far from the eye there are cars at all: whoever falls behind
+// comes round again ahead.
+export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>false,mao=-1,raio=0}){
+  const r=rng(77),F=[],n=d.vnp.length,KV=d.kv??40;let p=0,q=0
   const faixa=(pts,resto)=>{const m=pts.length/2,c=new Float32Array(m);for(let k=1;k<m;k++)c[k]=c[k-1]+Math.hypot(pts[2*k]-pts[2*k-2],pts[2*k+1]-pts[2*k-1]);const f={i:F.length,p:pts,c,len:Math.max(.05,c[m-1]),l:[],prox:[],g:-1,v:8,peso:1,lig:false,no:-1,grau:0,...resto};F.push(f);return f}
   for(let i=0;i<n;i++){
-    const m=d.vnp[i],a=new Float32Array(2*m);for(let k=0;k<2*m;k++)a[k]=d.vp[p+k]/40;p+=2*m
-    const f=faixa(a,{g:d.vg[i],v:d.vv[i]/10,peso:d.vpeso[i]/40,lig:!!d.vlig[i],no:d.vno[i],grau:d.vgrau[i]});for(let k=0;k<d.vnx[i];k++)f.prox.push(d.vprox[q+k]);q+=d.vnx[i]
+    const m=d.vnp[i],a=new Float32Array(2*m);for(let k=0;k<2*m;k++)a[k]=d.vp[p+k]/KV;p+=2*m
+    const f=faixa(a,{g:d.vg[i],v:d.vv[i]/10,peso:d.vpeso[i]/40,lig:!!d.vlig[i],no:d.vno[i],grau:d.vgrau[i],bus:!!d.vbus?.[i]});for(let k=0;k<d.vnx[i];k++)f.prox.push(d.vprox[q+k]);q+=d.vnx[i]
   }
   // Roads up in the air, from end to end: {p, y, v}.
   for(const a of altas)faixa(new Float32Array(a.p),{y:a.y,v:a.v,peso:3,volta:true})
   const temEntrada=new Set();for(const f of F)for(const x of f.prox)temEntrada.add(x)
-  const ruas=F.filter(f=>!f.lig&&!f.volta),grandes=ruas.filter(f=>f.v>=7.9),entradas=ruas.filter(f=>!temEntrada.has(f.i)&&f.len>8),nos=new Map()
+  const ruas=F.filter(f=>!f.lig&&!f.volta&&!f.bus),corredores=F.filter(f=>!f.lig&&f.bus),grandes=ruas.filter(f=>f.v>=7.9),entradas=ruas.filter(f=>!temEntrada.has(f.i)&&f.len>8),nos=new Map()
 
   // --- The lights ----------------------------------------------------------------
   function fase(g,t){
@@ -34,10 +37,10 @@ export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>f
     const m=f.p.length,x=f.p[m-2],z=f.p[m-1],l=Math.hypot(x-f.p[m-4],z-f.p[m-3])||1,ux=(x-f.p[m-4])/l,uz=(z-f.p[m-3])/l
     let o=vistos.find(v=>v.g===f.g&&v.ux*ux+v.uz*uz>.93&&(v.x-x)**2+(v.z-z)**2<100)
     if(!o)vistos.push(o={g:f.g,ux,uz,x,z,n:0,larg:0})
-    // The lane furthest to the left has the post.
-    const lado=(x-o.x)*uz-(z-o.z)*ux;if(lado>0){o.x=x;o.z=z}o.n++
+    // The lane furthest to the kerb has the post.
+    const lado=(x-o.x)*uz-(z-o.z)*ux;if(lado*mao<0){o.x=x;o.z=z}o.n++
   }
-  for(const o of vistos){const x=o.x+o.uz*2.5+o.ux*1.2,z=o.z-o.ux*2.5+o.uz*1.2;if(!fora(x,z))semaforos.push({x,z,ux:o.ux,uz:o.uz,g:o.g,yaw:Math.atan2(o.ux,o.uz),braco:2.2+Math.min(3,o.n-1)*1.5})}}
+  for(const o of vistos){const x=o.x-mao*o.uz*2.5+o.ux*1.2,z=o.z+mao*o.ux*2.5+o.uz*1.2;if(!fora(x,z))semaforos.push({x,z,ux:o.ux,uz:o.uz,g:o.g,mao,yaw:Math.atan2(o.ux,o.uz),braco:2.2+Math.min(3,o.n-1)*1.5})}}
 
   // --- Cars ------------------------------------------------------------------------
   const carros=[]
@@ -59,11 +62,26 @@ export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>f
       if(f.len<9||fora(f.p[0],f.p[1]))continue
       const m=f.len*f.peso/total*quantos,k=Math.floor(m+r());for(let i=0;i<k;i++){const c=sorteia(f.v>=7.9,r);c.now=c.v=f.v*(.85+.25*r());entra(c,f,(i+.2+.6*r())/k*f.len);carros.push(c)}
     }
+    for(const f of corredores)if(f.len>30&&!fora(f.p[0],f.p[1])&&r()<Math.min(1,f.len/(ctx.low?700:480))){const c=sorteia(true,r,false,true);c.now=c.v=f.v*(.9+.15*r());c.bus=true;entra(c,f,f.len*(.2+.6*r()));carros.push(c)}
     for(const f of F)if(f.volta)for(let s=8;s<f.len-8;s+=ctx.low?64:44){const c=sorteia(true,r,true);c.now=c.v=f.v*(.9+.2*r());entra(c,f,s+10*r());carros.push(c)}
     return carros
   }
   const livre=(f,s)=>f.l.every(o=>Math.abs(o.s-s)>13)
+  // Lanes by the square of ground, to come back near by.
+  const LADO=130,perto=new Map();if(raio)for(const f of ruas)if(f.len>14){const m=f.p.length>>2<<1,k=Math.floor(f.p[m]/LADO)+','+Math.floor(f.p[m+1]/LADO);if(!perto.has(k))perto.set(k,[]);perto.get(k).push(f)}
+  function reaparece(c,eye){
+    for(let k=0;k<9;k++){
+      const a=r()*6.283,R=raio*(.42+.52*r()),l=perto.get(Math.floor((eye.x+R*Math.cos(a))/LADO)+','+Math.floor((eye.z+R*Math.sin(a))/LADO));if(!l)continue
+      const f=l[Math.floor(r()*l.length)];if(r()*3>f.peso||c.pesado&&f.v<7.9)continue
+      const s=f.len*(.15+.7*r()),i=Math.max(1,Math.min(f.p.length/2-1,Math.round(s/f.len*(f.p.length/2-1)))),D=(f.p[2*i]-eye.x)**2+(f.p[2*i+1]-eye.z)**2;if(D<130**2||D>raio*raio||!livre(f,s))continue
+      entra(c,f,s);return true
+    }
+    return false
+  }
+  let vez=0
   function volta(c,eye){
+    if(raio&&eye&&!c.bus)return reaparece(c,eye)
+    if(c.bus){const f=corredores[Math.floor(r()*corredores.length)];if(!f||f.len<20||!livre(f,0)||eye&&(f.p[0]-eye.x)**2+(f.p[1]-eye.z)**2<120**2)return false;entra(c,f,0);return true}
     const casa=F[c.f];if(casa?.volta){if(livre(casa,0)){entra(c,casa,0);return true}return false}
     for(let k=0;k<6;k++){const l=k<4&&entradas.length?entradas:grandes,f=l[Math.floor(r()*l.length)];if(!f)continue;const s=l===entradas?0:r()*f.len,x=f.p[0],z=f.p[1];if(eye&&(x-eye.x)**2+(z-eye.z)**2<150**2||!livre(f,s)||c.pesado&&f.v<7.9)continue;entra(c,f,s);return true}
     return false
@@ -76,6 +94,7 @@ export function transito(ctx,d,{Y,fora=()=>false,praca=-1,altas=[],fechado=()=>f
     for(const c of carros){
       const longe=junk.has(c.id);if(longe&&!c.fora){sai(c);c.fora=true}else if(c.fora&&!longe&&(c.pausa=(c.pausa??0)-dt)<=0){if(volta(c,eye)){c.fora=false;c.now=0}else c.pausa=1.2}
     }
+    if(raio&&eye)for(let k=0;k<10&&carros.length;k++){const c=carros[vez=(vez+1)%carros.length];if(c.bus||c.fora||junk.has(c.id))continue;const D=(c.x-eye.x)**2+(c.z-eye.z)**2;if(D>(raio+40)**2){const f=F[c.f],s=c.s,l=f.l;sai(c);if(!reaparece(c,eye)){let k=l.length;while(k&&l[k-1].s<s)k--;l.splice(k,0,c)}}}
     for(const f of F){
       if(!f.l.length)continue
       const fila=f.l.length>1?f.l.slice():f.l,vermelho=f.g>=0?fase(f.g,t):'g'

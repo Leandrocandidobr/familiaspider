@@ -15,7 +15,7 @@ const cycle=13
 const green=(group,t)=>{const at=t%(2*cycle);return group?at>=cycle&&at<2*cycle-2.2:at<cycle-2.2}
 // `rede`: the lanes of a real city (cidade/transito.js) in place of avenues,
 // with those parked there, {x, z, yaw}.
-export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?170:300,cores}={}){
+export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?170:300,cores,mistura,povo}={}){
   // Where an avenue meets others, as metres along each direction of travel.
   function crossings(a,side){
     const [,x0,z0,x1,z1]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,out=[]
@@ -56,8 +56,9 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
   }
   if(rede){
     const um=l=>l[Math.floor(r()*l.length)]
-    list.push(...rede.frota(quantos,(grande,q,alta)=>{
-      const k=q(),type=grande?k<.66?'car':k<.77?'taxi':k<.88?'truck':k<.945||alta?'moto':'onibus':k<.80?'car':k<.90?'truck':'moto',T=type==='taxi'?'car':type
+    list.push(...rede.frota(quantos,(grande,q,alta,corredor)=>{
+      if(corredor)return {type:'bus',L:SIZES.bus[2],pesado:true,paint:um([0xb7302a,0xb7302a,0xd9a21f]),beep:3+9*q()}
+      const k=q(),type=mistura?mistura(grande,k,alta):grande?k<.66?'car':k<.77?'taxi':k<.88?'truck':k<.945||alta?'moto':'onibus':k<.80?'car':k<.90?'truck':'moto',T=type==='taxi'?'car':type
       return {type:T,L:SIZES[T][2],pesado:T==='onibus',paint:type==='taxi'?um([0x15171c,0x2f8f55,0xf2b81f,0x15171c]):T==='truck'?um(haulColors):T==='moto'?um(boxes):T==='onibus'?um([0xf1ede0,0x3f8fc4,0xd8e4d0]):um(paints),beep:3+9*q()}
     }))
     for(const [x,z,yaw,k] of parados)list.push({type:k%8===0?'truck':'car',still:true,x,z,yaw,paint:um(paints)})
@@ -123,7 +124,7 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
     return b.geometry(true)
   }
   // The other city's own cars and vans, near to far in four drawings each.
-  const finer={},enamel=vehicleMaterial(ctx,motorPaint(true),motorBend),livery=vehicleMaterial(ctx,haulPaint(),haulBend)
+  const finer={},enamel=vehicleMaterial(ctx,motorPaint(true,povo),motorBend),livery=vehicleMaterial(ctx,haulPaint(povo),haulBend)
   const looks=['sedan','wagon','sedan','wagon','wagon','sedan','van']
   list.forEach((c,i)=>{c.look=c.type==='truck'?'truck':c.type==='car'?looks[i%looks.length]:null})
   for(const look of ['sedan','wagon','van','truck']){
@@ -165,8 +166,14 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
   {
     const b=new Batch(),iron={color:0x2f3a33,kind:'iron'},seen=new Set()
     for(const o of rede?.semaforos??[]){
-      const {x,z,ux,uz,yaw,braco}=o,hx=x-uz*braco,hz=z+ux*braco
+      const {x,z,ux,uz,yaw,braco,mao=-1}=o,hx=x+mao*uz*braco,hz=z-mao*ux*braco
       b.rod([x,STREET,z],[x,STREET+5.7,z],.10,iron,8).rod([x,STREET+5.45,z],[hx,STREET+5.6,hz],.05,iron,6)
+      if(mao>0){
+        // Upright, over the road and on the post.
+        for(const [X,Z,y] of [[hx,hz,5.2],[x,z,3.1]])b.push(X,STREET+y,Z,yaw).box(0,0,0,.42,1.15,.30,{color:0x1a1c1f,kind:'iron'}).box(0,0,.02,.62,1.36,.05,{color:0x24262a,kind:'iron'}).pop()
+        ctx.solid(x,STREET+2.8,z,.24,5.6,.24,{r:.12,tag:'prop',grip:false,roof:false,camera:false})
+        posts.push({x:hx-ux*.17,z:hz-uz*.17,y:5.2,ux,uz,yaw,rede:o.g},{x:x-ux*.17,z:z-uz*.17,y:3.1,ux,uz,yaw,rede:o.g});continue
+      }
       // Lying down, as they are there: red to the right.
       b.push(hx,STREET+5.25,hz,yaw).box(0,0,0,1.25,.42,.26,{color:0xe4e4de,kind:'paint'}).box(0,.26,-.12,1.35,.05,.5,{color:0xe4e4de,kind:'paint'}).pop()
       ctx.solid(x,STREET+2.8,z,.24,5.6,.24,{r:.12,tag:'prop',grip:false,roof:false,camera:false})
@@ -192,7 +199,7 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
   function signals(t){
     if(rede){
       const now=posts.map(o=>rede.fase(o.rede,t)).join('');if(!lamps||now===shown)return
-      shown=now;posts.forEach((o,i)=>{const s=now[i],k=s==='r'?-.40:s==='y'?0:.40;lamps.setMatrixAt(i,m.compose(p.set(o.x+o.uz*k,STREET+5.25,o.z-o.ux*k),q.setFromAxisAngle(up,o.yaw),one));lamps.setColorAt(i,ink.set(s==='r'?0xff2a1c:s==='y'?0xffb21c:0x2fe0a0))})
+      shown=now;posts.forEach((o,i)=>{const s=now[i],k=s==='r'?-.40:s==='y'?0:.40;lamps.setMatrixAt(i,m.compose(o.y?p.set(o.x,STREET+o.y-k*.9,o.z):p.set(o.x+o.uz*k,STREET+5.25,o.z-o.ux*k),q.setFromAxisAngle(up,o.yaw),one));lamps.setColorAt(i,ink.set(s==='r'?0xff2a1c:s==='y'?0xffb21c:0x2fe0a0))})
       lamps.instanceMatrix.needsUpdate=lamps.instanceColor.needsUpdate=true;return
     }
     const now=[0,1].map(g=>green(g,t)?'g':green(g,t+2*cycle-2.2)&&!green(g,t)&&t%cycle>cycle-2.2?'y':'r').join('')

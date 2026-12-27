@@ -110,7 +110,7 @@ function rolled(c,w,h,r) {
   scratches(c,w,h,r,175)
 }
 
-function shutter(c,w,h,r) {
+function shutter(c,w,h,r,povo) {
   c.fillStyle=wash(c,h,'#867a7a','#dfd1bb','#dfd2c1','#bbafac','#8e787b')
   c.fillRect(0,0,w,h)
   for(let y=4;y<h-3;y+=15) {
@@ -137,12 +137,12 @@ function shutter(c,w,h,r) {
   }
   c.fillStyle='#79545c90'
   c.fillRect(96,120,33,17)
-  type(c,'KEEP BACK','#fff4bb',99,123,28,5)
+  type(c,povo==='br'?'MANTENHA DISTÂNCIA':povo==='jp'?'車間距離':'KEEP BACK','#fff4bb',99,123,28,5)
   for(let x=99;x<125;x+=4) {
     c.fillStyle='#e59657'
     c.fillRect(x,131,2,2)
   }
-  type(c,'N Y C','#482b3d',18,10,22,5)
+  type(c,povo==='br'?'G Y N':povo==='jp'?'渋 谷':'N Y C','#482b3d',18,10,22,5)
   // Repainted square, old adhesive, dispatch pencil and four chalk strokes.
   line(c,'#af938f6d','M103 17H139V38H103Z M16 92L34 90L36 102L18 104Z')
   line(c,'#ccbfaf','M102 16L138 15L139 36L103 36Z M17 92L32 91L35 101L19 100Z')
@@ -180,7 +180,7 @@ function roof(c,w,h,r) {
 
 // The bottom of the windshield still holds one paper cup, the last toll
 // ticket and an inspection sticker. Street reflections pass behind them.
-function sky(c,w,h,r,front) {
+function sky(c,w,h,r,front,povo) {
   c.fillStyle=wash(c,h,'#25334f','#6590a1','#af8c90','#454867','#1c213a')
   c.fillRect(0,0,w,h)
   c.save()
@@ -207,7 +207,7 @@ function sky(c,w,h,r,front) {
     line(c,'#deb9ae','M37 66L69 67L66 70H31Z M18 59L28 58L27 69L20 69Z')
     line(c,'#2a3356','M16 57H29V60H16Z M19 62H28V65H19Z M38 68L59 67L54 69L29 70Z')
     line(c,'#9cc8c8','M158 57L175 58L174 70L157 69Z')
-    type(c,'NY','#345773',159,59,10,6)
+    type(c,povo==='br'?'GO':povo==='jp'?'東京':'NY','#345773',159,59,10,6)
     line(c,'#eea949','M159 67H173V69H159Z')
   } else {
     line(c,'#8cd4f06d','M8 5L25 5L66 80L51 63L39 60Z M28 5H32L44 33Z')
@@ -243,7 +243,7 @@ function wheel(c) {
   }
 }
 
-function details(c,w,h,r,name,i) {
+function details(c,w,h,r,name,i,povo) {
   if(name==='tape') {
     c.fillStyle=wash(c,h,'#635769','#cac5be','#9b989f','#51495d')
     c.fillRect(0,0,w,h)
@@ -260,6 +260,19 @@ function details(c,w,h,r,name,i) {
       c.fillRect(x,0,2,h)
     }
     line(c,'#fff','M8 26L18 8H26L11 26ZM33 26L51 4L42 25Z')
+  } else if(name==='plate'&&(povo==='br'||povo==='jp')) {
+    c.scale(1,h/39)
+    c.fillStyle='#f4f3ee'
+    c.fillRect(0,0,w,h+20)
+    if(povo==='br') {
+      c.fillStyle='#1b4aa0'
+      c.fillRect(1,1,w-2,10)
+      type(c,'BRASIL','#ffffff',26,3,26,6)
+      type(c,'FAM2E26','#b3202a',6,15,w-12,18)
+    } else {
+      type(c,'渋谷 130','#1f6b45',22,3,34,8)
+      type(c,'25-26','#1f6b45',10,14,w-20,19)
+    }
   } else if(name==='plate') {
     c.scale(1,h/39)
     c.fillStyle=wash(c,h,'#e87a38','#ffe2a4','#ffb451')
@@ -286,7 +299,7 @@ function details(c,w,h,r,name,i) {
   }
 }
 
-export function haulPaint() {
+export function haulPaint(povo) {
   if(typeof document==='undefined') return null
   const regions=[]
   const canvas=document.createElement('canvas')
@@ -307,13 +320,13 @@ export function haulPaint() {
       c.rect(0,0,w,h)
       c.clip()
       if(name==='wrap') {
-        signs[i](c)
+        signs[i](c,povo)
         rolled(c,w,h,r)
-      } else if(name==='screen'||name==='door') sky(c,w,h,r,name==='screen')
-      else if(name==='shutter') shutter(c,w,h,r)
+      } else if(name==='screen'||name==='door') sky(c,w,h,r,name==='screen',povo)
+      else if(name==='shutter') shutter(c,w,h,r,povo)
       else if(name==='roof') roof(c,w,h,r)
       else if(name==='wheel') wheel(c)
-      else details(c,w,h,r,name,i)
+      else details(c,w,h,r,name,i,povo)
       c.restore()
       regions.push([x,y,w,h])
     }
