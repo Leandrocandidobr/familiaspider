@@ -1149,6 +1149,7 @@ async function start(){
   await checkpoint()
   ctx.early=early
   report?.phase('city')
+  if(mapName==='manhattan'&&island&&!proof)await import('./places/ny.js').then(m=>m.dentro(ctx)).catch(e=>console.warn('Salas',e))
   const build=await builder
   await build(ctx,async n=>{
     built=.06+n*.60

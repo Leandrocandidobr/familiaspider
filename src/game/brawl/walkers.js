@@ -132,7 +132,8 @@ export function walkers(ctx,motor,most=ctx.pavements?(ctx.low?44:96):ctx.borough
   }
   function espera(o,dt,q,away){
     const want=away<40?Math.atan2(q.x-o.p.x,q.z-o.p.z):o.yaw,e=Math.atan2(Math.sin(want-o.yaw),Math.cos(want-o.yaw))
-    o.yaw+=e*Math.min(1,5*dt);o.wave+=((away<16?1:0)-o.wave)*Math.min(1,5*dt);stride(o.pose,o.phase,.02)
+    o.yaw+=e*Math.min(1,5*dt);if(o.loja){if(away>18)o.visto=0;else o.visto=(o.visto??0)+dt}
+    o.wave+=((away<(o.loja?9:16)&&!(o.visto>4.5)?1:0)-o.wave)*Math.min(1,5*dt);stride(o.pose,o.phase,.02)
     const w=o.wave,s=o.pose;for(const part of [s.legL,s.legR,s.armL])part[0]*=.1
     s.armR[0]=.25;s.armR[1]=.1+2.35*w;s.armR[2]=.25+(.55+.35*Math.sin(motor.clock*9+o.phase*6))*w
     o.turnq.setFromAxisAngle(up,o.yaw)

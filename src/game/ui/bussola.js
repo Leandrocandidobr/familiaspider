@@ -37,6 +37,7 @@ export function compass(page,north=()=>null){
       c.globalAlpha=Math.min(1,(SPAN/2-Math.abs(e))*5);c.fillStyle=name==='N'?'#ffbd75':'#fff3dc';c.fillText(name,mid+e*k,y)
     }
     // The nearest last, so it lies over the rest.
+    const ditos=[]
     const list=marks.map(m=>({...m,dx:m.x-at.x,dz:m.z-at.z})).map(m=>({...m,far:Math.hypot(m.dx,m.dz)})).sort((a,b)=>(a.size-b.size)||(b.far-a.far))
     // Those waiting at an end stand side by side, the most wanted outermost.
     const kept={l:0,r:0}
@@ -51,7 +52,7 @@ export function compass(page,north=()=>null){
       c.fillStyle='#1d1730';c.beginPath();c.arc(x,y,s*.72,0,7);c.fill()
       c.lineWidth=2;c.strokeStyle=m.colour;c.stroke()
       pinta(c,m.icon,x,y,s*.95,m.colour)
-      if(m.say&&!out){
+      if(m.say&&!out&&!ditos.some(d=>Math.abs(d-x)<34)){ditos.push(x)
         c.font="800 12px 'Barlow Condensed',system-ui,sans-serif";c.lineWidth=3;c.strokeStyle='#1d1730';c.fillStyle='#fff3dc'
         const t=Math.round(m.far)+' m',v=y+s*.72+9;c.strokeText(t,x,v);c.fillText(t,x,v)
       }
@@ -64,9 +65,9 @@ export function compass(page,north=()=>null){
 const kinds={sucata:['robo',22],voador:['voador',22],blindado:['escudo',22],chefe:['chefe',34]}
 // Everything worth a mark, for the hero at `me`.
 const spots=new Float32Array(128)
-export function marks({foes,portals,mission,friend,online,casas,chefes}){
+export function marks({eu,foes,portals,mission,friend,online,casas,chefes}){
   const out=[]
-  for(const p of portals??[])if(p.isOpen)out.push({x:p.at[0],z:p.at[2],icon:'portal',colour:/ARENA/i.test(p.label)?cores.arena:cores.portal,size:24,say:true})
+  for(const p of portals??[])if(p.isOpen&&!(/^Voltar/.test(p.label)&&eu&&Math.hypot(p.at[0]-eu.x,p.at[2]-eu.z)>300))out.push({x:p.at[0],z:p.at[2],icon:'portal',colour:/ARENA/i.test(p.label)?cores.arena:cores.portal,size:24,say:true})
   for(const c of chefes??[])out.push({x:c.at[0],z:c.at[2],icon:'chefe',colour:cores.chefe,size:24,say:true})
   // The family's door, but not to whoever is at home.
   for(const p of casas??[])if(p.casa==='familia'&&p.feixe)out.push({x:p.x,z:p.z,icon:'casa',colour:cores.casa,size:23,say:true})

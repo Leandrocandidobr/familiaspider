@@ -62,9 +62,20 @@ export function casa({ctx,game}){
       setTimeout(()=>{sombra.classList.remove('on');levando=0},180)
     },420)
   }
+  // Whoever works in each shop, there while somebody is near.
+  const quem=[[8,.94,{1:0xf4f1e8,2:0xd8322a,7:0xd9a06e,8:0xd8d4cc}],[17,1.02,{1:0x17171a,3:0x2f4a74,7:0xc98656,8:0x17110f}],[12,.98,{1:0x1f6fe0,2:0xffcf2e,7:0x8a4f2e,8:0x17110f}],[8,.98,{1:0xe23a7a,3:0x22252c,7:0xf2ba8e,8:0x3b2519}],[15,1,{1:0xf2c21f,3:0x2f4a74,7:0xe8ad82,8:0x523322}]]
+  let vez=0
+  function atende(dt){
+    if((vez-=dt)>0)return;vez=.7
+    const rua=game.fight.street;if(!rua?.fixa)return
+    ;(ctx.casas.gente??[]).forEach((g,i)=>{
+      const perto=Math.hypot(motor.position.x-g.x,motor.position.z-g.z)<42&&Math.abs(motor.position.y-g.y)<14,tem=g.quem&&rua.people.includes(g.quem)
+      if(perto&&!tem){const [design,size,dyes]=quem[{vovo:0,barbeiro:1,brinquedos:2,atelie:3,estudio:4,pizza:1,mercado:2,porteiro:4}[g.como]??i%5];g.quem=rua.fixa(V().set(g.x,g.y,g.z),size,design,dyes);g.quem.yaw=g.yaw;g.quem.loja=true}
+    })
+  }
   // Each tick, before the motor: true keeps the hero where they sit.
   function step(dt,input){
-    t+=dt;luz.uniforms.t.value=t;troca-=dt
+    t+=dt;luz.uniforms.t.value=t;troca-=dt;atende(dt)
     const p=motor.position,mexe=Math.hypot(input.x??0,input.y??0)>.45||input.jump||input.swing||input.grip||input.dive||input.cord,bate=input.hit&&!batida;batida=!!input.hit
     dentro=onde(sentado?de:p);abrigo+=((dentro?1:0)-abrigo)*Math.min(1,dt*6)
     // The view comes close under a roof, and goes back outside.
@@ -97,7 +108,7 @@ export function casa({ctx,game}){
     for(const o of portas){
       const d=Math.hypot(p.x-o.x,p.z-o.z),y=Math.abs(p.y-o.y),aqui=d<1.05&&y<1.2
       if(d>1.9||y>2.4)o.armada=true
-      if(d<(o.leva?7:4)&&y<3&&!dentro||o.leva&&d<2.6&&y<2)palavra=o.leva?(o.leva.dentro?'Casa da família: entre no círculo':o.nome):o.nome
+      if(d<(o.leva?7:4)&&y<3&&!dentro||o.leva&&d<2.6&&y<2)palavra=o.leva?.dentro?o.nome+': entre no círculo':o.nome
       o.luz.visible=Math.hypot(ctx.camera.position.x-o.x,ctx.camera.position.z-o.z)<90
       if(o.leva&&aqui&&o.armada&&!levando&&motor.action.mode==='ground')leva(o)
     }

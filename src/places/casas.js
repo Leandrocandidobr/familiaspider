@@ -7,6 +7,8 @@
 // ctx.casas = {assentos: places to sit or lie, portas: the marks on the
 // floor at the doors, two of which are a lift, one to the other}
 import {STREET} from './index.js'
+import {LOJAS,lojas} from './lojas.js'
+import {base} from './base.js'
 
 // x, z, width along the street, depth, turn; what it is, and its colours.
 export const LUGARES=[
@@ -15,19 +17,22 @@ export const LUGARES=[
   {id:'casa',x:104.3,z:84.4,w:13.4,d:14,yaw:.176,cor:0xbfd8d0,tinta:0xe6f0ea,porta:0x8a3b2a,telha:0xa8492a,vira:true},
   {id:'casa',x:-126,z:106,w:13.4,d:14,yaw:.281,cor:0xf0c0a0,tinta:0xfaeade,porta:0x4d6b4a,telha:0xc0603a},
   {id:'casa',x:-33,z:-66,w:13,d:13.4,yaw:Math.PI/2,cor:0xd9c3e0,tinta:0xf0e8f3,porta:0x6b4226,telha:0x9c4a33,vira:true},
-  {id:'padaria',x:-34,z:-8.4,w:12.4,d:12.6,yaw:Math.PI/2}
+  {id:'padaria',x:-34,z:-8.4,w:12.4,d:12.6,yaw:Math.PI/2},
+  ...LOJAS
 ]
 const FLOOR=15.25,HIGH=3.75
 
-export function casas(ctx,{cell,sign,facade}){
+// `lugares` and `outras`: another city's own rooms (ny.js).
+export function casas(ctx,{cell,sign,facade,lugares=LUGARES,outras}){
   const out=ctx.casas={assentos:[],portas:[],comodos:[]}
   const tinta=(c,glow=.10)=>({color:c,kind:'paint',glow}),madeira=(c=0x9a6a3e,glow=.05)=>({color:c,kind:'wood',glow}),pano=(c,glow=.06)=>({color:c,kind:'cloth',glow}),metal=c=>({color:c,kind:'iron',glow:.03}),vidro={color:0x9cc4d4,kind:'glass',glow:.08},folha={color:0x4f8a3a,kind:'leaf',glow:.05}
-  for(const lugar of LUGARES)({familia,casa,padaria})[lugar.id](lugar)
+  const kit={obra,mobilia,tinta,madeira,pano,metal,vidro,folha,out,cell,sign,ctx},feitas={familia,casa,padaria,...lojas(kit),...outras?.(kit)}
+  for(const lugar of lugares)feitas[lugar.id](lugar)
   return out
 
   // ---- What everything is made with -----------------------------------------
   function obra(lugar,base=.1){
-    const {x,z,yaw}=lugar,b=cell(x,z).trim,fino=cell(x,z).fino,co=Math.cos(yaw),si=Math.sin(yaw),Y=STREET+base
+    const {x,z,yaw}=lugar,b=cell(x,z).trim,fino=cell(x,z).fino,co=Math.cos(yaw),si=Math.sin(yaw),Y=(lugar.y??STREET)+base
     const at=(X,Z)=>[x+X*co+Z*si,z-X*si+Z*co]
     const o={b,fino,Y,at,
       begin(){b.push(x,Y,z,yaw);fino.push(x,Y,z,yaw)},end(){b.pop();fino.pop()},
@@ -125,8 +130,8 @@ export function casas(ctx,{cell,sign,facade}){
     o.solid(0,(F-.25)/2,0,26,F-.25,19,{tag:'building',grip:true});o.solid(0,(top+roof)/2,0,26,roof-top,19,{tag:'building',grip:true})
     o.begin()
     b.box(0,F-.13,0,26.1,.26,19.1,tinta(0xe6dfd0)).box(0,F+H+.18,0,26.1,.36,19.1,tinta(0xe6dfd0))
-    b.box(0,roof+.5,9.4,26,1,.2,tinta(CREME)).box(0,roof+.5,-9.4,26,1,.2,tinta(CREME)).box(12.9,roof+.5,0,.2,1,18.8,tinta(CREME)).box(-12.9,roof+.5,0,.2,1,18.8,tinta(CREME)).box(0,roof+.02,0,26,.06,19,{color:0x8d8f92,kind:'tar'}).box(3,roof+1.8,-3,7,3.6,6,tinta(CREME)).rod([-7,roof,-3],[-7,roof+2.2,-3],1.5,{color:0x3f7fb8,kind:'paint'},16,1.3)
-    o.solid(3,roof+1.8,-3,7,3.6,6,{tag:'building',grip:true})
+    b.box(0,roof+.5,9.4,26,1,.2,tinta(CREME)).box(0,roof+.5,-9.4,26,1,.2,tinta(CREME)).box(12.9,roof+.5,0,.2,1,18.8,tinta(CREME)).box(-12.9,roof+.5,0,.2,1,18.8,tinta(CREME)).box(0,roof+.02,0,26,.06,19,{color:0x8d8f92,kind:'tar'}).box(8.8,roof+1.8,-4,6,3.6,6,tinta(CREME)).rod([9.4,roof,4.6],[9.4,roof+2.2,4.6],1.5,{color:0x3f7fb8,kind:'paint'},16,1.3)
+    o.solid(8.8,roof+1.8,-4,6,3.6,6,{tag:'building',grip:true})
     for(const X of [-13.02,13.02])b.box(X,roof/2,7.6,.1,roof,3.4,tinta(AZUL,.02));b.box(4.2,(F-.3)/2+2,9.53,.5,F-4.3,.12,tinta(AZUL,.02)).box(4.2,(top+roof)/2,9.53,.5,roof-top,.12,tinta(AZUL,.02))
     // The neighbours' balconies, over and under.
     for(let y=F-6.1;y>3;y-=3.05)varanda(y,.62);for(let y=top+.1;y<roof-2.6;y+=3.05)varanda(y,.62)
@@ -209,6 +214,14 @@ export function casas(ctx,{cell,sign,facade}){
     const p0=o.at(-2.4,-5.6),p1=o.at(7.5,14.2)
     rua0.leva={x:p0[0],y:o.Y+F+.05,z:p0[1],yaw:lugar.yaw,dentro:true};alto.leva={x:p1[0],y:STREET+.2,z:p1[1],yaw:lugar.yaw}
     out.comodos.push({x:lugar.x,z:lugar.z,yaw:lugar.yaw,w:26,d:19,y0:o.Y+F-.6,y1:o.Y+F+H})
+    // The base on the roof, and the lift from the flat to it.
+    {
+      const [bx,bz]=o.at(-6.2,-.6),alto=base(kit,(x,y,z,yaw,w)=>sign(cell(bx,bz).signs,'base',x,y,z,yaw,w,.06))({id:'base',x:bx,z:bz,y:o.Y+roof-.06,w:13,d:11,yaw:lugar.yaw}),B=alto.o
+      const pa=o.at(-.2,-8.4),pb=B.at(4.6,-1.7),sobe=o.at(-1.2,-6.0),chega=B.at(2.6,1.6)
+      alto.porta.feixe=false
+      out.portas.push({x:pa[0],y:o.Y+F+.02,z:pa[1],yaw:lugar.yaw,nome:'Subir para a base secreta',casa:'familia',leva:{x:chega[0],y:B.Y+.2,z:chega[1],yaw:lugar.yaw+Math.PI,dentro:true}})
+      out.portas.push({x:pb[0],y:B.Y+.13,z:pb[1],yaw:lugar.yaw,nome:'Descer para casa',casa:'familia',leva:{x:sobe[0],y:o.Y+F+.05,z:sobe[1],yaw:lugar.yaw,dentro:true}})
+    }
     out.familia={x:lugar.x,z:lugar.z,y:o.Y+F,yaw:lugar.yaw}
   }
 

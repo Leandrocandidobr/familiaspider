@@ -98,6 +98,8 @@ export async function sheet(ctx){
     g.fillStyle='#f4f4f0';g.fillRect(0,0,512,128);g.fillStyle='#17489a';g.fillRect(7,7,498,114)
     write(plate(name),'800 $px '+face,72,256,56,460,'#ffffff');write('Goiânia','600 $px '+face,24,256,103,300,'#cfe0ff');g.restore()
   })
+  {const [x,y]=cell(COLS*ROWS-2);g.save();g.translate(x,y);g.scale(u,u);g.fillStyle='#1d3f78';g.fillRect(0,0,512,128);g.fillStyle='#f2c21f';g.fillRect(0,0,512,10);g.fillRect(0,118,512,10);write('BIG JOSÉ STUDIO','italic 800 $px '+face,66,256,54,470,'#ffffff');write('aqui nascem os jogos','600 $px '+face,28,256,98,440,'#f2c21f');g.restore()}
+  {const [x,y]=cell(COLS*ROWS-3);g.save();g.translate(x,y);g.scale(u,u);g.fillStyle='#1d3f78';g.fillRect(0,0,512,128);g.fillStyle='#f2c21f';g.fillRect(0,0,512,8);g.fillRect(0,120,512,8);write('BASE DA FAMÍLIA','800 $px '+face,64,256,54,470,'#ffffff');write('entrada só para heróis','600 $px '+face,28,256,99,430,'#f2c21f');g.restore()}
   // The family's building, in the last cell.
   {const [x,y]=cell(COLS*ROWS-1);g.save();g.translate(x,y);g.scale(u,u);g.fillStyle='#1d3f78';g.fillRect(0,0,512,128);g.fillStyle='#f2c21f';g.fillRect(0,112,512,16);write('EDIFÍCIO BIG JOSÉ','800 $px '+face,62,256,60,470,'#ffffff');g.restore()}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=ctx.low?2:4
@@ -107,6 +109,8 @@ export async function sheet(ctx){
 // its edges when it stands out by `deep`.
 export function sign(b,i,x,y,z,yaw,w,deep=0,h=w/4){
   if(i==='edificio')i=COLS*ROWS-1
+  if(i==='estudio')i=COLS*ROWS-2
+  if(i==='base')i=COLS*ROWS-3
   const e=.006,u0=(i%COLS+e)/COLS,u1=(i%COLS+1-e)/COLS,v1=1-(Math.floor(i/COLS)+e*3)/ROWS,v0=1-(Math.floor(i/COLS)+1-e*3)/ROWS
   const ink={color:0xffffff,kind:'paint',glow:.14},a=w/2,c=h/2,um=u0+.004,vm=v1-.002
   b.push(x,y,z,yaw)

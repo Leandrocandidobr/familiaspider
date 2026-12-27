@@ -53,6 +53,7 @@ export function portals(ctx){
       if(far<1.9&&o.armed&&!o.used){o.used=true;ctx.brawlSound?.(warp);shade?.classList.add('on');setTimeout(o.go,650)}
     }
     if(own)words=own
+    if(ctx.casa?.dentro)words=null
     say(words)
   }
   let own=null
