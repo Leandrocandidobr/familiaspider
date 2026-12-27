@@ -250,6 +250,10 @@ export function anima({corpo:c,clipes,quem=''}){
     if(e.voando)return voa(e,dt,o);noVoo=0;flecha=false
     if(m==='ground'||m==='land'){
       noAr=0;giro=null
+      if(ac.move==='estilingue'&&ac.sling){
+        // Down and back against the two lines, trembling once they are full.
+        const k=ac.sling.k;chaveia('estilingue',.13);poe(o,POSES.estilingue);poe(A,POSES.estilingue2);mescla(o,o,A,k*k*(3-2*k));if(k>.85){o.p[0]+=.008*esc*sin(t*83);o.p[2]+=.008*esc*cos(t*71)}return o
+      }
       if(ac.move==='roll'){chaveia('rola',.10);const u=clamp(e.idadeMove/.66,0,1.2);clipe('Roll',.30+u*.86,o,false);return o}
       if(ac.move==='skid'){chaveia('derrapa',.14);poe(o,POSES.derrapa);if(ladoP)espelha(o,o);euler(Q,0,-.10,0,0);tombaPe(o,Q);return o}
       if(m==='land'&&e.impacto>=9&&e.rapido<7){
@@ -263,6 +267,20 @@ export function anima({corpo:c,clipes,quem=''}){
       return chao(e,dt,o)
     }
     if(m==='swing'&&ac.hoist!=null&&e.parede){chaveia('sobe',.18);return correParede(e,dt,o,e.parede,clamp(ac.holdDist||.35,.2,1.6),true)}
+    if(ac.barra&&e.barra){
+      noAr=0;giro=null;const b=ac.barra
+      if(b.ponta){chaveia('ponta',.55);poe(o,POSES.ponta);o.p[1]+=.10*esc*sin(t*1.3);euler(Q,0,.05*sin(t*1.1),.5*sin(t*.45),.06*sin(t*.9));viraQ(o,Q);return o}
+      // Under the bar: straight, arched coming down, piked going up.
+      chaveia('barra',.11);poe(o,POSES.pendura);const s=clamp(b.w/5.5,-1,1),a=sin(b.ang),tr=max(0,-a*sign(s))*abs(s),fr=max(0,a*sign(s))*abs(s)
+      if(tr>0){poe(A,POSES[s>0?'barraTras':'barraFrente']);mescla(o,o,A,min(1,tr*1.5))}if(fr>0){poe(A,POSES[s>0?'barraFrente':'barraTras']);mescla(o,o,A,min(1,fr*1.4))}
+      const B=e.barra,l=hypot(...B)||1,ux=B[0]/l,uy=B[1]/l,uz=B[2]/l;apruma(Q,ux,uy,uz,0,-uz,max(.02,abs(uy))*(uy<0?-1:1));tombaPe(o,Q);saida=1;return o
+    }
+    if(ac.move==='estilingada'&&e.idadeMove<.42&&(m==='jump'||m==='air')){
+      // Let go: fists to the hips, chest first after the line of the throw.
+      chaveia('arranca',.07);giro=null;const l=hypot(...e.v)||1;poe(o,POSES.arranca);apruma(Q,e.v[0]/l,e.v[1]/l+.25,e.v[2]/l,0,-1,.6);o.q.set(Q,0);return o
+    }
+    if(chave==='arranca'&&!giro&&e.toca>.7)comeca(vira&1?'parafuso':'frente')
+    if(ac.move==='barrada'&&e.idadeMove<.05)saida=1
     if((ac.move==='zip'||ac.move==='point')&&e.corda){chaveia('puxa',.13);return puxado(e,dt,o)}
     if(m==='swing'&&e.corda){if(ultima!==ac.anchor){ultima=ac.anchor;qualCorda=(qualCorda+1+(vira&1))%CORDA.length;arco=0;chave='nova'}chaveia('corda',.17);noAr=0;giro=null;saida=1;return balanca(e,dt,o)}
     if(m==='wall'&&e.parede){
@@ -273,6 +291,8 @@ export function anima({corpo:c,clipes,quem=''}){
     if(m==='vault'){chaveia('pula',.09);const u=clamp(e.idade/.38,0,1);if(modoAntes==='wall')clipe('ClimbLedge',u*.6,o,false);else clipe('SafetyVault',.10+u*.55,o,false);o.p[1]*=.35;o.p[2]=0;return o}
     if(m==='swim')return nada(e,dt,o)
     if(ac.runWall||ac.move==='wallrun'&&e.parede){chaveia('corre-',.15);return correParede(e,dt,o,e.parede,.36,false)}
+    // Up a front on the speed they brought to it.
+    if(m==='air'&&ac.ascent&&e.parede&&e.v[1]>2.5&&!ac.barra){noAr=0;giro=null;saida=1;chaveia('corre+',.13);return correParede(e,dt,o,e.parede,clamp(ac.holdDist||.36,.2,1.6),true)}
     // Let go of the rope going up, or off a wall: something to show for it.
     if(m==='air'&&saida){saida=0;variante++;if(e.v[1]>3.5&&e.toca>.8&&!e.batendo)comeca(LISTA[(vira*3+Math.floor(t*7))%LISTA.length])}
     if(m==='jump'&&chave!=='ar'){variante++;pulos++;if(e.v[1]>19&&pulos%2===0||modoAntes==='wall')atraso=.16;else atraso=0}
@@ -365,6 +385,15 @@ export function anima({corpo:c,clipes,quem=''}){
     if(e.corda&&!G?.maos&&(chave==='corda'||chave==='puxa'||chave==='sobe')){
       const k=e.mao<0?1:0,[a,b,h]=mb[k],w=passo(0,.10,e.idadeCorda);const x=e.corda[0]-X[3*a],y=e.corda[1]-X[3*a+1],z=e.corda[2]-X[3*a+2],l=hypot(x,y,z)||1,f=BRACO*(chave==='sobe'?.80:.975)
       alvo[0]=X[3*a]+x/l*f;alvo[1]=X[3*a+1]+y/l*f;alvo[2]=X[3*a+2]+z/l*f;const s=k?-1:1;polo[0]=s*.8;polo[1]=-.5;polo[2]=-.4;alcanca(P,c,a,b,h,alvo,polo,w)
+    }
+    if(e.linhas&&!G)for(let k=0;k<2;k++){
+      const L=e.linhas[k];if(!L)continue;const [a,b,h]=mb[k],x=L[0]-X[3*a],y=L[1]-X[3*a+1],z=L[2]-X[3*a+2],l=hypot(x,y,z)||1,f=BRACO*.965,s=k?-1:1
+      alvo[0]=X[3*a]+x/l*f;alvo[1]=X[3*a+1]+y/l*f;alvo[2]=X[3*a+2]+z/l*f;polo[0]=s*.8;polo[1]=-.5;polo[2]=-.3;alcanca(P,c,a,b,h,alvo,polo,1)
+    }
+    if(chave==='barra'&&e.barra)for(let k=0;k<2;k++){
+      // One hand to each side of where the body hangs from.
+      const [a,b,h]=mb[k],s=k?-1:1,x=e.barra[0]+e.eixo[0]*s*.17*esc-X[3*a],y=e.barra[1]-.03*esc-X[3*a+1],z=e.barra[2]+e.eixo[2]*s*.17*esc-X[3*a+2],l=hypot(x,y,z)||1,f=min(l,BRACO*.995)
+      alvo[0]=X[3*a]+x/l*f;alvo[1]=X[3*a+1]+y/l*f;alvo[2]=X[3*a+2]+z/l*f;polo[0]=s*.9;polo[1]=-.2;polo[2]=-.5;alcanca(P,c,a,b,h,alvo,polo,1)
     }
     if(G?.alvos)for(const g of G.alvos){
       if(g.w<=.001)continue;if(g.dir){const a=(g.pe?pe:mb)[g.k][0],L=(g.pe?PERNAS:BRACO)*g.r;for(let q=0;q<3;q++)alvo[q]=c.X[3*a+q]+g.dir[q]*L;g.p=alvo}

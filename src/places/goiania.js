@@ -18,6 +18,7 @@ import {lotes,VAGA} from './goiania/lotes.js'
 import {pinturas} from './goiania/ruas.js'
 import {verde} from './goiania/verde.js'
 import {postes} from './goiania/postes.js'
+import {bandeiras} from './bandeiras.js'
 import {perto} from './goiania/perto.js'
 import {marcos} from './goiania/marcos.js'
 import {murais} from './goiania/murais.js'
@@ -42,7 +43,9 @@ export async function build(ctx,progress){
     camadas:[[0x4d4e54,12,.012,20],[0xc9bfae,2,.055,30],[0xcfc9bb,2,.06,17],[0x5f8a40,10,.05,23],[0x3f8496,0,.03,24],[0xb07a52,13,.04,25],[0xe8c02c,3,.075,26],[0xf1efe8,3,.016,27],[0xf2b820,3,.018,28],[0xa89d8b,2,.045,34],[0xd9cbb4,2,.065,33]]})
   pinturas(ctx,d,{Y,mat});await progress?.(.45)
   verde(ctx,d,{Y,...PLANTIO});await progress?.(.55)
-  const {filas}=postes(ctx,d,{Y})
+  const {filas,lista:colunas}=postes(ctx,d,{Y})
+  // Flags on every few posts of the centre, out over the street.
+  {const C=['brasil','goias','brasil','spider'];let n=0;bandeiras(ctx,colunas.filter(o=>!o.tipo&&o.n%(low?5:4)===1&&o.x*o.x+o.z*o.z<760*760).map(o=>({x:o.x,z:o.z,yaw:Math.atan2(-Math.cos(o.giro),Math.sin(o.giro)),k:C[n++%4]})),{Y})}
 
   // --- The lettering: the shops', the streets', the landmarks' ---------------------
   const placas=nomes(ctx,d.nomes,[...new Set([...d.letreiros.map(l=>l[0]),'TEATRO GOIÂNIA','ESTAÇÃO FERROVIÁRIA',...d.especiais.filter(e=>e.tipo==='estacao').map(e=>e.n.toUpperCase())])])

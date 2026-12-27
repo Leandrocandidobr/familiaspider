@@ -162,12 +162,13 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
     return near
   }
   // The lights themselves, at the kerb before each crossing.
-  const posts=[]
+  const posts=[],braço=(x,z,X,Z,y)=>ctx.solid((x+X)/2,y,(z+Z)/2,.12,.12,Math.hypot(X-x,Z-z),{yaw:Math.atan2(X-x,Z-z),tag:'barra',grip:false,camera:false})
   {
     const b=new Batch(),iron={color:0x2f3a33,kind:'iron'},seen=new Set()
     for(const o of rede?.semaforos??[]){
       const {x,z,ux,uz,yaw,braco,mao=-1}=o,hx=x+mao*uz*braco,hz=z-mao*ux*braco
       b.rod([x,STREET,z],[x,STREET+5.7,z],.10,iron,8).rod([x,STREET+5.45,z],[hx,STREET+5.6,hz],.05,iron,6)
+      braço(x,z,hx,hz,STREET+5.52)
       if(mao>0){
         // Upright, over the road and on the post.
         for(const [X,Z,y] of [[hx,hz,5.2],[x,z,3.1]])b.push(X,STREET+y,Z,yaw).box(0,0,0,.42,1.15,.30,{color:0x1a1c1f,kind:'iron'}).box(0,0,.02,.62,1.36,.05,{color:0x24262a,kind:'iron'}).pop()
@@ -186,6 +187,7 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
         const w=avenues.find(a=>a[1]===c.a[0]&&a[2]===c.a[1])[5],s=c.side>0?at+1:c.l-at-1,q=w+.7,x=c.a[0]+c.u[0]*s-c.u[1]*c.side*q,z=c.a[1]+c.u[1]*s+c.u[0]*c.side*q
         const ix=c.u[1]*c.side,iz=-c.u[0]*c.side,yaw=Math.atan2(c.u[0]*c.side,c.u[1]*c.side),hx=x+ix*3.4,hz=z+iz*3.4
         b.rod([x,STREET,z],[x,STREET+5.6,z],.09,iron,8).rod([x,STREET+5.5,z],[hx,STREET+5.5,hz],.06,iron,6)
+        braço(x,z,hx,hz,STREET+5.5)
         b.push(hx,STREET+5.2,hz,yaw).box(0,0,0,.42,1.15,.30,{color:0x1a1c1f,kind:'iron'}).pop()
         ctx.solid(x,STREET+2.8,z,.24,5.6,.24,{r:.12,tag:'prop',grip:false,roof:false,camera:false})
         posts.push({x:hx-c.u[0]*c.side*.17,z:hz-c.u[1]*c.side*.17,yaw,group:c.group})

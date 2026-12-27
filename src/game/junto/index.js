@@ -32,6 +32,8 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     const b=game.actor.blow??game.fight.pose()
     return {i:me,n:++seq,h:game.playing,w:game.suit.id,d:wear.now(),k:game.actor.mask?.on?1:0,
       p:vec(m.position),v:vec(m.velocity),y:r3(m.yaw),s:r2(m.runSpeed??0),a:act,l:vec(a.anchor),x:vec(a.runWall),q:vec(a.wall),
+      // Lines in both hands, and the bar they hang from.
+      z:a.linhas?[vec(a.linhas[0]),vec(a.linhas[1]),r2(a.sling?.k??0)]:0,j:a.barra?[vec(a.barra.at),vec(a.barra.eixo),r3(a.barra.ang),r2(a.barra.w),a.barra.ponta?1:0]:0,
       b:b?[b.kind,r2(b.u),b.side,vec(b.aim),b.w==null?null:r2(b.w),b.phase==null?null:r2(b.phase),b.tipo??null,b.n??null]:0}
   }
   function speak(now){
@@ -141,6 +143,8 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
       if(!m.l)act.anchor=null;else if(!act.anchor||c.fromArray(m.l).distanceTo(act.anchor)>.6)act.anchor=new Vector3().fromArray(m.l)
       act.runWall=m.x?new Vector3().fromArray(m.x):null;act.wall=m.q?new Vector3().fromArray(m.q):null
     }else{act.age+=dt;if(act.moveAge!=null)act.moveAge+=dt;if(Number.isFinite(act.touchdown))act.touchdown=Math.max(0,act.touchdown-dt)}
+    act.linhas=Array.isArray(m.z)?[0,1].map(i=>m.z[i]?new Vector3().fromArray(m.z[i]):null):null;act.sling=act.move==='estilingue'?{on:true,k:m.z?.[2]??0,solto:0}:null
+    act.barra=Array.isArray(m.j)?{at:new Vector3().fromArray(m.j[0]||[0,0,0]),eixo:new Vector3().fromArray(m.j[1]||[1,0,0]),ang:+m.j[2]||0,w:+m.j[3]||0,ponta:!!m.j[4]}:null
     if(m.b){
       blow.kind=m.b[0];blow.side=m.b[2];blow.aim.fromArray(m.b[3]||[0,0,1]);blow.w=m.b[4]??undefined;blow.phase=m.b[5]??undefined;blow.tipo=m.b[6]??undefined;blow.n=m.b[7]??undefined
       const p=prev.m.b;blow.u=p&&p[0]===m.b[0]&&p[1]<=m.b[1]&&k<=1?p[1]+(m.b[1]-p[1])*Math.max(0,k):Math.min(1,m.b[1]+Math.max(0,at-next.at)/420)

@@ -157,7 +157,8 @@ export function zipline(geo,body,p,v,action) {
     v.y += clamp(2.5-v.y,-dt*240,dt*300)
     origin.copy(p).y += 1.28
     // The line is spent when its time is up or its end is near.
-    return age < ZIP.time && (span >= ZIP.reach || origin.distanceTo(action.anchor) > 7)
+    // To a front it hauls them all the way over the street.
+    return age < (span >= ZIP.reach-.5 ? ZIP.time : Math.min(.95,ZIP.time+span*.011)) && (span >= ZIP.reach || origin.distanceTo(action.anchor) > 4.5)
   }
 
   // Travel to the perch: fast and nearly straight, rising over its lip.

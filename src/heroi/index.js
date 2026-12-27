@@ -62,7 +62,7 @@ export function heroi(look,compartilha={}){
     form(id){forma=id==='traje'?'corda':id;veste()},veste(r,poder='corda'){roupa=r;forma=poder;veste()},update,wallContacts:()=>{quatro[0].copy(wrists[0]);quatro[1].copy(wrists[1]);quatro[2].copy(feet[0]);quatro[3].copy(feet[1]);return quatro},
     play:{hold(){},start(){}},mostra(id){return corpo(id)}}
 
-  const e={v:new Float32Array(3),p:new Float32Array(3),corda:null,parede:null,olhar:null},cordaV=new Float32Array(3),paredeV=new Float32Array(3),olharV=new Float32Array(3),miraV=new Float32Array(3)
+  const e={v:new Float32Array(3),p:new Float32Array(3),corda:null,parede:null,olhar:null},cordaV=new Float32Array(3),paredeV=new Float32Array(3),olharV=new Float32Array(3),miraV=new Float32Array(3),linhas=[null,null],linhaV=[new Float32Array(3),new Float32Array(3)],barraV=new Float32Array(3),eixoV=new Float32Array(3)
   let yaw0=0,vira=0,ancora=null,idadeCorda=0,v0=0,fase0=0,pisca=2,relogio=0,sorte=.37
   const giro=(o,x,y,z)=>{const k=Math.cos(e.yaw),s=Math.sin(e.yaw);o[0]=x*k-z*s;o[1]=y;o[2]=x*s+z*k;return o}
   const m4=new T.Matrix4(),v3=new T.Vector3(),fluxo=new T.Vector3()
@@ -80,7 +80,10 @@ export function heroi(look,compartilha={}){
     e.vira=vira;e.dt=dt;e.modo=mode;e.ac=action??{};e.idade=action?.age??0;e.idadeMove=action?.moveAge??0;e.impacto=action?.impact??0;e.toca=Number.isFinite(action?.touchdown)?action.touchdown:9
     e.rapido=mode==='ground'||mode==='land'||mode==='swim'?speed:Math.hypot(e.v[0],e.v[2]);e.mergulha=!!action?.dive&&(mode==='air'||mode==='jump')&&e.v[1]<-4;e.mao=action?.hand||1
     const A=action?.anchor;if(A){if(A!==ancora||!idadeCorda){ancora=A;idadeCorda=0}idadeCorda+=dt;giro(cordaV,A.x-e.p[0],A.y-e.p[1],A.z-e.p[2]);e.corda=cordaV}else{ancora=null;idadeCorda=0;e.corda=null}e.idadeCorda=idadeCorda
-    const n=action?.wall??action?.runWall??(action?.hoist!=null?action.ascent:null);if(n){giro(paredeV,n.x,0,n.z);e.parede=paredeV}else e.parede=null
+    const n=action?.wall??action?.runWall??action?.ascent??null;if(n){giro(paredeV,n.x,0,n.z);e.parede=paredeV}else e.parede=null
+    // Lines in either hand, and the bar they hang from, as seen from the feet.
+    const ls=action?.linhas;if(ls){for(let i=0;i<2;i++){const l=ls[i];linhas[i]=l?giro(linhaV[i],l.x-e.p[0],l.y-e.p[1],l.z-e.p[2]):null}e.linhas=linhas}else e.linhas=null
+    const ba=action?.barra;if(ba){giro(barraV,ba.at.x-e.p[0],ba.at.y-e.p[1],ba.at.z-e.p[2]);giro(eixoV,ba.eixo.x,0,ba.eixo.z);if(eixoV[0]<0){eixoV[0]*=-1;eixoV[2]*=-1}e.barra=barraV;e.eixo=eixoV}else e.barra=null
     e.agua=action?.water!=null?action.water-e.p[1]:0
     e.poleiro=!!action?.windup||!!action?.beam;e.guarda=!!player.guarda
     const O=player.olhar;if(O){giro(olharV,O.x-e.p[0],O.y-e.p[1],O.z-e.p[2]);e.olhar=olharV}else e.olhar=null

@@ -49,9 +49,9 @@ test('let go and pressed again, each press catches a line of its own',()=>{
   const press = t => ({y:1,grip:(t%1.5) > .05})
   const {lines} = fly(avenue,[0,40,30],25,press,null,t=>Math.sin(t*1.3)*1.1)
   assert(lines.length >= 6,lines.length+' lines in 16 presses')
-  // Every line follows a press, after at most the spring off a wall,
+  // Every line follows a press, after at most the sling or the spring off a wall,
   // never the line before.
-  for (const {t} of lines) assert((t%1.5) < .25 || t < .2,'A line caught '+(t%1.5).toFixed(3)+' s after its press')
+  for (const {t} of lines) assert((t%1.5) < .95 || t < .2,'A line caught '+(t%1.5).toFixed(3)+' s after its press')
   assert.equal(new Set(lines.map(l=>Math.floor(l.t/1.5))).size,lines.length,'One line per press')
 })
 

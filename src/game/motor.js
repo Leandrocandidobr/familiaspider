@@ -14,6 +14,8 @@ import { stance } from './motion/stance.js'
 import { wallRun } from './motion/wallrun.js'
 import { borda } from './motion/borda.js'
 import { voo } from './motion/voo.js'
+import { estilingue } from './motion/estilingue.js'
+import { barra } from './motion/barra.js'
 
 // Bumped whenever a change to the movement would alter a timed run. Each
 // leaderboard row records the version it was set on; boards carry over.
@@ -70,7 +72,7 @@ export function createMotor(ctx) {
     cornerLeft:null, cornerRight:null, runWall:null}
   // `geo` answers what stands where, for whatever asks without moving (courses/place.js).
   const motor = {position:p, velocity:v, yaw:Math.PI, runSpeed:0, action, reset, step, cast:geo.cast, geo, street:feet.street, below:feet.below, clear:feet.clear, fling,
-    get power() { return power }, set power(next) { if (power !== next) asas?.sai(); power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
+    get power() { return power }, set power(next) { if (power !== next) { asas?.sai(); soltaTudo() } power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
     limits:limits(geo), salto, get descanso() { return descanso }, lento:1}
   const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond)
   const canopy = awning(geo,p,v)
@@ -82,6 +84,9 @@ export function createMotor(ctx) {
   const runner = wallRun(geo,feet,p,v,action,G)
   const ledge = borda(geo,feet,p,v)
   const asas = motor.voo = voo(ctx,geo,feet,p,v,action,waterAt)
+  const sling = estilingue(geo,feet,p,v), bar = motor.barra = barra(geo,feet,p,v,() => ctx.actor?.tall ?? 1)
+  // How long the web button has been down: a tap is a pull, not a swing.
+  let toque = 9, toqueAntes = 9, puxao = false, deParede = null, deParedeT = 0
   const intent = new Vector3(), heading = new Vector3(), forward = new Vector3(), backward = new Vector3()
   const course = new Vector3(), delta = new Vector3()
   const launch = new Vector3(), deck = new Vector3()
@@ -156,6 +161,7 @@ export function createMotor(ctx) {
   function reset(position=home,yaw=Math.PI,start=0) {
     ledge.reset()
     asas?.reset()
+    sling.cancela(); bar.reset(); action.barra = action.linhas = null; toque = 9; puxao = false
     salto.on = false; salto.k = salto.n = salto.voando = descanso = 0; motor.lento = 1; action.bound = false
     if (Array.isArray(position)) p.fromArray(position)
     else p.copy(position)
@@ -233,6 +239,8 @@ export function createMotor(ctx) {
   // Thrown free of the floor, a wall or a line, by a blow or to land one
   // (brawl/).
   function fling(x,y,z) {
+    if (bar.on) bar.larga(.4)
+    sling.cancela(); action.barra = action.linhas = null
     ascent.clear()
     rope.release()
     endLine()
@@ -245,6 +253,12 @@ export function createMotor(ctx) {
     launch.copy(v)
     wallWait = .3
     mode('air')
+  }
+
+  // Whatever the hands were busy with: the sling, a bar.
+  function soltaTudo() {
+    if (bar.on) { bar.larga(.4); if (action.mode === 'swing') mode('air') }
+    sling.cancela(); action.barra = action.linhas = null
   }
 
   function takeOff(vertical) {
@@ -1198,6 +1212,48 @@ export function createMotor(ctx) {
     }
   }
 
+  // Leaning on the two lines, and away. False once it is over.
+  function armado(dt,input,held) {
+    if (buffer > 0 || input.dive || !support) { sling.cancela(); action.linhas = null; action.tension = 0; mode(support ? 'ground' : 'air'); return false }
+    action.tension = .35+.6*sling.k
+    motor.yaw = Math.atan2(sling.dir.x,sling.dir.z)
+    if (sling.puxa(dt,held,heading)) {
+      const {frente,alto} = sling.solta()
+      v.set(sling.dir.x*frente,0,sling.dir.z*frente)
+      takeOff(alto)
+      move('estilingada')
+      action.flow = Math.min(1,action.flow+.2)
+      caught = spent = puxao = false
+      recast = .2
+      zip.restore()
+      return false
+    }
+    if (sling.correndo) { v.set(sling.dir.x*sling.vel,0,sling.dir.z*sling.vel) }
+    const {support:floor} = feet.move(p,v,dt,true,null,false)
+    if (floor) support = floor
+    motor.runSpeed = flat(v)
+    return true
+  }
+
+  // Hung by the hands (motion/barra.js).
+  function pendurado(dt,input,cast) {
+    const fim = bar.passo(dt,{intent,pula:tapped,desce:!!input.dive,corda:cast})
+    tapped = false; buffer = 0
+    action.barra = bar
+    action.linhas = bar.ponta ? [null,bar.at] : null
+    action.touchdown = Infinity
+    if (action.move !== 'barra') move('barra')
+    if (Math.abs(Math.cos(bar.ang)) > .1) motor.yaw = Math.atan2(bar.n.x,bar.n.z)
+    apex = p.y
+    if (!fim) return
+    action.barra = action.linhas = null
+    zip.restore()
+    leapTime = 0
+    if (fim === 'solta') { takeOff(v.y); move('barrada'); action.flow = Math.min(1,action.flow+.2); action.releaseQuality = .8; action.releaseAge = 0; action.releaseRise = v.y }
+    else mode('air')
+    recast = fim === 'corda' ? 0 : .1
+  }
+
   function climb(dt,grip,input) {
     // Hand over hand, in heaves (powers/, strike.js).
     if (power?.leap) {
@@ -1220,6 +1276,7 @@ export function createMotor(ctx) {
       if (action.mode === 'wall' && action.ironwork && straight(input) && intent.dot(action.wall) < -.98)
         action.ironCast = action.wall
       pushOff = walls.launch(heading,input.run,dt)
+      deParede = (deParede ?? new Vector3()).copy(action.wall); deParedeT = .5
       const rise = input.run ? 22 : 18
       takeOff(pushOff ? Math.min(rise,pushOff.rise/pushOff.span+G*(pushOff.span+dt)*.5) : rise)
       wallWait = .33
@@ -1506,6 +1563,15 @@ export function createMotor(ctx) {
       platform()
       return
     }
+    toque = cast ? 0 : toque+dt
+    puxao = !pressed && toqueAntes < .19 && !cast
+    toqueAntes = pressed ? toque : 9
+    sling.passa(dt); bar.tick(dt)
+    if ((deParedeT -= dt) < 0) deParede = null
+    // The two lines of the sling hold for a moment after the throw.
+    if (action.linhas && !sling.on && !bar.on && sling.solto > .13) { action.linhas = null; action.tension = 0 }
+    if (bar.on) { pendurado(dt,input,cast); platform(); return }
+    if (sling.on) { if (armado(dt,input,held)) { platform(); return } }
     if (action.anchor || action.mode === 'swim') runner.rest()
     if (action.mode === 'swim') {
       swim(dt,input,grip,cast)
@@ -1550,6 +1616,19 @@ export function createMotor(ctx) {
       platform()
       return
     }
+    // On their feet, a press of the web button is the sling.
+    if (!power && cast && ready && !tapped && !support.s?.dynamic && action.mode !== 'land') {
+      sling.comeca(heading,flat(v))
+      buffer = 0
+      mode('ground')
+      move('estilingue')
+      action.linhas = [sling.a,sling.b]
+      action.sling = sling
+      motor.yaw = Math.atan2(sling.dir.x,sling.dir.z)
+      armado(dt,input,held)
+      platform()
+      return
+    }
     // A jump just after reaching a perch still springs, if less far:
     // from standing on it, or over the top of the passing hop.
     const hopped = !support && action.move === 'launch' && action.moveAge < ZIP.late && action.releaseQuality < .5
@@ -1572,12 +1651,16 @@ export function createMotor(ctx) {
     }
     // A jump with nothing underfoot is a rope zip: to a perch ahead if
     // there is one, otherwise a flat burst along the heading.
-    if (tapped && !support && grace <= 0 && !line && !action.anchor && !action.ascent && !action.lip &&
-        !runner.on && !power && leapTime > .22 && eta > .2 && zip.ready()) {
+    // So is a mere tap of the web button: up to a roof, or over to a wall.
+    const puxa = puxao && !power && !support && !line && !action.lip && !runner.on && zip.ready()
+    if (puxa) { rope.release(); ascent.clear(); if (action.mode === 'swing') mode('air'); leapTime = Math.max(leapTime,.3) }
+    if ((puxa || tapped && leapTime > .22 && eta > .2) && !support && grace <= 0 && !line && !action.anchor && !action.ascent && !action.lip &&
+        !runner.on && !power && zip.ready()) {
       buffer = 0
       ascent.clear()
       rope.release()
       pushOff = shoulder = null
+      if (deParede && heading.dot(deParede) < .2) heading.lerp(deParede,.9).normalize()
       const kind = zip.start(heading)
       line = kind
       move(kind)
@@ -1585,6 +1668,12 @@ export function createMotor(ctx) {
     if (onFoot(action.mode)) {
       walk(dt,input,grip)
       if (!action.wall) face(intent.x,intent.z,dt)
+    } else if (!line && !action.ascent && !runner.on && !coast && !input.dive && !power && !(action.anchor && grip && toque > .3) && (v.y < 5 && v.length() < 27 || tapped || v.y < 15 && flat(v) < 6) && leapTime > .18 && bar.pega(heading)) {
+      rope.release(); ascent.clear()
+      buffer = 0; recast = 0; zip.restore()
+      mode('air'); move('barra')
+      action.barra = bar
+      pendurado(dt,{},false)
     } else {
       fly(dt,input,grip,viewPitch)
       if (action.ascent) {

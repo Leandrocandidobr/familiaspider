@@ -17,7 +17,7 @@ export function rua(ctx,d,{Y,placas,fora=()=>false}){
   const N=d.oyaw.length,obj=i=>({k:d.ok[2*i],v:d.ok[2*i+1],yaw:-d.oyaw[i]/1e4,x:d.ox[2*i]*K,z:d.ox[2*i+1]*K,s:d.os[i]/50})
 
   // --- Posts, and the wires from one to the next ------------------------------
-  const postes=[],acesas=[],concreto=pedra(0xb4b0a8),fio={color:0x1f2024,kind:'iron'},topo=(x,z)=>{let b=null,q=9;for(const p of postes){const e=(p.x-x)**2+(p.z-z)**2;if(e<q){q=e;b=p}}return b}
+  const postes=[],acesas=[],lampadas=[],concreto=pedra(0xb4b0a8),fio={color:0x1f2024,kind:'iron'},topo=(x,z)=>{let b=null,q=9;for(const p of postes){const e=(p.x-x)**2+(p.z-z)**2;if(e<q){q=e;b=p}}return b}
   for(let i=0;i<N;i++){const o=obj(i);if(o.k===1&&!fora(o.x,o.z))postes.push({...o,h:9.6+1.4*r(),viz:[]})}
   for(let i=0;i<d.fio.length;i+=4){const a=topo(d.fio[i]*K,d.fio[i+1]*K),b=topo(d.fio[i+2]*K,d.fio[i+3]*K);if(a&&b&&a!==b){a.viz.push(b);b.viz.push(null);if(a.rumo==null)a.rumo=b.rumo=Math.atan2(b.x-a.x,b.z-a.z)}}
   postes.forEach((o,n)=>{
@@ -40,7 +40,7 @@ export function rua(ctx,d,{Y,placas,fora=()=>false}){
   const cinza=ferro(0x4a5058),claro=luz(0xfff0cf,.85)
   function lampada(x,z,yaw){
     const {alto:b}=celula(x,z);b.push(x,Y,z,yaw).rod([0,0,0],[0,7.2,0],.085,cinza,low?5:8,.06).rod([0,0,0],[0,.5,0],.15,cinza,8).rod([0,7.1,0],[0,7.5,1.0],.045,cinza,5).box(0,7.5,1.5,.24,.09,1.0,cinza).box(0,7.44,1.5,.18,.03,.86,claro).pop()
-    acesas.push([x+Math.sin(yaw)*1.5,Y+7.35,z+Math.cos(yaw)*1.5]);poste(x,z,7.2,.2)
+    lampadas.push({x,z,yaw});acesas.push([x+Math.sin(yaw)*1.5,Y+7.35,z+Math.cos(yaw)*1.5]);poste(x,z,7.2,.2);ctx.solid(x+Math.sin(yaw)*1.0,Y+7.5,z+Math.cos(yaw)*1.0,.12,.12,2.0,{yaw,tag:'barra',grip:false,camera:false})
   }
   for(let i=0;i<N;i++){const o=obj(i);if(o.k===2&&!fora(o.x,o.z))lampada(o.x,o.z,o.yaw)}
   lamplight(ctx,acesas,Y)
@@ -131,5 +131,5 @@ export function rua(ctx,d,{Y,placas,fora=()=>false}){
     const geo=mat===papel?b.geometry(true):deepen(b.geometry(true));geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.name=mat===papel?'Bandeirolas':'Rua';m.castShadow=sombra;m.receiveShadow=true;ctx.scene.add(m);finos.push([m,geo.boundingSphere.center,geo.boundingSphere.radius+R])
   }
   ctx.tick(()=>{const e=ctx.camera?.position;if(e)for(const [m,c,R] of finos)m.visible=c.distanceToSquared(e)<R*R})
-  return {postes}
+  return {postes,lampadas}
 }

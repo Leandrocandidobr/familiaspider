@@ -4,6 +4,7 @@
 // jeantimex/tokyo). The shops, their signs and the great screens are made
 // up. The ground, which has its hills, is laid flat. North is -z, the middle
 // of the great crossing by (4, -6).
+import {bandeiras} from './bandeiras.js'
 import * as T from 'three'
 import {STREET} from './index.js'
 import {abre} from './cidade/arquivo.js'
@@ -29,7 +30,7 @@ export async function build(ctx,progress){
   predios(ctx,d,{Y})
   await progress?.(.5)
   const papeis=await placas(ctx,d,{Y,url:new URL('../../art/places/shibuya-placas.webp',import.meta.url),telao:new URL('../../art/places/shibuya-telao.webp',import.meta.url)})
-  rua(ctx,d,{Y,placas:papeis});await progress?.(.65)
+  const {lampadas}=rua(ctx,d,{Y,placas:papeis});{const C=['japao','spider','festa'];let n=0;bandeiras(ctx,lampadas.filter((o,i)=>i%(ctx.low?3:2)===0).map(o=>({...o,k:C[n++%3]})),{Y})};await progress?.(.65)
   verde(ctx,d)
   // Overhead, and on the road: they drive on the left.
   const altas=expressa(ctx,d,{Y});passarelas(ctx,d,{Y});const trens=ferrovia(ctx,d,{Y});await progress?.(.75)

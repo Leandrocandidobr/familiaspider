@@ -32,6 +32,7 @@ export function postes(ctx,d,{Y}){
     const k=Math.floor(o.x/LADO)+','+Math.floor(o.z/LADO);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o)
     const c=Math.cos(giro),s=Math.sin(giro);for(const a of o.tipo?[-2.35,2.35]:[-2.95])lit.push([o.x+a*c,Y+(o.tipo?9.6:8.4),o.z-a*s])
     ctx.solid(o.x,Y+4.8,o.z,.34,9.6,.34,{r:.17,tag:'prop',grip:false,roof:false,camera:false})
+    if(o.tipo)ctx.solid(o.x,Y+9.7,o.z,.12,.12,5.4,{yaw:Math.atan2(c,-s),tag:'barra',grip:false,camera:false});else ctx.solid(o.x-1.75*c,Y+8.3,o.z+1.75*s,.12,.12,2.6,{yaw:Math.atan2(c,-s),tag:'barra',grip:false,camera:false})
   }
   lamplight(ctx,lit,Y)
   const malha=(g,n)=>{const o=new T.InstancedMesh(deepen(g),mat,n);o.name='Postes';o.frustumCulled=false;o.castShadow=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);ctx.scene.add(o);return o}
@@ -43,5 +44,5 @@ export function postes(ctx,d,{Y}){
       const D=(o.x-e.x)**2+(o.z-e.z)**2+alto;if(D>R1*R1)continue;const l=D<R0*R0?0:1,k=n[o.tipo][l],t=M[o.tipo][l];if(k>=t.instanceMatrix.count)continue;t.instanceMatrix.array.set(o.m,16*k);n[o.tipo][l]++}
     M.forEach((par,a)=>par.forEach((o,b)=>{o.count=n[a][b];o.visible=o.count>0;if(o.count){o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*o.count);o.instanceMatrix.needsUpdate=true}}))
   })
-  return {filas}
+  return {filas,lista}
 }

@@ -182,6 +182,14 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     else if(q<24)sol.rapido=false
   }
 
+  // The lines at work: the sling drawn and let go, a bar caught.
+  const fio={arma:false,barra:false}
+  function corda(){
+    const ac=motor.action,sl=ac.sling,p=motor.position
+    if(sl?.on&&!fio.arma){fio.arma=true;dita('estica')}
+    else if(fio.arma&&!sl?.on){fio.arma=false;if(sl.solto<.1){dita('estilinga');ring(a.copy(p).setY(p.y+.06),2.1+1.4*sl.k,.34,[1.1,1.15,1.3]);break_(a.clone(),5,3.5,p.y)}}
+    const b=!!ac.barra;if(b!==fio.barra){fio.barra=b;dita(b?'ferro':'sopro')}
+  }
   const spinQ=new T.Quaternion(),vento=ventania(ctx,motor)
   function step(dt){
     t+=dt
@@ -197,6 +205,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     }else{charge=0;past.length=0}
     if(on.id==='forte')forte(dt)
     if(on.id==='voador')solar()
+    corda()
     vento.step(dt,on.id)
     marcas.step(dt)
     for(let i=lajes.length-1;i>=0;i--){lajes[i].age+=dt;if(lajes[i].age>lajes[i].life)lajes.splice(i,1)}
