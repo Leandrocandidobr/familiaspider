@@ -23,7 +23,7 @@ export function doors(ctx,motor){
   own.add({at:[PRACA[0]+14,-19.2,PRACA[1]-4],yaw:-1.35,tone:[.4,.8,1.8],beam:60,label:'Voltar para o centro',go:passa(ROOFS.praca[0]+7,ROOFS.praca[2]+3)})
   let clock=0,out=0,was=false,gone=false
   return function step(dt,input){
-    const p=motor.position,limit=GOIANIA&&(motor.action.boundary||motor.action.mode==='swim'||p.y<30&&!(Math.abs(p.x-PONTE[0])<40&&p.y>4)&&ctx.waterAt?.(p.x,p.z)&&motor.below(p.x,p.y+1,p.z,45)==null)
+    const p=motor.position,limit=GOIANIA&&!ctx.evento?.on&&(motor.action.boundary||motor.action.mode==='swim'||p.y<30&&!(Math.abs(p.x-PONTE[0])<40&&p.y>4)&&ctx.waterAt?.(p.x,p.z)&&motor.below(p.x,p.y+1,p.z,45)==null)
     out=limit?out+dt:0
     clock+=dt
     const ready=out>.8

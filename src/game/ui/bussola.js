@@ -40,10 +40,11 @@ export function compass(page,north=()=>null){
     const ditos=[]
     const list=marks.map(m=>({...m,dx:m.x-at.x,dz:m.z-at.z})).map(m=>({...m,far:Math.hypot(m.dx,m.dz)})).sort((a,b)=>(a.size-b.size)||(b.far-a.far))
     // Those waiting at an end stand side by side, the most wanted outermost.
-    const kept={l:0,r:0}
+    // One of each kind there is enough: the nearest door speaks for the others.
+    const kept={l:0,r:0},la=new Set()
     for(const m of [...list].reverse())m.e=near(Math.atan2(m.dx,-m.dz)+yaw),m.out=Math.abs(m.e)>SPAN/2-.1
     const ends=list.filter(m=>m.out).sort((a,b)=>(b.say?1:0)-(a.say?1:0)||b.size-a.size||a.far-b.far)
-    for(const m of ends){const s=m.e<0?'l':'r';m.slot=kept[s]++;if(m.slot>2)m.skip=true}
+    for(const m of ends){const s=m.e<0?'l':'r',q=s+m.icon+m.colour;if(m.icon==='portal'&&la.has(q)){m.skip=true;continue}la.add(q);m.slot=kept[s]++;if(m.slot>2)m.skip=true}
     for(const m of list){
       if(m.skip)continue
       const e=near(Math.atan2(m.dx,-m.dz)+yaw),out=Math.abs(e)>SPAN/2-.1,x=mid+(out?Math.sign(e)*((SPAN/2-.1)*k-m.slot*25):e*k)

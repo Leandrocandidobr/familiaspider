@@ -459,7 +459,7 @@ function realtime(ctx,game,wardrobe){
     // The game's own songs, or the family's (game/tema.js).
     ctx.themed=true
     if(tuner||params.has('songs'))songs().then(lists=>{
-      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.chefao?.on||f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
+      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.chefao?.on||ctx.evento?.on&&ctx.evento.modo!=='festa'||f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
       ui.menu.rename?.('toggleMusic','Música');ctx.trazidas=lists.familia.length>0
       own().then(mine=>ctx.jukebox.change(mine))
       ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')
@@ -608,6 +608,7 @@ function realtime(ctx,game,wardrobe){
   }
   if(ctx.casas&&!proof)import('./game/casa/index.js').then(m=>{ctx.casa=m.casa({ctx,game});if(params.has('debug'))globalThis.CASA=ctx.casa}).catch(e=>console.warn('Casa',e))
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
+  if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
   // The family, on their own phones (game/junto): only behind the door, whose
@@ -659,7 +660,7 @@ function realtime(ctx,game,wardrobe){
     return ends({state:race.state,racing:!!courses?.running})
   }
   function travel(x,z,olha){
-    if(!roams())return
+    if(!roams())return false
     // A run under way ends here, its attempt sent as a restart, as leaving
     // the course sends it, with no time and no board entry, and the course
     // turned off. A player's course is left where the player
@@ -676,6 +677,7 @@ function realtime(ctx,game,wardrobe){
     trip={x,z,y:120,yaw:olha??(fx||fz?Math.atan2(-fx,-fz):0),t:0,calm:0,note:null}
     resume()
     if(ctx.island)trip.note=ui.say('A caminho…',(TRIP+1)*1000)
+    return true
   }
   ctx.viaja=(x,z,olha)=>travel(x,z,olha)
   // A frame of the way there: the city drawn from over the spot while it

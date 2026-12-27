@@ -153,7 +153,7 @@ export function hooks(geo) {
     }
 
     for (const s of geo.query(x-reach,z-reach,x+reach,z+reach,nearby)) {
-      if (!s.grip || s.dynamic || s.maxY < floor || s.minY > y+reach) continue
+      if (!s.grip || s.dynamic && !s.vivo || s.maxY < floor || s.minY > y+reach) continue
       source = s.id
       const {cos:c,sin:q} = s, w = s.w*.5, d = s.d*.5
       if (s.r) cylinder(s)

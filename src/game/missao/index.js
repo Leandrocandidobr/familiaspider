@@ -12,12 +12,15 @@ import {sounds} from '../brawl/sounds.js'
 import './missao.css'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-export const MISSOES=[{id:'presentes',name:'O resgate dos presentes',where:'goiania',place:'Goiânia',text:'Os robôs roubaram os presentes das crianças. Ache os 5 e derrote o líder!',prize:'Roupa Dourada'}]
+export const MISSOES=[{id:'presentes',name:'O resgate dos presentes',where:'goiania',place:'Goiânia',text:'Os robôs roubaram os presentes das crianças. Ache os 5 e derrote o líder!',prize:'Roupa Dourada'},
+  {id:'maremoto',name:'Maremoto, o gigante do mar',where:'manhattan',place:'Manhattan',text:'Um gigante sai do rio e quebra os prédios com laser nos olhos! Quebre os 4 cristais e mande ele de volta pro portal.',prize:'Roupa do Mar'}]
 const KEY='familia-missoes',GO='familia-missao'
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)??'{}')??{}}catch{return {}}}
 export const feitas=id=>read()[id]??0
-const done=id=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),[id]:feitas(id)+1}))}catch{/* This page only. */}}
+export const anota=id=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),[id]:feitas(id)+1}))}catch{/* This page only. */}}
 // Asked for from another map: it begins on arrival.
+// Whether this one was asked for from elsewhere: told once.
+export const marcada=id=>{try{if(sessionStorage.getItem(GO)!==id)return false;sessionStorage.removeItem(GO);return true}catch{return false}}
 export const marcar=id=>{try{sessionStorage.setItem(GO,id)}catch{/* The star is there anyway. */}}
 
 const LUCIA=[-7,27],CHILDREN=[[-9.4,28.2],[-4.6,28.4],[-10.6,25.6]]
@@ -36,7 +39,7 @@ const present=([box,ribbon])=>mergeGeometries([tint(new T.BoxGeometry(1.1,.9,1.1
   ...[-1,1].map(s=>tint(new T.TorusGeometry(.22,.075,8,18).scale(1.25,.85,1).rotateZ(s*.5).translate(s*.25,.82,0),ribbon)),tint(new T.SphereGeometry(.12,10,8).translate(0,.72,0),ribbon)])
 
 export function missoes({ctx,game,map}){
-  const m=MISSOES.find(m=>m.where===map)
+  const m=MISSOES.find(m=>m.where===map&&m.id!=='maremoto')
   if(!m)return {alvo:()=>null,tick(){},begin(){},state:null}
   const motor=game.motor,fight=game.fight,suit=game.suit,play=(n,...a)=>ctx.brawlSound?.(sounds[n](...a))
   const height=(x,z,from=60)=>motor.below(x,from,z,120)?.y??-19.2
@@ -135,7 +138,7 @@ export function missoes({ctx,game,map}){
   }
   function home(){
     if(talking||flat(...LUCIA)>7)return
-    talking=true;state='festa';done(m.id);note()
+    talking=true;state='festa';anota(m.id);note()
     const nova=premiar('ouro')
     look(5.4)
     boxes.forEach((b,i)=>{const a=i/5*6.283,x=LUCIA[0]+4.6+1.5*Math.sin(a),z=LUCIA[1]+1+1.5*Math.cos(a);b.p.set(x,height(x,z,-15)+.5,z);b.box.position.copy(b.p);b.box.scale.setScalar(.8);b.box.visible=true})

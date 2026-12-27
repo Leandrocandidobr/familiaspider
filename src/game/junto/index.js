@@ -210,6 +210,11 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
       if(o.map!==map){try{sessionStorage.setItem('familia-ir',o.hero)}catch{/* Only the place. */}travel(o.map);return true}
       if(!o.news.length)return false
       const p=o.news.at(-1).m.p,y=o.news.at(-1).m.y,motor=game.motor
+      // Far off in the big city, the streets by them come first; then beside
+      // them, on the roof they are on.
+      if(ctx.island&&Math.hypot(p[0]-motor.position.x,p[2]-motor.position.z)>240&&ctx.viaja?.(p[0],p[2],y)){
+        let n=0;const v=()=>{if(stopped||++n>80)return;const q=motor.position;setTimeout(Math.hypot(p[0]-q.x,p[2]-q.z)<160?()=>api.ate(id):v,250)};setTimeout(v,250);return true
+      }
       for(const r of [1.8,3,5,0])for(const k of [1.57,-1.57,3.14,0]){
         const x=p[0]+r*Math.sin(y+k),z=p[2]+r*Math.cos(y+k),under=motor.below(x,p[1]+1.2,z,r?3:400)
         if(under&&(motor.clear(x,under.y+.02,z)||!r)){game.reset({position:[x,under.y+.05,z],heading:y,start:game.t,view:{yaw:y+Math.PI,pitch:.12,zoom:6}});return true}

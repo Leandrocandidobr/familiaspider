@@ -13,7 +13,7 @@ export function paintStudio(ctx) {
   u.strokeSheet??={value:paper()}
   const array=()=>Array.from({length:6},()=>new T.Vector4())
   u.lightCount={value:0}
-  u.furo={value:Array.from({length:12},()=>new T.Vector4(0,-1e4,0,0))};u.cai={value:Array.from({length:8},()=>new T.Vector4())};u.furos={value:0};u.quedas={value:0}
+  u.furo={value:Array.from({length:12},()=>new T.Vector4(0,-1e4,0,0))};u.cai={value:Array.from({length:8},()=>new T.Vector4())};u.furos={value:0};u.quedas={value:0};u.corte={value:Array.from({length:6},()=>new T.Vector4(0,-1e4,0,0))};u.cortes={value:0}
   u.lantern={value:array()}
   u.flare={value:array()}
   const lights=[]

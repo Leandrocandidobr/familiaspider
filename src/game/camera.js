@@ -66,9 +66,9 @@ export function createLens(camera,motor,ctx={}){
   let rush,plunge,curl,previousProbe,tip,following,override,reframe,stepHeight
   let sag,ease,grab,line,lineAge,heed,regard,slack,bend,duck,roof,roofed,span,below,aloft
   // In flight: nearer to them, and, flat out, seen from a little higher.
-  let sol=0,deitado=0
+  let sol=0,deitado=0,erguido=0
   // `assist` is the player's choice to have the view follow by itself.
-  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0,sol:0}
+  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0,sol:0,aberto:0,ergue:null,alto:0}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0
@@ -333,6 +333,8 @@ export function createLens(camera,motor,ctx={}){
       travel-=dt*.87
     }
 
+    // Up at something that towers over them, while no hand is on the view.
+    if(lens.ergue!=null&&!instant&&!aerial&&!swim&&pitchRest>1.3)pitch=approach(pitch,lens.ergue,1.7,dt)
     lens.yaw=yaw;lens.pitch=pitch
     lens.speed=speed;lens.flight=flight
     // With the mouse captured a long fall used to leave the street off
@@ -907,15 +909,17 @@ export function createLens(camera,motor,ctx={}){
       if(back>0)aim=clamp(centre-pad,0,.455)*smoothstep(angle,.34,.84)*(1-smoothstep(arm,1.7,3))
     }
     const delta=clamp((aim-reframe)*29,-1.27,4.65)
-    const change=angle+camera.rotation.x-reframe
+    const change=angle+camera.rotation.x-reframe-erguido
     const reserve=4.35*dt
     reframe+=clamp(delta*dt,min(0,change-reserve),max(0,change+reserve))
     if(reframe<.0001)reframe=0
-    camera.rotation.set(-angle+reframe,drawYaw,roll,'YXZ')
+    // Looking up past the figure at something very tall: the eye stays.
+    erguido=instant?0:approach(erguido,pitchRest>.8?lens.alto:0,2.2,dt)
+    camera.rotation.set(-angle+reframe+erguido,drawYaw,roll,'YXZ')
     const widen=smoothstep(1-push,.12,.88)*18
     const portraitLens=(1-smoothstep(zoom,1.16,2.97))*(1.-flight)*(1.-portrait)
     const framing=44+15*portrait+flight*7.4+quick*7.2+widen+11.3*rush+1.8*load-7.5*portraitLens+3.3*sprint
-      +4.6*sag+2.6*grab-4.8*calm
+      +4.6*sag+2.6*grab-4.8*calm+lens.aberto
     const fov=instant?framing:approach(camera.fov,framing,8,dt)
     if(abs(camera.fov-fov)>.0001){
       camera.fov=fov

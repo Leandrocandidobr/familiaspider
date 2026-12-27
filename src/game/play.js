@@ -158,6 +158,9 @@ export function play(ctx,asset,first){
     t=origin+(++frame)*beat
     lens.look(look)
     if(look?.locked)input.locked=true
+    // Something great going on in the city (game/maremoto): it moves first, for
+    // whoever stands on it; while it is shown, the hero waits.
+    ctx.evento?.passo(beat,input);if(ctx.evento?.mudo)input={x:0,y:0,quiet:true}
     // Dancing: any move, jump or swing ends it; the glide moves her back.
     if(actor.dancing){
       if(ends(input))actor.toggleDance()
@@ -175,13 +178,14 @@ export function play(ctx,asset,first){
     // A thrown corner swing asks the view to come round with it.
     if(motor.action.swivel)lens.look({dx:motor.action.swivel,locked:look?.locked})
     fight.step(beat,state.summit&&ctx.summit&&motor.position.y>ctx.summit.position[1]-6?{...input,quiet:true}:input,lens.yaw)
-    lens.longe+=((fight.chefao?.on&&fight.chefao.mode!=='fim'?1:0)-lens.longe)*Math.min(1,1.8*beat)
+    lens.longe+=((fight.chefao?.on&&fight.chefao.mode!=='fim'?1:ctx.evento?.longe??0)-lens.longe)*Math.min(1,1.8*beat)
+    lens.aberto+=((ctx.evento?.aberto??0)-lens.aberto)*Math.min(1,1.6*beat);lens.ergue=ctx.evento?.ergue??null;lens.alto=ctx.evento?.alto??0
     const round=fight.turn(lens.yaw,beat,!!(look?.dx||look?.dy))
     if(round)lens.look({dx:round,locked:look?.locked})
     // Climbing the face of an awning can carry the body well away
     // from the wall. The view and the rig must share that displacement.
     actor.root.position.copy(motor.position).add(standoff(motor.position,motor.action,beat))
-    lens.update(beat,input,actor.root.position,routes.target)
+    lens.update(beat,input,actor.root.position,routes.target??ctx.evento?.marca)
     routes.step(t,beat,motor,input)
     twilight+=Math.min(beat,Math.max(-beat,+state.night-twilight))
     suit.step(beat)
@@ -209,12 +213,15 @@ export function play(ctx,asset,first){
 
   function render(dt,hide=false){
     u.paint.value=+state.paint
+    ctx.evento?.draw(dt,camera)
     if(second)return second.render(t,dt,hide)
+    const volta=ctx.evento?.filma(camera,dt)
     routes.draw(camera,{paused:state.paused,hide})
     fight.draw(dt,camera,actor,state.paused||hide)
     suit.draw(dt,camera,actor);obras?.draw()
     sky.draw(motor.velocity)
     ctx.render(t,dt,motor.position,actor)
+    volta?.()
     routes.painted(dt,ctx.canvas)
   }
 

@@ -45,7 +45,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     fragmentShader:'uniform float night,time;varying vec2 k;varying vec4 w;varying float fundo;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float r=length(k);if(r>1.)discard;float c=n(k*2.1+w.y*9.)*.6+n(k*4.7-w.y*5.)*.4;float a=smoothstep(1.,.25,r+.55*(c-.5))*w.x*fundo;if(a<.01)discard;float luz=.80+.30*(k.y*.6-k.x*.3)+.25*(c-.5);vec3 q=mix(vec3(.86,.78,.68),vec3(.62,.56,.52),w.w)*luz;gl_FragColor=vec4(q*mix(1.,.34,night),a);}'}),PO)
   poeira.renderOrder=6
   // What is left standing inside while one comes down: its broken middle.
-  const miolo=new T.InstancedMesh((()=>{const g=new Batch(),r=rng(4);g.box(0,.5,0,1,1,1,{color:0x8a7a6b,kind:'brick',glow:.05});for(let i=0;i<9;i++)g.box(0,(i+.5)/9,0,1.004,.018,1.004,{color:0xc2b6a2,kind:'stone',glow:.05});for(let i=0;i<26;i++)g.box(r()-.5,1+.004*r(),r()-.5,.10+.16*r(),.03+.07*r(),.10+.16*r(),{color:[0xa8998a,0xc7baa5,0x7d6c5e][i%3],kind:'stone'},r()*3);return g.geometry(true)})(),ctx.material({name:'Miolo',side:T.DoubleSide,dynamic:true}),QUEDAS)
+  const miolo=new T.InstancedMesh((()=>{const g=new Batch(),r=rng(4);g.box(0,.5,0,1,1,1,{color:0x8a7a6b,kind:'brick',glow:.05});for(let i=0;i<9;i++)g.box(0,(i+.5)/9,0,1.004,.018,1.004,{color:0xc2b6a2,kind:'stone',glow:.05});for(let i=0;i<26;i++)g.box(r()-.5,1+.004*r(),r()-.5,.10+.16*r(),.03+.07*r(),.10+.16*r(),{color:[0xa8998a,0xc7baa5,0x7d6c5e][i%3],kind:'stone'},r()*3);return g.geometry(true)})(),ctx.material({name:'Miolo',side:T.DoubleSide,dynamic:true}),QUEDAS*9)
   for(const mesh of [miolo,...salas,folhas,pedras,poeira]){mesh.frustumCulled=false;mesh.count=0;mesh.visible=false;mesh.castShadow=false;mesh.userData.dynamic=true;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(mesh)}
 
   const cacos=[],nuvens=[]
@@ -87,6 +87,14 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     if(furos.length>=FUROS)furos.shift()
     const f={x:at.x,y:at.y,z:at.z,r,k:0,age:0,dono};furos.push(f);return f
   }
+  // A cut along the way of a beam: a new one, or `c` drawn on as far as here.
+  const cortes=[]
+  function corta(p,r=1.4,solid=null,P=null,c=null){
+    if(!c||!cortes.includes(c)){if(cortes.length>=3)cortes.shift();c={a:p.clone(),b:p.clone(),r,age:0,sala:null,P};cortes.push(c)}
+    c.b.copy(p);c.age=0
+    if(solid&&(!c.sala||c.sala.distanceTo(p)>3.4)){c.sala=p.clone();abre(p,r+1.2,solid,P,26)}
+    return c
+  }
   // Inside any solid of the building's kind, at this point.
   function dentroDe(geo,p,margem=.02){
     for(const o of geo.query(p.x,p.z,p.x,p.z,near,p.y-.4,p.y+.4))if(o.player&&!o.dynamic&&TAGS.has(o.tag)&&geo.overlap(o,p.x,p.z,margem))return o
@@ -112,6 +120,8 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
       const w=l.w+livre[0]+livre[1],d=l.d+livre[2]+livre[3],X=(livre[0]-livre[1])/2,Z=(livre[2]-livre[3])/2,alto=top-STREET
       P={key:l.id,x:l.x,z:l.z,w:l.w,d:l.d,yaw:l.yaw,alto,ids:[...ids],dano:0,quando:0,corte:[l.x+X*co+Z*si,l.z-X*si+Z*co,w/2,d/2],
         firme:alto>165||l.w>66||l.d>66||l.fill<.78||alto<4||guardado(l.x,l.z),limite:2.6+alto/26}
+      // One with corners cut out of its plan falls floor by floor in that plan.
+      if(l.fill<.9){const co_=new Set(l.ids);P.partes=all.filter(o=>co_.has(o.id)&&!o.r&&o.minY<STREET+2&&o.maxY>STREET+alto*.55&&Math.min(o.w,o.d)>3).sort((p,q)=>q.w*q.d-p.w*p.d).slice(0,9).map(o=>[o.x,o.z,o.w,o.d,o.yaw]);if(!P.partes.length)P.partes=null}
       predios.set(l.id,P);return P
     }
     // The part of it that stands on the ground.
@@ -210,6 +220,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     t+=dt
     for(let i=furos.length-1;i>=0;i--){const f=furos[i];f.age+=dt;const fim=f.fim??40;f.k=Math.min(1,f.age/.07)*Math.max(0,Math.min(1,(fim-f.age)/(f.some??1.2)));if(f.age>fim)furos.splice(i,1)}
     for(let i=rotas.length-1;i>=0;i--){const r=rotas[i];r.age+=dt;if(r.age>(r.fim??40.5))rotas.splice(i,1)}
+    for(let i=cortes.length-1;i>=0;i--){const c=cortes[i];c.age+=dt;if(c.age>26||c.P?.queda&&c.P.queda.fase!=='treme'&&c.P.queda.drop>c.P.alto*.6)cortes.splice(i,1)}
     for(const P of predios.values())if(P.dano&&!P.queda&&t-P.quando>40)P.dano=0
     for(const [k,o] of abertas){o.age+=dt;if(o.age>o.fim||o.P?.queda&&o.P.queda.fase!=='treme')abertas.delete(k)}
     for(let i=papeis.length-1;i>=0;i--){const o=papeis[i];o.age+=dt;if(o.age>o.time){papeis.splice(i,1);continue}o.v.multiplyScalar(Math.exp(-1.9*dt));o.v.y-=3.2*dt;o.a+=o.w*dt;o.p.addScaledVector(o.v,dt);o.p.x+=Math.sin(o.a*.7)*dt*1.4;o.p.z+=Math.cos(o.a*.6)*dt*1.4}
@@ -243,6 +254,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
         if(k>=1){for(const h of herois())if(noPredio(P,h.p.x,h.p.z,.5)&&h.p.y<STREET+P.alto&&h.fora)h.fora(P);for(const id of P.ids)caidos.delete(id);P.queda=null;P.dano=0;quedas.splice(i,1)}
       }
     }
+    u.cortes.value=cortes.length;cortes.forEach((c,i)=>{u.corte.value[2*i].set(c.a.x,c.a.y,c.a.z,c.r*Math.min(1,(26-c.age)/1.5));u.corte.value[2*i+1].set(c.b.x,c.b.y,c.b.z,Math.exp(-c.age*.28))})
     u.furos.value=furos.length;furos.forEach((f,i)=>u.furo.value[i].set(f.x,f.y,f.z,f.r*f.k))
     u.quedas.value=quedas.length;quedas.forEach((o,i)=>{const P=o.P;if(P.corte){u.cai.value[2*i].fromArray(P.corte);u.cai.value[2*i+1].set(P.yaw,o.drop,-20,STREET+P.alto-o.drop);return}u.cai.value[2*i].set(P.x,P.z,P.w/2+(P.w>14?.75:.4),P.d/2+(P.d>14?.75:.4));u.cai.value[2*i+1].set(P.yaw,o.drop,Math.atan2(Math.sin(o.tomba),Math.cos(o.tomba))+(mapa==='goiania'?10:0),o.fase==='cai'?Math.min(.10,o.drop*.0035):0)})
     for(let i=cacos.length-1;i>=0;i--){const o=cacos[i];o.age+=dt;if(o.age>3.4){cacos.splice(i,1);continue}o.v.y-=22*dt;o.p.addScaledVector(o.v,dt);if(o.p.y<o.floor+o.s*.3){o.p.y=o.floor+o.s*.3;o.v.y*=-.28;o.v.x*=.62;o.v.z*=.62;o.r*=.5}else o.q.premultiply(q.setFromAxisAngle(o.w,o.r*dt))}
@@ -250,7 +262,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
   }
   function draw(){
     let n=0
-    for(const o of quedas){const P=o.P;if(!P.corte||o.fase==='treme'||o.drop>P.alto)continue;miolo.setMatrixAt(n++,m.compose(a.set(P.x,STREET,P.z),q.setFromAxisAngle(up,P.yaw),s.set(P.w-.7,Math.max(.4,P.alto-o.drop-.9),P.d-.7)))}
+    for(const o of quedas){const P=o.P;if(!P.corte||o.fase==='treme'||o.drop>P.alto)continue;for(const [x,z,w,d,y] of P.partes??[[P.x,P.z,P.w,P.d,P.yaw]])if(n<QUEDAS*9)miolo.setMatrixAt(n++,m.compose(a.set(x,STREET,z),q.setFromAxisAngle(up,y),s.set(w-.7,Math.max(.4,P.alto-o.drop-.9),d-.7)))}
     miolo.count=n;miolo.visible=n>0;miolo.instanceMatrix.needsUpdate=true;n=0
     for(const o of cacos){if(n>=CACOS)break;const k=o.s*Math.min(1,(3.4-o.age)/.5);pedras.setMatrixAt(n,m.compose(o.p,o.q,s.set(k*o.x,k*o.y,k)));pedras.setColorAt(n++,col.set(o.cor).convertLinearToSRGB())}
     for(const o of quedas){const k=o.fase==='cai'?Math.min(1,o.v/22):o.fase==='volta'?Math.max(0,1-o.age*1.4):1;for(const r of o.lista){if(n>=CACOS+MONTE)break;pedras.setMatrixAt(n,m.compose(a.set(r.x,r.y,r.z),r.q,s.set(r.s[0]*k,r.s[1]*k,r.s[2]*k)));pedras.setColorAt(n++,col.set(r.cor).convertLinearToSRGB())}}
@@ -269,6 +281,6 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     for(const o of nuvens){const k=o.age/o.time,g=o.size*(.55+1.5*(1-(1-k)**2));poeira.setMatrixAt(n,m.compose(o.p,q.identity(),s.setScalar(g)));vida.setXYZW(n++,o.forte*Math.min(1,k*9)*(1-k)**1.3,o.seed,o.seed+k*.7,o.escura)}
     poeira.count=n;poeira.visible=n>0;poeira.instanceMatrix.needsUpdate=true;vida.needsUpdate=true
   }
-  function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cacos.length=nuvens.length=papeis.length=0;abertas.clear();caidos.clear();predios.clear();u.furos.value=u.quedas.value=0}
-  return ctx.quebra={atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,papel,abre,furo,fere,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
+  function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cortes.length=cacos.length=nuvens.length=papeis.length=0;abertas.clear();caidos.clear();predios.clear();u.furos.value=u.quedas.value=u.cortes.value=0}
+  return ctx.quebra={corta,atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,papel,abre,furo,fere,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
 }

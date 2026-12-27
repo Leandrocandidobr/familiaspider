@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, carros que explodem, barcos, dia e noite, chuva, uma arena com chefe e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna e Leandro em Manhattan, em Goiânia e em Shibuya, com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -15,6 +15,7 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
+- `src/game/maremoto/` é o evento do gigante; `scripts/people/maremoto.py` esculpe o corpo dele, que é original deste jogo.
 - `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
 
 ## Créditos

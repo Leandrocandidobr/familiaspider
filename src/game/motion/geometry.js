@@ -32,6 +32,8 @@ export function prepare(s, raw, id, dynamic) {
   s.portal = raw.portal || 0
   // Whose building it is a part of (places/cidade, game/quebra).
   s.lote = raw.lote
+  // One that lives and is climbed all the same (game/maremoto).
+  s.vivo = raw.vivo
   s.id = id
   s.dynamic = dynamic
   s.cos = s.yaw ? Math.cos(s.yaw) : 1
@@ -459,6 +461,7 @@ export function geometry(ctx,initialPosition) {
       // The profile of trim matters to the lens. Including it in a
       // swing forecast would penalize a path the body can actually take.
       if (!s.camera || (!lens && s.tag === 'trim')) continue
+      if (s.vivo && estado.semVivos) continue
       // Exclude relief already intersecting the torso. Probes originate
       // at the future chest, so compare against that height as well.
       if (!s.player && lens) {

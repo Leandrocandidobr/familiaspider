@@ -51,12 +51,13 @@ export function weather(ctx,{storage=()=>localStorage,sound}={}){
 
   function step(dt,settle=false){
     clock+=dt
-    const want=sky==='ciclo'?hour(clock):{night:+(sky==='noite'),day:+(sky==='dia')}
-    const k=settle?1:dt/(sky==='ciclo'?1:3)
+    // `forca`: an hour and a rain of its own, for as long as something goes on.
+    const want=api.forca??(sky==='ciclo'?hour(clock):{night:+(sky==='noite'),day:+(sky==='dia')})
+    const k=settle?1:dt/(api.forca||sky!=='ciclo'?3:1)
     now.night=ease(now.night,want.night,k);now.day=ease(now.day,want.day,k)
     shower-=dt
     if(shower<0){wet=!wet;shower=wet?55+50*Math.random():130+120*Math.random()}
-    now.rain=ease(now.rain,rain==='sim'?1:rain==='nao'?0:+wet,settle?1:dt/7)
+    now.rain=ease(now.rain,api.forca?.rain??(rain==='sim'?1:rain==='nao'?0:+wet),settle?1:dt/(api.forca?3:7))
     // The sound of it, in lengths that overlap.
     hum-=dt
     if(now.rain>.15&&hum<=0){hum=1.5;sound?.(patter(now.rain))}
@@ -131,11 +132,12 @@ export function weather(ctx,{storage=()=>localStorage,sound}={}){
     if(velocity)uniforms.drift.value.copy(velocity).multiplyScalar(.8)
   }
   // Rook's page of tests and pictures keeps the sunset it was made for.
-  return {step,draw,now,hora(t){clock=t;step(0,true)},
+  const api={forca:null,step,draw,now,hora(t){clock=t;step(0,true)},
     get sky(){return sky},get rain(){return rain},
     set(o){if(o.sky)sky=o.sky;if(o.rain)rain=o.rain},
     turn(){sky=next(skies,sky);keep();return sky},
     wet(){rain=next(rains,rain);keep();return rain}}
+  return api
 }
 
 // Two seconds of rain, faded at both ends so the lengths join.

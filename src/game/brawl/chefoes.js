@@ -8,6 +8,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {fala} from '../ui/fala.js'
+import {borda} from './mira.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),up=V(0,1,0)
 const tint=(g,hex,glow=0,kind=0)=>{
@@ -136,9 +137,9 @@ export function chefao(ctx,all){
   function modelo(id){
     if(modelos[id])return modelos[id]
     const group=new T.Group();group.visible=false;ctx.scene.add(group)
-    const mesh=(geo,parent=group,como='')=>{const m=new T.Mesh(geo,como?glass:material);m.castShadow=!como;m.frustumCulled=false;if(como)m.renderOrder=3;parent.add(m);return m}
+    const linha=borda(),mesh=(geo,parent=group,como='')=>{const m=new T.Mesh(geo,como?glass:material);m.castShadow=!como;m.frustumCulled=false;if(como)m.renderOrder=3;else linha.de(m);parent.add(m);return m}
     const pivo=(x,y,z,parent=group)=>{const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g}
-    return modelos[id]={group,...CHEFES[id].faz(mesh,pivo)}
+    return modelos[id]={group,linha,...CHEFES[id].faz(mesh,pivo)}
   }
   const perto=()=>heroes().reduce((m,h)=>{const q=h.motor.position.distanceTo(pos);return !m||q<m.q?{h,q}:m},null)?.h
   const chao=(x,z,y=pos.y)=>motor.below(x,y+4,z,14)?.y??y
@@ -204,6 +205,8 @@ export function chefao(ctx,all){
     }
     if(!on)return
     age+=dt
+    // Thicker while it is open to blows.
+    P.linha.poe(mode==='chega'||mode==='fim'?0:mode==='tonto'?2:1)
     // Everyone gone: it goes back to waiting.
     if(mode!=='chega'&&!heroes().some(h=>h.motor.position.distanceTo(on.at)<75)){on.descanso=0;acaba();lista.forEach(o=>o.descanso=Math.min(o.descanso,2));return}
     const h=perto(),q=h?.motor.position??motor.position

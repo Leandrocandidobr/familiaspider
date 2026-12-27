@@ -9,7 +9,7 @@ const KINDS=['sucata','voador','blindado','noel','salta','bomba','ima','verde','
 const NEAR=85,EVERY=190,AGAIN=3,LOST=4000
 const r2=x=>Math.round(x*100)/100,num=(x,a=-1e5,b=1e5)=>Number.isFinite(x)?Math.max(a,Math.min(b,x)):0
 
-export function luta({me,born,game,others,map}){
+export function luta({me,born,game,others,map,ctx={}}){
   const fight=()=>game.fight,seen=new Map(),dir=new Vector3()
   let ids=0,eid=0,news=[],lastList=0,emptied=0,leader=null,stopped=false
   const selves=new Map()
@@ -21,6 +21,7 @@ export function luta({me,born,game,others,map}){
   rede.golpe=(f,kind,d,k,air)=>{if(f.remote!==true)say(f.remote,'b',f.rid,kind,f3(d),r2(k),air?1:0)}
   rede.laco=f=>say(f.remote,'w',f.rid)
   rede.toma=f=>{say(f.remote,'t',f.rid);seen.set(f.remote+f.rid,performance.now()+4000)}
+  rede.maremoto=(part,hurt,heavy)=>{const to=ctx.maremoto?.dono;if(to)say(to,'m',part,r2(hurt),heavy?1:0)}
   rede.gigante=(part,hurt,heavy)=>leader&&say(leader,'g',part,r2(hurt),heavy?1:0)
 
   // Another's hero, as the robots here see it.
@@ -87,6 +88,7 @@ export function luta({me,born,game,others,map}){
       if(l.length||emptied>0)out.l=l
       const s=g.sparks.filter(o=>!o.remote&&!o.said);if(s.length){for(const o of s)o.said=true;out.s=s.map(o=>[++shots,...f3(o.p),...f3(o.v)])}
     }
+    if(ctx.maremoto){const m=ctx.maremoto.pack();if(m)out.m=m}
     if(news.length){out.e=news.map(x=>x.e);for(const x of news)x.n--;news=news.filter(x=>x.n>0)}
     const a=g.arena
     if(a){const c=mine();if(c)out.a=c;if(!a.segue&&a.santa?.on)out.g=a.santa.pack()}
@@ -102,6 +104,7 @@ export function luta({me,born,game,others,map}){
     else if(what==='w'){const f=mineOf(x[0]);if(f)g.deFora(f,'laco',{p:o.motor.position})}
     else if(what==='t'){const f=mineOf(x[0]);if(f)remove(f)}
     else if(what==='g'){const s=g.arena?.santa;if(s&&!g.arena.segue){const f=s.foes.find(p=>p.giant===x[0]);if(f)s.struck(f,num(x[1],0,12),!!x[2],true)}}
+    else if(what==='m')ctx.maremoto?.golpeDeFora(String(x[0]),num(x[1],0,14))
     else if(what==='s'&&Array.isArray(x[0])&&Array.isArray(x[1]))g.self.struck({p:new Vector3(...x[0].map(v=>num(v))),size:1},new Vector3(...x[1].map(v=>num(v,-1,1))))
     else if(what==='q')g.self.singed()
   }
@@ -116,6 +119,7 @@ export function luta({me,born,game,others,map}){
     }
     if(Array.isArray(m.l))list(o,m.l,now)
     if(Array.isArray(m.s))for(const s of m.s.slice(0,6))if(s.every(Number.isFinite)&&g.sparks.length<12)g.sparks.push({p:new Vector3(s[1],s[2],s[3]),v:new Vector3(s[4],s[5],s[6]),age:0,remote:true})
+    if(ctx.maremoto){if(m.m){o.mar=now;ctx.maremoto.ouve(o.id,m.m,me,o.id)}else if(ctx.maremoto.dono===o.id&&now-(o.mar??0)>2600)ctx.maremoto.larga?.()}
     if(g.arena){
       o.gigante=!!m.g
       if(leader===o.id){if(o.lead)g.arena.ouve(o.lead[0]);if(Array.isArray(m.g)&&m.g[0]?.every?.(Number.isFinite))g.arena.gigante(m.g)}
@@ -149,13 +153,14 @@ export function luta({me,born,game,others,map}){
   }
 
   function left(o){
+    if(ctx.maremoto?.dono===o.id){const l=here().filter(x=>x.id!==o.id).map(x=>x.id).concat(me).sort();if(l[0]===me)ctx.maremoto.herda()}
     selves.delete(o.id);rede.amigos=rede.amigos.filter(s=>s.id!==o.id)
     if(leader===o.id){others.delete(o.id);take()}
     else for(const f of [...fight().foes])if(f.remote===o.id&&!f.giant)remove(f)
   }
   return {say:speak,hear,left,
     // While there is a fight about, news goes out at the quick pace.
-    get quente(){return news.length>0||fight().foes.some(f=>f.mode!=='gone')},
+    get quente(){return !!ctx.maremoto?.on||news.length>0||fight().foes.some(f=>f.mode!=='gone')},
     get leader(){return leader},
-    stop(){stopped=true;rede.amigos=[];for(const k of ['golpe','laco','toma','gigante'])rede[k]=()=>{};for(const f of [...fight().foes])if(f.remote&&!f.giant)remove(f)}}
+    stop(){stopped=true;rede.amigos=[];for(const k of ['golpe','laco','toma','gigante','maremoto'])rede[k]=()=>{};for(const f of [...fight().foes])if(f.remote&&!f.giant)remove(f)}}
 }

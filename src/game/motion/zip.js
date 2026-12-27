@@ -80,7 +80,7 @@ export function zipline(geo,body,p,v,action) {
     target = null
     for (const s of geo.query(Math.min(x,ax)-14,Math.min(z,az)-14,Math.max(x,ax)+14,Math.max(z,az)+14,
       near,y-ZIP.below,y+ZIP.above)) {
-      if (s.dynamic || !s.player || !s.roof || s.slope || s.stairs || skip.has(s.tag)) continue
+      if (s.dynamic && !s.vivo || !s.player || !s.roof || s.slope || s.stairs || skip.has(s.tag)) continue
       if (s.maxY < -12.5 || s.maxY > y+ZIP.above || s.maxY < y-ZIP.below) continue
       const slim = Math.min(s.w,s.d)
       // A mast or post has to stand clear of what it is fixed to.

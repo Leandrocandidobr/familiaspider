@@ -14,7 +14,8 @@ uniform highp sampler2DArray weave;
 uniform vec4 lantern[6], flare[6];
 uniform int lightCount;
 uniform vec4 furo[12];
-uniform int furos,quedas;
+uniform int furos,quedas,cortes;
+uniform vec4 corte[6];
 uniform vec4 cai[8];
 varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
 varying vec2 vCard;
@@ -60,7 +61,7 @@ vec3 halftone(vec2 q,vec2 w,float dist){
 float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
 
 void main(){
-  float beira=1.;
+  float beira=1.,brasa=0.;
 #ifndef IN_MOTION
   // One coming down where walls are shared: it goes from the top, along a
   // broken line, and its neighbours' walls stay.
@@ -89,6 +90,19 @@ void main(){
       float e=sqrt(l)/(r*dente);
       if(e<1.)discard;
       beira=min(beira,smoothstep(.86,1.5,e));
+    }
+  }
+  // Where the giant's eyes went along it (game/maremoto): cut right through,
+  // and the edge still glowing.
+  for(int i=0;i<3;i++){
+    if(i>=cortes)break;
+    vec4 A=corte[2*i],B=corte[2*i+1];vec3 ab=B.xyz-A.xyz,ap=vPoint-A.xyz;
+    float l=length(ap-ab*clamp(dot(ap,ab)/max(dot(ab,ab),.0001),0.,1.));
+    if(l<A.w*4.&&!(vForm.y>.7&&vPoint.y<-18.4)){
+      vec3 b=floor(vPoint*1.7+vForm*.31);
+      float e=l/(A.w*(.74+.38*fract(sin(dot(b,vec3(12.99,78.23,37.72)))*43758.55)));
+      if(e<1.)discard;
+      brasa=max(brasa,B.w*smoothstep(2.9,1.,e));beira=min(beira,smoothstep(.9,1.7,e));
     }
   }
 #endif
@@ -350,6 +364,7 @@ void main(){
   lit=mix(raw,lit,paint);
   lit*=grip;
   lit=mix(lit,base*max(1.,glow),clamp(glow,0.,1.));
+  if(brasa>.004)lit=mix(lit,mix(vec3(1.3,.22,.03),vec3(1.7,1.05,.42),brasa*brasa),min(1.,brasa*1.15));
   /* finish */
   // A cool shadow on the masonry picks up the same copper as the
   // high windows on the opposite side of the avenue.

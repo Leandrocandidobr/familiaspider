@@ -11,6 +11,7 @@ import {pacote} from './pacote.js'
 import {mescla,espelha,ACIMA} from './anima.js'
 import {POSES} from './poses.js'
 import {DESENHOS} from './golpes.js'
+import {peleDe} from '../game/brawl/mira.js'
 const {sin,cos,min,max,abs,hypot,atan2,PI,exp}=Math,passo=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // `jeito`: the clips each kind goes by.
 const JEITOS={
@@ -24,7 +25,9 @@ export function turma(ctx,corpo,most,jeito='robo',antes=null){
   const A=nova(),B=nova(),Q=new Float32Array(4),S4=new Float32Array(4),v3=new Float32Array(3),q=new T.Quaternion(),up=new T.Vector3(0,1,0),olho=new T.Vector3()
   function novo(){
     const d=P.corpos.get(corpo),mat=material(ctx.u,d.mapas,d.dados.tons,P.sombra,d.dados),b=monta(d,mat),g=new T.Group();b.malha.castShadow=true;b.malha.customDepthMaterial=sombraDe(mat);b.malha.userData.dynamic=true;b.malha.name=corpo;g.add(b.malha);group.add(g);feitos++
-    return {g,b,mat,P:nova(),sai:nova(),of:new Float32Array(4*N),op:new Float32Array(3),idade:9,dura:.2}
+    // The line round it, when it is near (brawl/mira.js).
+    const beira=peleDe(),c=new T.SkinnedMesh(b.malha.geometry,beira);c.bind(b.malha.skeleton,b.malha.bindMatrix);c.frustumCulled=false;c.castShadow=c.receiveShadow=false;c.visible=false;c.userData.dynamic=true;c.name='Contorno';g.add(c)
+    return {g,b,mat,beira:c,P:nova(),sai:nova(),of:new Float32Array(4*N),op:new Float32Array(3),idade:9,dura:.2}
   }
   function pega(f){
     let o=usados.get(f);if(o)return o
@@ -90,6 +93,7 @@ export function turma(ctx,corpo,most,jeito='robo',antes=null){
     set(r){
       const f=r.f;if(!P||!f){if(antes&&!P){velha??=antes();velha.begin();velha.set(r)}return}
       const o=pega(f);if(!o)return;vivos.add(f);o.t+=dt;o.idadeC=(o.idadeC??0)+dt
+      o.beira.material.uniforms.nivel.value=f.marca??0;o.beira.visible=(f.marca??0)>.03
       const longe=olho.distanceToSquared(f.p);o.g.position.copy(f.p);o.g.scale.setScalar(max(.01,r.size*(corpo==='tanque'?.92:1)))
       // Upright and turned; a spin goes round the hips, not the heels.
       q.setFromAxisAngle(up,f.yaw);o.g.quaternion.copy(q);const H=o.b.corpo.quadril*r.size,rola=f.roll??0

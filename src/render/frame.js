@@ -22,7 +22,7 @@ export const members=[
   ['int','solar_active'],['bool','solar_low'],
   ['bool','solar_expanded'],
   // Holes in the walls and buildings coming down (game/quebra).
-  ['vec4','furo',12],['vec4','cai',8],['int','furos'],['int','quedas']
+  ['vec4','furo',12],['vec4','cai',8],['int','furos'],['int','quedas'],['vec4','corte',6],['int','cortes']
 ]
 // The view of the pass being drawn, under the names the renderer gives it.
 const view={projectionMatrix:'frameProjection',viewMatrix:'frameView',cameraPosition:'frameEye'}

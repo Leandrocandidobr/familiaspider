@@ -4,6 +4,7 @@
 // its joints stand, in radians, and `set` writes its parts for the frame.
 import * as T from 'three'
 import {noel} from './noel.js'
+import {segue} from './mira.js'
 import {bichos} from './bichos.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -129,7 +130,7 @@ const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()
 
 export function puppets(ctx,kind,most){
-  const parts=builds[kind](), meshes={}, title=kind==='person'?'Passers-by':'Robots · '+kind
+  const parts=builds[kind](), meshes={}, beiras={}, niveis=[], title=kind==='person'?'Passers-by':'Robots · '+kind
   const material=ctx.material({side:T.FrontSide,dynamic:true,name:title})
   const group=new T.Group()
   group.name=title
@@ -142,6 +143,8 @@ export function puppets(ctx,kind,most){
     mesh.frustumCulled=false
     mesh.count=0
     group.add(mesh)
+    // The line round those that are near (mira.js).
+    if(kind!=='person'){beiras[name]=segue(mesh);group.add(beiras[name].o)}
   }
   ctx.scene.add(group)
   const root=M(),body=M(),chest=M(),a=M(),b=M(),c=M(),m=M(),q=new T.Quaternion(),e=new T.Euler(),one=V(1,1,1),at=V()
@@ -151,13 +154,14 @@ export function puppets(ctx,kind,most){
     meshes[name].setMatrixAt(i,matrix)
     meshes[name].setColorAt(i,color)
   }
-  function begin(){n=0}
+  function begin(){n=0;niveis.length=0}
   // `f`: {p, turn (quaternion), size, pose, colours}. A pose holds:
   // lift, lean, twist, roll, nod, look, armL/armR [swing, out, elbow],
   // legL/legR [swing, out, knee].
   function set(f){
     if(n>=most)return
     const {pose,colours:k}=f,S=SIZE
+    niveis.push(f.f?.marca??0)
     root.compose(f.p,f.turn,at.setScalar(f.size??1))
     joint(body,root,0,S.hip+(pose.lift??0),0,pose.tip??0,0,pose.roll??0)
     write('hips',n,body,k.legs)
@@ -188,6 +192,7 @@ export function puppets(ctx,kind,most){
       const mesh=meshes[name]
       mesh.count=n*(pairs.has(name)?2:1)
       mesh.visible=n>0
+      const c=beiras[name];if(c){const ha=niveis.some(v=>v>.03),q=pairs.has(name)?2:1;c.o.count=mesh.count;c.o.visible=n>0&&ha;if(ha){for(let i=0;i<mesh.count;i++)c.n.array[i]=niveis[Math.floor(i/q)];c.n.needsUpdate=true}}
       mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
     }
   }

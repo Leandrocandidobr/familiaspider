@@ -5,6 +5,7 @@
 // says thank you.
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {borda} from './mira.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const tint=(g,hex,glow=0)=>{
   g=g.index?g.toNonIndexed():g
@@ -53,7 +54,7 @@ export const noel=()=>({
 const HP=95,ARM=[2.9,2.8]
 export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won,rede=null,seen=()=>{}}){
   const material=ctx.material({side:T.DoubleSide,dynamic:true,name:'Papai Noel gigante'}),group=new T.Group();group.name='Papai Noel gigante';group.visible=false;ctx.scene.add(group)
-  const mesh=(geo,parent=group)=>{const m=new T.Mesh(geo,material);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;parent.add(m);return m}
+  const linha=borda(),mesh=(geo,parent=group)=>{const m=linha.de(new T.Mesh(geo,material));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;parent.add(m);return m}
   const body=new T.Group(),head=new T.Group();group.add(body);body.add(head);head.position.set(0,4.85,.35)
   const K=9.4
   // Lighter than the paint: he stands with his back to the sun.
@@ -76,7 +77,7 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
   const slabs=[];let r=7
   const rnd=()=>(r=(r*16807)%2147483647)/2147483647
   for(let i=0;i<20;i++){const a=i/20*6.283+.2*rnd(),q=2.7+.9*rnd();const g=tint(block(.9+.8*rnd(),.22+.2*rnd(),.7+.7*rnd()),[0x8d8378,0x7a7168,0x9c9184][i%3]);g.rotateX((rnd()-.5)*.7-.35);g.rotateY(a);g.translate(Math.sin(a)*q,.16+.25*rnd(),Math.cos(a)*q);slabs.push(g)}
-  const hole=mesh(all([...slabs,tint(new T.CylinderGeometry(2.9,2.9,.06,30).translate(0,.05,0),0x120d14)]))
+  const hole=linha.sem(mesh(all([...slabs,tint(new T.CylinderGeometry(2.9,2.9,.06,30).translate(0,.05,0),0x120d14)])))
   // Where the hand will fall: a ring that closes as it comes.
   const mark=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),new T.ShaderMaterial({name:'Alvo',transparent:true,depthWrite:false,uniforms:{k:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec2 q;uniform float k;void main(){float r=length(q);if(r>1.)discard;float edge=smoothstep(.86,.90,r)*(1.-smoothstep(.97,1.,r)),c=1.05-.95*k,ring=smoothstep(c-.10,c-.04,r)*(1.-smoothstep(c,c+.03,r));gl_FragColor=vec4(mix(vec3(1.,.25,.12),vec3(1.,.85,.3),ring),.16+.75*max(edge,ring)+.22*k);}'}))
@@ -127,7 +128,7 @@ export function noelzao(ctx,{motor,suit,play,tell,flash,pop,feel,heroes,call,won
     const h=nearest(),p=h?.motor.position??motor.position
     b.subVectors(p,base);const facing=Math.atan2(b.x,b.z),e=Math.atan2(Math.sin(facing-yaw),Math.cos(facing-yaw))
     if(mode!=='slap'&&mode!=='hold'&&mode!=='dizzy')yaw+=e*Math.min(1,1.5*dt)
-    group.rotation.y=yaw
+    group.rotation.y=yaw;linha.poe(mode==='thanks'||mode==='rise'||mode==='burst'||cured?0:mode==='dizzy'?2:1)
     const [L,R]=arms;mao.mode=cabeca.mode='gone'
     let lean=0,nod=0,wob=0
     if(mode==='rise'){

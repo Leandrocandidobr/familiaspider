@@ -427,7 +427,7 @@ export function body(geo,waterAt=null,leaving=null,pond=null) {
   // time for the rising arc to clear the leading edge.
   function hurdle(p,v,g,heading,press) {
     for (const s of geo.query(p.x-12,p.z-12,p.x+12,p.z+12,swept,p.y,p.y+5)) {
-      if (!s.dynamic || !s.player || s.tag === 'vessel' || s.tag === 'tram' || (s.tag !== 'car' && !s.vx && !s.vz)) continue
+      if (!s.dynamic || !s.player || s.vivo || s.tag === 'vessel' || s.tag === 'tram' || (s.tag !== 'car' && !s.vx && !s.vz)) continue
       const rise = s.maxY-p.y+.58
       if (rise < 1 || rise > 5) continue
       const speed = Math.sqrt(2*g*rise)

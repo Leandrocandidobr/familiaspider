@@ -2,8 +2,8 @@ import { Vector3, MathUtils } from 'three'
 
 const { clamp } = MathUtils
 
-export const rideable = s => !s.dynamic && s.grip && s.player && (!s.r || s.r >= 2) && s.h >= 2.5 &&
-  (s.tag === 'building' || s.tag === 'bridgewall' ||
+export const rideable = s => (!s.dynamic || s.vivo) && s.grip && s.player && (!s.r || s.r >= 2) && s.h >= 2.5 &&
+  (s.tag === 'building' || s.tag === 'gigante' || s.tag === 'bridgewall' ||
     s.tag === 'pier' && Math.min(s.w,s.d) >= 2.5 && s.h > 6)
 
 // At a head-on impact, spend the incoming velocity on height. A steep
