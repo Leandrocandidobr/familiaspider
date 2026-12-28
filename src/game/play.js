@@ -88,7 +88,7 @@ export function play(ctx,asset,first){
   // What each suit can do (powers/).
   const suit=powers(ctx,motor,{actor:()=>actor})
   // Robots to fight, and people in the street.
-  const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>ctx.missao?.alvo()??routes.target})
+  const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>ctx.alianca?.ocupado?ctx.alianca.alvo():ctx.missao?.alvo()??routes.target})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__)globalThis.fight=fight
   // The city knocked about (quebra/).
   const herois=()=>[game_(motor),...(second?[game_(second.motor)]:[])]
@@ -121,7 +121,7 @@ export function play(ctx,asset,first){
     // The solids the drawn figure may not enter, as the motor sees them now.
     motor.limits.gather(p)
     actor.limits=motor.limits
-    actor.blow=first?null:ctx.casa?.pose()??fight.pose();fight.foco?.(actor)
+    actor.blow=first?null:ctx.casa?.pose()??ctx.alianca?.pose()??fight.pose();fight.foco?.(actor)
     const ar=motor.trilho?motor.trilho.ar:motor.voo?.on?motor.voo.ar:null
     actor.update(t,first?0:beat,motor.runSpeed,first,ar?{...motor.action,velocity:motor.velocity.clone().copy(ar)}:motor.action)
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)

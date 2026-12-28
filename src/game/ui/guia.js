@@ -5,10 +5,13 @@ import {RUAS_GYN,PRACA,BOSQUE,LAGOS} from '../../places/goiania-plano.js'
 import {RUAS,TRILHO,EXPRESSA} from '../../places/shibuya-plano.js'
 import {MISSOES,feitas,marcar} from '../missao/index.js'
 import {LISTA,salvas,atendidos} from '../chamados/lista.js'
+import {ALIANCAS,svg,pinta as emblema} from '../alianca/logos.js'
+import {membro} from '../alianca/membro.js'
+import {lugares,desenhoDe} from '../marcador.js'
 
-const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''}">${icone(icon)}</i><div><b>${name}</b><span>${text}</span></div></li>`
+const item=(icon,name,text,colour)=>`<li><i style="${colour?`color:${colour}`:''}">${ALIANCAS[icon]?svg(icon):icone(icon)}</i><div><b>${name}</b><span>${text}</span></div></li>`
 const LEGEND=[
-  ['Na bússola',[['portal','Portal','Leva pra outro mapa',cores.portal],['missao','Missão','Onde tem coisa pra fazer',cores.missao],['casa','Casa da família','Pisa no círculo amarelo da porta, ou entra pela varanda',cores.casa],['robo','Robô','Bate nele!',cores.robo],['voador','Robô voador','Com a teia você sobe até ele',cores.robo],['escudo','Robô de escudo','Puxa com a teia pra tirar o escudo',cores.robo],['alien','Alien','Desce da nave. Cuidado: um deles some e aparece atrás','#8fe05a'],['nave','Disco voador','Derruba a nave pra salvar a vaca!','#8fe05a'],['robo','Contorno vermelho','Inimigo perto. O mais forte, com a seta, é o que está na sua visão: a teia vai nele',cores.robo],['chefe','Chefe ou vilão','Apagão, Rainha Vespa, Fantasma… cada um com seus truques',cores.chefe],['amigo','Outro jogador','Quem joga com você',cores.amigo],['fogo','Chamado','Alguém precisa de ajuda: incêndio, herói preso, ladrão, criança perdida, bichinho no telhado, pipa','#ff8a2f'],['coracao','Luz verde','Leve a pessoa até aqui','#7fe08a']]],
+  ['Na bússola',[['portal','Portal','Leva pra outro mapa',cores.portal],['missao','Missão','Onde tem coisa pra fazer',cores.missao],['casa','Casa da família','Pisa no círculo amarelo da porta, ou entra pela varanda',cores.casa],['pino','Marcador','O lugar que você escolheu no mapa. Só ele aparece até você chegar','#c79bff'],['nacao','QG Nação Profética','Em Manhattan, com a TherezinhaX e a Bruna'],['vida','QG Vida Nova','Em Shibuya, com a Higinex e o Rafael'],['robo','Robô','Bate nele!',cores.robo],['voador','Robô voador','Com a teia você sobe até ele',cores.robo],['escudo','Robô de escudo','Puxa com a teia pra tirar o escudo',cores.robo],['alien','Alien','Desce da nave. Cuidado: um deles some e aparece atrás','#8fe05a'],['nave','Disco voador','Derruba a nave pra salvar a vaca!','#8fe05a'],['robo','Contorno vermelho','Inimigo perto. O mais forte, com a seta, é o que está na sua visão: a teia vai nele',cores.robo],['chefe','Chefe ou vilão','Apagão, Rainha Vespa, Fantasma… cada um com seus truques',cores.chefe],['amigo','Outro jogador','Quem joga com você',cores.amigo],['fogo','Chamado','Alguém precisa de ajuda: incêndio, herói preso, ladrão, criança perdida, bichinho no telhado, pipa','#ff8a2f'],['coracao','Luz verde','Leve a pessoa até aqui','#7fe08a']]],
   ['Botões',[['soco','Bater','Aperta várias vezes ou segura: o combo vai sozinho'],['teia','Teia','Um toque atira a corda no inimigo com a seta vermelha. Dois tiros amarram de vez. Segura pra girar e solta pra jogar longe'],['balanco','Balançar','Segura pra balançar pela cidade. No chão, as duas teias viram um estilingue e jogam você longe'],['balanco','Puxão','No ar ou na parede, um toque rápido puxa você até o prédio ou o poste da frente'],['balanco','Pendurar','Caia perto de um sinaleiro, poste ou bandeira: ele segura sozinho. Pra frente, solta. Parado, fica de ponta-cabeça'],['pulo','Pular','Pra cima!'],['mergulho','Mergulhar','Desce rápido. Com inimigo perto, é a esquiva: na hora certa, tudo fica devagar'],['recarga','Recarregando','Botão escuro: espera um pouquinho que o poder volta']]],
   ['Poderes',[[poderes.corda[0],'Original','Balança na teia. Bate no ar pra puxar o robô e fazer combo no alto'],[poderes.forte[0],'Shape','Segura o pulo e solta pra ir longe. Escala prédio, arranca pedra do chão, levanta robô e carro'],[poderes.veloz[0],'Apressadinho','Corre na parede e na água'],[poderes.voador[0],'Capitão Sol','Flutua de braço cruzado, voa e atira laser. Voando rápido, atravessa o quarteirão inteiro por dentro dos prédios. Segura pra cima que ele chega no espaço'],[poderes.covid[0],'Covid','Gosma, mordida e tentáculos']]]
 ]
@@ -22,12 +25,13 @@ function plan(canvas,id,others=[]){
   const w=300,h=170,c=canvas.getContext('2d'),r=Math.min(2,devicePixelRatio||1)
   canvas.width=w*r;canvas.height=h*r;c.scale(r,r)
   const mark=(x,y,icon,colour,size=26)=>{c.fillStyle='#1d1730';c.beginPath();c.arc(x,y,size*.68,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle=colour;c.stroke();pinta(c,icon,x,y,size*.9,colour)}
+  const sede=(x,y,q)=>{c.fillStyle='#1d1730';c.beginPath();c.arc(x,y,19,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle=ALIANCAS[q].cor2;c.stroke();emblema(c,q,x,y,32)}
   if(id==='manhattan'){
     c.fillStyle='#3a6ea8';c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.rotate(-.12)
     c.fillStyle='#e9dcc3';c.beginPath();c.moveTo(-138,-22);c.quadraticCurveTo(-60,-44,40,-46);c.lineTo(122,-30);c.quadraticCurveTo(146,-8,128,18);c.quadraticCurveTo(20,46,-80,40);c.quadraticCurveTo(-150,22,-138,-22);c.fill();c.clip()
     c.strokeStyle='#b7a58a';c.lineWidth=1.5;for(let x=-140;x<150;x+=13){c.beginPath();c.moveTo(x,-60);c.lineTo(x+6,60);c.stroke()}for(let y=-40;y<50;y+=15){c.beginPath();c.moveTo(-150,y);c.lineTo(150,y+4);c.stroke()}
     c.fillStyle='#79a85a';c.fillRect(24,-18,58,22);c.restore()
-    mark(112,96,'portal',cores.arena);mark(152,70,'portal',cores.portal);mark(214,102,'missao',cores.missao,22)
+    mark(104,98,'portal',cores.arena);mark(132,64,'portal',cores.portal);mark(224,104,'missao',cores.missao,22);sede(172,86,'nacao')
   }else if(id==='goiania'){
     // Lying on its side, north to the right: it is a long city.
     c.fillStyle='#d6cbb6';c.fillRect(0,0,w,h);const k=Math.min(w/2860,h/1560),X=(x,z)=>w*.262-z*k,Z=(x,z)=>h/2+x*k,poli=(l,i0)=>{c.beginPath();for(let i=i0;i<l.length;i+=2)i===i0?c.moveTo(X(l[i],l[i+1]),Z(l[i],l[i+1])):c.lineTo(X(l[i],l[i+1]),Z(l[i],l[i+1]))}
@@ -38,24 +42,36 @@ function plan(canvas,id,others=[]){
   }else if(id==='shibuya'){
     c.fillStyle='#cfc7bb';c.fillRect(0,0,w,h);const k=h/760,X=x=>w*.46+x*k,Z=z=>h*.52+z*k,linha=(l,i0,cor,g)=>{c.strokeStyle=cor;c.lineWidth=g;c.beginPath();for(let i=i0;i<l.length;i+=2)i===i0?c.moveTo(X(l[i]),Z(l[i+1])):c.lineTo(X(l[i]),Z(l[i+1]));c.stroke()}
     c.lineCap=c.lineJoin='round';for(const l of RUAS)linha(l,1,'#5b5a63',l[0]===2?5:2.6);linha(EXPRESSA,0,'#8d8f98',7);linha(TRILHO,0,'#3a3440',7);linha(TRILHO,0,'#6fd08a',2.4)
-    mark(X(-60),Z(40),'casa',cores.casa,24);mark(X(75),Z(-40),'portal',cores.portal);mark(X(95),Z(75),'portal',cores.arena)
+    mark(X(-60),Z(40),'casa',cores.casa,24);mark(X(75),Z(-40),'portal',cores.portal);mark(X(95),Z(75),'portal',cores.arena);sede(X(-6),Z(-62),'vida')
   }else{
     c.fillStyle='#6d5a66';c.fillRect(0,0,w,h);c.fillStyle='#8f8692';c.beginPath();c.ellipse(w/2,h/2,96,62,0,0,7);c.fill();c.fillStyle='#4e7a45';c.beginPath();c.ellipse(w/2,h/2,24,16,0,0,7);c.fill()
     mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)
   }
+}
+// Every place of the city, to choose the one to go to: then it alone is
+// marked, on the compass and in the street.
+function praOnde(l,alvo){
+  const longe=d=>d<995?Math.round(d/5)*5+' m':(d/1000).toFixed(1).replace('.',',')+' km'
+  return `<section class="praonde"><h3>${icone('pino')}Pra onde você quer ir?</h3><p>Toque num lugar: a bússola mostra só ele, e um raio de luz marca onde fica.</p><ul>${l.map((o,i)=>{const on=!!alvo&&Math.hypot(alvo.x-o.x,alvo.z-o.z)<2;return `<li><button type="button" data-lugar="${i}" aria-pressed="${on}" style="--cor:${o.cor}"><i>${desenhoDe(o)}</i><span><b>${o.nome}</b><small>${on?'Marcado! Toque pra tirar':longe(o.longe)}</small></span></button></li>`}).join('')}</ul>${alvo?`<button type="button" class="ir fraco" data-desmarca>${icone('fechar')}<span>Tirar marcador</span></button>`:''}</section>`
+}
+// The two alliances: who leads, what they ask, and whether one has joined.
+const LIDERAM={nacao:'TherezinhaX e Bruna',vida:'Higinex e Rafael'},PEDEM={nacao:['apagao','Operação Apagão','O Apagão desligou a cidade! Quebre as 3 antenas nos telhados e defenda o QG.'],vida:['sementes','Sementes de luz','A Rainha Vespa roubou as sementes do jardim! Ache as 4 e plante de novo.']}
+function asAliancas(a,here){
+  return `<section class="aliancas"><h3>Alianças de heróis</h3><p>Cada QG tem líderes que dão missões e um lugar pra descansar. Dá pra fazer parte das duas!</p><ul>${Object.values(ALIANCAS).map(A=>{const [m,nome,texto]=PEDEM[A.id],aqui=A.mapa===here,on=aqui&&a?.missao&&a.state!=='livre',n=feitas(m);return `<li style="--a:${A.cor};--b:${A.cor2}">${svg(A.id)}<div><b>${A.nome}</b><small>${membro(A.id)?`${icone('certo')}Você faz parte!`:`${A.onde} · ${LIDERAM[A.id]}`}</small><p><strong>${nome}${n?' · Feita!':''}</strong>${texto}</p></div><div class="faz">${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-largaalianca><span>Desistir</span></button>':`<button type="button" class="ir" data-alianca="${A.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar missão'}</span></button><button type="button" class="ir fraco" data-qg="${A.id}">${icone(aqui?'pino':'portal')}<span>${aqui?'Marcar o QG':'Ir pra '+A.onde}</span></button>`}</div></li>`}).join('')}</ul></section>`
 }
 // The calls for help, each to be had at once from here.
 function daCidade(c,here){
   const n=salvas(),agora=c?.atual&&!c.atual.pronto?c.atual.tipo:'',fora=here==='bistro'
   return `<section class="chamados"><h3>Chamados da cidade</h3><p>${fora?'Eles acontecem em Goiânia, Manhattan e Shibuya. Volte pra uma delas pra ajudar!':'De vez em quando alguém pede ajuda na rua. Ou escolha um agora:'}</p><p class="salvas">${icone('coracao')}<span>${n?`Você já ajudou <b>${n}</b> ${n===1?'pessoa':'pessoas'}`:'Quem será o primeiro que você vai ajudar?'}${n<5?`${n?'.':''} Com 5 você ganha a Roupa do Resgate!`:'!'}</span></p><ul>${LISTA.map(m=>`<li style="--cor:${m.cor}"><i>${icone(m.icon)}</i><div><b>${m.name}</b><small>${m.com}${atendidos(m.id)?' · Já ajudou!':''}</small><p>${m.text}</p></div>${fora||!c?'':m.id===agora?`<button type="button" class="ir fraco" data-para><span>Parar</span></button>`:`<button type="button" class="ir" data-chamado="${m.id}">${icone('ir')}<span>Ajudar</span></button>`}</li>`).join('')}</ul></section>`
 }
-export function guide({espaco,hold,go,here,bigMap,online=()=>null,missao=()=>null,chamados=()=>null}){
+export function guide({espaco,hold,go,here,bigMap,online=()=>null,missao=()=>null,chamados=()=>null,alianca=()=>null,marca=()=>null,cidade=()=>[]}){
   const node=document.createElement('dialog');node.className='guia';node.setAttribute('aria-label','Guia');document.body.append(node)
-  let tab='mapas'
+  let tab='mapas',praLa=[]
   function paint(){
+    praLa=tab==='mapas'?cidade():[]
     node.innerHTML=`<div class="corpo"><header><div class="abas" role="tablist">${[['mapas','mapa','Mapas'],['missoes','missao','Missões'],['icones','ajuda','O que é?']].map(([id,i,n])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===tab}">${icone(i)}<span>${n}</span></button>`).join('')}</div><button type="button" class="x" data-x aria-label="Fechar">${icone('fechar')}</button></header>`+
-      (tab==='mapas'?`${espaco?`<button type="button" class="ir doceu" data-ceu>${icone('planeta')}<span>Ver do espaço</span></button>`:''}<div class="mapas">${MAPS.map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p>${m.fonte?`<small class="fonte">${m.fonte}</small>`:''}<ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
-      tab==='missoes'?`<div class="missoes">${daCidade(chamados(),here)}${MISSOES.map(m=>{const n=feitas(m.id),on=missao()?.state&&missao().state!=='livre'&&m.where===here;return `<section>${icone('missao')}<h3>${m.name}</h3><p>${m.text}</p><p class="onde">${m.place} · Prêmio: ${m.prize}${n?' · Feita!':''}</p>${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-larga><span>Desistir</span></button>':`<button type="button" class="ir" data-missao="${m.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar'}</span></button>`}</section>`}).join('')}<p>Mais missões vêm aí. A estrela na bússola mostra onde ir.</p><ol>${[1,2].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
+      (tab==='mapas'?`${espaco?`<button type="button" class="ir doceu" data-ceu>${icone('planeta')}<span>Ver do espaço</span></button>`:''}${praLa.length?praOnde(praLa,marca()?.alvo):''}<div class="mapas">${[...MAPS].sort((a,b)=>(b.id===here)-(a.id===here)).map(m=>`<section><canvas data-plan="${m.id}" role="img" aria-label="Mapa: ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p>${m.fonte?`<small class="fonte">${m.fonte}</small>`:''}<ul class="vai">${m.goes.map(([n,c])=>`<li style="color:${c}">${icone('portal')}<span>${n}</span></li>`).join('')}${m.boss?`<li style="color:${cores.chefe}">${icone('chefe')}<span>Chefe</span></li>`:''}</ul>${m.id===here?`<p class="aqui">${icone('amigo')} Você está aqui${(n=>n==null?'':n===1?' com mais 1 pessoa':` com mais ${n} pessoas`)(online())}</p>${m.id==='manhattan'?`<button type="button" class="ir" data-big>${icone('mapa')}<span>Mapa grande</span></button>`:''}`:`<button type="button" class="ir" data-go="${m.id}">${icone('ir')}<span>Ir pra lá</span></button>`}</section>`).join('')}</div>`:
+      tab==='missoes'?`<div class="missoes">${asAliancas(alianca(),here)}${daCidade(chamados(),here)}${MISSOES.map(m=>{const n=feitas(m.id),on=missao()?.state&&missao().state!=='livre'&&m.where===here;return `<section>${icone('missao')}<h3>${m.name}</h3><p>${m.text}</p><p class="onde">${m.place} · Prêmio: ${m.prize}${n?' · Feita!':''}</p>${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-larga><span>Desistir</span></button>':`<button type="button" class="ir" data-missao="${m.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar'}</span></button>`}</section>`}).join('')}<p>Mais missões vêm aí. A estrela na bússola mostra onde ir.</p><ol>${[1,2].map(()=>`<li>${icone('cadeado')}</li>`).join('')}</ol></div>`:
       `<div class="legenda">${LEGEND.map(([t,l])=>`<section><h3>${t}</h3><ul>${l.map(x=>item(...x)).join('')}</ul></section>`).join('')}</div>`)+'</div>'
     node.querySelectorAll('[data-plan]').forEach(x=>plan(x,x.dataset.plan))
   }
@@ -65,9 +81,14 @@ export function guide({espaco,hold,go,here,bigMap,online=()=>null,missao=()=>nul
     if(e.target===node)return node.close()
     const b=e.target.closest('button');if(!b)return
     if('x' in b.dataset)return node.close()
+    if(b.dataset.lugar){const o=praLa[+b.dataset.lugar],m=marca();if(!o||!m)return;const era=b.getAttribute('aria-pressed')==='true';node.close();return era?m.tira():m.poe({...o})}
+    if('desmarca' in b.dataset){marca()?.tira();return paint()}
+    if(b.dataset.alianca){const A=ALIANCAS[b.dataset.alianca],m=PEDEM[A.id][0];node.close();marca()?.tira();if(A.mapa===here)return alianca()?.begin();marcar(m);return go(A.mapa)}
+    if(b.dataset.qg){const A=ALIANCAS[b.dataset.qg];node.close();if(A.mapa!==here)return go(A.mapa);const q=cidade().find(o=>o.logo===A.id);return q&&marca()?.poe(q)}
+    if('largaalianca' in b.dataset){alianca()?.stop();return node.close()}
     if(b.dataset.tab){tab=b.dataset.tab;paint();return node.querySelector('[aria-selected=true]').focus({preventScroll:true})}
-    if(b.dataset.missao){const m=MISSOES.find(m=>m.id===b.dataset.missao);node.close();if(m.where===here)return missao()?.begin();marcar(m.id);return go(m.where)}
-    if(b.dataset.chamado){node.close();missao()?.state&&missao().state!=='livre'&&missao().stop();return chamados()?.pede(b.dataset.chamado)}
+    if(b.dataset.missao){const m=MISSOES.find(m=>m.id===b.dataset.missao);node.close();alianca()?.stop?.();marca()?.tira();if(m.where===here)return missao()?.begin();marcar(m.id);return go(m.where)}
+    if(b.dataset.chamado){node.close();missao()?.state&&missao().state!=='livre'&&missao().stop();alianca()?.stop?.();return chamados()?.pede(b.dataset.chamado)}
     if('para' in b.dataset){chamados()?.larga();return node.close()}
     if('larga' in b.dataset){missao()?.stop();return node.close()}
     if(b.dataset.go){node.close();return go(b.dataset.go)}

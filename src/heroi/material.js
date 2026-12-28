@@ -39,6 +39,9 @@ varying vec4 vCor;varying vec3 vN,vP,vR;varying vec2 vUv;varying vec4 vT;
 // The mask: down to where it is pulled (x), on (y); its eyes (olhos: where, how
 // wide) blink and narrow (lente); the hat's line (gorroY).
 uniform vec4 mascara,olhos;uniform vec2 lente;uniform float gorro,gorroY;
+// The mouth: where it is (height, half its width, how far out), and what it is
+// doing: how open, how glad.
+uniform vec3 boca;uniform vec2 fala;
 #ifdef CITY_LIGHTS
 uniform int lightCount;uniform vec4 lantern[6],flare[6];
 #endif
@@ -88,6 +91,13 @@ void main(){
     c0=mix(iris,vec3(.93,.92,.90),smoothstep(.95-w,.95+w,d));c0=mix(c0,vec3(1.35),1.-smoothstep(.17-w,.17+w,length(q-vec2(-.27,.33))));c0=mix(c0,vec3(1.1),.7*(1.-smoothstep(.09-w,.09+w,length(q-vec2(.27,-.25)))));
     c0*=mix(1.,.62,smoothstep(.25,1.2,q.y));
   }
+  // A mouth that speaks is drawn on, as in a comic.
+  if(pele&&fala.x+fala.y>.03&&vR.z>boca.z-.035&&abs(vR.y-boca.x)<boca.y*1.6){
+    float a=fala.x,g=fala.y,L=boca.y*(.84+.20*g-.16*a);vec2 q=vec2(vR.x,vR.y-boca.x)/L;float x2=q.x*q.x,o=sqrt(max(0.,1.-x2)),w=fwidth(q.y)+.012;
+    float cima=.20*g*x2+(.07+.13*a+.02*g)*(1.-x2),baixo=.20*g*x2-(.03+.70*a+.20*g*smoothstep(.0,.3,a+g*.6))*o;float d=min(cima-q.y,q.y-baixo);d=min(d,(1.-abs(q.x))*.8);
+    vec3 dentro=vec3(.22,.05,.06);float dente=smoothstep(-w,w,q.y-(cima-.17-.13*a-.05*g)),lingua=smoothstep(w,-w,q.y-(baixo+.24*a+.02))*smoothstep(1.,.5,abs(q.x));dentro=mix(dentro,vec3(.80,.34,.34),lingua*step(.25,a));dentro=mix(dentro,vec3(.97,.96,.93),dente);
+    c0=mix(c0,c0*vec3(.72,.44,.42),smoothstep(-.15,-.02,d)*.75);c0=mix(c0,vec3(.13,.05,.05),smoothstep(-.045-w,-.045+w,d));c0=mix(c0,dentro,smoothstep(-w,w,d));brilho=mix(brilho,.35,step(0.,d));ao=mix(ao,1.,.5*step(0.,d));
+  }
   float nl=dot(N,sun),nv=sat(dot(N,V)),ceu=1.,sombra=night<.999?sunlit(vP,G,ceu):1.;sombra*=lit*(1.-night);
   // Three tones with a clean edge, the middle one narrow.
   float k=smoothstep(-.06,.10,nl)*.62+smoothstep(.30,.52,nl)*.38;k*=sombra*mix(1.,ao,.6);
@@ -122,7 +132,7 @@ export function material(u,mapas={},tons={},sombra=null,dados={}){
   const branco=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);branco.needsUpdate=true
   const c=h=>new T.Color().setHex(h,T.LinearSRGBColorSpace)
   for(const t of Object.values(mapas))if(t){t.flipY=false;t.anisotropy=4;t.needsUpdate=true}
-  return new T.ShaderMaterial({name:'Herói',side:T.DoubleSide,defines:d,uniforms:{...u,fluxo:um(new T.Vector3()),piscar:um(0),olhar:um(0),energia:um(0),some:um(0),tomA:um(c(tons.a??0xc8202a)),tomB:um(c(tons.b??0x2453c4)),tomC:um(c(tons.c??0xf2c21f)),tomD:um(c(tons.d??0xf6f2e8)),era:um([tons.a,tons.b,tons.c,tons.d].map(t=>c(t??0))),troca:um(0),mascara:um(new T.Vector4()),gorro:um(0),gorroY:um(dados.gorro??9),olhos:um(new T.Vector4(...(dados.mascara?[...dados.mascara.olho,dados.mascara.larg*.62]:[.03,9,.1,.05]))),lente:um(new T.Vector2()),mapaCor:um(mapas.cor??branco),mapaRelevo:um(mapas.relevo??branco),mapaPele:um(mapas.pele??branco),temMapa:um(mapas.cor?1:0),temPele:um(mapas.pele?1:0)},
+  return new T.ShaderMaterial({name:'Herói',side:T.DoubleSide,defines:d,uniforms:{...u,fluxo:um(new T.Vector3()),piscar:um(0),olhar:um(0),energia:um(0),some:um(0),tomA:um(c(tons.a??0xc8202a)),tomB:um(c(tons.b??0x2453c4)),tomC:um(c(tons.c??0xf2c21f)),tomD:um(c(tons.d??0xf6f2e8)),era:um([tons.a,tons.b,tons.c,tons.d].map(t=>c(t??0))),troca:um(0),boca:um(new T.Vector3(...(dados.boca??[9,.03,9]))),fala:um(new T.Vector2()),mascara:um(new T.Vector4()),gorro:um(0),gorroY:um(dados.gorro??9),olhos:um(new T.Vector4(...(dados.mascara?[...dados.mascara.olho,dados.mascara.larg*.62]:[.03,9,.1,.05]))),lente:um(new T.Vector2()),mapaCor:um(mapas.cor??branco),mapaRelevo:um(mapas.relevo??branco),mapaPele:um(mapas.pele??branco),temMapa:um(mapas.cor?1:0),temPele:um(mapas.pele?1:0)},
     vertexShader:vert,fragmentShader:(u.FORA?frag.replace('gl_FragColor=vec4(max(c,vec3(.004)),0.)','gl_FragColor=vec4(max(c,vec3(.004)),1.)'):frag).replace('/* sombra */',sombra??'float sunlit(vec3 p,vec3 n,out float ceu){ceu=1.;return 1.;}')})
 }
 

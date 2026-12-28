@@ -14,6 +14,9 @@ export function paintStudio(ctx) {
   const array=()=>Array.from({length:6},()=>new T.Vector4())
   u.lightCount={value:0}
   u.furo={value:Array.from({length:12},()=>new T.Vector4(0,-1e4,0,0))};u.cai={value:Array.from({length:8},()=>new T.Vector4())};u.furos={value:0};u.quedas={value:0};u.corte={value:Array.from({length:6},()=>new T.Vector4(0,-1e4,0,0))};u.cortes={value:0}
+  // The city's lights put out, but for where they are: x, z, how far round
+  // (game/alianca; render/finish.frag).
+  u.luzes={value:Array.from({length:4},()=>new T.Vector4())};u.apagao={value:0}
   u.lantern={value:array()}
   u.flare={value:array()}
   const lights=[]
@@ -26,7 +29,7 @@ export function paintStudio(ctx) {
   ctx.lamp=(p,radius,color,intensity=1)=>{const s={p:p.clone(),radius,c:new T.Color(color).convertLinearToSRGB(),intensity,rank:0,off(){const i=lights.indexOf(s);if(i>=0)lights.splice(i,1)}};lights.push(s);return s}
   // Only the six nearest lights reach the shader. Keep them in order as the
   // list is read, instead of sorting every light in the city each frame.
-  const nearest=[]
+  const nearest=[],aceso=(x,z)=>{const k=u.apagao.value;if(!k)return 1;let l=0;for(const q of u.luzes.value)if(q.z>0)l=Math.max(l,1-Math.min(1,Math.max(0,(Math.hypot(x-q.x,z-q.y)-q.z+14)/14)));return 1-k*(1-l)}
   ctx.tick((t,dt,camera,p)=>{
     nearest.length=0
     for(const s of lights){
@@ -40,7 +43,7 @@ export function paintStudio(ctx) {
     for(let i=0;i<n;i++){
       const {c,intensity,p,radius}=nearest[i]
       u.lantern.value[i].set(p.x,p.y,p.z,1/(radius*radius))
-      u.flare.value[i].set(c.r,c.g,c.b,intensity)
+      u.flare.value[i].set(c.r,c.g,c.b,intensity*aceso(p.x,p.z))
     }
   })
   // The values every surface shares go to the graphics card once a frame

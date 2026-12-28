@@ -79,7 +79,8 @@ const OURS={cidade:passeio,combate,chefe}
 const OPENING={level:.74,time:120,down:10}
 const LEVEL={cidade:.32,combate:.34,chefe:.38}
 // moment(): 'cidade', 'combate' or 'chefe'.
-export function jukebox(lists,{sound,paused,moment}){
+// fala(): somebody is speaking over the radio, and the song comes down for them.
+export function jukebox(lists,{sound,paused,moment,fala=()=>false}){
   const decks={}
   for(const name of ['cidade','combate','chefe']){
     const list=lists[name],a=new Audio();a.preload=name==='cidade'?'auto':'none';a.volume=0
@@ -98,7 +99,7 @@ export function jukebox(lists,{sound,paused,moment}){
   let last=performance.now(),now='cidade',hold=0,played=0
   function step(){
     const t=performance.now(),dt=Math.min(.25,(t-last)/1000);last=t
-    const on=sound.on&&sound.music&&!document.hidden,quiet=paused()?.4:1,want=moment()
+    const on=sound.on&&sound.music&&!document.hidden,quiet=(paused()?.4:1)*(fala()?.42:1),want=moment()
     // A fight's song stays a moment after the last robot falls.
     if(want===now)hold=want==='cidade'?0:3.5
     else if(now==='cidade'||want==='chefe'||(hold-=dt)<=0){now=want;hold=3.5;if(want!=='cidade')decks[want].a.currentTime=0}

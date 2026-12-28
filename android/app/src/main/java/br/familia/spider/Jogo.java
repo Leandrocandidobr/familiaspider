@@ -2,12 +2,16 @@ package br.familia.spider;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
 import android.view.WindowManager;
 import android.content.Intent;
 import android.net.Uri;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -16,11 +20,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
+import java.util.Locale;
 
 /** The game, whole inside the app: it plays with no internet. */
 public class Jogo extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> choosing;
+    private Fala fala;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -63,6 +69,8 @@ public class Jogo extends Activity {
                 return true;
             }
         });
+        fala = new Fala();
+        web.addJavascriptInterface(fala, "Voz");
         web.loadUrl("https://appassets.androidplatform.net/jogo/index.html?app=android");
     }
 
@@ -94,6 +102,57 @@ public class Jogo extends Activity {
         web.evaluateJavascript("dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}))", null);
     }
 
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
+    @Override protected void onPause() { super.onPause(); fala.cala(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onDestroy() { fala.fecha(); super.onDestroy(); }
+
+    /**
+     * What is said over the radio, aloud, for whoever cannot read yet: the
+     * telephone's own voice, in Portuguese. The page asks for it as window.Voz
+     * and is told by vozFim(n) when a line is over.
+     */
+    private final class Fala extends UtteranceProgressListener implements TextToSpeech.OnInitListener {
+        private volatile TextToSpeech motor;
+        private volatile boolean pronta;
+
+        Fala() { motor = new TextToSpeech(Jogo.this, this); }
+
+        @Override public void onInit(int status) {
+            // On the main thread, once the engine is there; posted, so that the field is set.
+            web.post(() -> {
+                TextToSpeech m = motor;
+                if (status != TextToSpeech.SUCCESS || m == null) return;
+                if (m.setLanguage(new Locale("pt", "BR")) < TextToSpeech.LANG_AVAILABLE) return;
+                m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                m.setOnUtteranceProgressListener(this);
+                pronta = true;
+            });
+        }
+
+        @JavascriptInterface public boolean tem() { return pronta; }
+
+        @JavascriptInterface public void fala(String texto, float tom, float passo, int n) {
+            TextToSpeech m = motor;
+            if (!pronta || m == null || texto == null) { fim(String.valueOf(n)); return; }
+            m.setPitch(Math.max(.3f, Math.min(2f, tom)));
+            m.setSpeechRate(Math.max(.5f, Math.min(1.8f, passo)));
+            String dito = texto.length() > 400 ? texto.substring(0, 400) : texto;
+            if (m.speak(dito, TextToSpeech.QUEUE_FLUSH, null, String.valueOf(n)) != TextToSpeech.SUCCESS) fim(String.valueOf(n));
+        }
+
+        @JavascriptInterface public void cala() { TextToSpeech m = motor; if (pronta && m != null) m.stop(); }
+
+        void fecha() { pronta = false; TextToSpeech m = motor; motor = null; if (m != null) m.shutdown(); }
+
+        private void fim(String n) {
+            final int k;
+            try { k = Integer.parseInt(n); } catch (NumberFormatException none) { return; }
+            runOnUiThread(() -> web.evaluateJavascript("window.vozFim&&vozFim(" + k + ")", null));
+        }
+
+        @Override public void onStart(String n) { }
+        @Override public void onDone(String n) { fim(n); }
+        @Override public void onError(String n) { fim(n); }
+    }
 }

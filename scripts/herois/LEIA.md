@@ -25,9 +25,13 @@ python3 /tmp/corpo/py/herois.py      os heróis, o Shape, o Covid e os inimigos 
 python3 /tmp/corpo/py/povo.py        as pessoas da rua, em /tmp/corpo/sai/povo.bin (copiar para art/herois)
 python3 /tmp/corpo/py/leva.py        leva tudo para art/herois (rodar na pasta do jogo)
 node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em ?debug
+node scripts/herois/rostos.mjs       tira os rostos do rádio: cinco bocas de cada um que fala
+python3 scripts/herois/py/folha.py   junta esses rostos em art/aliancas/rostos.webp
 ```
 
-`herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `barbas.py` das barbas (a rala é pintada na pele, a cheia tem fios), `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado, `povo.py` das pessoas da rua: doze corpos em dois tamanhos e os movimentos delas num arquivo só. Quem pinta a roupa de cada uma é `src/povo/tinta.js`, e quem decide para onde ela vai é `src/povo/index.js`. As pessoas dos chamados da cidade (`src/game/chamados`) usam os mesmos corpos, por `src/povo/elenco.js`, e têm rosto que muda: contente, com medo, chorando.
+`herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `barbas.py` das barbas (a rala é pintada na pele, a cheia tem fios), `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado, `comando.py` das duas líderes de aliança, TherezinhaX e Higinex, que falam e dão missões mas não são jogáveis, `povo.py` das pessoas da rua: doze corpos em dois tamanhos e os movimentos delas num arquivo só. Quem pinta a roupa de cada uma é `src/povo/tinta.js`, e quem decide para onde ela vai é `src/povo/index.js`. As pessoas dos chamados da cidade (`src/game/chamados`) usam os mesmos corpos, por `src/povo/elenco.js`, e têm rosto que muda: contente, com medo, chorando.
+
+Todo herói também sabe falar: o lugar da boca vai no começo do arquivo do corpo (`boca`), e `actor.fala(abre, sorri)` a mexe.
 
 `leva.py` só leva os movimentos citados pelo nome em `src/heroi` e `src/game/brawl`.
 

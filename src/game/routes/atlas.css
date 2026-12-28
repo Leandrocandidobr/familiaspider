@@ -76,6 +76,10 @@
   gap:7px;
   max-width:calc(100% - 74px);
 }
+.ink-controls .atlas .go {flex-wrap:wrap;align-items:center}
+.ink-controls .atlas .go .onde:not([hidden]) {flex:1 0 100%;padding:6px 12px;font:italic 800 19px/1 'Barlow Condensed',sans-serif;color:#fff3dc;background:#1d1730e6;border-radius:6px;box-sizing:border-box}
+.ink-controls .atlas .go button[data-go="marca"] {background:#c79bff}
+.ink-controls .atlas .go button[data-go="marca"] .ic {width:19px;height:19px}
 .ink-controls .atlas .go button {
   min-height:44px;
   gap:8px;
@@ -107,6 +111,9 @@
 /* Where the player may not be moved, the map only shows, and says so. */
 .ink-controls .atlas .how.only {color:var(--ink)}
 @media (max-width:539px), (max-height:500px) {
+  .ink-controls .atlas header .close {display:grid;place-items:center;width:46px;min-height:46px;padding:0}
+  .ink-controls .atlas header .close :is(span,kbd) {display:none}
+  .ink-controls .atlas header .close svg {width:20px;height:20px}
   .ink-controls .atlas h2 {font-size:30px}
   .ink-controls article.atlas:not([hidden]) {padding:10px 11px 8px}
   .ink-controls .atlas header {padding-bottom:9px}

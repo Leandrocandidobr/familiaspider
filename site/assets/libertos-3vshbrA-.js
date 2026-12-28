@@ -1,0 +1,1 @@
+const r=["rafael","valdeir"],a="familia-libertos",l=()=>{try{return JSON.parse(localStorage.getItem(a)??"{}")??{}}catch{return{}}};let e=l();const s=t=>!r.includes(t)||!!e[t],o=()=>r.filter(t=>!e[t]);function c(t){if(s(t))return!1;e={...l(),[t]:1};try{localStorage.setItem(a,JSON.stringify(e))}catch{}return!0}export{c as a,s as l,o as p};

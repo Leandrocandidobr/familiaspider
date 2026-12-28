@@ -2,26 +2,23 @@
 // bubble, beating on it; then out, and at the enemy's side with their own
 // blows. They stand on the ground, run, strike, cheer, and leave as they came.
 import * as T from 'three'
-import {makePlayer} from '../../player/index.js'
-import {away} from '../../player/cut.js'
+import {figura} from '../alianca/gente.js'
 import {vestir} from '../roupas.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{random,min,max,hypot,atan2,sin,cos,abs}=Math,gira=a=>atan2(sin(a),cos(a))
 // What each of them strikes with, and for how long each takes.
 const JEITO={jose:['jab','direto','giratoria','mortal'],leandro:['jab','direto','gancho','joelho','upper'],bruna:['chute','giratoria','jab','rasteira'],miguel:['direto','joelho','chute','upper'],hicaro:['chute','gancho','giratoria','jab'],rafael:['giratoria','chute','jab','mortal'],valdeir:['direto','gancho','joelho','upper']}
 const TEMPO={jab:.32,direto:.34,gancho:.44,joelho:.42,chute:.46,giratoria:.56,rasteira:.52,mortal:.62,upper:.48,dive:.5}
 
-// Each of them is built once, and comes back as they were.
-const prontos=new Map()
 export function parceiro(K,id){
   const {ctx,game,herois}=K,fight=game.fight,motor=game.motor,quem=herois.lista.find(p=>p.id===id),p=V(),v=V(),o={id,nome:quem?.name??id,p,v,yaw:0,modo:'espera',alto:1,pronto:false,falhou:false,fora:false}
   const acao={mode:'ground',age:0,velocity:v,anchor:null,runWall:null,wall:null,hand:1,tension:0,impact:0,touchdown:Infinity,clearance:0,catchAge:Infinity,releaseAge:Infinity,move:null,moveAge:0}
   const golpe={kind:'jab',u:0,side:1,aim:V(0,0,1),w:1,phase:0};let actor=null,bate=null,n=0,alvo=null,descansa=.4,relogio=0,fresco=true,morto=false,soco=0,acertou=false
   // Built as the others are who play from another telephone (game/junto).
   ;(async()=>{
-    let feito=prontos.get(id)
-    if(!feito){const [asset,look]=await Promise.all([herois.model(id),quem.look(null,true)]),sewn=look.pacote?null:await away(asset,id);feito=makePlayer(asset,ctx.u,{...look,alheio:true},sewn);vestir(feito,'corda','segunda');prontos.set(id,feito)}
+    // Each of them is built once, and comes back as they were.
+    const feito=await figura(ctx,id);vestir(feito,'corda','segunda')
     if(morto)return
-    actor=feito;o.alto=actor.tall??1;actor.root.visible=false;if(actor.dancing)actor.toggleDance();actor.blow=null;ctx.scene.add(actor.root);o.pronto=true
+    actor=feito;o.alto=actor.tall??1;actor.root.visible=false;if(actor.dancing)actor.toggleDance();actor.blow=null;actor.fala?.(0,0);ctx.scene.add(actor.root);o.pronto=true
   })().catch(e=>{o.falhou=true;console.warn('Parceiro',e)})
   const a=V(),b=V()
   function anda(x,z,vel,dt){

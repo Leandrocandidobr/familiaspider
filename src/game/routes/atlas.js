@@ -15,7 +15,8 @@ import { band, colours } from './minimap.js'
 import { project, unproject, matrix, fit, keep, zoom, pan, named, place, ranks, measureBar, runs, onward, squares, CELL, mapKey, goWords, howWords } from './plot.js'
 import { mapName, cityName } from '../../map.js'
 import { perf } from '../../perf.js'
-import { pinta } from '../ui/icones.js'
+import { pinta, icone } from '../ui/icones.js'
+import { pinta as emblema } from '../alianca/logos.js'
 
 const { paper, ink, cool, ground, river, arrow, roofs } = colours
 const sun = '#ffbd75', green = '#3b5e55', deck = '#8d84ad', rail = '#6f6390'
@@ -52,8 +53,8 @@ const looks = {
 // `aim(x, z)`, the spot a pick comes to, or null; `go(x, z)`, the move
 // itself, once confirmed. `routes()`, the course
 // raced now, when it is not the city's own.
-export function atlas({ host, view, race, routes=()=>race, camera, motor, low=false, device=()=>'keyboard', trip=null, about=()=>[] }) {
-  let made = null, sheet, canvas, c, how, from = null, bar, roam = false, pin = null, tap = null
+export function atlas({ host, view, race, routes=()=>race, camera, motor, low=false, device=()=>'keyboard', trip=null, about=()=>[], marca=null }) {
+  let made = null, sheet, canvas, c, how, from = null, bar, roam = false, pin = null, tap = null, onde = null
   let plan = null, preparing = null, v = null, limits = [1e-3,CLOSEST], box = null
   let frame = 0, size = [0,0,1], drawn = 0, list = [], ways = []
   const shown = new Map(), sides = new Map(), widths = new Map(), held = new Map()
@@ -74,8 +75,10 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
           <button type="button" data-zoom="me" aria-label="Voltar pra você" aria-keyshortcuts="0">${marks.me}</button>
         </div>
         <div class="go" hidden>
+          <b class="onde" hidden></b>
+          <button type="button" data-go="marca">${icone('pino')}<span>Marcar</span></button>
           <button type="button" data-go="yes" aria-keyshortcuts="Enter">${marks.me}<span>${goWords(false)}</span></button>
-          <button type="button" data-go="no" aria-label="Cancel">${marks.close}</button>
+          <button type="button" data-go="no" aria-label="Cancelar">${marks.close}</button>
         </div>
       </div>
       <p class="how"></p>`
@@ -265,6 +268,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
       const button = e.target.closest('[data-go]')
       if (!button) return
       if (button.dataset.go === 'yes') go()
+      else if (button.dataset.go === 'marca') marcar()
       else drop()
     })
     sheet.addEventListener('click',e=>{
@@ -297,9 +301,26 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
   // not be moved.
   function pick(x,y) {
     if (!roam || !v || !trip) return
-    const at = trip.aim(...unproject(v,x,y))
+    // One of the marks, if the finger came down on it: that very place.
+    onde = null
+    let least = 30
+    for (const m of about()) {
+      if (!m.nome) continue
+      const [mx,my] = project(v,m.x,m.z), d = Math.hypot(mx-x,my-y)
+      if (d < least) { least = d; onde = m }
+    }
+    const at = onde ? [onde.x,onde.z] : trip.aim(...unproject(v,x,y))
     pin = at
     bar.hidden = !at
+    if (at) {
+      const now = marca?.alvo, dela = !!now && Math.hypot(now.x-at[0],now.z-at[1]) < 2
+      const b = bar.querySelector('[data-go="marca"]'), nome = bar.querySelector('.onde')
+      b.hidden = !marca
+      b.dataset.tira = dela ? '1' : ''
+      b.querySelector('span').textContent = dela ? 'Tirar marcador' : 'Marcar'
+      nome.hidden = !onde
+      nome.textContent = onde?.nome ?? ''
+    }
     if (at) bar.querySelector('[data-go="yes"]').focus({preventScroll:true})
     ask()
   }
@@ -308,6 +329,14 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
     bar.hidden = true
     host.focus({preventScroll:true})
     ask()
+  }
+  // Marked instead: the way there is the player's own (game/marcador.js).
+  function marcar() {
+    const at = pin, m = onde, tira = !!bar.querySelector('[data-go="marca"]').dataset.tira
+    drop()
+    if (tira) { marca.tira(); return ask() }
+    if (at) marca.poe({x:at[0],z:at[1],y:m?.y ?? null,nome:m?.nome,icon:m?.icon,logo:m?.logo,cor:m?.colour})
+    trip.fecha?.()
   }
   function go() {
     const at = pin
@@ -623,7 +652,8 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
       c.lineWidth = 2
       c.strokeStyle = m.colour
       c.stroke()
-      pinta(c,m.icon,x,y,s*.95,m.colour)
+      if (m.logo) emblema(c,m.logo,x,y,s*1.5)
+      else pinta(c,m.icon,x,y,s*.95,m.colour)
     }
   }
 

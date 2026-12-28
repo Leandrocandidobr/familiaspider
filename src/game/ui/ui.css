@@ -38,7 +38,7 @@ body.duo .bussola{width:min(440px,calc(100% - 90px))}
 .ink-controls [data-hold=grip].ligado{background:#ffcc8dd9!important;color:#1d1730!important;box-shadow:0 0 0 4px #ffcc8d66;opacity:1!important}
 .ink-controls [data-hold=grip].ligado::after{content:'LIGADO';position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#1d1730;color:#ffcc8d;font:800 12px/1.3 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em}
 /* Someone speaks. */
-body:has(.fala) .portal-note{visibility:hidden}
+body:has(.fala) .portal-note,body:is(.com-radio,.em-alianca) .portal-note{visibility:hidden}
 body.em-missao .brawl .say{top:calc(100px + env(safe-area-inset-top))}
 .brawl:has(.boss:not([hidden])) .say{top:calc(128px + env(safe-area-inset-top))!important}
 .fala{pointer-events:auto;position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:24px 20px 18px;border-radius:18px;background:#fff3dc;color:#1d1730;font:600 19px/1.35 'Barlow',system-ui,sans-serif;box-shadow:0 8px 40px #120c2680;animation:sobe .25s ease-out}
@@ -252,3 +252,43 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .guia .doceu .ic{color:#ffd23f}
 
 .guia .fonte{display:block;margin:-2px 0 8px;font-size:10px;line-height:1.3;opacity:.6}
+/* Where to go: every place of the city, one tap to mark it. */
+.guia .praonde{margin:0 0 22px;padding:16px;border-radius:18px;background:#efe3ff}
+.guia .praonde h3{display:flex;align-items:center;gap:8px}
+.guia .praonde h3 .ic{width:28px;height:28px;color:#7a3fd0}
+.guia .praonde ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin:12px 0 0;padding:0;list-style:none}
+.guia .praonde li button{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:6px 10px 6px 6px;border:3px solid #0000;border-radius:16px;background:#fff8ea;text-align:left}
+.guia .praonde li i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#1d1730;color:var(--cor)}
+.guia .praonde li i .ic{width:27px;height:27px}
+.guia .praonde li i .brasao{width:42px;height:42px}
+.guia .praonde li b{display:block;font-size:17px;line-height:1.05}
+.guia .praonde li small{display:block;margin-top:2px;font:600 13px/1.2 'Barlow',system-ui,sans-serif;opacity:.75}
+.guia .praonde [aria-pressed=true]{border-color:#7a3fd0;background:#fff}
+.guia .praonde .ir{margin-top:12px;height:46px;background:#1d1730;color:#fff3dc!important}
+.guia .mapas section:first-child:has(.aqui) canvas{box-shadow:0 0 0 4px #ef6161}
+/* The two alliances. */
+.guia .missoes .aliancas{justify-items:stretch;text-align:left}
+.guia .aliancas ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.guia .missoes .aliancas li{display:grid;grid-template-columns:84px 1fr;gap:12px 14px;align-items:start;width:auto;height:auto;padding:14px;border-radius:18px;background:var(--a);color:#fff}
+.guia .aliancas li>.brasao{width:84px;height:84px;filter:drop-shadow(0 4px 6px #0005)}
+.guia .aliancas li b{display:block;font-size:23px;font-style:italic;line-height:1.02}
+.guia .aliancas small{display:flex;align-items:center;gap:6px;margin-top:4px;font:700 14px/1.2 'Barlow',system-ui,sans-serif;color:color-mix(in srgb,var(--b) 80%,#fff)}
+.guia .aliancas small .ic{flex:none;width:18px;height:18px}
+.guia .aliancas li p{margin-top:8px;font-size:15px;line-height:1.3}
+.guia .aliancas strong{display:block}
+.guia .aliancas .faz{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.guia .missoes .aliancas .ir{height:50px;margin:0;background:var(--b)}
+.guia .missoes .aliancas .ir.fraco{background:#ffffff2b;color:#fff!important}
+.guia .legenda i .brasao{width:44px;height:44px;margin:-8px}
+/* The place marked, and how far it is; a tap takes it off. */
+.marca-faixa{pointer-events:auto;position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;max-width:min(80vw,360px);height:40px;padding:0 0 0 6px;border-radius:20px;background:#1d1730e6;color:#fff3dc;font:800 14px/1.1 "Barlow",system-ui,sans-serif;z-index:6;box-shadow:0 0 0 2px #c79bff}
+.marca-faixa[hidden]{display:none}
+.marca-faixa i{display:grid;place-items:center;flex:none;width:28px;height:28px;color:#c79bff}
+.marca-faixa i :is(.ic,.brasao){width:24px;height:24px}
+.marca-faixa i .brasao{width:28px;height:28px}
+.marca-faixa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marca-faixa button{flex:none;width:40px;height:40px;padding:12px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+body:is(.em-missao,.em-chamado,.em-alianca) .marca-faixa{top:calc(98px + env(safe-area-inset-top))}
+body.com-radio .marca-faixa,body.cinema .marca-faixa,body:has(.hide) .marca-faixa{visibility:hidden}
+body.com-marca .brawl .say.say{top:calc(106px + env(safe-area-inset-top))}
+body.com-marca:is(.em-missao,.em-chamado,.em-alianca) .brawl .say.say{top:calc(146px + env(safe-area-inset-top))}

@@ -9,13 +9,18 @@ import {casas} from './casas.js'
 import {comum} from './lojas.js'
 import {base} from './base.js'
 import {STREET} from './index.js'
+import {nacao,NACAO,ESTILO,PLACAS as DIZERES} from './qg/nacao.js'
+import {folha as pintura,telas,peca,relevo} from './qg/comum.js'
 
 const ALTO=640,WALL=-47.70
+// By the tower where they start: the street door of the headquarters.
+const PAREDE=61.68,RUA=[59.8,1.1]
 export const NY=[
   {id:'pizzaria',x:-60,z:14,y:ALTO,w:13,d:12,yaw:Math.PI/2,frente:14,nome:'Pizzaria do José',placa:0,cor:0xb5281e,toldo:[0x1f7a3a,0xf4f1e8,0xc8281e]},
   {id:'mercado',x:-60,z:35,y:ALTO,w:13,d:12,yaw:Math.PI/2,frente:34.6,nome:'Mercadinho da Esquina',placa:1,cor:0x1f6a3f,toldo:[0xf2a01c,0xfff4d8]},
   {id:'saguao',x:-60,z:-12,y:ALTO,w:13,d:14,yaw:Math.PI/2,frente:5,nome:'Prédio com elevador'},
-  {id:'base',x:-60.6,z:22,y:70.02,w:13,d:11,yaw:Math.PI/2}
+  {id:'base',x:-60.6,z:22,y:70.02,w:13,d:11,yaw:Math.PI/2},
+  NACAO
 ]
 const PLACAS=[['PIZZARIA DO JOSÉ','a melhor de Nova York','#b5281e','#fff1d0','#f2c21f'],['MERCADINHO DA ESQUINA','frutas · pão · gibis','#1f6a3f','#ffffff','#f2a01c'],['BASE DA FAMÍLIA','entrada só para heróis','#1d3f78','#ffffff','#f2c21f'],['SAGUÃO · ELEVADOR','','#23252b','#f2d79a','#c8a04a']]
 
@@ -29,16 +34,33 @@ async function letras(ctx){
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=ctx.low?2:4;return t
 }
 export async function dentro(ctx){
-  const novo=()=>({trim:new Batch(),fino:new Batch(),signs:new Batch()}),salas=new Map(NY.map(l=>[l.id,novo()])),rua=novo(),folha=await letras(ctx)
+  const novo=()=>({trim:new Batch(),fino:new Batch(),signs:new Batch()}),salas=new Map(NY.map(l=>[l.id,novo()])),rua=novo(),[folha,sede]=await Promise.all([letras(ctx),pintura(ctx,'nacao',{placas:DIZERES,lider:'TherezinhaX · Líder da aliança',estilo:ESTILO})])
+  // The alliance's headquarters: what is alive in it is moved by game/alianca.
+  const qg=ctx.qg={id:'nacao',x:NACAO.x,y:NACAO.y,z:NACAO.z,tela:telas(ctx,'nacao',sede),rua:{x:RUA[0]-.2,y:STREET+.4,z:RUA[1]-3.4,yaw:Math.PI}}
+  // Its house, and the three roofs its first mission is played on, stay up
+  // whatever is thrown at them (game/quebra).
+  ctx.guarda=[[NACAO.x,NACAO.z,34],[101.4,-141.2,26],[-54.6,-96.2,26],[-13.6,147.5,26]]
   const cell=(x,z)=>salas.get((NY.find(l=>Math.hypot(l.x-x,l.z-z)<3)??NY[3]).id)
   casas(ctx,{cell,sign:()=>{},facade:()=>{},lugares:NY,outras:kit=>salas_(kit)})
+  subida()
   const mostra=(b,name,map)=>{if(!b.indexCount)return null;const g=b.geometry(true),c=g.attributes.color.array;for(let i=0;i<c.length;i++)c[i]=.93*c[i]**1.75;g.computeBoundingSphere();const m=new T.Mesh(g,ctx.material({name,side:T.DoubleSide,...map&&{map}}));m.name=name;m.castShadow=!map;ctx.scene.add(m);return m}
   // Each is drawn only from where it can be seen.
   const vistas=[]
-  for(const l of NY){const s=salas.get(l.id),R=l.id==='base'?230:0;for(const [k,b] of Object.entries(s)){const m=mostra(b,'Sala '+l.id,k==='signs'?folha:null);if(m){m.visible=false;m.castShadow=!!R;vistas.push([m,l,k==='fino'&&R?70:R])}}}
+  for(const l of NY){const s=salas.get(l.id),R=l.id==='base'?230:0;if(l===NACAO){for(const [k,b] of Object.entries(s)){const m=mostra(b,'QG '+k,k==='signs'?sede:null);if(m)vistas.push([m,l,k==='fino'?88:k==='signs'?420:1500])}continue}for(const [k,b] of Object.entries(s)){const m=mostra(b,'Sala '+l.id,k==='signs'?folha:null);if(m){m.visible=false;m.castShadow=!!R;vistas.push([m,l,k==='fino'&&R?70:R])}}}
   for(const [k,b] of Object.entries(rua)){const m=mostra(b,'Fachadas',k==='signs'?folha:null);if(m)vistas.push([m,{x:WALL,z:14,y:STREET},150])}
   ctx.tick(()=>{const e=ctx.camera?.position;if(e)for(const [m,l,R] of vistas)m.visible=R?Math.hypot(e.x-l.x,e.y-l.y,e.z-l.z)<R:e.y>ALTO-60&&Math.hypot(e.x-l.x,e.z-l.z)<14})
 
+  // The way up to it from the pavement, and the great panel on that wall.
+  function subida(){
+    const s=salas.get('nacao'),b=s.trim,[x,z]=RUA,ouro={color:0xe0b44a,kind:'iron',glow:.25},navy={color:0x231d33,kind:'paint',glow:.10},X=PAREDE
+    b.push(X,STREET+.2,z,-Math.PI/2).box(0,1.55,.10,4.4,3.0,.2,navy).box(0,1.4,.22,2.6,2.7,.08,{color:0xffd9a0,kind:'glass',glow:.7});for(const q of [-1,1])b.box(q*1.36,1.45,.26,.14,2.9,.16,ouro).box(q*2.2,1.55,.18,.14,3.0,.30,ouro);b.box(0,1.4,.28,.08,2.7,.06,ouro).box(0,2.84,.26,2.9,.14,.18,ouro).pop()
+    // On the edge of the awning over that door: the words, and the emblem.
+    b.push(57.92,STREET+4.0,z,-Math.PI/2).box(0,0,-.06,5.0,1.1,.14,navy);for(const q of [-1,1])b.box(0,q*.56,0,5.1,.09,.2,ouro).box(q*2.52,0,0,.09,1.2,.2,ouro);b.pop()
+    peca(s.signs,'f',57.80,STREET+4.0,z,-Math.PI/2,4.8,{glow:.6});relevo(b,'nacao',58.2,STREET+5.75,z,-Math.PI/2,2.3,{glow:.4})
+    ctx.casas.portas.push({x,y:STREET+.2,z,yaw:-Math.PI/2,nome:'Subir pro QG da Nação Profética',casa:'qg',leva:qg.topo})
+    const [px,py,pz,w,h]=[X-.62,47.6,-9.8,19.6,11.0];b.push(px+.14,py,pz,-Math.PI/2).box(0,0,-.16,w+1,h+1,.34,navy);for(const q of [-1,1])b.box(0,q*(h/2+.36),.02,w+1.1,.3,.34,ouro).box(q*(w/2+.36),0,.02,.3,h+1.1,.34,ouro);b.pop();qg.tela.poe(px-.08,py,pz,-Math.PI/2,w,h,{raio:420})
+    ctx.solid(px+.2,py,pz,.7,h+1,w+1,{tag:'building',grip:true})
+  }
   function placa(b,i,x,y,z,yaw,w){const u=.004,v1=1-(i+.02)/4,v0=1-(i+.98)/4,h=w/4;b.push(x,y,z,yaw).quad([-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0],{color:0xffffff,kind:'paint',glow:.2},[[u,v0],[1-u,v0],[1-u,v1],[u,v1]]).pop()}
   // A shop's front laid over the wall as it is: x along it, z out.
   function fachada(l){
@@ -119,7 +141,8 @@ export async function dentro(ctx){
         {const c=salas.get('base').trim;c.push(-51.6,70.0,-4,-Math.PI/2).box(0,1.5,0,3.2,3.0,2.6,{color:0xb5633f,kind:'brick'}).box(0,3.1,0,3.5,.2,2.9,{color:0xe9e2d2,kind:'paint'}).box(0,1.25,1.32,1.7,2.4,.06,ouro).box(0,1.25,1.36,.03,2.3,.02,liso(0x2a1c10)).box(0,2.7,1.36,.9,.22,.04,luzir(0xffcf6a,.9)).pop();ctx.solid(-51.6,71.5,-4,2.6,3,3.2,{tag:'building',grip:true})}
         fim()
       },
-      base:base(kit,(x,y,z,yaw,w)=>placa(salas.get('base').signs,2,x,y,z,yaw,w))
+      base:base(kit,(x,y,z,yaw,w)=>placa(salas.get('base').signs,2,x,y,z,yaw,w)),
+      nacao:nacao(kit,{signs:salas.get('nacao').signs,tela:qg.tela,viva:qg})
     }
   }
 }

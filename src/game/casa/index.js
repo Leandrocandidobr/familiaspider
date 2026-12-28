@@ -80,7 +80,7 @@ export function casa({ctx,game}){
     dentro=onde(sentado?de:p);abrigo+=((dentro?1:0)-abrigo)*Math.min(1,dt*6)
     // The view comes close under a roof, and goes back outside.
     if(dentro&&longe===null&&!levando){longe=game.lens.zoom}
-    if(longe!==null){const z=dentro?Math.min(longe,3.1):longe,d=z-game.lens.zoom;if(Math.abs(d)>.03)game.lens.look({zoom:d*Math.min(1,dt*4),locked:true});else if(!dentro)longe=null}
+    if(longe!==null){const z=dentro?Math.min(longe,dentro.zoom??3.1):longe,d=z-game.lens.zoom;if(Math.abs(d)>.03)game.lens.look({zoom:d*Math.min(1,dt*4),locked:true});else if(!dentro)longe=null}
     if(sentado){
       idade+=dt;eu.w=Math.min(1,idade/.28);eu.t+=dt
       const k=Math.min(1,idade/.28),s=k*k*(3-2*k)
@@ -97,10 +97,11 @@ export function casa({ctx,game}){
       if(sentado)return true
     }
     // The nearest thing to sit on.
-    const calmo=motor.action.mode==='ground'&&!game.fight.state.fighting&&!levando
+    const calmo=motor.action.mode==='ground'&&!game.fight.state.fighting&&!levando&&!ctx.alianca?.cena
     perto=null;let m=1.35
     if(calmo&&troca<=0)for(const a of assentos){const y=p.y-a.y;if(y<-1.4||y>.7)continue;const d=Math.hypot(p.x-a.x,p.z-a.z)+(a.tipo==='deitar'?.1:0);if(d<m){m=d;perto=a}}
     diz(botao,perto?perto.nome:null)
+    if(bate&&!quer&&ctx.alianca?.falavel){ctx.alianca.fala();return false}
     if(perto&&(quer||bate&&dentro)){quer=false;senta(perto);return true}
     quer=false
     // The doors: a word from near, and the lift for whoever stands in the ring.

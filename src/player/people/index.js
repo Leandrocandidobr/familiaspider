@@ -5,7 +5,7 @@
 // own outfit), for the Character panel and its menu entry. `outfit` is the
 // one they wear until the player picks another.
 // The family: bodies of their own (heroi/), with what they wear at first.
-const novo = (id,height,energy) => ({novo:true, look:(roupa,alheio) => Promise.all([import('../../heroi/pacote.js'),import('../mascara.js')]).then(([m,k]) =>
+export const novo = (id,height,energy) => ({novo:true, look:(roupa,alheio) => Promise.all([import('../../heroi/pacote.js'),import('../mascara.js')]).then(([m,k]) =>
   m.pacote([roupa==='casual' && m.tem(id+'-casual') ? id+'-casual' : id]).then(pacote => ({traje:id,height,energy,pacote,mascarado:k.mascarado(id),lembra:on => k.lembrar(id,on)})))})
 export const people = [
   {id:'rook', picture:new URL('../../../art/people/rook.webp',import.meta.url).href, name:'Rook', outfit:'tide'},

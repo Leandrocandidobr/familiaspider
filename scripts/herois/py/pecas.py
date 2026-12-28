@@ -121,3 +121,13 @@ def lentes(cen,larg,alt,meio,z,cores,quadrado=2.6):
             for i in range(4):a,b=2*i,2*i+1;I+=[[a,b,b+2],[a,b+2,a+2]]
             I=np.array(I);L.append((np.array(P),I[:,::-1] if s<0 else I,np.tile(cor,(10,1))))
     return L
+def tampas(cen,larg,alt,meio,z,cor,quadrado=2.6):
+    """as lentes escuras"""
+    L=[]
+    for s in(1,-1):
+        t=np.linspace(0,2*np.pi,25)[:-1];x=np.sign(np.cos(t))*np.abs(np.cos(t))**(2/quadrado)*larg;y=np.sign(np.sin(t))*np.abs(np.sin(t))**(2/quadrado)*alt;P=[[s*meio+s*larg,cen,z+.0012]]
+        for r in(.55,1.):P+=[[s*(meio+larg+a*r),cen+b*r,z-.0004+.0014*(1-r)-.35*max(0,abs(meio+larg+a*r)-.02)**1.3*1.2] for a,b in zip(x,y)]
+        I=[[0,1+k,1+(k+1)%24] for k in range(24)]
+        for k in range(24):a,b=1+k,1+(k+1)%24;I+=[[a,a+24,b+24],[a,b+24,b]]
+        I=np.array(I);P=np.array(P);L.append((P,I[:,::-1] if s<0 else I,np.tile(cor,(len(P),1))))
+    return L

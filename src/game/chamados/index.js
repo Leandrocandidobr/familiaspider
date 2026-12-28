@@ -65,7 +65,7 @@ export function chamados({ctx,game,map,herois:quemHa}){
     herois:quemHa}
   let festa=null
   // (Where a map has no mission of its own its state is null.)
-  const emMissao=()=>!!ctx.missao?.state&&ctx.missao.state!=='livre'
+  const emMissao=()=>!!ctx.missao?.state&&ctx.missao.state!=='livre'||!!ctx.alianca?.ocupado
   const livre=()=>!ctx.arena&&!atual&&!emMissao()&&!ctx.evento?.on&&!ctx.casa?.dentro&&!motor.trilho&&!motor.passeio&&motor.position.y<650&&!fight.fighting&&!ctx.chefaoLigado&&!document.querySelector('.fala')
   // The very first anyone sees is the building on fire. From then on, while
   // a hero is still held, every other call is theirs.
@@ -118,7 +118,7 @@ export function chamados({ctx,game,map,herois:quemHa}){
     }
     if(festa){festa.t-=dt;if(festa.t<0){festa.t=.34;festa.n--;const p=festa.p;game.suit.ring(V(p.x+(random()-.5)*20,p.y+9+8*random(),p.z+(random()-.5)*20),4,.7,COR[festa.n%5],true);som('boom',.2);if(festa.n<=0)festa=null}}
     // No robots turn up by the way while somebody needs help.
-    fight.state.resgate=!!atual||calmo>0
+    fight.state.resgate=!!atual||calmo>0||!!ctx.alianca?.ocupado
     garupa.passo(dt,t);gente.passo(dt,motor.position);fogo?.passo(dt,camera?.position);balao.passo(dt,camera)
     gente.pinta(camera);fogo?.pinta()
   }

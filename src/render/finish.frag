@@ -8,11 +8,15 @@ uniform float nearZ,farZ,focus,paint,night,vision,inkLoad;
 uniform vec3 sunRay;
 uniform vec4 press,extra,burst,dash,panel;
 uniform vec4 mist;
+uniform float apagao;
+uniform vec4 luzes[4];
 varying vec2 point;
 vec4 filmDepths;
 float actorMask;
 // How much of this pixel is a shaft of light laid over the scenery.
 float beamMask;
+// How far the city's lights are out, just here.
+float fora;
 
 float meters(vec2 p){
   float d=texture2D(depths,p).r;
@@ -42,7 +46,7 @@ vec3 scatterLight(vec3 color, vec2 uv, float z) {
   vec3 tint=vec3(1.,.701,.364)*spans.x-vec3(.198,.103,.017)*spans.y;
   vec3 light=scatter*tint*(1.-.867*clamp(color,0.,1.));
   vec3 occluded=color*max(vec3(.63),1.-vec3(.52,.59,.472)*spans.z*(1.-actorMask*.79));
-  vec3 glowMap=texture2D(reflected,uv).rgb;
+  vec3 glowMap=texture2D(reflected,uv).rgb*(1.-.94*fora);
   vec3 inkLight=glowMap*(.243+.84*night)*(.34+.89*color);
   // Keep strong areas of dark blue between pools of light, including
   // the near faces of towers. A few lit floors should carry the drawing.
@@ -160,14 +164,36 @@ vec3 flourishes(vec3 col,vec2 p,float grain){
   return col;
 }
 /* actor */
+// The lights of the city are out (game/alianca), but for round the places
+// where they have come back: all that shines of itself goes dark, near and
+// far, and from each of those places a wave of light runs over the streets.
+vec3 apaga(vec3 col,vec2 p,float z){
+  vec3 w=(world*vec4((invProj*vec4(p*2.-1.,0.,1.)).xyz*z,1.)).xyz;
+  float acesa=0.,onda=0.;
+  for(int i=0;i<4;i++){
+    float R=luzes[i].z,l=distance(w.xz,luzes[i].xy);
+    // What drinks the light has it all about itself.
+    if(R<.5){acesa=max(acesa,luzes[i].w*(1.-smoothstep(5.,11.,l)));continue;}
+    acesa=max(acesa,1.-smoothstep(R-14.,R,l));
+    if(i<3)onda=max(onda,(1.-smoothstep(0.,8.,abs(l-R)))*(1.-smoothstep(170.,228.,R)));
+  }
+  float aqui=apagao*smoothstep(.3,.85,night)*(1.-smoothstep(2600.,3200.,z))*(1.-actorMask);
+  fora=aqui*(1.-acesa);
+  float l=gray(col),n=l<.14?l:.14+(l-.14)*mix(.10,1.,smoothstep(1.4,2.,l));
+  col=mix(col,mix(vec3(n),col*(n/max(l,.001)),.5)*vec3(.82,.93,1.20),fora);
+  return col+onda*aqui*vec3(1.,.78,.36)*(.16+.75*min(1.,l*1.6));
+}
 void main(){
   vec2 p=point;
   float z=meters(p);
   vec3 col=scan(p,z);
+  fora=0.;
+  if(apagao>.001)col=apaga(col,p,z);
   if(loadOnWall>.001)col=palmShadows(col,p,z);
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+
      texture2D(aura3,p).rgb*.32+texture2D(aura4,p).rgb*.35;
+  veil*=1.-.9*fora;
   float y=gray(col);
   vec2 px=stepSize;
   vec2 coord=gl_FragCoord.xy;

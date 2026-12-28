@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -18,6 +18,8 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `src/game/espaco/` é a subida da rua até o espaço e a descida em outra cidade; `scripts/espaco/` pinta as nuvens e o chão visto de cima.
 - `src/povo/` são as pessoas da rua: quem são, para onde vão e como se vestem.
 - `src/game/chamados/` são os chamados da cidade: quem pede ajuda, o fogo, o caminhão dos bombeiros, quem vai nas costas do herói e o parceiro que luta ao lado. `src/game/libertos.js` diz quem ainda está preso; como criar outro herói está em `scripts/herois/LEIA.md`.
+- `src/game/alianca/` são as duas alianças: as logos, o rádio e os rostos que falam, a voz (a do próprio celular, em português), as missões (`apagao.js` e `sementes.js`), o convite e quem faz parte. Os quartéis-generais estão em `src/places/qg/`.
+- `src/game/marcador.js` é o lugar escolhido no mapa: enquanto ele existe, a bússola mostra só ele.
 - `src/game/maremoto/` é o evento do gigante; `scripts/people/maremoto.py` esculpe o corpo dele, que é original deste jogo.
 - `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
 

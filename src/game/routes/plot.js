@@ -144,7 +144,7 @@ export const goWords = ending => ending ? 'Parar a corrida e ir' : 'Ir pra cá'
 // and whether a pick goes anywhere (`roam`) and ends a run (`ending`).
 export function howWords(roam,ending,kind) {
   if (!roam) return 'Só pra olhar'
-  const pick = ending ? 'um lugar pra parar a corrida e ir' : 'um lugar pra ir até lá'
+  const pick = ending ? 'um lugar pra parar a corrida e ir' : 'um lugar pra marcar ou ir'
   return kind === 'touch' ? 'Toque em '+pick+' · arraste · dois dedos aproximam' :
     kind === 'gamepad' ? 'B fecha' : 'Clique em '+pick+' · arraste · a roda aproxima'
 }

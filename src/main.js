@@ -50,6 +50,7 @@ import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
 import {icone,poderes} from './game/ui/icones.js'
 import {marks} from './game/ui/bussola.js'
+import {marcador,lugares} from './game/marcador.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
@@ -463,7 +464,7 @@ function realtime(ctx,game,wardrobe){
     // The game's own songs, or the family's (game/tema.js).
     ctx.themed=true
     if(tuner||params.has('songs'))songs().then(lists=>{
-      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,moment:()=>{const f=game.fight;return f.chefao?.on||ctx.evento?.on&&ctx.evento.modo!=='festa'||f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
+      ctx.jukebox=jukebox(lists,{sound,paused:()=>state.paused,fala:()=>!!ctx.alianca?.radio.agora.falando,moment:()=>{const f=game.fight;return f.chefao?.on||ctx.evento?.on&&ctx.evento.modo!=='festa'||f.arena?.boss&&!f.arena.over?'chefe':f.fighting&&(f.arena||f.clash<7&&!ctx.trazidas)?'combate':'cidade'}})
       ui.menu.rename?.('toggleMusic','Música');ctx.trazidas=lists.familia.length>0
       own().then(mine=>ctx.jukebox.change(mine))
       ui.menu.offer(songsPanel(mine=>ctx.jukebox.change(mine)),'songs')
@@ -565,7 +566,8 @@ function realtime(ctx,game,wardrobe){
     b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
   })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
-  const book=guide({espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao,chamados:()=>ctx.chamados})
+  const book=guide({espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao,chamados:()=>ctx.chamados,alianca:()=>ctx.alianca,marca:()=>ctx.marcador,cidade:()=>lugares(ctx,game.motor.position)})
+  ctx.marcador=marcador({ctx,game,map:place?mapName:'manhattan'});ctx.tick(ctx.marcador.tick)
   // The mask on or off, seen from in front where there is ground to stand on.
   const poder=()=>['forte','covid','voador'].includes(game.suit.id)
   let perto=false
@@ -602,6 +604,7 @@ function realtime(ctx,game,wardrobe){
   // The view turned to something worth seeing, from where the hero stands.
   ctx.olha=(x,z,pitch=0,zoom=6)=>{const p=game.motor.position;game.lens.reset({yaw:Math.atan2(x-p.x,z-p.z)+Math.PI,pitch,zoom})}
   if(params.has('debug'))globalThis.NEVE=()=>ctx.jukebox?.festa();if(params.has('debug'))Object.defineProperty(globalThis,'familia',{configurable:true,get:()=>ctx.familia})
+  if(params.has('debug'))globalThis.FALANTE=id=>import('./game/alianca/gente.js').then(m=>m.figura(ctx,id))
   ctx.vestirNatal=()=>trocar('natal');ctx.vestir=trocar
   // Past the sky (game/espaco): by flying up out of it, or from the maps.
   if(!proof&&mapName!=='bistro'){ctx.ceu=ceu(ctx);ctx.juntos=()=>!!game.second;ctx.ceu.voa=()=>!!(game.motor.voo?.on||game.motor.trilho);if(params.has('debug'))globalThis.CEU=ctx.ceu}
@@ -624,6 +627,8 @@ function realtime(ctx,game,wardrobe){
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   // The city calls for help (game/chamados).
   if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{lista:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
+  // The two alliances (game/alianca): their houses, who leads them, what they ask.
+  if(!proof&&mapName!=='bistro')import('./game/alianca/index.js').then(m=>{ctx.alianca=m.aliancas({ctx,game,map:mapName,hold:still,viajar:n=>travelTo(n),comSom:()=>sound.on,herois:{lista:heroes,model:()=>null}});ctx.tick(ctx.alianca.tick);if(params.has('debug'))globalThis.ALIANCA=ctx.alianca}).catch(e=>console.warn('Alianças',e))
   // Somebody who has just been freed: the call is over, and they are played.
   const chegada=chegou({act:{hero:id=>{ctx.chamados?.larga();return become(id)}}})
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,arena:mapName==='bistro',...vestido(),roupa:roupaDe(game.playing).id,
@@ -661,8 +666,9 @@ function realtime(ctx,game,wardrobe){
     if(from==='map')ui.menu.openPanel('menu','map')
     else ui.menu.view('menu')
   }
-  const chart=atlas({about:()=>marks({foes:game.fight.foes,portals:ctx.portals?.list,mission:ctx.missao?.alvo(),friend:game.second?.motor.position,online:ctx.others,casas:ctx.casas?.portas,chefes:ctx.chefes,chamados:ctx.chamados?.alvos()}),host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
-    motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel}})
+  const noMapa=()=>[...marks({foes:game.fight.foes,friend:game.second?.motor.position,online:ctx.others,chamados:ctx.chamados?.alvos(),mission:ctx.alianca?.ocupado?ctx.alianca.alvo():null}),...lugares(ctx,game.motor.position).filter(l=>!l.loja).map(l=>({x:l.x,z:l.z,y:l.y,nome:l.nome,icon:l.icon,logo:l.logo,colour:l.cor,size:25})),...ctx.marcador?.alvo?[{x:ctx.marcador.alvo.x,z:ctx.marcador.alvo.z,icon:ctx.marcador.alvo.icon,logo:ctx.marcador.alvo.logo,colour:ctx.marcador.cor,nome:ctx.marcador.alvo.nome,size:32}]:[]]
+  const chart=atlas({about:noMapa,marca:ctx.marcador,host:ui.menu.atlasCard,view:ui.menu.view,race,routes:()=>game.routes,camera:ctx.camera,
+    motor:game.motor,low,device:()=>ui.device,trip:{free:roams,ends:running,aim:(x,z)=>aim(x,z,city()),go:travel,fecha:()=>resume()}})
 
   // Going somewhere from the big map (routes/travel.js), at any time in
   // play: never in the course maker, on the way to a course's start or on

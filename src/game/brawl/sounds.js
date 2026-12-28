@@ -243,6 +243,16 @@ export const sounds={
     tone(ac,out,{type:'triangle',from:880,to:900,gain:.1,time:.08})
     tone(ac,out,{at:.09,type:'triangle',from:1320,to:1330,gain:.1,time:.1})
   },
+  // --- The communicator (game/alianca) ---
+  // A syllable, for whoever has no voice of their own.
+  voz:(f=220)=>(ac,out)=>{const p=f*(.88+.30*Math.random());tone(ac,out,{type:'triangle',from:p,to:p*.93,gain:.075,time:.07});tone(ac,out,{type:'square',from:p*2,to:p*1.9,gain:.012,time:.05})},
+  radio:()=>(ac,out)=>{burst(ac,out,{type:'bandpass',from:2400,to:1500,q:1.1,gain:.16,time:.13});tone(ac,out,{at:.12,type:'square',from:1240,to:1240,gain:.035,time:.06});tone(ac,out,{at:.20,type:'square',from:1660,to:1660,gain:.035,time:.08})},
+  chiado:()=>(ac,out)=>{burst(ac,out,{type:'bandpass',from:3000,to:1700,q:.9,gain:.11,time:.2});burst(ac,out,{at:.16,type:'highpass',from:4200,to:5200,q:.6,gain:.05,time:.12})},
+  interfere:()=>(ac,out)=>{for(let i=0;i<7;i++){const f=300+2600*Math.random();tone(ac,out,{at:i*.055,type:'sawtooth',from:f,to:f*(.3+1.4*Math.random()),gain:.07,time:.07})}burst(ac,out,{type:'bandpass',from:900,to:4200,q:.7,gain:.24,time:.42});tone(ac,out,{at:.1,type:'sawtooth',from:90,to:48,gain:.22,time:.5})},
+  toca:()=>(ac,out)=>{for(const at of [0,.34])for(const [k,f] of [880,1109,880,1109].entries()){tone(ac,out,{at:at+k*.055,type:'triangle',from:f,to:f,gain:.17,time:.06});tone(ac,out,{at:at+k*.055,type:'sine',from:f*2,to:f*2,gain:.05,time:.06})}},
+  apaga:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:420,to:28,gain:.30,time:1.5});tone(ac,out,{type:'sine',from:210,to:22,gain:.5,time:1.6});burst(ac,out,{type:'lowpass',from:2600,to:90,q:.6,gain:.3,time:1.1})},
+  luz:()=>(ac,out)=>{tone(ac,out,{type:'sine',from:70,to:420,gain:.35,time:1.0});[523,659,784,1047,1319].forEach((f,i)=>{tone(ac,out,{at:.35+i*.09,type:'triangle',from:f,to:f,gain:.15,time:.5});tone(ac,out,{at:.35+i*.09,type:'sine',from:2*f,to:2*f,gain:.05,time:.6})});burst(ac,out,{at:.3,type:'highpass',from:3000,to:7000,q:.5,gain:.12,time:.9})},
+  carimbo:()=>(ac,out)=>{burst(ac,out,{at:.12,type:'lowpass',from:1500,to:120,q:.6,gain:.7,time:.16});tone(ac,out,{at:.12,from:170,to:46,gain:.8,time:.22})},
   cheer:()=>(ac,out)=>[523,659,784,1047].forEach((f,i)=>tone(ac,out,{at:i*.085,type:'triangle',from:f,to:f,gain:.15,time:.24}))
 }
 // Evened out by measure: the soft ones up to where they are heard over the

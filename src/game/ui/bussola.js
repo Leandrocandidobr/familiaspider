@@ -3,6 +3,7 @@
 // mission, the other player, and any robot about; the boss's is the largest.
 // What lies outside the bar's span waits at its end, dimmed.
 import {pinta,cores} from './icones.js'
+import {pinta as emblema} from '../alianca/logos.js'
 
 const SPAN=2.3            // radians from one end to the other
 const POINTS=[[0,'N'],[Math.PI/2,'L'],[Math.PI,'S'],[-Math.PI/2,'O']]
@@ -52,7 +53,7 @@ export function compass(page,north=()=>null){
       c.globalAlpha=out?.62:1
       c.fillStyle='#1d1730';c.beginPath();c.arc(x,y,s*.72,0,7);c.fill()
       c.lineWidth=2;c.strokeStyle=m.colour;c.stroke()
-      pinta(c,m.icon,x,y,s*.95,m.colour)
+      if(m.logo)emblema(c,m.logo,x,y,s*1.5);else pinta(c,m.icon,x,y,s*.95,m.colour)
       if(m.say&&!out&&!ditos.some(d=>Math.abs(d-x)<34)){ditos.push(x)
         c.font="800 12px 'Barlow Condensed',system-ui,sans-serif";c.lineWidth=3;c.strokeStyle='#1d1730';c.fillStyle='#fff3dc'
         const t=Math.round(m.far)+' m',v=y+s*.72+9;c.strokeText(t,x,v);c.fillText(t,x,v)
@@ -66,21 +67,29 @@ export function compass(page,north=()=>null){
 const kinds={verde:['alien',22],polvo:['alien',22],bruto:['alien',26],nave:['nave',30],sucata:['robo',22],voador:['voador',22],blindado:['escudo',22],chefe:['chefe',34]}
 // Everything worth a mark, for the hero at `me`.
 const spots=new Float32Array(128)
-export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamados}){
+// `marca`: a place chosen on the map (game/marcador.js): then that alone, and
+// whoever is upon you. `so`: a mission of the alliances, and what it is after.
+export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamados,qgs,marca=null,so=null}){
   const out=[]
+  if(marca)out.push({x:marca.x,z:marca.z,icon:marca.icon,logo:marca.logo,colour:marca.cor,size:30,say:true})
+  else if(so){for(const o of so)if(!mission||Math.hypot(o.x-mission.x,o.z-mission.z)>1)out.push({x:o.x,z:o.z,icon:'missao',colour:cores.missao,size:20,say:true})}
+  if(marca||so)portals=casas=chefes=chamados=qgs=null
+  if(marca)mission=null
+  // The alliances' own houses.
+  for(const q of qgs??[])out.push({x:q.x,z:q.z,icon:'qg',logo:q.id,colour:q.id==='vida'?'#8fe06a':'#f2c53d',size:25,say:true})
   // Somebody calling for help (game/chamados), before all the rest.
   for(const c of chamados??[])out.push({x:c.x,z:c.z,icon:c.icon,colour:c.cor,size:28,say:true})
   for(const p of portals??[])if(p.isOpen&&!(/^Voltar/.test(p.label)&&eu&&Math.hypot(p.at[0]-eu.x,p.at[2]-eu.z)>300))out.push({x:p.at[0],z:p.at[2],icon:'portal',colour:/ARENA/i.test(p.label)?cores.arena:cores.portal,size:24,say:true})
   for(const c of chefes??[])out.push({x:c.at[0],z:c.at[2],icon:'chefe',colour:cores.chefe,size:24,say:true})
   // The family's door, but not to whoever is at home.
   for(const p of casas??[])if(p.casa==='familia'&&p.feixe)out.push({x:p.x,z:p.z,icon:'casa',colour:cores.casa,size:23,say:true})
-  if(mission)out.push({x:mission.x,z:mission.z,icon:'missao',colour:cores.missao,size:24,say:true})
+  if(mission)out.push({x:mission.x,z:mission.z,icon:'missao',colour:cores.missao,size:so?29:24,say:true})
   if(friend)out.push({x:friend.x,z:friend.z,icon:'amigo',colour:cores.amigo,size:20})
   // Everyone else online in this city (crowd/index.js).
   const n=online?.spots?.(spots)??0
   for(let i=0;i<Math.min(n,12);i++)out.push({x:spots[2*i],z:spots[2*i+1],icon:'amigo',colour:cores.amigo,size:20,say:true})
   for(const f of foes){
-    if(f.mode==='gone'||f.mode==='tied')continue
+    if(f.mode==='gone'||f.mode==='tied'||f.kind==='antena'||marca&&eu&&Math.hypot(f.p.x-eu.x,f.p.z-eu.z)>45)continue
     const [icon,size]=kinds[f.kind==='nave'?'nave':f.boss||f.copia?'chefe':f.kind]??kinds.sucata
     out.push({x:f.p.x,z:f.p.z,icon,colour:icon==='alien'||icon==='nave'?'#8fe05a':f.boss||f.copia?cores.chefe:cores.robo,size})
   }

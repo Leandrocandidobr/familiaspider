@@ -62,6 +62,8 @@ export function heroi(look,compartilha={}){
     wear(o){if(typeof o==='object'&&o)return;player.outfit=o},gorro(on){roupa={...roupa,gorro:on};if(c)c.mat.uniforms.gorro.value=on?1:0},
     form(id){forma=id==='traje'?'corda':id;veste()},veste(r,poder='corda'){roupa=r;forma=poder;veste()},update,wallContacts:()=>{quatro[0].copy(wrists[0]);quatro[1].copy(wrists[1]);quatro[2].copy(feet[0]);quatro[3].copy(feet[1]);return quatro},
     play:{hold(){},start(){}},mostra(id){return corpo(id)},
+    // What their mouth does: how open, how glad.
+    fala(abre=0,sorri=0){if(c)c.mat.uniforms.fala.value.set(abre,sorri)},
     // Another's hero who stands right before the eye is seen through.
     ante(olho){if(!c||!olho)return;const x=root.position.x-olho.x,y=root.position.y+1.1*player.tall-olho.y,z=root.position.z-olho.z;c.mat.uniforms.some.value=.86*(1-passo(1.3,2.8,Math.hypot(x,y,z)))}}
 

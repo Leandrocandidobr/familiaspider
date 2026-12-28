@@ -125,6 +125,13 @@ export const GOLPES={
   cadeira(o,b,k){k.clipe('Sitting_Idle_Loop',k.t,o);return {T:.30,livre:true}},
   deitado(o,b,k){k.clipe('LayToIdle',0,o,false);return {T:.45,livre:true}},
   danca(o,b,k){k.clipe('Dance_Loop',k.t,o);return {T:.28,cabeca:true}},
+  // --- Those who lead: arms folded, or talking with their hands; a yes, a
+  // cheer; and one knee on the ground, to plant something.
+  lider(o,b,k){k.clipe('Idle_FoldArms_Loop',k.t+(b.phase??0),o);return {T:.45}},
+  conversa(o,b,k){k.clipe('Idle_Talking_Loop',k.t+(b.phase??0),o);return {T:.40}},
+  sim(o,b,k){k.clipe('Yes',b.u*k.dura('Yes'),o,false);return {T:.25}},
+  viva(o,b,k){k.clipe('Celebration',(b.phase??0)+k.t,o);return {T:.25}},
+  planta(o,b,k){k.clipe('Farm_PlantSeed',b.u*k.dura('Farm_PlantSeed'),o,false);return {T:.22,cabeca:true}},
   // --- On the way -------------------------------------------------------
   celular(o,b,k){k.base(o);k.poe(X,D.celular);gira(X,1,0,0,.05*sin(k.t*1.7));k.mescla(o,o,X,b.w??1);return {chave:false,livre:true,cabeca:true}},
   // Fists on the hips, for a picture.
