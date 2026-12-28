@@ -100,6 +100,25 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .elenco .preso{background:#dccfb4!important;color:#5d5140!important}
 .elenco .preso i{position:absolute;top:12px;right:12px;width:20px;height:20px;padding:6px;border-radius:50%;background:#fff3dc;color:#1d1730}
 .elenco .preso i .ic{display:block;width:20px;height:20px}
+.elenco .cativo img{filter:grayscale(1) brightness(.55) contrast(1.1)}
+.elenco .cativo[aria-expanded=true]{border-color:#ef6161;background:#ffe1c2!important}
+.elenco .salvar{margin-top:12px;padding:14px;border-radius:16px;background:#dff3d8}
+.elenco .salvar p{margin:0 0 10px}
+.elenco .salvar p:last-child{margin:0}
+.elenco .dica{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-weight:600}
+.elenco .dica .ic{flex:none;width:22px;height:22px}
+.chegou{pointer-events:auto;position:fixed;z-index:31;left:50%;top:calc(env(safe-area-inset-top) + 21vh);transform:translateX(-50%);display:grid;grid-template-columns:84px 1fr 40px;gap:12px 14px;align-items:center;width:min(380px,calc(100vw - 32px));box-sizing:border-box;padding:14px;border-radius:20px;background:#fff3dc;color:#1d1730;font:600 19px/1.2 'Barlow',system-ui,sans-serif;box-shadow:0 0 0 4px #ef6161,0 18px 50px #0007;animation:chegou .5s cubic-bezier(.2,1.5,.4,1)}
+.chegou[hidden]{display:none}
+.chegou img{width:84px;height:84px;border-radius:14px;object-fit:cover}
+.chegou p{margin:0}
+.chegou b{display:block;font:italic 800 32px/1 'Barlow Condensed',system-ui,sans-serif}
+.chegou button{border:0;cursor:pointer}
+.chegou .x{align-self:start;width:40px;height:40px;padding:9px;border-radius:50%;background:#f3dfbd;color:#1d1730}
+.chegou .ir{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:14px;background:#ef6161;color:#1d1730;font:800 21px/1 'Barlow Condensed',system-ui,sans-serif}
+.chegou .ir .ic{width:26px;height:26px}
+@media(max-height:520px){.chegou{top:calc(env(safe-area-inset-top) + 62px)}}
+@keyframes chegou{from{opacity:0;transform:translateX(-50%) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.chegou{animation:none}}
 /* The word of what was done is always in sight, at the foot of the page. */
 .elenco [role=status]:not(:empty){position:sticky;bottom:10px;z-index:2;margin:12px auto 0;width:fit-content;padding:9px 18px;border-radius:20px;background:#1d1730;color:#fff3dc}
 .elenco .roupas img{aspect-ratio:15/19!important}

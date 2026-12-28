@@ -19,6 +19,7 @@ import {ladrao,cabeRua} from './ladrao.js'
 import {andaime,cabeAndaime} from './andaime.js'
 import {heroiPreso,chamaHeroi,cabeLuta} from './heroi.js'
 import {LISTA,CHAVE,salvas,atendidos,soma} from './lista.js'
+import {presos,livre as liberto} from '../libertos.js'
 import './chamados.css'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{min,max,hypot,random}=Math
@@ -28,7 +29,7 @@ const PRIMEIRO=22,INTERVALO=[55,95],PREMIO=5
 // Each kind: what it looks for, and what it makes of it.
 const TIPOS={
   fogo:{icon:'fogo',cor:'#ff8a2f',grito:'Tem um prédio pegando fogo! Siga o foguinho!',busca:L=>({de:62,ate:230,alto:[13,75],largura:11,serve:F=>cabeFogo(L,F)}),faz:incendio,sirene:true},
-  heroi:{icon:'heroi',cor:'#6cc4ff',grito:'Um dos nossos foi capturado! Siga a luz azul!',busca:L=>({de:55,ate:190,alto:[4,300],largura:6,serve:F=>cabeLuta(L,F)}),faz:heroiPreso,prepara:chamaHeroi},
+  heroi:{icon:'heroi',cor:'#6cc4ff',grito:h=>liberto(h.quem.id)?'Um dos nossos foi capturado! Siga a luz azul!':`Prenderam o ${h.quem.name}! Siga a luz azul e salve ele!`,busca:L=>({de:55,ate:190,alto:[4,300],largura:6,serve:F=>cabeLuta(L,F)}),faz:heroiPreso,prepara:chamaHeroi},
   andaime:{icon:'socorro',cor:'#ffe14a',grito:'O andaime quebrou! Tem um homem pendurado!',busca:L=>({de:50,ate:200,alto:[14,140],largura:8,serve:F=>cabeAndaime(L,F)}),faz:andaime},
   ladrao:{icon:'bolsa',cor:'#ff7ac0',grito:'Pega ladrão! Um robô roubou uma bolsa!',busca:L=>({de:45,ate:160,alto:[4,300],largura:6,serve:F=>cabeRua(L,F)}),faz:ladrao},
   crianca:{icon:'crianca',cor:'#ffcf4a',grito:'Uma criança se perdeu! Vá até ela!',busca:L=>({de:45,ate:150,alto:[4,300],largura:6,serve:F=>cabePar(L,F)}),faz:crianca},
@@ -39,7 +40,7 @@ export const tipos=TIPOS
 
 export function chamados({ctx,game,map,herois:quemHa}){
   const motor=game.motor,fight=game.fight,L=lugares(ctx,motor),gente=elenco(ctx,{chao:motor.below}),coisas=fazCoisas(ctx),balao=baloes(ctx),garupa=fazGarupa({ctx,game,gente})
-  let fogo=null,t=0,espera=PRIMEIRO,atual=null,busca=null,pedido=null,ultimo='',fila=[],calmo=0,cansou=0
+  let fogo=null,t=0,espera=PRIMEIRO,atual=null,busca=null,pedido=null,querQuem=null,ultimo='',fila=[],calmo=0,cansou=0
   const som=(nome,...a)=>ctx.brawlSound?.(sounds[nome](...a))
   const faixa=document.createElement('div');faixa.className='chamado-faixa';faixa.hidden=true;faixa.setAttribute('role','status');document.body.append(faixa)
   let mostrada=''
@@ -60,13 +61,15 @@ export function chamados({ctx,game,map,herois:quemHa}){
     conta(n=1){const s=soma(n);if(s>=PREMIO&&!ganhou('resgate')&&premiar('resgate'))setTimeout(()=>{fight.tell('Você ganhou a Roupa do Resgate! Está no menu, em Personagens',5);som('cheer')},3600)},
     // All of it done: a party in the street.
     venceu(o,texto){atendidos(o.tipo,1);fight.tell(texto,3);som('cheer');festa={p:o.at.clone(),n:14,t:0};calmo=6},
+    entrou:quem=>quemHa.entrou?.(quem),
     herois:quemHa}
   let festa=null
   // (Where a map has no mission of its own its state is null.)
   const emMissao=()=>!!ctx.missao?.state&&ctx.missao.state!=='livre'
   const livre=()=>!ctx.arena&&!atual&&!emMissao()&&!ctx.evento?.on&&!ctx.casa?.dentro&&!motor.trilho&&!motor.passeio&&motor.position.y<650&&!fight.fighting&&!ctx.chefaoLigado&&!document.querySelector('.fala')
-  // The very first anyone sees is the building on fire.
-  const proximo=()=>{if(!fila.length)fila=Object.keys(TIPOS).sort((a,b)=>!atendidos('fogo')&&!ultimo?(b==='fogo')-(a==='fogo')||random()-.5:random()-.5);if(fila[0]===ultimo&&fila.length>1)fila.push(fila.shift());return fila.shift()}
+  // The very first anyone sees is the building on fire. From then on, while
+  // a hero is still held, every other call is theirs.
+  const proximo=()=>{if(presos().length&&ultimo!=='heroi'&&(ultimo||atendidos('fogo')))return 'heroi';if(!fila.length)fila=Object.keys(TIPOS).sort((a,b)=>!atendidos('fogo')&&!ultimo?(b==='fogo')-(a==='fogo')||random()-.5:random()-.5);if(fila[0]===ultimo&&fila.length>1)fila.push(fila.shift());return fila.shift()}
   // What a call is drawn with goes to the driver early, off to one side, so
   // that nothing stops for it when somebody calls. One of each is kept, and
   // with it its program.
@@ -79,10 +82,10 @@ export function chamados({ctx,game,map,herois:quemHa}){
     try{await feito}catch{/* They are made when they are first drawn. */}
     alvo?.dispose();guardados=tudo
   }
-  function procura(tipo){const c=TIPOS[tipo];busca={tipo,q:L.procura(c.busca(L,map)),vezes:0,trouxe:c.prepara?.(K)??null,espera:0}}
+  function procura(tipo){const c=TIPOS[tipo];busca={tipo,q:L.procura(c.busca(L,map)),vezes:0,trouxe:c.prepara?.(K,querQuem)??null,espera:0};querQuem=null}
   function comeca(tipo,F,trouxe){
     const c=TIPOS[tipo];ultimo=tipo;atual=c.faz(K,F,{vezes:atendidos(tipo),trouxe});atual.tipo=tipo;cansou=0
-    faixa.classList.remove('chama');nota(atual.faixa);void faixa.offsetWidth;faixa.classList.add('chama');som('chamada');if(c.sirene)setTimeout(()=>som('bombeiros',.55),700);fight.tell(c.grito,4.4)
+    faixa.classList.remove('chama');nota(atual.faixa);void faixa.offsetWidth;faixa.classList.add('chama');som('chamada');if(c.sirene)setTimeout(()=>som('bombeiros',.55),700);fight.tell(typeof c.grito==='function'?c.grito(trouxe):c.grito,4.4)
   }
   function acaba(){atual?.larga();atual=null;nota(null);espera=INTERVALO[0]+random()*(INTERVALO[1]-INTERVALO[0])}
   function tick(time,dt){
@@ -122,7 +125,7 @@ export function chamados({ctx,game,map,herois:quemHa}){
   function dispose(){acaba();gente.dispose();fogo?.dispose();balao.dispose();faixa.remove()}
   return {tick,dispose,tipos:TIPOS,get atual(){return atual},get buscando(){return !!busca},get aquecido(){return !!guardados},L,K,
     // Asked for by name, from the guide.
-    pede(tipo){if(ctx.arena)return false;if(atual)acaba();pedido=tipo;busca?.trouxe?.solta();busca=null;return true},
+    pede(tipo,quem=null){if(ctx.arena)return false;if(atual)acaba();pedido=tipo;querQuem=quem;busca?.trouxe?.solta();busca=null;return true},
     larga(){if(atual)acaba()},adia(s){espera=max(espera,s)},
     alvos:()=>atual?atual.alvos():[]}
 }

@@ -31,6 +31,11 @@ def peca_cabelo(nome,cor,brilho=.35,k=1.):
     g=G(H_+nome+'.gltf');n,_,p=next(g.prims());a=p['attributes'];P=g.acc(a['POSITION']).astype(float);I=g.acc(p['indices']).reshape(-1,3).astype(int);return dict(P=P,I=I,W=cabecaW(len(P)),C=np.tile(cor,(len(P),1)),tipo=2,brilho=brilho)
 def cabecaW(n):
     W=np.zeros((n,NB));W[:,ID['Head']]=1;return W
+def cavanhaque(z):
+    """da barba inteira, só o bigode e o queixo; a borda do corte entra na pele"""
+    P=z['P'];ax=np.abs(P[:,0]);lim=np.interp(P[:,1],[1.55,1.585,1.605,1.622,1.632,1.655],[.026,.031,.034,.036,.037,.030]);I=z['I'];k=(ax[I]<lim[I]).all(1);I=I[k]
+    E=np.sort(np.concatenate([I[:,[0,1]],I[:,[1,2]],I[:,[2,0]]]),1);e,n=np.unique(E,axis=0,return_counts=True);b=np.unique(e[n==1]);P=P.copy();c=np.array([0,1.63,-.005]);d=P[b]-c;P[b]-=d/np.linalg.norm(d,axis=1)[:,None]*.0045
+    u_,inv=np.unique(I,return_inverse=True);return dict(z,P=P[u_],I=inv.reshape(-1,3),W=z['W'][u_],C=z['C'][u_])
 def couro(m,cent,linha,cor):
     q=m['P']-cent;el=np.degrees(np.arctan2(q[:,1],np.hypot(q[:,0],q[:,2])));az=np.degrees(np.abs(np.arctan2(q[:,0],q[:,2])));return (m['orig'][:,1]>1.5)&(el>np.interp(az,[0,40,62,75,95,120,180],linha))&~(np.abs(m['orig'][:,0])>.0765)
 def cabelo_bruna(cab,corpoB,cent,rng,cor):
@@ -45,12 +50,17 @@ def cabelo_bruna(cab,corpoB,cent,rng,cor):
     raizes=[]
     for s in(1,-1):
         for lat,n,f0,f1 in((9,8,56,196),(27,8,50,200),(47,7,58,196),(66,5,74,176)):
-            for k in range(n):raizes.append((s,lat+rng.uniform(-3,3),f0+(f1-f0)*k/(n-1)+rng.uniform(-4,4)))
-    for s,lat,fi in raizes:
+            for k in range(n):raizes.append((s,lat+rng.uniform(-3,3),f0+(f1-f0)*k/(n-1)+rng.uniform(-4,4),1.))
+    # mais uns por baixo, na nuca, que se cruzam no meio (com a sorte deles: os outros ficam como estavam)
+    outra=np.random.default_rng(11);certos=len(raizes)
+    for s in(1,-1):
+        for k,(lat,fi) in enumerate([(4,150),(13,166),(5,180),(17,186),(9,197),(22,203)]):raizes.append((s,lat+outra.uniform(-2,2),fi+outra.uniform(-3,3),-.55 if k%2==0 else -.15))
+    for j,(s,lat,fi,abre) in enumerate(raizes):
+        if j==certos:rng=outra
         a=np.radians(lat);b=np.radians(fi);d=np.array([s*np.sin(a),np.cos(a)*np.sin(b),np.cos(a)*np.cos(b)]);p,n=cab.em(d);atras=np.clip((fi-70)/70,0,1);comp=.37+.09*atras-.04*np.sin(a)+rng.uniform(-.03,.05)
-        m=21;passo=comp/(m-2);q=p+n*.004;C=[p-n*.006,q];S=[np.array([0,0,1.])]*2;v=n*.55+np.array([s*(1.05-.85*atras),.10,.05-.75*atras]);v/=np.linalg.norm(v);f=rng.uniform(0,6.28);amp=.0125*rng.uniform(.8,1.25);base=q.copy();w0=2*np.pi/(.088*rng.uniform(.9,1.15));u=0
+        m=21;passo=comp/(m-2);q=p+n*.004;C=[p-n*.006,q];S=[np.array([0,0,1.])]*2;v=n*.55+np.array([s*(1.05-.85*atras)*abre,.10,.05-.75*atras]);v/=np.linalg.norm(v);f=rng.uniform(0,6.28);amp=.0125*rng.uniform(.8,1.25);base=q.copy();w0=2*np.pi/(.088*rng.uniform(.9,1.15));u=0
         for i in range(m-2):
-            t=(i+1)/(m-2);v=v*(1-.34)+.34*np.array([s*.10*(1-t),-1,-.10*atras*(1-t)+.03*(1-atras)]);v/=np.linalg.norm(v);base=base+v*passo;h,hn=cab.em(base-cent);dh=np.linalg.norm(h-cent)+.016+.030*min(1,t*3)
+            t=(i+1)/(m-2);v=v*(1-.34)+.34*np.array([s*.10*abre*(1-t),-1,-.10*atras*(1-t)+.03*(1-atras)]);v/=np.linalg.norm(v);base=base+v*passo;h,hn=cab.em(base-cent);dh=np.linalg.norm(h-cent)+.016+.030*min(1,t*3)
             if np.linalg.norm(base-cent)<dh and base[1]>cent[1]-.09:base=cent+(base-cent)/np.linalg.norm(base-cent)*dh
             # o rosto fica livre
             if base[2]>cent[2]+.02 and base[1]<cent[1]+.045:base[0]=s*max(abs(base[0]),.082+.012*t)
@@ -107,8 +117,8 @@ def monta(q,sexo,rosto,prop,musculo,alt,pele,corcab,tons,painel,opc):
     todas=o+ext
     corpo['P']=Ps
     T=TPS(*esp(rosto));y0=1.545 if sexo=='m' else 1.50;cabs=[]
-    for n,cor,br in opc.get('pelo',[]):
-        z=peca_cabelo(n,np.array(cor),br);cabs.append(z);todas.append(z)
+    for n,cor,br,*corte in opc.get('pelo',[]):
+        z=peca_cabelo(n,np.array(cor),br);z=corte[0](z) if corte else z;cabs.append(z);todas.append(z)
     for m in o+cabs:
         w=np.clip((m['P'][:,1]-y0)/.03,0,1)[:,None]*(np.abs(m['P'][:,0])<.13)[:,None];m['P']=m['P']*(1-w)+T(m['P'])*w
     if prop:
@@ -140,10 +150,12 @@ def monta(q,sexo,rosto,prop,musculo,alt,pele,corcab,tons,painel,opc):
         PB=np.concatenate([p['P'] for p in partes]);IB=[];oo=0
         for p in partes:IB.append(p['I']+oo);oo+=len(p['P'])
         IB=np.concatenate(IB);bv=BVHTree.FromPolygons([Vector(p) for p in PB],[tuple(int(x) for x in t_) for t_ in IB]);L=cabelo_bruna(cab,bv,cent,rng,np.array(corcab));P,I,K,E=junta(L);partes.append(dict(P=P,N=normais(P,I),I=I,W=cabecaW(len(P)),C=np.clip(K,0,1),AO=np.clip(.6+.4*np.clip(E*2,0,1),0,1),tipo=2,brilho=.4,cachos=True))
-    if opc.get('cabelo') in('curto','franja'):
-        L=(casa.cabelo_curto if opc['cabelo']=='curto' else casa.cabelo_franja)(cab,rng,np.array(corcab));P,I,K,E=junta(L);partes.append(dict(P=P,N=normais(P,I),I=I,W=cabecaW(len(P)),C=np.clip(K,0,1),AO=np.clip(.62+.38*np.clip(E*1.6,0,1),0,1),tipo=2,brilho=.42))
+    if opc.get('cabelo') in('curto','franja','onda'):
+        L=dict(curto=casa.cabelo_curto,franja=casa.cabelo_franja,onda=casa.cabelo_onda)[opc['cabelo']](cab,rng,np.array(corcab));P,I,K,E=junta(L);partes.append(dict(P=P,N=normais(P,I),I=I,W=cabecaW(len(P)),C=np.clip(K,0,1),AO=np.clip(.62+.38*np.clip(E*1.6,0,1),0,1),tipo=2,brilho=.42))
     if opc.get('bone') is not None:
         z=casa.bone(cab,np.array(opc['bone'],float),alt*.98);z['N']=normais(z['P'],z['I']);z['tipo']=5;partes.append(z)
+    if opc.get('chapeu'):
+        z=casa.chapeu(cab,alt*.98,*[np.array(c_,float) for c_ in opc['chapeu']]);z['N']=normais(z['P'],z['I']);partes.append(z)
     if opc.get('brincos'):z=casa.brincos(cab,alt,*opc['brincos']);z['N']=normais(z['P'],z['I']);partes.append(z)
     if opc.get('oculos'):
         yy=np.mean([m['P'][:,1].mean() for m in o if 'Eyes' in m['nome']]);zz=max(m['P'][:,2].max() for m in o if 'Eyes' in m['nome']);a_=opc['oculos'];L=oculos(yy+a_.get('sobe',0),a_['l'],a_['a'],a_['m'],zz+a_.get('z',.016),np.array(a_['cor']),a_.get('fio',.0022),a_.get('q',2.6),a_.get('h',.078));P,I,K,E=junta(L);partes.append(dict(P=P,N=normais(P,I),I=I,W=cabecaW(len(P)),C=K,tipo=4,brilho=.8))
@@ -166,16 +178,31 @@ BRUNA=lambda n,tons,painel,**o:monta(n,'f',MULHER,None,.85,.955,(.885,.645,.505)
 PELO_M=(.115,.075,.055);PELO_H=(.045,.036,.034)
 MIGUEL=lambda n,tons,painel,**o:monta(n,'m',rosto_k(rostos.MENINO,.55),meio(CRIANCA,.46),.12,1.03,(.915,.700,.565),PELO_M,tons,painel,une(dict(pelo=[('Hair_SimpleParted',PELO_M,.38)],linha=[50,46,30,10,-6,-18,-26],sobr=.75,iris=.39,desce=-.006,alto=.85),o))
 HIC=lambda n,tons,painel,**o:monta(n,'m',HICARO,MAGRO,.42,.985,(.665,.430,.285),PELO_H,tons,painel,dict(cabelo='franja',sobr=.80,linha=[52,48,33,14,-4,-20,-28],iris=.41,olho=(.17,.09,.05),brincos=(80,-15),alto=1.0,**o))
+PELO_R=(.165,.100,.066);PELO_V=(.072,.064,.060)
+ANCORAS=[[0,181,-.5, 0,0,0],[7.4,174,-2, .1,0,0],[0,176.9,8.2, 0,0,0],[0,173,-10.8, 0,0,0],[8.6,169,-1.2, 0,0,0],[0,157,3, 0,0,0],[0,154,-12, 0,0,0],[9,155.5,-4, 0,0,0],[0,166,-8.3, 0,0,0],[6,157.5,-3, 0,0,0]]
+RAFAEL=[[1.4,171.3,9.3, 0,.12,0],[3.6,172.1,8.9, 0,.18,0],[6.1,171.2,6.6, .05,.02,0],[3.4,169.85,7.6, .05,0,0],[1.95,169.1,7.7, 0,0,0],[5.2,169.8,6.2, .18,.06,0],[3.4,170.45,7.9, .05,.28,.05],[3.4,168.85,7.7, .05,-.16,0],
+  [0,165.6,11.45, 0,.14,-.32],[1.75,165.2,9.0, -.10,.02,0],[0,168,10.1, 0,0,.04],[2.65,162.35,7.7, .42,.52,.10],[0,163.0,9.5, 0,.05,0],[0,161.5,9.05, 0,.02,0],[5.6,161.2,2.0, -.08,-.10,.10],[4.7,163.5,6.0, .02,.05,.05],[5.6,166.5,5.4, .12,.05,.18],
+  [0,159.4,8.6, 0,-.16,.18],[0,157.8,6.8, 0,-.26,.22],[4.0,160.6,5.4, -.08,-.05,.10],*ANCORAS]
+VALDEIR=[[1.4,171.3,9.3, .05,.05,.10],[3.6,172.1,8.9, .05,-.05,.15],[6.1,171.2,6.6, .10,-.10,.05],[3.4,169.85,7.6, .08,0,0],[1.95,169.1,7.7, 0,0,0],[5.2,169.8,6.2, .15,-.08,0],[3.4,170.45,7.9, .05,.06,.05],[3.4,168.85,7.7, .05,.06,0],
+  [0,165.6,11.45, 0,-.05,.05],[1.75,165.2,9.0, .32,-.02,.10],[0,168,10.1, 0,0,.05],[2.65,162.35,7.7, .42,.44,.15],[0,163.0,9.5, 0,.05,.05],[0,161.5,9.05, 0,0,.08],[5.6,161.2,2.0, .60,-.05,.30],[4.7,163.5,6.0, .70,.10,.45],[5.6,166.5,5.4, .55,0,.30],
+  [0,159.4,8.6, 0,-.10,.15],[0,157.8,6.8, 0,-.15,.20],[4.0,160.6,5.4, .62,-.05,.25],*ANCORAS]
+ROBUSTO=dict(pelvis=(1.05,1,1.07),spine_01=(1.09,1,1.15),spine_02=(1.08,1,1.13),spine_03=(1.06,1,1.07),neck_01=(1.08,.97,1.08),Head=(1.02,1,1.02),clavicle=(1.03,1,1.03),upperarm=(.995,1.09,1.09),lowerarm=(.99,1.07,1.07),hand=(1.02,1.03,1.03),thigh=(1.07,.975,1.08),calf=(1.05,.975,1.06),foot=(1.02,1,1.02),ball=(1.02,1,1.02))
+RAF=lambda n,tons,painel,**o:monta(n,'m',RAFAEL,meio(MAGRO,.45),.62,1.0,(.835,.600,.455),PELO_R,tons,painel,une(dict(cabelo='onda',pelo=[('Hair_Buzzed',tuple(c_*.80 for c_ in PELO_R),.18)],sobr=.82,linha=[64,62,50,34,14,-6,-16],barba=.13,iris=.41,olho=(.30,.19,.09),alto=1.01),o))
+VAL=lambda n,tons,painel,**o:monta(n,'m',VALDEIR,ROBUSTO,.58,1.0,(.655,.430,.295),PELO_V,tons,painel,une(dict(pelo=[('Hair_Buzzed',PELO_V,.15),('Hair_Beard',(.090,.076,.070),.10,cavanhaque)],sobr=.95,linha=[64,62,50,34,14,-6,-16],barba=.16,iris=.41,olho=(.20,.11,.06),alto=1.02),o))
 GENTE={
  'jose':lambda:JOSE('jose',dict(a=0xd0202a,b=0x1f4fc0,c=0xf4b81c,d=0xf6f2ea),pinta.jose,cano=.33,luva=.575,gola='a'),
  'leandro':lambda:LEANDRO('leandro',dict(a=0x17181f,b=0xc81f2b,c=0x3a3d49,d=0xf2efe9),pinta.leandro,gola='a',capuz=('a','b'),cbota='a',csola='b',cpunho='b',ccinto='c',cano=.36,luva=.56),
  'bruna':lambda:BRUNA('bruna',dict(a=0xf4eff3,b=0xe8438f,c=0x3b2354,d=0xff7fb4),pinta.bruna,capuz=('a','b'),gola='a',cbota='b',csola='a',cpunho='a',ccinto='b',cano=.34,luva=.56),
  'miguel':lambda:MIGUEL('miguel',dict(a=0x1e3f86,b=0x9be02f,c=0x111a33,d=0xf4f6ee),pinta.miguel,gola='c',cbota='b',csola='c',cpunho='c',ccinto='b',cano=.31,luva=.565),
  'hicaro':lambda:HIC('hicaro',dict(a=0xf2efe8,b=0x1b1d25,c=0x2f9be8,d=0xf2efe8),pinta.hicaro,gola='b',cbota='b',csola='c',cpunho='c',ccinto='b',cano=.37,luva=.56),
+ 'rafael':lambda:RAF('rafael',dict(a=0x5a2cb4,b=0x16c4d6,c=0x21123e,d=0xf1eefb),pinta.rafael,gola='c',cbota='c',csola='b',cpunho='b',ccinto='c',cano=.36,luva=.56),
+ 'valdeir':lambda:VAL('valdeir',dict(a=0xef7d16,b=0x29211d,c=0xffc93a,d=0xfff4df),pinta.valdeir,gola='b',cbota='b',csola='c',cpunho='c',ccinto='c',cano=.34,luva=.555),
  'jose-casual':lambda:JOSE('jose-casual',dict(a=0xc9262b,b=0x33508a,c=0x8f1c22,d=0xf6f2ea),casa.moletom,casual=dict(cpunho='c'),capuz=('a','b'),cbota='a',csola='d'),
  'leandro-casual':lambda:LEANDRO('leandro-casual',dict(a=0x1d1f26,b=0x2b3752,c=0xb8222c,d=0xe9e6df),casa.moletom,casual=dict(cpunho='c'),capuz=('a','c'),cbota='a',csola='d'),
  'bruna-casual':lambda:BRUNA('bruna-casual',dict(a=0xf3edec,b=0x4a648f,c=0xe77fae,d=0xe77fae),casa.moletom,casual=dict(cpunho='c'),capuz=('a','c'),cbota='c',csola='a'),
  'miguel-casual':lambda:MIGUEL('miguel-casual',dict(a=0x232b3d,b=0x7c6d54,c=0x9be02f,d=0xf4f6ee),casa.camiseta,casual=dict(manga=.355,barra=.50),bone=(.76,.13,.15),cbota='c',csola='a',pelo=[('Hair_Buzzed',PELO_M,.15)]),
- 'hicaro-casual':lambda:HIC('hicaro-casual',dict(a=0xd8cdbc,b=0x202c47,c=0x202c47,d=0xf2efe8),casa.camiseta,casual=dict(manga=.375,barra=.46,corrente=1),cbota='d',csola='d')}
+ 'hicaro-casual':lambda:HIC('hicaro-casual',dict(a=0xd8cdbc,b=0x202c47,c=0x202c47,d=0xf2efe8),casa.camiseta,casual=dict(manga=.375,barra=.46,corrente=1),cbota='d',csola='d'),
+ 'rafael-casual':lambda:RAF('rafael-casual',dict(a=0x4a2a96,b=0x2b3550,c=0xf1eefb,d=0x16c4d6),casa.blocos,casual=dict(manga=.365,barra=.10,fone=('d','c')),cbota='d',csola='c'),
+ 'valdeir-casual':lambda:VAL('valdeir-casual',dict(a=0xd9641c,b=0x34507c,c=0x4a1f14,d=0xffe3a6,e=0x6a3d20,f=0x2a1a12),casa.xadrez,casual=dict(manga=.47,barra=.10,colarinho='c'),cbota='e',csola='f',chapeu=((.80,.655,.425),(.20,.11,.07)))}
 if __name__=='__main__':
     for q in sys.argv[1:] or GENTE:GENTE[q]()

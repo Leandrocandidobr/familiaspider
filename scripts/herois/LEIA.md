@@ -21,7 +21,7 @@ Precisam de Python 3 com `numpy`, `scipy`, `opencv-python` e `bpy`.
 
 ```
 python3 /tmp/corpo/py/clipes.py      lê os movimentos
-python3 /tmp/corpo/py/herois.py      os cinco heróis, o Shape, o Covid e os inimigos
+python3 /tmp/corpo/py/herois.py      os heróis, o Shape, o Covid e os inimigos (ou só os nomes que vierem depois)
 python3 /tmp/corpo/py/povo.py        as pessoas da rua, em /tmp/corpo/sai/povo.bin (copiar para art/herois)
 python3 /tmp/corpo/py/leva.py        leva tudo para art/herois (rodar na pasta do jogo)
 node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em ?debug
@@ -30,6 +30,15 @@ node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em
 `herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado, `povo.py` das pessoas da rua: doze corpos em dois tamanhos e os movimentos delas num arquivo só. Quem pinta a roupa de cada uma é `src/povo/tinta.js`, e quem decide para onde ela vai é `src/povo/index.js`. As pessoas dos chamados da cidade (`src/game/chamados`) usam os mesmos corpos, por `src/povo/elenco.js`, e têm rosto que muda: contente, com medo, chorando.
 
 `leva.py` só leva os movimentos citados pelo nome em `src/heroi` e `src/game/brawl`.
+
+## Um herói novo
+
+1. Rosto, cores e roupas em `GENTE`, no `herois.py`: um corpo de herói (`fulano`) e um de casa (`fulano-casual`).
+2. No jogo: `src/player/people/index.js` (quem é), `src/player/wardrobe.js`, `src/game/look.js`, `src/player/mascara.js` (a máscara), `src/heroi/trajes.js` (as cores dos trajes de prêmio), `src/game/brawl/index.js` e `src/game/chamados/parceiro.js` (como luta) e a lista `heroes` em `src/main.js`.
+3. As fotos do menu: `node scripts/herois/retratos.mjs /tmp/retratos fulano`, em `art/people` (176×176) e `art/roupas` (240×304).
+4. Para ele começar preso e entrar no time quando for salvo, o nome dele em `PRESOS`, no `src/game/libertos.js`.
+
+As botas, os punhos e o cinto usam as quatro cores do traje e mudam junto com ele.
 
 ## No jogo
 

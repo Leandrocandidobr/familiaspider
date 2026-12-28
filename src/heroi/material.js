@@ -11,11 +11,16 @@ const vert=/* glsl */`
 attribute vec4 cor,tipo,pisca;
 uniform float piscar,time,wind;
 uniform vec3 fluxo;
+// Boots, cuffs and belt are of the suit's own four colours (era), and change
+// with them.
+uniform vec3 tomA,tomB,tomC,tomD,era[4];uniform float troca;
+bool igual(vec3 a,vec3 b){vec3 d=abs(a-b);return max(d.r,max(d.g,d.b))<.012;}
+vec3 trocada(vec3 c){return igual(c,era[0])?tomA:igual(c,era[1])?tomB:igual(c,era[2])?tomC:igual(c,era[3])?tomD:c;}
 `+guardado+`
 varying vec4 vCor;varying vec3 vN,vP,vR;varying vec2 vUv;varying vec4 vT;
 #include <skinning_pars_vertex>
 void main(){
-  vCor=cor;vUv=uv;vT=tipo;vR=position;vN=normal;vP=position;
+  vCor=cor;if(troca>.5&&tipo.x>4.5&&tipo.x<5.5)vCor.rgb=trocada(cor.rgb);vUv=uv;vT=tipo;vR=position;vN=normal;vP=position;
   if(guardado(tipo.x)){gl_Position=vec4(2.,2.,2.,1.);return;}
   vec3 objectNormal=normal,transformed=position+pisca.xyz*piscar*.0635;
   #include <skinbase_vertex>
@@ -117,7 +122,7 @@ export function material(u,mapas={},tons={},sombra=null,dados={}){
   const branco=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);branco.needsUpdate=true
   const c=h=>new T.Color().setHex(h,T.LinearSRGBColorSpace)
   for(const t of Object.values(mapas))if(t){t.flipY=false;t.anisotropy=4;t.needsUpdate=true}
-  return new T.ShaderMaterial({name:'Herói',side:T.DoubleSide,defines:d,uniforms:{...u,fluxo:um(new T.Vector3()),piscar:um(0),olhar:um(0),energia:um(0),some:um(0),tomA:um(c(tons.a??0xc8202a)),tomB:um(c(tons.b??0x2453c4)),tomC:um(c(tons.c??0xf2c21f)),tomD:um(c(tons.d??0xf6f2e8)),mascara:um(new T.Vector4()),gorro:um(0),gorroY:um(dados.gorro??9),olhos:um(new T.Vector4(...(dados.mascara?[...dados.mascara.olho,dados.mascara.larg*.62]:[.03,9,.1,.05]))),lente:um(new T.Vector2()),mapaCor:um(mapas.cor??branco),mapaRelevo:um(mapas.relevo??branco),mapaPele:um(mapas.pele??branco),temMapa:um(mapas.cor?1:0),temPele:um(mapas.pele?1:0)},
+  return new T.ShaderMaterial({name:'Herói',side:T.DoubleSide,defines:d,uniforms:{...u,fluxo:um(new T.Vector3()),piscar:um(0),olhar:um(0),energia:um(0),some:um(0),tomA:um(c(tons.a??0xc8202a)),tomB:um(c(tons.b??0x2453c4)),tomC:um(c(tons.c??0xf2c21f)),tomD:um(c(tons.d??0xf6f2e8)),era:um([tons.a,tons.b,tons.c,tons.d].map(t=>c(t??0))),troca:um(0),mascara:um(new T.Vector4()),gorro:um(0),gorroY:um(dados.gorro??9),olhos:um(new T.Vector4(...(dados.mascara?[...dados.mascara.olho,dados.mascara.larg*.62]:[.03,9,.1,.05]))),lente:um(new T.Vector2()),mapaCor:um(mapas.cor??branco),mapaRelevo:um(mapas.relevo??branco),mapaPele:um(mapas.pele??branco),temMapa:um(mapas.cor?1:0),temPele:um(mapas.pele?1:0)},
     vertexShader:vert,fragmentShader:(u.FORA?frag.replace('gl_FragColor=vec4(max(c,vec3(.004)),0.)','gl_FragColor=vec4(max(c,vec3(.004)),1.)'):frag).replace('/* sombra */',sombra??'float sunlit(vec3 p,vec3 n,out float ceu){ceu=1.;return 1.;}')})
 }
 

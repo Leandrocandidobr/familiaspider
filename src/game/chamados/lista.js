@@ -1,8 +1,11 @@
 // The calls there are, for the guide; and what has been done so far, kept on
 // this telephone.
+import {presos} from '../libertos.js'
+// While some hero has yet to be set free, theirs is another story.
+const NOMES={rafael:'o Rafael',valdeir:'o Valdeir'},faltam=()=>presos().map(id=>NOMES[id]).join(' e ')
 export const LISTA=[
   {id:'fogo',icon:'fogo',cor:'#ff8a2f',name:'Prédio em chamas',com:'Com a Sargento Rosa, dos bombeiros',text:'Tem gente presa nas varandas. Suba, pegue um de cada vez nas costas e traga pro círculo verde.'},
-  {id:'heroi',icon:'heroi',cor:'#6cc4ff',name:'Herói em apuros',com:'Com alguém da família',text:'Prenderam um dos nossos numa bolha! Derrube quem está em volta, solte ele e lutem juntos.'},
+  {id:'heroi',icon:'heroi',cor:'#6cc4ff',name:'Herói em apuros',get com(){return faltam()?'Com '+faltam():'Com alguém da família'},get text(){return 'Prenderam um dos nossos numa bolha! Derrube quem está em volta, solte ele e lutem juntos.'+(faltam()?' Quem você salva entra pro time!':'')}},
   {id:'andaime',icon:'socorro',cor:'#ffe14a',name:'Pendurado no andaime',com:'Com o Seu Zeca e o Tião',text:'A corda arrebentou e ele está pendurado lá no alto! Suba, pegue ele e desça até o amigo.'},
   {id:'ladrao',icon:'bolsa',cor:'#ff7ac0',name:'O robô ladrão',com:'Com a Dona Neide',text:'Um robô fugiu com a bolsa dela. Corra atrás, derrube ele e devolva a bolsa.'},
   {id:'crianca',icon:'crianca',cor:'#ffcf4a',name:'Cadê a mamãe?',com:'Com o Pedrinho ou a Sofia',text:'Uma criança se perdeu na rua. Leve nas costas até a mãe, de cavalinho.'},

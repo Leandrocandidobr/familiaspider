@@ -18,6 +18,8 @@ export const people = [
   {id:'bruna', picture:new URL('../../../art/people/bruna.webp',import.meta.url).href, name:'Bruna', outfit:'bruna', ...novo('bruna',.98,[.95,.62,.74])},
   {id:'miguel', picture:new URL('../../../art/people/miguel.webp',import.meta.url).href, name:'J. Miguel', outfit:'miguel', ...novo('miguel',.85,[.7,1,.35])},
   {id:'hicaro', picture:new URL('../../../art/people/hicaro.webp',import.meta.url).href, name:'Hicaro', outfit:'hicaro', ...novo('hicaro',1,[.55,.85,1])},
+  {id:'rafael', picture:new URL('../../../art/people/rafael.webp',import.meta.url).href, name:'Rafael', outfit:'rafael', ...novo('rafael',1.01,[.62,.5,1])},
+  {id:'valdeir', picture:new URL('../../../art/people/valdeir.webp',import.meta.url).href, name:'Valdeir', outfit:'valdeir', ...novo('valdeir',1.02,[1,.78,.35])},
 ]
 export const rook = people[0]
 // Who a player starts as, until they pick someone.

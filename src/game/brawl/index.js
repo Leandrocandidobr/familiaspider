@@ -60,7 +60,9 @@ const ESTILO={
   leandro:{ground:['jab','direto','gancho','joelho','direto','upper'],air:['jab','direto','joelho','slam']},
   bruna:{ground:['chute','giratoria','jab','direto','rasteira','mortal'],air:['kick','giratoria','jab','slam']},
   miguel:{ground:['direto','jab','joelho','chute','giratoria','upper'],air:['direto','kick','jab','slam']},
-  hicaro:{ground:['chute','direto','gancho','giratoria','rasteira','mortal'],air:['kick','direto','giratoria','slam']}
+  hicaro:{ground:['chute','direto','gancho','giratoria','rasteira','mortal'],air:['kick','direto','giratoria','slam']},
+  rafael:{ground:['chute','giratoria','jab','direto','rasteira','mortal'],air:['giratoria','kick','direto','slam']},
+  valdeir:{ground:['direto','gancho','joelho','gancho','direto','upper'],air:['direto','joelho','gancho','slam']}
 }
 const WALL=['jab','direto','kick','dive'],SOBE=new Set(['upper','mortal'])
 // Up in the air on the rope, with one that was hauled up there.

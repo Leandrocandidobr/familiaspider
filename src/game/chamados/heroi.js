@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {expoe} from './lista.js'
 import {parceiro} from './parceiro.js'
+import {livre,liberta} from '../libertos.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{random,min,max,hypot,atan2,sin,cos,PI}=Math
 // Open ground by a kerb, wide enough for a fight.
 export function cabeLuta(L,F){
@@ -17,15 +18,16 @@ export function cabeLuta(L,F){
 const ONDAS=[[['sucata','sucata','voador'],['sucata','salta','sucata','blindado']],[['verde','polvo','verde'],['verde','bruto','polvo','verde']],[['sucata','voador','salta','sucata'],['blindado','sucata','ima','voador','sucata']],[['polvo','verde','polvo','verde'],['bruto','verde','polvo','bruto']]]
 const ALIENS=new Set(['verde','polvo','bruto'])
 
-// Who it is, sent for before anyone hears of it: whoever is not in the game
-// just now, on this phone or another.
-export function chamaHeroi(K){
-  const {ctx,game,herois}=K,fora=new Set([game.playing,game.second?.playing,game.second?.id,...(ctx.familia?.gente??[]).map(g=>g.hero)]),deles=herois.lista.filter(p=>p.look&&['jose','bruna','leandro','miguel','hicaro'].includes(p.id)&&p.id!==game.playing),livres=deles.filter(p=>!fora.has(p.id)),l=livres.length?livres:deles
-  const quem=l[Math.floor(random()*l.length)];return {quem,amigo:parceiro(K,quem.id),get pronto(){return this.amigo.pronto},get falhou(){return this.amigo.falhou},solta(){this.amigo.solta()}}
+// Who it is, sent for before anyone hears of it: the one asked for; one who
+// has yet to be set free; or whoever is not in the game just now, on this
+// phone or another.
+export function chamaHeroi(K,quer){
+  const {ctx,game,herois}=K,fora=new Set([game.playing,game.second?.playing,game.second?.id,...(ctx.familia?.gente??[]).map(g=>g.hero)]),deles=herois.lista.filter(p=>p.look&&p.id!==game.playing),livres=deles.filter(p=>!fora.has(p.id)),l=livres.length?livres:deles,preso=p=>!livre(p.id)
+  const quem=deles.find(p=>p.id===quer)??l.find(preso)??deles.find(preso)??l[Math.floor(random()*l.length)];return {quem,amigo:parceiro(K,quem.id),get pronto(){return this.amigo.pronto},get falhou(){return this.amigo.falhou},solta(){this.amigo.solta()}}
 }
 export function heroiPreso(K,F,{vezes=0,trouxe}={}){
   const {ctx,game,coisas,balao,garupa,L,som,herois}=K,fight=game.fight,o={tipo:'heroi',at:V(F.meio.x,L.RUA,F.meio.z),fim:false}
-  const {quem,amigo}=trouxe,nome=quem.name,ondas=ONDAS[min(ONDAS.length-1,vezes===0?0:Math.floor(random()*ONDAS.length))]
+  const {quem,amigo}=trouxe,nome=quem.name,novato=!livre(quem.id),ondas=ONDAS[quem.id==='rafael'&&novato?0:quem.id==='valdeir'&&novato?1:min(ONDAS.length-1,vezes===0?0:Math.floor(random()*ONDAS.length))]
   const mulher=quem.id==='bruna',artigo=mulher?'a':'o',alien=ALIENS.has(ondas[0][0])
   amigo.p.copy(F.meio);amigo.yaw=atan2(F.n.x,F.n.z)
   const bolha=coisas.poe(coisas.bolha(1.75,alien?[.35,1.2,.40]:[1.25,.62,.22])),farol=coisas.poe(coisas.farol([.35,.85,1.5],1.5)),u=bolha.userData.u;farol.position.copy(F.meio)
@@ -65,7 +67,7 @@ export function heroiPreso(K,F,{vezes=0,trouxe}={}){
     }else if(fase==='juntos'){
       const n=vivos().length;if((dito-=dt)<0){dito=7+4*random();balao.diz(amigo,['Boa!','Esse é meu!','Atrás de você!','Pega ele!'][Math.floor(random()*4)],amigo.topo,{tempo:1.7,longe:60})}
       if(longe>120&&n){for(const f of turma)if(!f.remote){f.mode='gone';f.age=1}turma=[]}
-      if(!n){fase='festa';t=0;amigo.modo='festa';K.conta(1);o.at.set(amigo.p.x,L.RUA,amigo.p.z);K.brilha(amigo.p.clone());balao.diz(amigo,'Juntos ninguém segura a gente!',amigo.topo,{tempo:4.5,icon:'coracao',longe:80});K.venceu(o,`${nome} está livre!`)}
+      if(!n){fase='festa';t=0;amigo.modo='festa';K.conta(1);o.at.set(amigo.p.x,L.RUA,amigo.p.z);K.brilha(amigo.p.clone());const entrou=novato&&liberta(quem.id);balao.diz(amigo,entrou?'Agora eu sou do time!':'Juntos ninguém segura a gente!',amigo.topo,{tempo:4.5,icon:'coracao',longe:80});K.venceu(o,entrou?`${nome} entrou pro time!`:`${nome} está livre!`);if(entrou)K.entrou?.(quem)}
     }else if(fase==='festa'){
       if(t>6.5&&amigo.modo==='festa'){amigo.modo='sai';amigo.saindo=0;balao.diz(amigo,'Até a próxima!',amigo.topo,{tempo:1.6,longe:90});som('swish',1.2)}
       if(amigo.fora&&!o.pronto){o.pronto=true;o.sobra=1.5}
@@ -75,6 +77,6 @@ export function heroiPreso(K,F,{vezes=0,trouxe}={}){
   void garupa
   return expoe(o,{passo,larga,amigo,n:F.n,u:F.u,roda:{x:F.meio.x,z:F.meio.z,s:1},get fase(){return fase},
     alvos(){return fase==='festa'||fase==='livre'?[]:[{x:amigo.p.x,z:amigo.p.z,icon:'heroi',cor:'#6cc4ff'}]},
-    get faixa(){return fase==='festa'?null:fase==='longe'?{icon:'heroi',texto:`${nome} precisa de ajuda!`}:fase==='cerco'?{icon:'heroi',texto:`Solte ${artigo} ${nome}`,de:turma.length,sim:turma.length-vivos().length}:{icon:'heroi',texto:'Lutem juntos!',...(fase==='juntos'&&turma.length?{de:turma.length,sim:turma.length-vivos().length}:{})}}
+    get faixa(){return fase==='festa'?null:fase==='longe'?{icon:'heroi',texto:novato?`Salve ${artigo} ${nome}!`:`${nome} precisa de ajuda!`}:fase==='cerco'?{icon:'heroi',texto:`Solte ${artigo} ${nome}`,de:turma.length,sim:turma.length-vivos().length}:{icon:'heroi',texto:'Lutem juntos!',...(fase==='juntos'&&turma.length?{de:turma.length,sim:turma.length-vivos().length}:{})}}
   })
 }

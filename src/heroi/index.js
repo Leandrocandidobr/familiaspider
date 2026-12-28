@@ -44,6 +44,7 @@ export function heroi(look,compartilha={}){
     if(c!==novo){if(c){c.grupo.visible=false;c.manto?.show(false)}c=novo;c.grupo.visible=true;fresco=true;c.mascara?.poe(mask.on,true)}
     const t=CORES[forma]?.(quem)??CORES[roupa.tons]?.(quem)??c.d.dados.tons
     for(const k of 'abcd')c.mat.uniforms['tom'+k.toUpperCase()].value.setHex(t[k]??c.d.dados.tons[k],T.LinearSRGBColorSpace)
+    c.mat.uniforms.troca.value=t===c.d.dados.tons?0:1
     c.mat.uniforms.gorro.value=roupa.gorro&&(forma==='corda'||forma==='veloz')?1:0
     player.tall=c.d.dados.alto??look.height??1
     const sol=forma==='voador';if(sol&&!c.manto){const inv=OSSOS.map((_,i)=>new T.Matrix4().makeTranslation(c.b.corpo.J[3*i],c.b.corpo.J[3*i+1],c.b.corpo.J[3*i+2]));c.manto=capa(root,c.b.ossos,inv)}
@@ -60,7 +61,9 @@ export function heroi(look,compartilha={}){
     toggleDance(){dancando=dancando?0:1},playDance(){dancando=1},flipDance:()=>0,pattern:()=>null,
     wear(o){if(typeof o==='object'&&o)return;player.outfit=o},gorro(on){roupa={...roupa,gorro:on};if(c)c.mat.uniforms.gorro.value=on?1:0},
     form(id){forma=id==='traje'?'corda':id;veste()},veste(r,poder='corda'){roupa=r;forma=poder;veste()},update,wallContacts:()=>{quatro[0].copy(wrists[0]);quatro[1].copy(wrists[1]);quatro[2].copy(feet[0]);quatro[3].copy(feet[1]);return quatro},
-    play:{hold(){},start(){}},mostra(id){return corpo(id)}}
+    play:{hold(){},start(){}},mostra(id){return corpo(id)},
+    // Another's hero who stands right before the eye is seen through.
+    ante(olho){if(!c||!olho)return;const x=root.position.x-olho.x,y=root.position.y+1.1*player.tall-olho.y,z=root.position.z-olho.z;c.mat.uniforms.some.value=.86*(1-passo(1.3,2.8,Math.hypot(x,y,z)))}}
 
   const e={v:new Float32Array(3),p:new Float32Array(3),corda:null,parede:null,olhar:null},cordaV=new Float32Array(3),paredeV=new Float32Array(3),olharV=new Float32Array(3),miraV=new Float32Array(3),linhas=[null,null],linhaV=[new Float32Array(3),new Float32Array(3)],barraV=new Float32Array(3),eixoV=new Float32Array(3)
   let yaw0=0,vira=0,ancora=null,idadeCorda=0,v0=0,fase0=0,pisca=2,relogio=0,sorte=.37

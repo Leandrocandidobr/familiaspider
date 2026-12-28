@@ -172,7 +172,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
         const actor=o.actor,root=actor.root,see=far<420
         root.visible=see
         if(see&&step>0){
-          root.position.copy(o.motor.position);root.rotation.y=o.motor.yaw
+          root.position.copy(o.motor.position);root.rotation.y=o.motor.yaw;actor.ante?.(cam.position)
           actor.blow=o.blow
           // From far off a figure is posed on every other frame.
           o.owed=(o.owed??0)+step

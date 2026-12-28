@@ -7,7 +7,7 @@ import {away} from '../../player/cut.js'
 import {vestir} from '../roupas.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{random,min,max,hypot,atan2,sin,cos,abs}=Math,gira=a=>atan2(sin(a),cos(a))
 // What each of them strikes with, and for how long each takes.
-const JEITO={jose:['jab','direto','giratoria','mortal'],leandro:['jab','direto','gancho','joelho','upper'],bruna:['chute','giratoria','jab','rasteira'],miguel:['direto','joelho','chute','upper'],hicaro:['chute','gancho','giratoria','jab']}
+const JEITO={jose:['jab','direto','giratoria','mortal'],leandro:['jab','direto','gancho','joelho','upper'],bruna:['chute','giratoria','jab','rasteira'],miguel:['direto','joelho','chute','upper'],hicaro:['chute','gancho','giratoria','jab'],rafael:['giratoria','chute','jab','mortal'],valdeir:['direto','gancho','joelho','upper']}
 const TEMPO={jab:.32,direto:.34,gancho:.44,joelho:.42,chute:.46,giratoria:.56,rasteira:.52,mortal:.62,upper:.48,dive:.5}
 
 // Each of them is built once, and comes back as they were.
@@ -64,7 +64,7 @@ export function parceiro(K,id){
     root.position.copy(p);root.rotation.y=o.yaw;actor.olhar=null
     if(bate){golpe.kind=bate.kind;golpe.u=min(1,bate.t/bate.T);golpe.side=bate.side;golpe.aim.copy(bate.dir);actor.blow=golpe}else actor.blow=null
     if((o.modo==='festa')!==!!actor.dancing)actor.toggleDance()
-    actor.update(relogio,dt,hypot(v.x,v.z),fresco,acao);fresco=false
+    actor.update(relogio,dt,hypot(v.x,v.z),fresco,acao);fresco=false;actor.ante?.(ctx.camera?.position)
   }
   function solta(){morto=true;if(actor)ctx.scene.remove(actor.root);actor=null}
   void max;void abs

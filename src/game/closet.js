@@ -5,6 +5,7 @@
 import { outfits, outfit, dusk } from '../player/wardrobe.js'
 import { webs, web, plain } from './fiber/webs.js'
 import { people, person, hero } from '../player/people/index.js'
+import { livre } from './libertos.js'
 
 export const closetKey = 'swing-character'
 // Hundredths of a second, as the race keeps time: 1:30.00.
@@ -56,7 +57,8 @@ export function closet({store = browser, best = ()=>null} = {}) {
   try { fastest = best() } catch { /* No record to read. */ }
   for (const w of earned(fastest)) won.add(w)
   let line = web(saved.rope) || plain, dyed = !!saved.rope
-  let who = person(saved.person) || hero
+  // (One who is still to be set free waits.)
+  let who = livre(saved.person) && person(saved.person) || hero
   // Each person has an outfit of their own, worn until the player picks one;
   // a picked outfit then stays on whoever plays.
   const own = p => { const set = outfit(p.outfit); return set && open(set,won) ? set : dusk }

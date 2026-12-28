@@ -1,6 +1,8 @@
 // Who plays: everyone on one page, which scrolls as the family grows, with
-// the mask of whoever is playing, and those still to come, in the dark.
+// the mask of whoever is playing; those who are held in the city and have to
+// be set free first (libertos.js); and those still to come, in the dark.
 import {icone} from './icones.js'
+import {livre} from '../libertos.js'
 
 const fotos=import.meta.glob('../../../art/roupas/*.webp',{eager:true,query:'?url',import:'default'})
 const foto=(who,id)=>fotos[`../../../art/roupas/${who}-${id}.webp`]??''
@@ -17,19 +19,20 @@ const vulto=hair=>`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="12
 export function personagens({heroes,state,act,hold}){
   const page=document.createElement('dialog');page.className='guia elenco';page.setAttribute('aria-labelledby','elenco-titulo')
   document.body.append(page)
-  let busy=false
+  let busy=false,quem=''
   function paint(said=''){
-    const s=state(),now=heroes.find(h=>h.id===s.hero)
+    const s=state(),now=heroes.find(h=>h.id===s.hero),cativos=heroes.filter(h=>!livre(h.id)),dele=cativos.find(h=>h.id===quem)
     page.innerHTML=`<div class="corpo"><header><h2 id="elenco-titulo">Personagens</h2><button type="button" data-ui="fechar" class="x" aria-label="Fechar">${icone('fechar')}</button></header>
-      <div class="cartas" role="group" aria-label="Personagem">${heroes.map(h=>`<button type="button" data-hero="${h.id}" aria-pressed="${h.id===s.hero}"><img src="${h.picture}" alt="" width="112" height="112"><span>${h.name}</span></button>`).join('')}</div>
+      <div class="cartas" role="group" aria-label="Personagem">${heroes.filter(h=>livre(h.id)).map(h=>`<button type="button" data-hero="${h.id}" aria-pressed="${h.id===s.hero}"><img src="${h.picture}" alt="" width="112" height="112"><span>${h.name}</span></button>`).join('')}${cativos.map(h=>`<button type="button" class="preso cativo" data-cativo="${h.id}" aria-expanded="${h.id===quem}" aria-label="${h.name}, bloqueado"><img src="${h.picture}" alt="" width="112" height="112"><i>${icone('cadeado')}</i><span>${h.name}</span></button>`).join('')}</div>
+      ${dele?`<div class="salvar"><p>O ${dele.name} está preso numa bolha! ${s.arena?'Volte pra cidade pra salvar ele.':'Derrube os guardas, solte ele e ele entra pro time.'}</p>${s.arena?'':`<button type="button" class="ir" data-salva="${dele.id}">${icone('ir')}<span>Salvar o ${dele.name}</span></button>`}</div>`:cativos.length?`<p class="dica">${icone('cadeado')}<span>Salve ${cativos.map(h=>'o '+h.name).join(' e ')} na cidade pra jogar com ${cativos.length>1?'eles':'ele'}!</span></p>`:''}
       ${now?`<button type="button" class="ir mascara" data-ui="mascara" aria-pressed="${s.mascara}" ${s.podeMascara?'':'disabled'}>${icone('mascara')}<span>${s.mascara?'Tirar a máscara':'Colocar a máscara'}</span></button>${s.podeMascara?'':'<p>Com o poder '+s.poder+' não dá pra usar máscara.</p>'}`:''}
       ${now?`<h3 id="elenco-roupas">Roupas ${/^[AEIOU]/.test(now.name)?'de':'de'} ${now.name}</h3>
       <div class="cartas roupas" role="group" aria-label="Roupas">${(s.roupas??[]).map(r=>`<button type="button" data-roupa="${r.id}" ${r.aberta?`aria-pressed="${r.id===s.roupa}"`:'class="preso"'}><img src="${foto(now.id,r.id)}" alt="" width="150" height="190">${r.aberta?r.id===s.roupa?`<i class="ok">${icone('certo')}</i>`:'':`<i>${icone('cadeado')}</i>`}<span>${r.name}</span></button>`).join('')}</div>`:''}
-      <h3>Bloqueados</h3>
-      <div class="cartas" role="group" aria-label="Bloqueados">${BLOQUEADOS.map(b=>`<button type="button" class="preso" data-preso="${b.name}" aria-label="${b.name}, bloqueado">${vulto(b.hair)}<i>${icone('cadeado')}</i><span>${b.name}</span></button>`).join('')}</div>
+      <h3>Em breve</h3>
+      <div class="cartas" role="group" aria-label="Em breve">${BLOQUEADOS.map(b=>`<button type="button" class="preso" data-preso="${b.name}" aria-label="${b.name}, em breve">${vulto(b.hair)}<i>${icone('cadeado')}</i><span>${b.name}</span></button>`).join('')}</div>
       <p role="status">${said}</p></div>`
   }
-  const open=(at='')=>{if(page.open)return;paint();hold(true);page.showModal();page.querySelector('.x').focus({preventScroll:true});page.scrollTop=0
+  const open=(at='')=>{if(page.open)return;quem='';paint();hold(true);page.showModal();page.querySelector('.x').focus({preventScroll:true});page.scrollTop=0
     if(at==='roupas'){const h=page.querySelector('#elenco-roupas'),top=page.querySelector('header').offsetHeight;if(h)page.scrollTop=h.offsetTop-top-6}}
   const close=()=>{if(page.open)page.close()}
   page.addEventListener('close',()=>hold(false))
@@ -37,9 +40,14 @@ export function personagens({heroes,state,act,hold}){
     if(e.target===page)return close()
     const b=e.target.closest('button');if(!b||busy)return
     if(b.dataset.preso){
-      paint(b.dataset.preso+' ainda está bloqueado. Em breve!')
+      paint(b.dataset.preso+' chega em breve!')
       page.querySelector(`[data-preso="${b.dataset.preso}"]`)?.focus({preventScroll:true});page.querySelector('[role=status]').scrollIntoView({block:'nearest'});return
     }
+    if(b.dataset.cativo){
+      const at=page.scrollTop;quem=quem===b.dataset.cativo?'':b.dataset.cativo;paint();page.scrollTop=at
+      page.querySelector(`[data-cativo="${b.dataset.cativo}"]`)?.focus({preventScroll:true});page.querySelector('.salvar')?.scrollIntoView({block:'nearest'});return
+    }
+    if(b.dataset.salva){const id=b.dataset.salva;close();return act.salva(id)}
     if(b.dataset.roupa){
       const id=b.dataset.roupa,at=page.scrollTop,r=state().roupas.find(x=>x.id===id)
       const done=r?.aberta?act.roupa(id):null

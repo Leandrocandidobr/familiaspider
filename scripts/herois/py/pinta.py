@@ -70,6 +70,25 @@ def miguel(k):
     escuro=np.where(t,i_(ax-np.interp(y,[.95,1.05,1.15,1.25,1.36],[.060,.092,.108,.140,.300]),1.38-y),FORA);escuro=np.where(br,ax-.560,escuro);escuro=np.where(pe,i_((.30-l)*.08,y-.62),escuro);escuro=i_(escuro,-verde-.004)
     e=np.where(t&(f>.05),estrela(x,y,0,1.335,.066),FORA);e2=np.where(t&(f<-.05),estrela(x,y,0,1.34,.086),FORA);r=np.where(t&(f>.05),raio(x,y,.002,1.333,.034),FORA);r2=np.where(t&(f<-.05),raio(-x,y,.002,1.338,.045),FORA)
     d=u(e,e2);verde=i_(verde,-d-.010);escuro=i_(u(escuro,d+.010),-d-.0);branco=i_(d,-u(r,r2));verde=u(verde,u(r,r2));return verde,escuro,branco
+def rafael(k):
+    # uma onda que desce do ombro e dá a volta no corpo, e riscas nos braços e nas pernas
+    x,y,ax,br,pe,f,l=k['x'],k['y'],k['ax'],k['braco'],k['perna'],k['frente'],k['lado'];t=(~br)&(~pe);ang=np.arctan2(x,k['z']+.03)
+    ond=lambda y0,l_:np.where(t,faixa(y-(y0+.105*np.sin(ang+.35)+.022*np.sin(3*ang+1.)),l_),FORA)
+    ciano=u(ond(1.150,.030),ond(1.100,.011));escuro=np.where(t,(1.150+.105*np.sin(ang+.35)+.022*np.sin(3*ang+1.))-y,FORA)
+    ombro=y-np.interp(ax,[0,.07,.15,.21],[1.485,1.462,1.418,1.375]);escuro=np.where(t,u(escuro,ombro),escuro);ciano=np.where(t,u(ciano,faixa(ombro+.004,.010)),ciano)
+    a=ax-.026*np.abs(np.cos(np.arctan2(y-1.4555,k['z']+.068)));ciano=np.where(br,u(faixa(a-.300,.024),u(faixa(a-.338,.012),u(faixa(a-.366,.007),faixa(ax-.553,.010)))),ciano);escuro=np.where(br,u(.272-ax,ax-.545),escuro)
+    pern=.44+.040*np.cos(ang*0+np.arctan2(l,f)*1.+.5);r=y-pern;ciano=np.where(pe,u(faixa(r,.022),u(faixa(r-.032,.010),np.where(y>.52,(l-.93)*.09,FORA))),ciano);escuro=np.where(pe,-r,escuro)
+    e=np.where(t&(f>.05),estrela(x,y,0,1.330,.066),FORA);e2=np.where(t&(f<-.05),estrela(x,y,0,1.34,.088),FORA);r1=np.where(t&(f>.05),raio(x,y,.002,1.328,.034),FORA);r2=np.where(t&(f<-.05),raio(-x,y,.002,1.338,.046),FORA)
+    d=u(e,e2);ciano=u(i_(ciano,-d-.009),u(r1,r2));escuro=i_(escuro,-d-.007);return ciano,i_(escuro,-u(r1,r2)),i_(d,-u(r1,r2))
+def valdeir(k):
+    # o sol no peito: raios que saem da estrela, por cima do escuro
+    x,y,ax,br,pe,f,l=k['x'],k['y'],k['ax'],k['braco'],k['perna'],k['frente'],k['lado'];t=(~br)&(~pe);cy=1.325;an=np.arctan2(x,y-cy);R=np.hypot(x,y-cy)
+    n=12;w=np.abs(((an/(2*np.pi)*n+.5)%1)-.5)*(2*np.pi/n);raios=(.105*(2*np.pi/n)*2.35-w)*R;raios=i_(raios,u(R-.086,-1));raios=i_(raios,.205-R+.0*y)
+    campo=np.where(t,i_(.196-R+.020*np.cos(an*2),1.0),FORA);escuro=np.where(t,u(campo,i_(ax-np.interp(y,[.95,1.05,1.15,1.25],[.070,.098,.116,.150]),1.25-y)),FORA);escuro=np.where(t,i_(escuro,-raios-.0),escuro)
+    amar=np.where(t,u(faixa(campo,.010),faixa(R-.080,.009)),FORA);escuro=np.where(br,u(i_(ax-.300,.330-ax),ax-.500),escuro);amar=np.where(br,u(faixa(ax-.300,.008),u(faixa(ax-.330,.008),u(faixa(ax-.500,.010),faixa(ax-.522,.006)))),amar)
+    escuro=np.where(pe,u((l-.62)*.085,.40-y),escuro);amar=np.where(pe,u(np.where(y>.40,faixa((l-.62)*.085,.009),FORA),faixa(y-.40,.012)),amar)
+    e=np.where(t&(f>.05),estrela(x,y,0,cy+.002,.064),FORA);e2=np.where(t&(f<-.05),estrela(x,y,0,cy+.002,.070),FORA);r1=np.where(t&(f>.05),raio(x,y,.002,cy,.033),FORA);r2=np.where(t&(f<-.05),raio(-x,y,.002,cy,.037),FORA)
+    disco=np.where(t,.078-R,FORA);d=u(e,e2);escuro=u(i_(escuro,-d),i_(disco,-d));amar=i_(amar,-d-.004);b=i_(d,-u(r1,r2));return u(escuro,u(r1,r2)),amar,b
 def hicaro(k):
     x,y,ax,br,pe,f,l=k['x'],k['y'],k['ax'],k['braco'],k['perna'],k['frente'],k['lado'];t=(~br)&(~pe)
     # ombros e flancos pretos, uma faixa azul que cruza

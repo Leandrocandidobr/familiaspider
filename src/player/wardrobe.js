@@ -32,6 +32,8 @@ export const outfits = [
   {id:'mar', name:'Do Mar', jacket:0x0f8f97, lining:0xffd23c, trousers:0x123a63, shoes:0x18a7a4},
   {id:'resgate', name:'Do Resgate', jacket:0xd8231f, lining:0xf4d53a, trousers:0x23252e, shoes:0xd8231f},
   {id:'hicaro', name:'Hicaro', jacket:0xe9e5da, lining:0x24262c, trousers:0x4a6a96, shoes:0xe9e5da},
+  {id:'rafael', name:'Rafael', jacket:0x5a2cb4, lining:0x16c4d6, trousers:0x2b3550, shoes:0x16c4d6},
+  {id:'valdeir', name:'Valdeir', jacket:0xef7d16, lining:0x29211d, trousers:0x34507c, shoes:0x6a3d20},
 ]
 export const dusk = outfits[0]
 export const outfit = id => outfits.find(o=>o.id === id)

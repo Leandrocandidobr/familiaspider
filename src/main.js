@@ -44,6 +44,8 @@ import {sobe} from './game/espaco/trilho.js'
 import {chave} from './senha.js'
 import {online as quemOnline} from './game/ui/online.js'
 import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
+import {chegou} from './game/ui/chegou.js'
+import {livre} from './game/libertos.js'
 import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
 import {icone,poderes} from './game/ui/icones.js'
@@ -478,6 +480,8 @@ function realtime(ctx,game,wardrobe){
   // rope color applies at once, on the figure behind it.
   // The player's name, the leaderboard's, is its first section: changed
   // there, and told to the others in the city as it changes.
+  // Only the people whose models were packed with this build.
+  const todos=wardrobe.people.filter(p=>!p.look||p.novo||__PEOPLE__[p.id])
   const wearing={
     get list(){return wardrobe.list},
     get worn(){return wardrobe.worn},
@@ -487,8 +491,7 @@ function realtime(ctx,game,wardrobe){
       refresh=true
       return answer
     },
-    // Only the people whose models were packed with this build.
-    people:wardrobe.people.filter(p=>!p.look||p.novo||__PEOPLE__[p.id]),
+    get people(){return todos.filter(p=>livre(p.id))},
     get person(){return wardrobe.person},
     // Rook changes at once; anyone else once their model has arrived.
     async cast(id){
@@ -513,10 +516,12 @@ function realtime(ctx,game,wardrobe){
   const character=outfitPanel({name:usernameSection({board}),wardrobe:wearing})
   // The family's faces beside the suits: anyone, at any time. The one the
   // second player has changes places with the first's.
-  const heroes=['jose','bruna','leandro','miguel','hicaro'].map(id=>wearing.people.find(p=>p.id===id)).filter(Boolean)
+  const heroes=['jose','bruna','leandro','miguel','hicaro','rafael','valdeir'].map(id=>todos.find(p=>p.id===id)).filter(Boolean)
+  // Those anyone may play: the rest are still held somewhere (libertos.js).
+  const soltos=()=>heroes.filter(p=>livre(p.id))
   let turning=false
   async function become(id){
-    if(turning||id===game.playing||trip)return
+    if(turning||id===game.playing||trip||!livre(id))return
     turning=true
     try{
       const was=game.playing,taken=game.second?.id===id
@@ -546,10 +551,10 @@ function realtime(ctx,game,wardrobe){
   ctx.nextHero=async()=>{
     if(turning||!game.second)return
     turning=true
-    try{const i=heroes.findIndex(p=>p.id===game.second.id);for(let k=1;k<=heroes.length;k++){const p=heroes[(i+k+heroes.length)%heroes.length];if(p.id!==game.playing){if(p.id!==game.second.id)await other(p.id);break}}}finally{turning=false}
+    try{const l=soltos(),i=l.findIndex(p=>p.id===game.second.id);for(let k=1;k<=l.length;k++){const p=l[(i+k+l.length)%l.length];if(p.id!==game.playing){if(p.id!==game.second.id)await other(p.id);break}}}finally{turning=false}
   }
   heroes.forEach((p,i)=>{actions['hero'+(i+1)]=()=>become(p.id)})
-  actions.hero=()=>{const i=heroes.findIndex(p=>p.id===game.playing);if(heroes.length)become(heroes[(i+1)%heroes.length].id)}
+  actions.hero=()=>{const l=soltos(),i=l.findIndex(p=>p.id===game.playing);if(l.length)become(l[(i+1)%l.length].id)}
   // The screen in play: the compass, the thumbs' buttons and three dots.
   document.body.classList.add('limpa')
   for(const [role,name] of [['grip','balanco'],['jump','pulo'],['dive','mergulho']])document.querySelector(`[data-hold=${role}]`)?.insertAdjacentHTML('beforeend',icone(name))
@@ -618,9 +623,14 @@ function realtime(ctx,game,wardrobe){
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   // The city calls for help (game/chamados).
-  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{lista:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
-  const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,...vestido(),roupa:roupaDe(game.playing).id,
-    roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar}})
+  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{lista:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
+  // Somebody who has just been freed: the call is over, and they are played.
+  const chegada=chegou({act:{hero:id=>{ctx.chamados?.larga();return become(id)}}})
+  const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,arena:mapName==='bistro',...vestido(),roupa:roupaDe(game.playing).id,
+    roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar,salva(id){
+    if(!ctx.chamados)return game.fight.tell('Calma! A cidade ainda está chegando...',2.6)
+    if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
+    ctx.chamados.pede('heroi',id);game.fight.tell('Procurando onde prenderam ele...',2.4)}}})
   // The family, on their own phones (game/junto): only behind the door, whose
   // word opens the line between them.
   let familia=null

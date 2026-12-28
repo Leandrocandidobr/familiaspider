@@ -3,13 +3,13 @@
 //   [SO=mar,ouro] node scripts/herois/retratos.mjs [saida] [quem,...]   (the game served at PORTA, with ?debug)
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'fs'
-const saida=process.argv[2]??'/tmp/retratos',SO=process.env.SO?.split(','),quem=(process.argv[3]??'jose,leandro,bruna,miguel,hicaro').split(','),PORTA=process.env.PORTA??5181
+const saida=process.argv[2]??'/tmp/retratos',SO=process.env.SO?.split(','),quem=(process.argv[3]??'jose,leandro,bruna,miguel,hicaro,rafael,valdeir').split(','),PORTA=process.env.PORTA??5181
 mkdirSync(saida,{recursive:true})
-const FUNDO={jose:['#ffd23f','#ffb21f'],leandro:['#ff6a4d','#e0412f'],bruna:['#ff9ac8','#f56fae'],miguel:['#b7f04a','#8fd424'],hicaro:['#5fc8ff','#2fa3ee']},NOITE=['#4a4fb8','#343a94'],NATAL=['#3fae62','#26884a'],OURO=['#fff0b0','#ffd865'],MAR=['#5fe8e0','#23b8c4'],RESGATE=['#dff3ff','#a9dcf5'],CASA=['#7fd6d0','#4fbdb8']
+const FUNDO={jose:['#ffd23f','#ffb21f'],leandro:['#ff6a4d','#e0412f'],bruna:['#ff9ac8','#f56fae'],miguel:['#b7f04a','#8fd424'],hicaro:['#5fc8ff','#2fa3ee'],rafael:['#ffd23f','#ffb21f'],valdeir:['#7fd6d0','#4fbdb8']},NOITE=['#4a4fb8','#343a94'],NATAL=['#3fae62','#26884a'],OURO=['#fff0b0','#ffd865'],MAR=['#5fe8e0','#23b8c4'],RESGATE=['#dff3ff','#a9dcf5'],CASA=['#7fd6d0','#4fbdb8']
 const b=await chromium.launch({executablePath:process.env.CHROME??'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 for(const q of quem){
   const p=await (await b.newContext({viewport:{width:360,height:456}})).newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>console.log('ERR',e.message))
-  await p.addInitScript(q=>{sessionStorage.setItem('swing-visit','goiania');localStorage.setItem('familia-clima','{"sky":"dia","rain":"nao"}');localStorage.setItem('swing-character',JSON.stringify({person:q}));localStorage.setItem('familia-premios','{"natal":1,"ouro":1,"mar":1,"resgate":1}')},q)
+  await p.addInitScript(q=>{sessionStorage.setItem('swing-visit','goiania');localStorage.setItem('familia-clima','{"sky":"dia","rain":"nao"}');localStorage.setItem('swing-character',JSON.stringify({person:q}));localStorage.setItem('familia-premios','{"natal":1,"ouro":1,"mar":1,"resgate":1}');localStorage.setItem('familia-libertos','{"rafael":1,"valdeir":1}')},q)
   await p.goto(`http://localhost:${PORTA}/jogo/?debug&crowd=off`);await p.waitForFunction(()=>window.game&&document.querySelector('.tres'));await p.waitForTimeout(2500)
   await p.addStyleTag({content:'.brawl,.ink-controls,.ink-route,.bussola,.tres,.portal-note,.missao-faixa,.casa-botao,.chamado-faixa,.chamado-baloes{visibility:hidden!important}'})
   await p.evaluate(()=>{
@@ -28,11 +28,12 @@ for(const q of quem){
   })
   const tira=async(nome,rosto,cores)=>{
     await p.evaluate(([rosto,cores])=>{
-      SOL.cor(...cores);SOL.lugar();ESTUDIO.passo(30)
+      const some=[],esconde=()=>{for(const o of game.actor.root.parent.children)if(o!==game.actor.root&&o!==SOL&&!o.isLight&&o.visible){o.visible=false;some.push(o)}};window.VOLTA=()=>some.forEach(o=>o.visible=true)
+      SOL.cor(...cores);SOL.lugar();esconde();ESTUDIO.passo(30);esconde()
       const m=game.motor.position,c=ESTUDIO.ctx.camera,a=game.actor;for(let i=0;i<10;i++)game.render(1/30,false)
       const h=a.corpo.b.ossos.find(b=>b.name==='head'),v=m.clone().setFromMatrixPosition(h.matrixWorld),alto=v.y-m.y,ang=rosto?.40:.36,k=alto/1.55,topo_=alto+.36*(.68+.32*k),at=rosto?v.y+.085*(.55+.45*k):m.y+topo_*.5,d=rosto?1.30*(.62+.38*k):topo_*2.06,x=rosto?v.x:m.x,z=rosto?v.z:m.z
       const f=()=>{c.fov=30;c.updateProjectionMatrix();c.position.set(x+Math.sin(ang)*d,at+(rosto?.03:.06),z+Math.cos(ang)*d);c.up.set(0,1,0);c.lookAt(x,at,z);c.updateMatrixWorld(true)}
-      window.OLHO=v.clone().set(x+Math.sin(ang*.8)*d*3,at+.05,z+Math.cos(ang*.8)*d*3);for(let i=0;i<30;i++){f();game.render(1/30,false)}const some=[];for(const o of a.root.parent.children)if(o!==a.root&&o!==SOL&&!o.isLight&&o.visible){o.visible=false;some.push(o)}window.VOLTA=()=>some.forEach(o=>o.visible=true)
+      window.OLHO=v.clone().set(x+Math.sin(ang*.8)*d*3,at+.05,z+Math.cos(ang*.8)*d*3);for(let i=0;i<30;i++){f();game.render(1/30,false)}esconde()
       for(let i=0;i<3;i++){f();game.render(1/60,false)}
     },[rosto,cores])
     await p.screenshot({path:`${saida}/${nome}.png`,...(rosto?{clip:{x:0,y:48,width:360,height:360}}:{})});await p.evaluate(()=>VOLTA())
