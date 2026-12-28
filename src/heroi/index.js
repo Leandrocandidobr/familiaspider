@@ -8,6 +8,7 @@ import {material,sombraDe} from './material.js'
 import {anima} from './anima.js'
 import {CORES,corpoDe} from './trajes.js'
 import {celular} from './celular.js'
+import {aplicarVisual} from './visuais.js'
 import {mascara} from './mascara.js'
 import {capa} from '../player/capa.js'
 
@@ -49,6 +50,7 @@ export function heroi(look,compartilha={}){
     player.tall=c.d.dados.alto??look.height??1
     const sol=forma==='voador';if(sol&&!c.manto){const inv=OSSOS.map((_,i)=>new T.Matrix4().makeTranslation(c.b.corpo.J[3*i],c.b.corpo.J[3*i+1],c.b.corpo.J[3*i+2]));c.manto=capa(root,c.b.ossos,inv)}
     c.manto?.show(sol)
+    aplicarVisual(c,forma,roupa,mask)
   }
   let fresco=true
   // Their mask: kept, put on and taken off by hand.

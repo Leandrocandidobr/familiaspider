@@ -16,7 +16,23 @@ const ROUPAS=[
   {id:'nacao',name:'Nação Profética',corpo:'heroi',tons:'nacao',premio:'nacao'},
   {id:'vida',name:'Vida Nova',corpo:'heroi',tons:'vida',premio:'vida'}
 ]
-export const roupasDe=()=>ROUPAS
+const VISUAIS=[
+  {"id":"skin1","name":"Aranha clássico","corpo":"heroi","visual":1,"poder":"corda"},
+  {"id":"skin2","name":"Aranha simbionte","corpo":"heroi","visual":2,"poder":"corda"},
+  {"id":"skin3","name":"Miles","corpo":"heroi","visual":3,"poder":"corda"},
+  {"id":"skin4","name":"Aranha escarlate","corpo":"heroi","visual":4,"poder":"corda"},
+  {"id":"skin5","name":"Aranha noir","corpo":"heroi","visual":5,"poder":"corda"},
+  {"id":"skin6","name":"Abissal","corpo":"heroi","visual":6,"poder":"covid"},
+  {"id":"skin7","name":"Jade","corpo":"heroi","visual":7,"poder":"forte"},
+  {"id":"skin8","name":"Coliseu","corpo":"heroi","visual":8,"poder":"forte"},
+  {"id":"skin9","name":"Faísca","corpo":"heroi","visual":9,"poder":"veloz"},
+  {"id":"skin10","name":"Cromo","corpo":"heroi","visual":10,"poder":"veloz"},
+  {"id":"skin11","name":"Aurora","corpo":"heroi","visual":11,"poder":"voador"},
+  {"id":"skin12","name":"Aranha Fantasma","corpo":"heroi","visual":12,"poder":"corda"}
+]
+ROUPAS.splice(3,0,...VISUAIS)
+const comuns=ROUPAS.filter(r=>r.visual!==12)
+export const roupasDe=quem=>quem==='bruna'?ROUPAS:comuns
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)??'{}')??{}}catch{return {}}}
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{/* This page only. */}}
 let chosen=read('familia-roupas'),won=read('familia-premios')
@@ -32,5 +48,5 @@ export function escolher(who,id){
 // figure, what they say they wear.
 export function vestir(actor,suit,id=null){
   const who=actor.quem;if(!who||!actor.veste)return actor.form?.(suit)
-  actor.veste(id?ROUPAS.find(x=>x.id===id)??ROUPAS[0]:roupaDe(who),suit)
+  actor.veste(id?roupasDe(who).find(x=>x.id===id)??ROUPAS[0]:roupaDe(who),suit)
 }

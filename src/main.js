@@ -592,8 +592,10 @@ function realtime(ctx,game,wardrobe){
   const vestido=()=>({mascara:!!game.actor.mask?.on,podeMascara:!!game.actor.mask&&!poder(),poder:game.suit.list.find(p=>p.id===game.suit.id)?.name})
   // Clothes put on: seen at once on the page, and said out loud in play.
   const trocar=id=>{
+    const roupaAnterior=roupaDe(game.playing)
     const r=escolher(game.playing,id);if(!r)return null
-    if(poder())game.suit.wear('corda')
+    const alvo=r.poder??(poder()||roupaAnterior?.visual?'corda':game.suit.id)
+    if(game.suit.id!==alvo)game.suit.wear(alvo)
     game.suit.dress(game.actor);refresh=true
     const p=game.motor.position
     game.suit.ring(p.clone().setY(p.y+.1),2.4,.5,[1.4,1.1,.5]);game.suit.ring(p.clone().setY(p.y+1),1.8,.6,[1.2,1.2,1.4])

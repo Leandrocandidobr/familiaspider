@@ -5,7 +5,7 @@ import {icone} from './icones.js'
 import {livre} from '../libertos.js'
 
 const fotos=import.meta.glob('../../../art/roupas/*.webp',{eager:true,query:'?url',import:'default'})
-const foto=(who,id)=>fotos[`../../../art/roupas/${who}-${id}.webp`]??''
+const foto=(who,id)=>fotos["../../../art/roupas/"+who+'-'+id+'.webp']??fotos[`../../../art/roupas/poder-${id}.webp`]??''
 
 // Not here yet: a name and a shape. Someone who arrives moves to
 // people/index.js and leaves this list.
