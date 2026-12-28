@@ -108,3 +108,16 @@ def oculos(cen,larg,alt,meio,z,cor,fio=.0022,quadrado=2.6,haste=.075,abre=1.0,ry
         L.append((np.array(P),np.array(I)[:, ::-1] if s<0 else np.array(I),np.tile(cor,(len(P),1))))
         fora=C[np.argmax(np.abs(C[:,0]))]+[0,alt*.35,0];L.append(tubo(np.array([fora,fora+[s*.004,0,-.02],[s*abre*haste,cen+alt*.4,-.005],[s*abre*haste,cen-alt*.4,-.03]]),[fio]*4,[fio*1.4]*4,np.array([1.,0,0]),5,cor))
     p=[[x,cen+alt*.30-.10*abs(x),z+.002-2*x*x] for x in np.linspace(-meio-.002,meio+.002,5)];L.append(tubo(np.array(p),[fio]*5,[fio]*5,np.array([0,1.,0]),5,cor));return L
+def lentes(cen,larg,alt,meio,z,cores,quadrado=2.6):
+    """o reflexo nas lentes: duas faixas inclinadas em cada uma, longe da íris"""
+    L=[]
+    for s in(1,-1):
+        for (u0,u1),cor in zip(((.42,.68),(.76,.85)),cores):
+            P=[]
+            for v in np.linspace(-.86,.86,5):
+                for u_ in(u0,u1):
+                    a=np.clip(u_+.22*v,-.90,.93);a=np.sign(a)*min(abs(a),max(0,1-abs(v)**quadrado)**(1/quadrado)*.97);x=meio+larg+a*larg;P.append([s*x,cen+v*alt,z+.0012-.35*max(0,x-.02)**1.3*1.2])
+            I=[]
+            for i in range(4):a,b=2*i,2*i+1;I+=[[a,b,b+2],[a,b+2,a+2]]
+            I=np.array(I);L.append((np.array(P),I[:,::-1] if s<0 else I,np.tile(cor,(10,1))))
+    return L

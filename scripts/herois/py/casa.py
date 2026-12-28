@@ -41,6 +41,19 @@ def xadrez(k):
     fr=t&(f>.05);vista=np.where(fr&(y>corte),pinta.faixa(ax,.034),-1.);fecho=np.where(fr&(y>corte),pinta.faixa(x-.017,.004),-1.);bot=np.where(fr&(y>.93),.0070-np.hypot(x,((y-.955)%.088)-.044),-1.)
     bolso=np.where(fr,pinta.pol(ax,y,[(.052,1.235),(.088,1.222),(.124,1.235),(.124,1.318),(.052,1.318)]),-1.);cost=np.where(fr,u(pinta.faixa(bolso,.0045),np.where(bolso>0,pinta.faixa(y-1.294+.010*np.abs(ax-.088)/.036,.0045),-1.)),-1.)
     larga=u(i_(larga,-vista),u(fecho,cost));fina=u(i_(fina,u(-vista,-1)),bot);fina=i_(fina,-cost);return calca,larga,fina
+def polo(k):
+    # camisa polo: abotoada no alto, duas listras do pescoço até a manga e a estrela pequena no peito
+    x,y,ax,br,pe,f=k['x'],k['y'],k['ax'],k['braco'],k['perna'],k['frente'];t=(~br)&(~pe);corte=.905;calca=np.where(br,-1.,corte-y);fr=t&(f>.02)
+    alto=br|(t&(y>1.40));l1=np.where(alto,pinta.linha(ax,y,(.085,1.526),(.36,1.482),.0100),-1.);l2=np.where(alto,pinta.linha(ax,y,(.085,1.494),(.36,1.444),.0055),-1.);punho=np.where(br,pinta.faixa(ax-.348,.0060),-1.)
+    vista=np.where(fr&(y>1.352),pinta.faixa(ax-.0165,.0026),-1.);pe_=np.where(fr&(ax<.0190),pinta.faixa(y-1.354,.0026),-1.);bot=np.where(fr,u(.0060-np.hypot(x,y-1.395),.0060-np.hypot(x,y-1.445)),-1.)
+    e=np.where(fr,pinta.estrela(x,y,.082,1.338,.026),-1.);r=np.where(fr,pinta.raio(x,y,.083,1.3375,.0135),-1.);e2=np.where(t&(f<-.05),pinta.estrela(x,y,0,1.33,.070),-1.);r2=np.where(t&(f<-.05),pinta.raio(-x,y,.002,1.328,.036),-1.)
+    lista=u(u(l1,l2),punho);return calca,u(u(lista,u(vista,pe_)),u(bot,u(e,e2))),u(r,r2)
+def lisa(k):
+    # camiseta escura lisa, com a marca pequena no peito e grande nas costas
+    x,y,ax,br,pe,f=k['x'],k['y'],k['ax'],k['braco'],k['perna'],k['frente'];t=(~br)&(~pe);corte=.905;calca=np.where(br,-1.,corte-y);fr=t&(f>.02);tr=t&(f<-.05)
+    e=np.where(fr,pinta.estrela(x,y,.085,1.345,.030),-1.);r=np.where(fr,pinta.raio(x,y,.086,1.3445,.0155),-1.);b=np.where(fr,u(pinta.pol(x,y,[(.052,1.296),(.118,1.306),(.118,1.299),(.052,1.289)]),pinta.pol(x,y,[(.060,1.281),(.110,1.2885),(.110,1.2825),(.060,1.275)])),-1.)
+    e2=np.where(tr,pinta.estrela(x,y,0,1.345,.078),-1.);r2=np.where(tr,pinta.raio(-x,y,.002,1.343,.040),-1.);R=np.hypot(x,y-1.345);aro=np.where(tr&(np.abs(y-1.345)<.070),pinta.faixa(R-.104,.0070),-1.)
+    return calca,u(u(e,b),u(e2,aro)),u(r,r2)
 def fone(V,J,cor,det):
     """fone de ouvido pendurado no pescoço"""
     A=np.radians(np.linspace(38,322,25));C=[]
@@ -80,21 +93,48 @@ def ajeita(V,J,op,t,sexo):
     # a gola, careca ou por dentro do capuz
     if op.get('colarinho'):
         # colarinho de camisa: em pé junto do pescoço, dobrado e deitado sobre os ombros, com duas pontas na frente
-        NA=41;A=np.radians(np.linspace(9,351,NA));cor=t[op['colarinho']];S=[]
+        NA=41;A=np.radians(np.linspace(9,351,NA));cor=np.clip(t[op['colarinho']]*(1.22 if op.get('friso') else 1),0,1);S=[]
         def deita(p,f):
             d_,i_=V.t.query(p);n=V.N[i_];h=(p-V.P[i_])@n;return p+n*(np.clip(h,f,f+.004)-h)
+        def fora_(p,f):
+            d_,i_=V.t.query(p);n=V.N[i_];return p+n*max(0,f-(p-V.P[i_])@n)
         for a in A:
             tt=(1-np.cos(a))/2;d=np.array([np.sin(a),0,np.cos(a)]);q=min(a,2*np.pi-a);pt=np.exp(-((q-.16)/.34)**2);b=np.array([0,1.492+.050*tt**.8,-.034+.006*tt])+d*np.array([.066,0,.074]);fora=.053+.016*pt+.018*np.exp(-((q-.95)/.50)**2);lado=np.array([np.sign(np.sin(a)),0,0])
-            linha=[deita(b+d*fora*v+np.array([0,-(.030+.050*pt)*v,0])+lado*.016*pt*v,.0065) for v in(1.,.72,.44,.20)];topo=b+np.array([0,.016,0])+d*.006;dentro=b+np.array([0,-.004,0])-d*.001
+            linha=[deita(b+d*fora*v+np.array([0,-(.030+.050*pt)*v,0])+lado*.016*pt*v,.0065) for v in((1.,.91,.89,.44,.20) if op.get('friso') else (1.,.72,.44,.20))];topo=fora_(b+np.array([0,.016,0])+d*.006,.0050);dentro=fora_(b+np.array([0,-.004,0])-d*.001,.0025)
             S.append(linha+[topo,dentro]+[p-np.array([0,.0045,0])-d*.001 for p in linha[2:0:-1]])
-        n8=len(S[0]);P=np.concatenate(S);I=[]
+        n8=len(S[0])
+        if op.get('friso'):
+            S=np.array(S)
+            for _ in range(3):S[1:-1]=.5*S[1:-1]+.25*(S[2:]+S[:-2])
+            # a borda de dentro e a de fora, sem o corpo atravessar
+            for i in range(NA):
+                for k in range(n8):S[i,k]=fora_(S[i,k],[.0072,.0076,.0078,.0095,.0105,.0095,.0032,.0030,.0032][k])
+            for _ in range(1):S[1:-1]=.5*S[1:-1]+.25*(S[2:]+S[:-2])
+        P=np.concatenate(list(S));I=[]
         for i in range(NA-1):
             for k in range(n8):a_,b_=i*n8+k,i*n8+(k+1)%n8;I+=[[a_,b_,b_+n8],[a_,b_+n8,a_+n8]]
         for e in(0,NA-1):
             c=len(P);P=np.r_[P,[P[e*n8:e*n8+n8].mean(0)]];I+=[[e*n8+k,e*n8+(k+1)%n8,c] for k in range(n8)]
-        I=np.array(I);W=V.pesos(P,['spine_03','neck_01','clavicle_l','clavicle_r','upperarm_l','upperarm_r']);ext.append(dict(P=P,I=I,W=W,C=np.tile(cor,(len(P),1)),brilho=.06))
-    yg={'m':1.515,'f':1.478}[sexo]
-    if not op.get('colarinho'):ext.append(dict(V.anel([0,yg-.004,-.038],[0,.96,.28],.17,[(-.034,.001),(-.032,.0075),(-.020,.0105),(.010,.0115),(.020,.008),(.016,.001)],34,['neck_01','spine_03'],t['a']*(.86 if curta else 1)),brilho=.06))
+        I=np.array(I);W=V.pesos(P,['spine_03','neck_01','clavicle_l','clavicle_r','upperarm_l','upperarm_r']);K_=np.tile(cor,(len(P),1))
+        if op.get('friso'):
+            for i in range(NA):K_[[i*n8,i*n8+1]]=t[op['friso']]
+        ext.append(dict(P=P,I=I,W=W,C=K_,brilho=.06))
+    yg=op.get('gola_y',{'m':1.515,'f':1.478}[sexo])
+    if op.get('careca'):
+        # gola careca de quem tem o pescoço largo: uma faixa deitada em volta dele
+        NA=48;A=np.arange(NA)*2*np.pi/NA;ra,rb=op['careca'];S=[];cor=t['a']*1.10
+        def fora_(p,f):
+            d_,i_=V.t.query(p,3);w=1/(d_+.003);w/=w.sum();n=(V.N[i_]*w[:,None]).sum(0);n/=np.linalg.norm(n);h=((p-V.P[i_])*n).sum(1)@w;return p+n*(f-h)
+        for a in A:
+            tt=(1-np.cos(a))/2;d=np.array([np.sin(a),0,np.cos(a)]);b=np.array([0,1.486+.056*tt**.8,-.034+.004*tt]);S.append([fora_(b+d*np.array([ra*v,0,rb*v]),f) for v,f in((.90,.0015),(.89,.0060),(.94,.0100),(1.08,.0100),(1.22,.0070),(1.245,.0010))])
+        S=np.array(S)
+        for _ in range(3):S=.5*S+.25*(np.roll(S,1,0)+np.roll(S,-1,0))
+        n8=S.shape[1];P=S.reshape(-1,3);I=[]
+        for i in range(NA):
+            for k in range(n8):a_,b_=i*n8+k,i*n8+(k+1)%n8;c_,e_=((i+1)%NA)*n8+k,((i+1)%NA)*n8+(k+1)%n8;I+=[[a_,b_,e_],[a_,e_,c_]]
+        I=np.array(I);g=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);M=np.repeat(S.mean(1),n8*2,0);I=I if np.einsum('ij,ij->i',g,P[I].mean(1)-M).sum()>0 else I[:,::-1]
+        ext.append(dict(P=P,I=I,W=V.pesos(P,['spine_03','neck_01','clavicle_l','clavicle_r']),C=np.tile(cor,(len(P),1)),brilho=.06))
+    elif not op.get('colarinho'):ext.append(dict(V.anel([0,yg-.004,-.038],[0,.96,.28],op.get('gola_r',.17),[(-.034,.001),(-.032,.0075),(-.020,.0105),(.010,.0115),(.020,.008),(.016,.001)],34,['neck_01','spine_03'],t['a']*(.86 if curta else 1)),brilho=.06))
     if op.get('fone'):ext.append(fone(V,J,t[op['fone'][0]],t[op['fone'][1]]))
     if op.get('corrente'):
         A=np.linspace(0,2*np.pi,49)[:-1];C=[]
@@ -102,14 +142,14 @@ def ajeita(V,J,op,t,sexo):
             d=np.array([np.sin(a),0,np.cos(a)]);f=(1+np.cos(a))/2;C.append([.088*d[0],1.500-.100*f**2.2,-.028+.080*d[2]+.050*f**2])
         C=np.array(C);d,i=V.t.query(C);NV=V.N[i];C=C+NV*np.maximum(0,.0065-np.einsum('ij,ij->i',C-V.P[i],NV))[:,None];C=np.r_[C,C[:1]];P,I,K=tubo(C,[.0034]*len(C),[.0034]*len(C),np.array([0,1.,0]),6,(.80,.82,.87),None,False);W=np.zeros((len(P),NB));W[:,ID['spine_03']]=.8;W[:,ID['neck_01']]=.2;ext.append(dict(P=P,I=I,W=W,C=K,tipo=4,brilho=.9))
     return ext
-def bone(cab,cor,esc,aba=True):
-    """boné virado pra trás, seis gomos"""
+def bone(cab,cor,esc,aba=True,frente=False,det=None):
+    """boné de seis gomos, virado pra trás ou pra frente"""
     def d(a,e):return np.array([np.sin(a)*np.cos(e),np.sin(e),np.cos(a)*np.cos(e)])
-    g=np.pi/180;rim=lambda a:np.interp(abs(a)/g,[0,30,70,110,180],[37,33,17,6,-4])*g;NA=48;NV=12;P=[];C=[];esc2=cor*.55
+    g=np.pi/180;rim=(lambda a:np.interp(abs(a)/g,[0,30,60,85,115,180],[30,28,19,9,1,-6])*g) if frente else (lambda a:np.interp(abs(a)/g,[0,30,70,110,180],[37,33,17,6,-4])*g);NA=48;NV=12;P=[];C=[];esc2=cor*.55 if det is None else np.array(det,float)
     for j in range(NV):
         v=j/(NV-1)
         for k in range(NA):
-            a=2*np.pi*k/NA;a=a if a<=np.pi else a-2*np.pi;vao=max(0,1-abs(a)/.40)**.5*17*g*(1-v)**2;q=d(a,rim(a)+vao*(1)+(89*g-rim(a)-vao)*v);p,n=cab.em(q);P.append(p+q*(.0125+.006*np.sin(np.pi*.5*min(1,v*1.7)))*esc);gomo=abs(((a/(2*np.pi)*6)%1+1.5)%1-.5);C.append(esc2 if gomo<.05 or j==0 else cor)
+            a=2*np.pi*k/NA;a=a if a<=np.pi else a-2*np.pi;vao=max(0,1-(abs(abs(a)-np.pi) if frente else abs(a))/.40)**.5*(20 if frente else 17)*g*(1-v)**2;q=d(a,rim(a)+vao*(1)+(89*g-rim(a)-vao)*v);p,n=cab.em(q);P.append(p+q*(.0125+.006*np.sin(np.pi*.5*min(1,v*1.7)))*esc);gomo=abs(((a/(2*np.pi)*6)%1+1.5)%1-.5);C.append(esc2 if gomo<.05 or j==0 else cor)
     I=[]
     for j in range(NV-1):
         for k in range(NA):a,b=j*NA+k,j*NA+(k+1)%NA;I+=[[a,b,b+NA],[a,b+NA,a+NA]]
@@ -128,7 +168,7 @@ def bone(cab,cor,esc,aba=True):
             for i in range(NW):
                 v=i/(NW-1)
                 for k in range(NU):
-                    s=(k/(NU-1)-.5)*2;a=np.pi+s*.95;a=a if a<=np.pi else a-2*np.pi;q=d(a,rim(a)+.02);p,n=cab.em(q);p=p+q*.012*esc;c=.075*esc*np.sqrt(max(0,1-.70*s*s));R.append(p+np.array([q[0]*.30,0,q[2]])*c*v+[0,-(.30*c*v+.012*esc*s*s*v)-(.0035*esc if lado else 0),0])
+                    s=(k/(NU-1)-.5)*2;a=(0 if frente else np.pi)+s*.95;a=a if a<=np.pi else a-2*np.pi;q=d(a,rim(a)+.02);p,n=cab.em(q);p=p+q*.012*esc;c=(.094 if frente else .075)*esc*np.sqrt(max(0,1-.70*s*s));R.append(p+np.array([q[0]*.30,0,q[2]])*c*v+([0,-(.17*c*v+.13*c*v*v+.034*esc*s*s*v)-(.0045*esc if lado else 0),0] if frente else [0,-(.30*c*v+.012*esc*s*s*v)-(.0035*esc if lado else 0),0]))
         R=np.array(R);IA=[];m=NW*NU
         for i in range(NW-1):
             for k in range(NU-1):a,b_=i*NU+k,i*NU+k+1;IA+=[[a,b_,b_+NU],[a,b_+NU,a+NU],[m+a,m+b_+NU,m+b_],[m+a,m+a+NU,m+b_+NU]]

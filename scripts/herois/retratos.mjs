@@ -39,7 +39,7 @@ for(const q of quem){
     await p.screenshot({path:`${saida}/${nome}.png`,...(rosto?{clip:{x:0,y:48,width:360,height:360}}:{})});await p.evaluate(()=>VOLTA())
   }
   if(!SO)await tira(q,true,FUNDO[q])
-  for(const [r,cor] of [['segunda',FUNDO[q]],['original',CASA],['noite',NOITE],['natal',NATAL],['ouro',OURO],['mar',MAR],['resgate',RESGATE]].filter(([r])=>!SO||SO.includes(r))){
+  for(const [r,cor] of [['segunda',FUNDO[q]],['original',q==='rafael'?FUNDO.rafael:CASA],['noite',NOITE],['natal',NATAL],['ouro',OURO],['mar',MAR],['resgate',RESGATE]].filter(([r])=>!SO||SO.includes(r))){
     await p.evaluate(r=>ESTUDIO.ctx.vestir(r),r);await p.waitForTimeout(r==='original'||r==='noite'?1800:300);await tira(q+'-'+r,false,cor)
   }
   await p.context().close();console.log(q)

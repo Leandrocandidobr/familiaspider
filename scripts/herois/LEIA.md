@@ -27,7 +27,7 @@ python3 /tmp/corpo/py/leva.py        leva tudo para art/herois (rodar na pasta d
 node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em ?debug
 ```
 
-`herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado, `povo.py` das pessoas da rua: doze corpos em dois tamanhos e os movimentos delas num arquivo só. Quem pinta a roupa de cada uma é `src/povo/tinta.js`, e quem decide para onde ela vai é `src/povo/index.js`. As pessoas dos chamados da cidade (`src/game/chamados`) usam os mesmos corpos, por `src/povo/elenco.js`, e têm rosto que muda: contente, com medo, chorando.
+`herois.py` tem a tabela de quem é quem: proporções, rosto, cabelo, cores e desenho da roupa. `rostos.py` cuida dos rostos, `pecas.py` das golas, luvas, botas e cintos, `touca.py` da máscara e do gorro, `casa.py` das roupas do dia a dia, `barbas.py` das barbas (a rala é pintada na pele, a cheia tem fios), `gigantes.py` do Shape e do Covid, `inimigos.py` dos robôs e do Papai Noel infectado, `povo.py` das pessoas da rua: doze corpos em dois tamanhos e os movimentos delas num arquivo só. Quem pinta a roupa de cada uma é `src/povo/tinta.js`, e quem decide para onde ela vai é `src/povo/index.js`. As pessoas dos chamados da cidade (`src/game/chamados`) usam os mesmos corpos, por `src/povo/elenco.js`, e têm rosto que muda: contente, com medo, chorando.
 
 `leva.py` só leva os movimentos citados pelo nome em `src/heroi` e `src/game/brawl`.
 
