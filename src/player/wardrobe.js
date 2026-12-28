@@ -21,7 +21,7 @@ export const outfits = [
   {id:'chalk', name:'Chalk', jacket:0xd6cdc8, lining:0x9a5cff, trousers:0x252a48, shoes:0x9a6cff},
   {id:'ember', name:'Ember', jacket:0xa4502a, lining:0xffb238, trousers:0x2b2433, shoes:0xffb238, unlock:'finish'},
   {id:'gold', name:'Gold', jacket:0xc7861a, lining:0x3a1838, trousers:0x1f2038, shoes:0xe9a52a, unlock:'gold'},
-  {id:'pulso', name:'Pulso', jacket:0x2b303b, lining:0x18b8ac, trousers:0x23262f, shoes:0x1fc9bb},
+  {id:'pulso', name:'Família Spider', jacket:0x2b303b, lining:0x18b8ac, trousers:0x23262f, shoes:0x1fc9bb},
   {id:'jose', name:'José', jacket:0xa8393a, lining:0x3a5583, trousers:0x3b5078, shoes:0xb04a48},
   {id:'leandro', name:'Leandro', jacket:0x26272c, lining:0x84343a, trousers:0x2c2e35, shoes:0x84343a},
   {id:'bruna', name:'Bruna', jacket:0xd8d2cc, lining:0xc98fa0, trousers:0x4b5365, shoes:0xc98fa0},

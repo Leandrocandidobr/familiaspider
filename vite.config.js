@@ -11,7 +11,7 @@ import { headersFile, uploadable } from './worker/files.js'
 // HTML and need absolute URLs, so the page head is written for one address:
 // change `origin` in a fork.
 const site={
-  origin:'https://swingverse.app',
+  origin:'https://leandrocandidobr.github.io/familiaspider',
   title:'Família Spider',
   description:'José, Bruna e Leandro protegem a cidade. O jogo da nossa família.',
   image:'share/card.jpg',
