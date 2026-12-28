@@ -14,7 +14,7 @@ float fioB(vec2 p,vec2 a,vec2 b){
  vec2 d=b-a;
  return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));
 }
-float aranhaB(vec2 p){
+float emblemaOriginal(vec2 p){
  float d=min(length((p-vec2(0.,-.12))*vec2(1.6,1.))-.16,length(p-vec2(0.,.085))-.087);
  for(int j=0;j<4;j++){
   float dir=j<2?1.:-1.,t=mod(float(j),2.);
@@ -182,10 +182,10 @@ if(modeloB>.5){
    }
    if(idB==6&&tipo==8)tecido=aB;
    if(!braco&&idB!=7&&idB!=8&&abs(h)<.56&&x<.57){
-     if(idB==12){if(z>0.)tecido=mix(tecido,bB,aranhaB(p*1.18));}else if(idB<=6){
+     if(idB==12){if(z>0.)tecido=mix(tecido,bB,emblemaOriginal(p*1.18));}else if(idB<=6){
        float tamanho=idB==1?1.52:idB==3?1.08:idB==4?1.18:.94;
        vec3 tinta=idB==1||idB==4?vec3(.003):idB==3?cB:dB;
-       tecido=mix(tecido,tinta,aranhaB(p*tamanho));
+       tecido=mix(tecido,tinta,emblemaOriginal(p*tamanho));
      }else{
      float r=length(p),ang=atan(h,x+.0001);
      float petals=idB==11?12.:idB==5?4.:idB==3?6.:8.;

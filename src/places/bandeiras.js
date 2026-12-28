@@ -11,7 +11,7 @@ const DESENHOS={
   brasil(g){g.fillStyle=VERDE;g.fillRect(0,0,LX,LY);g.fillStyle=AMARELO;g.beginPath();g.moveTo(14,78);g.lineTo(112,14);g.lineTo(210,78);g.lineTo(112,142);g.fill()
     g.save();g.beginPath();g.arc(112,78,38,0,7);g.clip();g.fillStyle=AZUL;g.fillRect(0,0,LX,LY);g.strokeStyle=BRANCO;g.lineWidth=9;g.beginPath();g.arc(92,170,102,-2.2,-.4);g.stroke();for(const [x,y,r] of [[92,94,3.4],[108,98,2.6],[122,104,3],[100,106,2.4],[134,92,2.4],[112,58,3]])estrela(g,x,y,r+1,BRANCO);g.restore()},
   goias(g){listras(g,[VERDE,AMARELO,VERDE,AMARELO,VERDE,AMARELO,VERDE,AMARELO]);g.fillStyle=AZUL;g.fillRect(0,0,90,LY/2);for(const [x,y] of [[20,17],[70,17],[45,39],[20,61],[70,61]])estrela(g,x,y,11,BRANCO)},
-  spider(g){g.fillStyle=VERMELHO;g.fillRect(0,0,LX,LY);g.fillStyle='#1c57c9';g.fillRect(0,118,LX,38);g.fillStyle=AMARELO;g.fillRect(0,110,LX,9);estrela(g,112,58,44,AMARELO);g.strokeStyle='#2a1636';g.lineWidth=5;g.stroke()},
+  original(g){g.fillStyle=VERMELHO;g.fillRect(0,0,LX,LY);g.fillStyle='#1c57c9';g.fillRect(0,118,LX,38);g.fillStyle=AMARELO;g.fillRect(0,110,LX,9);estrela(g,112,58,44,AMARELO);g.strokeStyle='#2a1636';g.lineWidth=5;g.stroke()},
   japao(g){g.fillStyle=BRANCO;g.fillRect(0,0,LX,LY);g.fillStyle='#c8102e';g.beginPath();g.arc(112,78,46,0,7);g.fill()},
   festa(g){listras(g,['#f39bb8',BRANCO,'#6fc7e0',BRANCO,'#f39bb8']);estrela(g,112,78,40,AMARELO)}
 }

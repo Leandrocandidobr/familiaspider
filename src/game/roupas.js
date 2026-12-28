@@ -17,18 +17,18 @@ const ROUPAS=[
   {id:'vida',name:'Vida Nova',corpo:'heroi',tons:'vida',premio:'vida'}
 ]
 const VISUAIS=[
-  {"id":"skin1","name":"Aranha clássico","corpo":"heroi","visual":1,"poder":"corda"},
-  {"id":"skin2","name":"Aranha simbionte","corpo":"heroi","visual":2,"poder":"corda"},
+  {"id":"skin1","name":"Original Clássico","corpo":"heroi","visual":1,"poder":"corda"},
+  {"id":"skin2","name":"Original Simbionte","corpo":"heroi","visual":2,"poder":"corda"},
   {"id":"skin3","name":"Miles","corpo":"heroi","visual":3,"poder":"corda"},
-  {"id":"skin4","name":"Aranha escarlate","corpo":"heroi","visual":4,"poder":"corda"},
-  {"id":"skin5","name":"Aranha noir","corpo":"heroi","visual":5,"poder":"corda"},
+  {"id":"skin4","name":"Original Scarlate","corpo":"heroi","visual":4,"poder":"corda"},
+  {"id":"skin5","name":"Original Noir","corpo":"heroi","visual":5,"poder":"corda"},
   {"id":"skin6","name":"Abissal","corpo":"heroi","visual":6,"poder":"covid"},
   {"id":"skin7","name":"Jade","corpo":"heroi","visual":7,"poder":"forte"},
   {"id":"skin8","name":"Coliseu","corpo":"heroi","visual":8,"poder":"forte"},
   {"id":"skin9","name":"Faísca","corpo":"heroi","visual":9,"poder":"veloz"},
   {"id":"skin10","name":"Cromo","corpo":"heroi","visual":10,"poder":"veloz"},
   {"id":"skin11","name":"Aurora","corpo":"heroi","visual":11,"poder":"voador"},
-  {"id":"skin12","name":"Aranha Fantasma","corpo":"heroi","visual":12,"poder":"corda"}
+  {"id":"skin12","name":"Original Fantasma","corpo":"heroi","visual":12,"poder":"corda"}
 ]
 ROUPAS.splice(3,0,...VISUAIS)
 const comuns=ROUPAS.filter(r=>r.visual!==12)

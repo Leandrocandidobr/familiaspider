@@ -46,7 +46,7 @@ export async function build(ctx,progress){
   verde(ctx,d,{Y,...PLANTIO});await progress?.(.55)
   const {filas,lista:colunas}=postes(ctx,d,{Y})
   // Flags on every few posts of the centre, out over the street.
-  {const C=['brasil','goias','brasil','spider'];let n=0;bandeiras(ctx,colunas.filter(o=>!o.tipo&&o.n%(low?5:4)===1&&o.x*o.x+o.z*o.z<760*760).map(o=>({x:o.x,z:o.z,yaw:Math.atan2(-Math.cos(o.giro),Math.sin(o.giro)),k:C[n++%4]})),{Y})}
+  {const C=['brasil','goias','brasil','original'];let n=0;bandeiras(ctx,colunas.filter(o=>!o.tipo&&o.n%(low?5:4)===1&&o.x*o.x+o.z*o.z<760*760).map(o=>({x:o.x,z:o.z,yaw:Math.atan2(-Math.cos(o.giro),Math.sin(o.giro)),k:C[n++%4]})),{Y})}
 
   // --- The lettering: the shops', the streets', the landmarks' ---------------------
   const placas=nomes(ctx,d.nomes,[...new Set([...d.letreiros.map(l=>l[0]),'TEATRO GOIÂNIA','ESTAÇÃO FERROVIÁRIA',...d.especiais.filter(e=>e.tipo==='estacao').map(e=>e.n.toUpperCase())])])
