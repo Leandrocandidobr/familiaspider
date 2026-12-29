@@ -37,7 +37,7 @@ test('each who speaks on the radio has a row of the sheet of faces',()=>{
   for(const f of ['game/alianca/alianca.css'])assert.equal((le(f).match(/background-size:500% (\d+)%/g)??[]).every(s=>s.endsWith(`${100*LINHAS}%`)),true)
 })
 test('every villain has a body, a way to fight and a way to stand',()=>{
-  const src=le('game/brawl/invasores.js'),V=[...src.slice(src.indexOf('export const VILOES={'),src.indexOf('// How they are heard')).matchAll(/^ {2}([a-z]+):\{nome/gm)].map(m=>m[1]);assert.equal(V.length,5)
+  const src=le('game/brawl/invasores.js'),V=[...src.slice(src.indexOf('export const VILOES={'),src.indexOf('// How they are heard')).matchAll(/^ {2}([a-z]+):\{nome/gm)].map(m=>m[1]);assert.equal(V.length,6)
   const regras=src.slice(src.indexOf('const regras={'),src.indexOf('const fecha=')),posa=src.slice(src.indexOf('const posa={'),src.indexOf('// --- Coming to town'))
   for(const v of V){assert.ok(regras.includes(`    ${v}(f,dt,hunted,q){`),v);assert.ok(posa.includes(`    ${v}(f,dt,s,ease,lean){`),v)
     const c=bichos[v]();for(const parte of ['head','hair','torso','hips','upper','fore','hand','thigh','shin','shoe']){const g=c[parte];assert.ok(g?.attributes.position.count>0,v+' '+parte);for(const k of ['position','color','surface'])assert.ok(!g.attributes[k].array.some(Number.isNaN),v+' '+parte+' '+k)}}

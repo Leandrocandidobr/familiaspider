@@ -6,6 +6,7 @@ import {STREET} from './index.js'
 import {sidewalk} from '../world/sidewalk.js'
 import solids from './bistro-solids.json'
 import {esculturas} from '../game/brawl/noel.js'
+import {quadro} from '../game/arena/quadro.js'
 
 const LIFT=STREET-.2
 export async function build(ctx,progress){
@@ -60,13 +61,14 @@ export async function build(ctx,progress){
   ctx.mapBlocks={near:()=>[]};ctx.sidewalkGuests=[];ctx.crowdTiers=low=>low?[3,8,8]:[4,12,12]
   sidewalk(ctx)
   // The square past the arch, round its tree.
-  ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[36,37],abrir,
+  ctx.arena={spots:[[40.8,32.2],[35.8,29.2],[31.2,29.8],[40.8,36.8],[38.8,40.8],[27.8,38.8],[33.8,43.2],[45.2,31.2],[37.8,50.8],[29.2,50.2],[33.8,25.2],[19.2,31.8]],throne:[36,37],abrir,quadro:quadro(ctx,{at:[37.2,STREET,24.5],yaw:-.84}),
     // The square, within its walls: no one leaves it while there is a fight.
     cerca:[[24.5,25.6],[29,23],[34.5,22.2],[40,23.5],[46,27.5],[49.6,31.4],[47.4,38],[44.3,51],[41,53.6],[31.5,54],[25.8,50.4],[21.2,45.4],[18.6,38.4],[19.4,33.6]],teto:24}
   return {sun:[56],bounds:[-44,-40,52,60],near:[4,14,58,62],top:32,
     start:{position:[26.5,STREET+.1,34.2],yaw:-Math.PI/2,look:-Math.PI/2},
     portal:{at:[27.8,STREET,38.8],yaw:1.1,open:false,beam:60,tone:[1.5,.9,.25],label:'Portal aberto! Entre para voltar a Manhattan'},
-    ready(){ctx.arena.won=()=>ctx.exit.open()}}
+    // The way out: open once a challenge is over, shut while one is on.
+    ready(){ctx.arena.won=()=>ctx.exit.open();ctx.arena.tranca=()=>{const p=ctx.exit;p.isOpen=p.group.visible=false;p.uniforms.open.value=0}}}
 }
 
 // One picture of 8 columns into a texture of layers, sRGB, with its mips.

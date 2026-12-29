@@ -185,11 +185,55 @@ const nevasca=()=>{
     thigh:tint(limb(.070,.054,TH,12),0xbfe4ff),shin:tint(limb(.054,.046,SH,12),NV,.05),shoe:all([tint(ball(.050,.050,.108,0,.004,.035,12),NV,.06),tint(block(.012,.030,.250,0,-.062,.040),ACO,.35),tint(block(.010,.034,.014,0,-.042,-.030),ACO,.2),tint(block(.010,.034,.014,0,-.042,.095),ACO,.2)])
   }
 }
+// `rei`: Rei Sucata, king of all that is thrown away. The front of a car for
+// a face, a boiler for a belly with the fire in it, tyres for shoulders, a
+// tarpaulin for a robe; and a crown of pipes and tail lights.
+const FR=0xa9532f,FR2=0x7b3b26,OU=0xf2b233,LA=0x2a8791,FG=0xff6a22,LO=0xa32031
+const rei=()=>{
+  const manto=(()=>{const g=new T.CylinderGeometry(.33,.60,1.12,22,5,true,Math.PI*.60,Math.PI*.80),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=(.56-y)/1.12,a=Math.atan2(x,z),q=1+.10*k*Math.sin(a*11);p.setXYZ(i,x*q,y-(k>.98?.07*Math.abs(Math.sin(a*7)):0),z*q*.82-.02)}g.computeVertexNormals();return g})()
+  const forro=manto.clone().scale(.975,1,.975);{const i=forro.index.array;for(let k=0;k<i.length;k+=3){const t=i[k];i[k]=i[k+1];i[k+1]=t}forro.computeVertexNormals()}
+  const mola=(r,l,n,c)=>Array.from({length:n},(_,i)=>tint(ring(r,.021,16).rotateX(Math.PI/2+.12).translate(0,-l*(i+.5)/n,0),c,.14))
+  const parafuso=(x,y,z,r=.020)=>tint(ball(r,r,r*.7,x,y,z,8),ACO,.18)
+  return {
+    head:all([
+      // Bonnet, grille and bumper; the headlights look down at you.
+      tint(block(.40,.12,.26,0,.245,-.005).rotateX(-.05),LA),tint(block(.34,.028,.20,0,.312,-.02),LA),tint(block(.40,.12,.20,0,.155,-.02),FER),
+      Array.from({length:9},(_,i)=>tint(block(.012,.085,.02,-.128+i*.032,.150,.098),ACO,.22)),tint(block(.32,.016,.03,0,.196,.100),ACO,.25),
+      both(s=>[tint(rod(.072,.072,.05,20).rotateX(Math.PI/2).translate(s*.128,.232,.118),ACO,.25),tint(ball(.056,.056,.030,s*.128,.232,.142,16),0xffe9a0,1.25),tint(ball(.021,.021,.014,s*.116,.224,.168,10),0xc2281a,.9),
+        tint(chapa([[0,0],[.150,.066],[.158,.026],[.008,-.034]],.030).scale(s,1,1).translate(s*.040,.268,.158),FR)]),
+      tint(block(.44,.062,.08,0,.066,.080),ACO,.20),tint(block(.36,.05,.18,0,.060,-.02),FER),
+      Array.from({length:6},(_,i)=>tint(new T.ConeGeometry(.020,.062,6).translate(-.150+i*.060,.122,.108),0xf4ead2,.12)),both(s=>parafuso(s*.195,.066,.122)),tint(rod(.075,.095,.09,12).translate(0,.0,-.01),FER)]),
+    hair:all([
+      tint(rod(.165,.150,.072,22).translate(0,.355,-.02),OU,.30),tint(ring(.158,.020,24).rotateX(Math.PI/2).translate(0,.322,-.02),FR2),
+      Array.from({length:7},(_,i)=>{const a=(i-3)*.86,h=[.10,.15,.12,.23,.12,.15,.10][i],x=Math.sin(a)*.145,z=Math.cos(a)*.145-.02;return [tint(rod(.021,.028,h,10).translate(x,.385+h/2,z),OU,.30),tint(ring(.025,.008,12).rotateX(Math.PI/2).translate(x,.385+h*.80,z),ACO,.2),tint(ball(.030,.034,.030,x,.395+h,z,10),i===3?0xff3b30:i%2?0x59d6ff:0xffd23f,1.35)]}),
+      Array.from({length:10},(_,i)=>{const a=(i+.5)/10*6.283;return tint(block(.044,.044,.026).rotateY(a).translate(Math.sin(a)*.170,.357,Math.cos(a)*.170-.02),OU,.26)})]),
+    torso:all([
+      tint(ball(.300,.300,.250,0,.225,0,24),FR),tint(rod(.245,.262,.24,22).scale(1,1,.84).translate(0,.36,0),FR),[.10,.345].map(y=>tint(ring(y<.2?.276:.268,.022,28).rotateX(Math.PI/2).scale(1,1,.85).translate(0,y,0),FR2)),
+      Array.from({length:14},(_,i)=>{const a=i/14*6.283;return parafuso(Math.sin(a)*.290,.345,Math.cos(a)*.246,.016)}),
+      // The furnace: its door, the fire, and the bars across it.
+      tint(ring(.132,.030,26).translate(0,.205,.232),OU,.24),tint(rod(.128,.128,.03,26).rotateX(Math.PI/2).translate(0,.205,.226),FG,1.5),tint(ball(.080,.080,.022,0,.190,.240,18),0xffd45a,1.7),
+      [-2,-1,0,1,2].map(i=>tint(block(.015,.25*Math.cos(i*.42),.022,i*.048,.205,.256),FER)),tint(block(.27,.018,.024,0,.205,.258),FER),
+      // A gauge, always in the red; a patch riveted on.
+      tint(rod(.044,.044,.03,18).rotateX(Math.PI/2).translate(.165,.405,.205),ACO,.3),tint(rod(.036,.036,.034,18).rotateX(Math.PI/2).translate(.165,.405,.206),0xfffbef,.5),tint(block(.006,.034,.006).rotateZ(-.9).translate(.173,.412,.226),0xd8322a,.6),
+      tint(block(.13,.09,.02).rotateZ(.12).rotateY(-.42).translate(-.150,.400,.200),LA),
+      both(s=>[tint(new T.TorusGeometry(.112,.062,12,22).rotateY(Math.PI/2).rotateZ(s*-.30).translate(s*.300,.440,0),0x1f2126),tint(rod(.074,.074,.10,16).rotateZ(Math.PI/2-s*.30).translate(s*.318,.446,0),ACO,.22),tint(ball(.030,.030,.030,s*.372,.464,0,10),OU,.3),
+        tint(rod(.042,.050,.46,12).rotateX(-.22).translate(s*.130,.600,-.205),FER),tint(ring(.046,.012,14).rotateX(Math.PI/2-.22).translate(s*.130,.800,-.250),ACO,.2),tint(ball(.036,.055,.036,s*.130,.845,-.262,10),FG,1.5)]),
+      tint(manto.clone().translate(0,-.110,-.055),LO),tint(forro.translate(0,-.110,-.055),0x5e1220),tint(new T.TorusGeometry(.262,.062,8,18,Math.PI*1.15).rotateX(Math.PI/2).rotateY(Math.PI*1.075).translate(0,.478,-.035),0xe9e2d0)]),
+    hips:all([tint(rod(.215,.180,.17,18).scale(1,1,.84).translate(0,.0,0),FER),tint(ring(.212,.030,26).rotateX(Math.PI/2).scale(1,1,.86).translate(0,.066,0),0x1f2126),tint(rod(.082,.082,.04,20).rotateX(Math.PI/2).translate(0,.060,.190),ACO,.25),tint(ring(.056,.012,18).translate(0,.060,.214),OU,.3),tint(ball(.024,.024,.018,0,.060,.216,10),OU,.4),
+      both(s=>[tint(block(.105,.062,.012).rotateZ(s*.10).translate(s*.125,-.075,.158),s>0?0xf2c21f:0xe9ecef),tint(block(.070,.020,.014).rotateZ(s*.10).translate(s*.125,-.075,.160),FER)])]),
+    upper:all([tint(rod(.040,.040,U,12).translate(0,-U/2,0),ACO,.16),mola(.066,U,5,OU),tint(ball(.080,.076,.080,0,0,0,14),FER)]),
+    fore:all([tint(rod(.090,.122,F-.01,18).translate(0,-F/2,0),FR),tint(ring(.108,.022,18).rotateX(Math.PI/2).translate(0,-F+.045,0),FER),tint(ring(.096,.016,18).rotateX(Math.PI/2).translate(0,-.055,0),OU,.24),tint(ball(.090,.080,.090,0,0,0,14),FER),Array.from({length:4},(_,i)=>{const a=i*1.571+.785;return tint(rod(.014,.014,.15,6).translate(Math.sin(a)*.118,-F/2,Math.cos(a)*.118),ACO,.2)})]),
+    hand:all([tint(block(.235,.150,.215,0,-.085,0),FER),tint(block(.250,.050,.230,0,-.030,0),FR2),[-1,0,1].map(i=>[tint(rod(.034,.034,.05,6).rotateX(Math.PI/2).translate(i*.072,-.100,.120),ACO,.25),tint(new T.ConeGeometry(.026,.060,6).rotateX(Math.PI/2).translate(i*.072,-.100,.165),0xf4ead2,.15)]),tint(block(.250,.026,.230,0,-.160,0),ACO,.12)]),
+    thigh:all([tint(limb(.090,.074,TH,14),FER),both(s=>tint(rod(.020,.020,TH-.06,8).translate(s*.082,-TH/2,.02),ACO,.2))]),
+    shin:all([tint(rod(.100,.142,SH-.03,18).translate(0,-SH/2+.01,0),LA),[.10,.22,.34].map((y,i)=>tint(ring(.108+.014*i,.018,18).rotateX(Math.PI/2).translate(0,-y,0),i%2?OU:FER,i%2?.2:0)),tint(ball(.102,.086,.106,0,-.01,.02,14),OU,.22)]),
+    shoe:all([tint(block(.255,.105,.340,0,.010,.050),FER),tint(block(.262,.066,.130,0,.004,.180),ACO,.18),tint(block(.270,.030,.360,0,-.046,.050),0x1f2126)])
+  }
+}
 // What two of them bring down: a car pressed into a cube, and a tooth of ice.
 export const cubo=()=>all([tint(block(1.25,1.15,1.25,0,.575,0),0x9aa3ad),[[0xd8322a,.16],[0xf2c21f,.44],[0x2f7fd8,.72],[0x2f8f55,.98]].map(([c,y],i)=>[tint(block(1.31,.17,1.31,.02*(i%2?1:-1),y,.02*(i%3-1)),c),tint(block(.34,.12,.06,.30*(i%2?1:-1),y+.02,.67),0x23262d),tint(block(.06,.12,.40,.67,y-.02,.22*(i%2?-1:1)),0x23262d)]),
   tint(rod(.17,.17,.12,14).rotateX(Math.PI/2).translate(.34,.80,.66),0x17171a),tint(rod(.08,.08,.14,12).rotateX(Math.PI/2).translate(.34,.80,.66),0xc4ccd6),tint(ball(.10,.10,.05,-.38,.30,.66,10),0xfff1c8,.9)])
 export const ponta=()=>all([[0,0,.34,1.9,0,0],[.30,.10,.20,1.15,.18,-.30],[-.28,.14,.18,1.0,-.10,.34],[.05,-.30,.17,.85,-.30,-.05]].map(([x,z,r,h,a,b],i)=>tint(new T.ConeGeometry(r,h,5).rotateY(i*1.3).translate(0,h/2-.08,0).rotateX(a).rotateZ(b).translate(x,0,z),i%2?0xbfe6ff:0x8fd0f8,.34)))
-export const bichos={verde,polvo,bruto,apagao,vespa,fantasma,magnetao,nevasca}
+export const bichos={verde,polvo,bruto,apagao,vespa,fantasma,magnetao,nevasca,rei}
 
 // The saucer: a hull turned on a lathe, a dome with somebody in it, lamps
 // round the rim, and the lens the beam comes out of. About ten metres across.

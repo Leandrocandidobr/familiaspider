@@ -2,7 +2,8 @@
 // on. That phone moves it, and says five times a second where it is; on the
 // others it stands where it is said to be, and a blow struck there is sent
 // home. Who takes one in hand, on the rope or over the head, keeps it from
-// then on. In the arena whoever is farthest along runs the waves for all.
+// then on. In the arena whoever is farthest along runs the challenge for all:
+// which one it is, the waves, the villain, the hearts and the time.
 import {Color,Vector3} from 'three'
 
 const KINDS=['sucata','voador','blindado','noel','salta','bomba','ima','verde','polvo','bruto'],MODES=['stand','cling','wind','punch','reel','bound','tied','held','thrown']
@@ -23,13 +24,14 @@ export function luta({me,born,game,others,map,ctx={}}){
   rede.toma=f=>{say(f.remote,'t',f.rid);seen.set(f.remote+f.rid,performance.now()+4000)}
   rede.maremoto=(part,hurt,heavy)=>{const to=ctx.maremoto?.dono;if(to)say(to,'m',part,r2(hurt),heavy?1:0)}
   rede.gigante=(part,hurt,heavy)=>leader&&say(leader,'g',part,r2(hurt),heavy?1:0)
+  rede.coracao=()=>leader&&say(leader,'c')
 
   // Another's hero, as the robots here see it.
   function friend(o){
     let s=selves.get(o.id)
     if(!s){
       o.motor.fling??=()=>{}
-      s={id:o.id,motor:o.motor,strong:()=>o.shown?.w==='forte',tend(){},harm(){},struck(f,d){say(o.id,'s',f3(f.p),f3(d))},singed(){say(o.id,'q')}}
+      s={id:o.id,motor:o.motor,strong:()=>o.shown?.w==='forte',tend(){},harm(){},struck(f,d){if(!f.junto)say(o.id,'s',f3(f.p),f3(d))},singed(){say(o.id,'q')}}
       selves.set(o.id,s)
     }
     return s
@@ -37,23 +39,25 @@ export function luta({me,born,game,others,map,ctx={}}){
   const here=()=>[...others.values()].filter(o=>o.map===map&&o.news.length&&performance.now()-o.heard<LOST)
 
   // --- The arena: one of us runs it ----------------------------------------
-  const mine=()=>{const a=fight().arena;return a&&!a.over&&!a.segue?[a.round,born]:null}
+  // A lead: [round, since when, which challenge, how it stands, hearts, seconds].
+  const lead=a=>{const c=a.lead();return c&&[c[0],born,...c.slice(1)]},joga=l=>!!l&&l.length>=6&&l[2]>=0&&l[3]===0
   const before=(x,y,i,j)=>x[0]!==y[0]?x[0]>y[0]:x[1]!==y[1]?x[1]<y[1]:i<j
   function rule(now){
     const a=fight().arena
     if(!a)return
-    if(a.over){leader=null;return}
+    if(a.over&&leader){leader=null;a.seguir(false)}
     if(leader){
       const o=others.get(leader)
       if(o&&o.map===map&&now-o.heard<LOST+2500&&o.lead)return
       if(!o||!o.gigante||now-o.heard>LOST+2500)return take()
       return
     }
-    const own=mine()
+    // One who has not begun anything goes along with whoever has.
+    const own=a.over?null:lead(a)
     let best=null
-    for(const o of here())if(o.lead&&(!best||before(o.lead,best.lead,o.id,best.id)))best=o
-    if(best&&own&&before(best.lead,own,best.id,me)){
-      leader=best.id;a.seguir(true)
+    for(const o of here())if(joga(o.lead)&&(!best||before(o.lead,best.lead,o.id,best.id)))best=o
+    if(best&&(!own||before(best.lead,own,best.id,me))){
+      leader=best.id;a.seguir(true);a.ouve([best.lead[0],...best.lead.slice(2)],best.nick)
       for(const f of fight().foes)if(!f.remote&&!f.giant&&f.mode!=='held'){f.mode='gone';f.age=1}
     }
   }
@@ -64,7 +68,7 @@ export function luta({me,born,game,others,map,ctx={}}){
     for(const f of [...fight().foes])if(f.remote===gone){if(next===me)keep(f);else remove(f)}
     a.seguir(false)
   }
-  const keep=f=>{f.remote=null;f.rid=null;f.prev=0;f.wait=1+Math.random();if(['wind','punch','held','thrown'].includes(f.mode))f.mode=f.wall?'cling':'stand'}
+  const keep=f=>{f.remote=null;f.rid=null;f.guia=null;f.prev=0;f.wait=1+Math.random();if(['wind','punch','held','thrown'].includes(f.mode))f.mode=f.wall?'cling':'stand'}
   const remove=f=>{const l=fight().foes,i=l.indexOf(f);if(i>=0)l.splice(i,1)}
 
   // --- Saying ---------------------------------------------------------------
@@ -91,7 +95,10 @@ export function luta({me,born,game,others,map,ctx={}}){
     if(ctx.maremoto){const m=ctx.maremoto.pack();if(m)out.m=m}
     if(news.length){out.e=news.map(x=>x.e);for(const x of news)x.n--;news=news.filter(x=>x.n>0)}
     const a=g.arena
-    if(a){const c=mine();if(c)out.a=c;if(!a.segue&&a.santa?.on)out.g=a.santa.pack()}
+    if(a){
+      const c=lead(a);if(c)out.a=c
+      if(!a.segue){const v=a.boss;if(v?.vilao)v.id??=++ids;const f=near.length&&a.falaVilao();if(f)out.v=f;if(a.santa?.on)out.g=a.santa.pack()}
+    }
     return Object.keys(out).length?out:0
   }
 
@@ -104,6 +111,7 @@ export function luta({me,born,game,others,map,ctx={}}){
     else if(what==='w'){const f=mineOf(x[0]);if(f)g.deFora(f,'laco',{p:o.motor.position})}
     else if(what==='t'){const f=mineOf(x[0]);if(f)remove(f)}
     else if(what==='g'){const s=g.arena?.santa;if(s&&!g.arena.segue){const f=s.foes.find(p=>p.giant===x[0]);if(f)s.struck(f,num(x[1],0,12),!!x[2],true)}}
+    else if(what==='c'){const a=g.arena;if(a&&!a.segue)a.tomou()}
     else if(what==='m')ctx.maremoto?.golpeDeFora(String(x[0]),num(x[1],0,14))
     else if(what==='s'&&Array.isArray(x[0])&&Array.isArray(x[1]))g.self.struck({p:new Vector3(...x[0].map(v=>num(v))),size:1},new Vector3(...x[1].map(v=>num(v,-1,1))))
     else if(what==='q')g.self.singed()
@@ -122,7 +130,7 @@ export function luta({me,born,game,others,map,ctx={}}){
     if(ctx.maremoto){if(m.m){o.mar=now;ctx.maremoto.ouve(o.id,m.m,me,o.id)}else if(ctx.maremoto.dono===o.id&&now-(o.mar??0)>2600)ctx.maremoto.larga?.()}
     if(g.arena){
       o.gigante=!!m.g
-      if(leader===o.id){if(o.lead)g.arena.ouve(o.lead[0]);if(Array.isArray(m.g)&&m.g[0]?.every?.(Number.isFinite))g.arena.gigante(m.g)}
+      if(leader===o.id){if(o.lead)g.arena.ouve([o.lead[0],...o.lead.slice(2)],o.nick);if(m.v)g.arena.doVilao(m.v,o.id);if(Array.isArray(m.g)&&m.g[0]?.every?.(Number.isFinite))g.arena.gigante(m.g)}
     }
   }
   function list(o,l,now){
@@ -149,7 +157,7 @@ export function luta({me,born,game,others,map,ctx={}}){
       if(f.mode==='held'){f.by=null;f.carried=false}
     }
     // No longer spoken of: done for.
-    for(const f of [...g.foes])if(f.remote===o.id&&!f.giant&&!told.has(f.rid)){if(f.mode==='tied')f.mode='gone';else g.finish(f);remove(f)}
+    for(const f of [...g.foes])if(f.remote===o.id&&!f.giant&&!f.vilao&&!told.has(f.rid)){if(f.mode==='tied')f.mode='gone';else g.finish(f);remove(f)}
   }
 
   function left(o){
@@ -162,5 +170,5 @@ export function luta({me,born,game,others,map,ctx={}}){
     // While there is a fight about, news goes out at the quick pace.
     get quente(){return !!ctx.maremoto?.on||news.length>0||fight().foes.some(f=>f.mode!=='gone')},
     get leader(){return leader},
-    stop(){stopped=true;rede.amigos=[];for(const k of ['golpe','laco','toma','gigante','maremoto'])rede[k]=()=>{};for(const f of [...fight().foes])if(f.remote&&!f.giant)remove(f)}}
+    stop(){stopped=true;rede.amigos=[];for(const k of ['golpe','laco','toma','gigante','maremoto','coracao'])rede[k]=()=>{};for(const f of [...fight().foes])if(f.remote&&!f.giant)remove(f)}}
 }

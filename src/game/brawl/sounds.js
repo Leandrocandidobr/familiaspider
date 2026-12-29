@@ -255,6 +255,8 @@ export const sounds={
   toca:()=>(ac,out)=>{for(const at of [0,.34])for(const [k,f] of [880,1109,880,1109].entries()){tone(ac,out,{at:at+k*.055,type:'triangle',from:f,to:f,gain:.17,time:.06});tone(ac,out,{at:at+k*.055,type:'sine',from:f*2,to:f*2,gain:.05,time:.06})}},
   apaga:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:420,to:28,gain:.30,time:1.5});tone(ac,out,{type:'sine',from:210,to:22,gain:.5,time:1.6});burst(ac,out,{type:'lowpass',from:2600,to:90,q:.6,gain:.3,time:1.1})},
   luz:()=>(ac,out)=>{tone(ac,out,{type:'sine',from:70,to:420,gain:.35,time:1.0});[523,659,784,1047,1319].forEach((f,i)=>{tone(ac,out,{at:.35+i*.09,type:'triangle',from:f,to:f,gain:.15,time:.5});tone(ac,out,{at:.35+i*.09,type:'sine',from:2*f,to:2*f,gain:.05,time:.6})});burst(ac,out,{at:.3,type:'highpass',from:3000,to:7000,q:.5,gain:.12,time:.9})},
+  // The gong of the arena.
+  gongo:()=>(ac,out)=>{for(const [f,g,l] of [[98,.42,2.6],[149,.26,2.2],[236,.17,1.7],[313,.12,1.3],[527,.07,.8],[811,.04,.5]])tone(ac,out,{type:'sine',from:f*1.03,to:f,gain:g,time:l});burst(ac,out,{type:'bandpass',from:1500,to:260,q:.8,gain:.22,time:.4})},
   carimbo:()=>(ac,out)=>{burst(ac,out,{at:.12,type:'lowpass',from:1500,to:120,q:.6,gain:.7,time:.16});tone(ac,out,{at:.12,from:170,to:46,gain:.8,time:.22})},
   cheer:()=>(ac,out)=>[523,659,784,1047].forEach((f,i)=>tone(ac,out,{at:i*.085,type:'triangle',from:f,to:f,gain:.15,time:.24}))
 }

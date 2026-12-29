@@ -585,7 +585,7 @@ function realtime(ctx,game,wardrobe){
     b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
   })
   const still=on=>{halted=on;ui.reset?.();refresh=true}
-  const book=guide({espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao,chamados:()=>ctx.chamados,alianca:()=>ctx.alianca,marca:()=>ctx.marcador,cidade:()=>lugares(ctx,game.motor.position)})
+  const book=guide({arena:()=>game.fight?.arena,espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao,chamados:()=>ctx.chamados,alianca:()=>ctx.alianca,marca:()=>ctx.marcador,cidade:()=>lugares(ctx,game.motor.position)})
   ctx.marcador=marcador({ctx,game,map:place?mapName:'manhattan'});ctx.tick(ctx.marcador.tick)
   // The mask on or off, seen from in front where there is ground to stand on.
   const poder=()=>['forte','covid','voador'].includes(game.suit.id)
@@ -648,6 +648,8 @@ function realtime(ctx,game,wardrobe){
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   // The city calls for help (game/chamados).
   if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{lista:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
+  // The arena's posters, and the strip that says how far along it is.
+  if(!proof&&mapName==='bistro')import('./game/arena/painel.js').then(m=>{ctx.arena.painel=o=>m.painelDaArena({...o,hold:still,som:(n,...x)=>game.suit.som?.(n,...x)})}).catch(e=>console.warn('Arena',e))
   // The two alliances (game/alianca): their houses, who leads them, what they ask.
   if(!proof&&mapName!=='bistro')import('./game/alianca/index.js').then(m=>{ctx.alianca=m.aliancas({ctx,game,map:mapName,hold:still,viajar:n=>travelTo(n),comSom:()=>sound.on,herois:{lista:heroes,model:()=>null}});ctx.tick(ctx.alianca.tick);if(params.has('debug'))globalThis.ALIANCA=ctx.alianca}).catch(e=>console.warn('Alianças',e))
   // Somebody who has just been freed: the call is over, and they are played.

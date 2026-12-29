@@ -279,6 +279,14 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .guia .mapas section:first-child:has(.aqui) canvas{box-shadow:0 0 0 4px #ef6161}
 /* The two alliances. */
 .guia .missoes .aliancas{justify-items:stretch;text-align:left}
+.guia .missoes .da-arena{justify-items:stretch;text-align:left}
+.guia .missoes .da-arena li{width:auto;height:auto;padding:0;border-radius:6px;background:none}
+.guia .da-arena ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.guia .da-arena button{display:grid;gap:5px;align-content:start;width:100%;height:100%;padding:7px 7px 11px;border:0;border-radius:6px;background:#1d1730;color:#fff3dc;text-align:left;cursor:pointer;touch-action:manipulation}
+.guia .da-arena button:active{transform:scale(.98)}
+.guia .da-arena i{display:block;aspect-ratio:4/3;border-radius:3px;background-size:400% 100%}
+.guia .da-arena b{padding:3px 4px 0;font:900 21px/.98 'Barlow Condensed',system-ui,sans-serif;color:#ffcf4a}
+.guia .da-arena small{padding:0 4px;font:600 14px/1.25 'Barlow',system-ui,sans-serif}
 .guia .aliancas ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
 .guia .missoes .aliancas li{display:grid;grid-template-columns:84px 1fr;gap:12px 14px;align-items:start;width:auto;height:auto;padding:14px;border-radius:18px;background:var(--a);color:#fff}
 .guia .aliancas li>.brasao{width:84px;height:84px;filter:drop-shadow(0 4px 6px #0005)}

@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com chefe, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com quatro desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -49,6 +49,27 @@ Cada aliança chama pelo rádio e tem duas missões. A segunda aparece depois qu
 Vilão vencido não some para sempre. Depois de alguns minutos de sossego um deles chama no rádio, ao acaso (vale também para o Maremoto e para os robôs dos presentes): volta um pouco mais forte a cada vitória, até 50% a mais, e com tudo em outros lugares. Quem está em Goiânia pode viajar direto para lá.
 
 Fica em `src/game/alianca/`: `roteiros.js` diz quais são as missões e quem volta, `apagao.js`, `magnetao.js`, `sementes.js` e `nevasca.js` são as quatro missões, `falantes.js` tem o que cada um fala. Os golpes dos vilões estão em `src/game/brawl/invasores.js` e os corpos em `bichos.js`.
+
+## Arena
+
+Uma praça fechada, com um portal em cada cidade. Quem chega escolhe um cartaz (toque, teclas de 1 a 4 ou controle), e dá para ir direto de um deles pelo guia, na aba Missões.
+
+| Desafio | O que é | Recorde |
+| --- | --- | --- |
+| Papai Noel Covid | Cinco ondas de Papais Noéis doentes, e o Noelzão no fim | Menor tempo |
+| Invasão dos Robôs | Cinco ondas de robôs, e o **Rei Sucata** no fim | Menor tempo |
+| Arena dos Chefes | Fantasma, Apagão, Rainha Vespa, Dona Nevasca, Magnetão e Rei Sucata, um de cada vez | Menor tempo |
+| Sobrevivência | Ondas sem fim, com um vilão a cada cinco e cinco corações para o time todo. Vencer um vilão devolve um coração | Onda mais longe |
+
+Só a Sobrevivência dá para perder. Os recordes ficam guardados no aparelho. No fim o portal abre, e para jogar de novo é só bater no quadro de desafios da praça ou tocar em "Desafios".
+
+O Rei Sucata cai do céu, bate com os dois punhos (o anel que corre pelo chão se pula), cospe brasa da fornalha, salta em cima da marca no chão e chama robôs duas vezes.
+
+Em dois celulares, quem escolhe primeiro comanda e o outro entra no mesmo desafio: onda, vilão, vida, corações e tempo são os mesmos nos dois. Se quem comandava sair, o outro continua dali.
+
+- `src/game/arena/`: `desafios.js` as ondas, os recordes e o que passa de um celular para o outro, `painel.js` os cartazes, o resultado e a faixa do alto, `quadro.js` o quadro da praça.
+- `src/game/brawl/arena.js` toca os desafios, e `src/game/junto/luta.js` é a luta entre celulares.
+- `art/arena/cartazes.webp` são as quatro fotos, tiradas do próprio jogo com `scripts/arena/`.
 
 ## Chamados da cidade
 
