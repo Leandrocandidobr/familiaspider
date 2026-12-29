@@ -184,12 +184,11 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
     else if(q<24)sol.rapido=false
   }
 
-  // The lines at work: the sling drawn and let go, a bar caught.
-  const fio={arma:false,barra:false}
+  // The lines at work: a pull of the sling, a bar caught.
+  const fio={tiros:0,barra:false}
   function corda(){
     const ac=motor.action,sl=ac.sling,p=motor.position
-    if(sl?.on&&!fio.arma){fio.arma=true;dita('estica')}
-    else if(fio.arma&&!sl?.on){fio.arma=false;if(sl.solto<.1){dita('estilinga');ring(a.copy(p).setY(p.y+.06),2.1+1.4*sl.k,.34,[1.1,1.15,1.3]);break_(a.clone(),5,3.5,p.y)}}
+    if(sl&&sl.tiros!==fio.tiros){fio.tiros=sl.tiros;if(sl.solto<.1){dita('estilinga');ring(a.copy(p).setY(p.y+.06),3.2,.34,[1.1,1.15,1.3]);break_(a.clone(),5,3.5,p.y)}}
     const b=!!ac.barra;if(b!==fio.barra){fio.barra=b;dita(b?'ferro':'sopro')}
   }
   const spinQ=new T.Quaternion(),vento=ventania(ctx,motor)

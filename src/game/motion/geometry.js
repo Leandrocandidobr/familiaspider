@@ -547,6 +547,20 @@ export function geometry(ctx,initialPosition) {
     return false
   }
 
+  // The first front on the way from a to b, of something broad and tall
+  // enough to be a building: how far along (t) and the way it faces, or null.
+  function fachada(a,b) {
+    const dx = b.x-a.x, dy = b.y-a.y, dz = b.z-a.z
+    let first = null
+    for (const s of query(Math.min(a.x,b.x),Math.min(a.z,b.z),Math.max(a.x,b.x),Math.max(a.z,b.z),nearby,
+      Math.min(a.y,b.y),Math.max(a.y,b.y))) {
+      if (!s.grip || s.dynamic || s.slope || s.stairs || s.h < 5 || (s.r ? s.r < 2 : Math.max(s.w,s.d) < 4)) continue
+      if (ctx.caidos?.size && ctx.caidos.has(s.id)) continue
+      first = trace(s,a,dx,dy,dz,0,0,0,first ? first.t : 1,false) ?? first
+    }
+    return first
+  }
+
   update(0,initialPosition)
-  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded,laje:floors?.acha,pousa:floors?.pousa})
+  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded,fachada,laje:floors?.acha,pousa:floors?.pousa})
 }

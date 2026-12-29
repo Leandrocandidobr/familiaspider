@@ -46,6 +46,13 @@ const FLICK = {wait:.3, most:1.5, every:.05, settle:.6}
 // the grip for HIDDEN seconds running: a brush past a cornice or a roof's
 // bulkhead leaves it on, a wall that stays in the way does not.
 const HIDDEN = .2
+// The web button let go within TOQUE seconds is a tap: a pull, to a front no
+// more than ALCANCE metres away. Within CURTO it is still no swing anyone
+// steered, and with no front to be pulled to it is taken for a tap too. That
+// one looks for a line for EMBALO seconds; with none to be had, it is a pull.
+// A press less than CEDO seconds old when its line is cut short, by the street
+// or by something overhead, has not had its swing: it casts again.
+const TOQUE = .24, CURTO = .36, ALCANCE = 66, EMBALO = .42, CEDO = .9
 const wrap = angle => Math.atan2(Math.sin(angle),Math.cos(angle))
 
 export function createMotor(ctx) {
@@ -84,9 +91,13 @@ export function createMotor(ctx) {
   const runner = wallRun(geo,feet,p,v,action,G)
   const ledge = borda(geo,feet,p,v)
   const asas = motor.voo = voo(ctx,geo,feet,p,v,action,waterAt)
-  const sling = estilingue(geo,feet,p,v), bar = motor.barra = barra(geo,feet,p,v,() => ctx.actor?.tall ?? 1)
-  // How long the web button has been down: a tap is a pull, not a swing.
-  let toque = 9, toqueAntes = 9, puxao = false, deParede = null, deParedeT = 0
+  const sling = estilingue(geo,feet,p), bar = motor.barra = barra(geo,feet,p,v,() => ctx.actor?.tall ?? 1)
+  // How long ago the web button was pressed, and what a tap of it asks for:
+  // `puxao`, a pull that way; `embalo`, a swing of its own, for how long yet
+  // it may look for a line; `daRua`, how fast they were going on foot, where
+  // the press sprang off the ground.
+  let toque = 9, puxao = null, embalo = 0, daRua = null, deParede = null, deParedeT = 0
+  const olho = new Vector3(), mira = new Vector3(), alvo = new Vector3()
   const intent = new Vector3(), heading = new Vector3(), forward = new Vector3(), backward = new Vector3()
   const course = new Vector3(), delta = new Vector3()
   const launch = new Vector3(), deck = new Vector3()
@@ -162,7 +173,7 @@ export function createMotor(ctx) {
     motor.trilho = null
     ledge.reset()
     asas?.reset()
-    sling.cancela(); bar.reset(); action.barra = action.linhas = null; toque = 9; puxao = false
+    sling.cancela(); bar.reset(); action.barra = action.linhas = null; toque = 9; embalo = 0; puxao = daRua = null
     salto.on = false; salto.k = salto.n = salto.voando = descanso = 0; motor.lento = 1; action.bound = false
     if (Array.isArray(position)) p.fromArray(position)
     else p.copy(position)
@@ -1213,27 +1224,64 @@ export function createMotor(ctx) {
     }
   }
 
-  // Leaning on the two lines, and away. False once it is over.
-  function armado(dt,input,held) {
-    if (buffer > 0 || input.dive || !support) { sling.cancela(); action.linhas = null; action.tension = 0; mode(support ? 'ground' : 'air'); return false }
-    action.tension = .35+.6*sling.k
-    motor.yaw = Math.atan2(sling.dir.x,sling.dir.z)
-    if (sling.puxa(dt,held,heading)) {
-      const {frente,alto} = sling.solta()
-      v.set(sling.dir.x*frente,0,sling.dir.z*frente)
-      takeOff(alto)
-      move('estilingada')
-      action.flow = Math.min(1,action.flow+.2)
-      caught = spent = puxao = false
-      recast = .2
-      zip.restore()
-      return false
+  // Up from the street to a front on the sling's two lines (motion/estilingue.js).
+  function estilinga(dir,passo) {
+    rope.release()
+    ascent.clear()
+    const {frente,alto} = sling.atira(dir,passo)
+    action.linhas = [sling.a,sling.b]
+    action.sling = sling
+    action.tension = .95
+    v.set(sling.dir.x*frente,0,sling.dir.z*frente)
+    takeOff(alto)
+    move('estilingada')
+    action.flow = Math.min(1,action.flow+.2)
+    caught = spent = false
+    recast = .2
+    zip.restore()
+  }
+
+  // Whether there is a front that way, `e` radians up: met square on, not at
+  // a glance down the length of a street. A roof counts from well above it.
+  function fachada(dir,e,longe=ALCANCE) {
+    olho.copy(p).y += 1.28
+    mira.set(dir.x*Math.cos(e),Math.sin(e),dir.z*Math.cos(e)).multiplyScalar(longe).add(olho)
+    const hit = geo.fachada(olho,mira)
+    if (!hit) return false
+    if (hit.nx || hit.nz) return hit.nx*dir.x+hit.nz*dir.z < -.5
+    return hit.ny > 0 && hit.t*longe > 12 && olho.y+Math.sin(e)*longe*hit.t < p.y-3
+  }
+
+  // The way to the front the player has before them, or null: where the view
+  // looks or, with the stick to one side, where they are going. Just off a
+  // wall it is the one across from it.
+  function adiante(yaw,pitch) {
+    const e = clamp(-(pitch || 0),-.9,1)
+    alvo.copy(heading)
+    if (deParede) {
+      if (alvo.dot(deParede) < .2) alvo.lerp(deParede,.9).normalize()
+      return fachada(alvo,Math.max(.1,e)) ? alvo : null
     }
-    if (sling.correndo) { v.set(sling.dir.x*sling.vel,0,sling.dir.z*sling.vel) }
-    const {support:floor} = feet.move(p,v,dt,true,null,false)
-    if (floor) support = floor
-    motor.runSpeed = flat(v)
-    return true
+    // From near by, a little to each side too: a gap between two fronts is no
+    // street. Far off, that would find the corners down the one looked along.
+    for (const k of [0,.14,-.14]) {
+      const longe = k ? 26 : ALCANCE
+      alvo.set(-Math.sin(yaw+k),0,-Math.cos(yaw+k))
+      if (fachada(alvo,Math.max(.1,e),longe) || e < .1 && fachada(alvo,e,longe)) return alvo
+    }
+    return flat(intent) > .5 && fachada(alvo.copy(heading),.1) ? alvo : null
+  }
+
+  // A tap for a swing. The line in hand is kept for the whole of its arc;
+  // one already well on its way up is let go of, for the next.
+  function embala() {
+    embalo = EMBALO
+    if (action.mode !== 'swing' || !action.anchor || action.age < .4 || v.y < 3) return
+    rope.launch(heading,true)
+    mode('air')
+    caught = false
+    recast = clamp((v.y-3)/G,.1,.7)
+    embalo += recast
   }
 
   // Hung by the hands (motion/barra.js).
@@ -1444,7 +1492,8 @@ export function createMotor(ctx) {
       // or cut by something met while it was, never held it: the button
       // may catch one more.
       else if (caught && !action.anchor && !line && !action.ascent) {
-        if (v.y < -29 || lostInDive) caught = false
+        // So may one whose line was cut short.
+        if (v.y < -29 || lostInDive || (support || blocked) && toque < CEDO) caught = false
         else spent = true
       }
     }
@@ -1531,8 +1580,30 @@ export function createMotor(ctx) {
     heading.copy(intent.lengthSq() > .0025 ? intent : forward).normalize()
 
     action.boundary = boundary(p,heading)
-    const pressed = !!(input.grip || input.gripDown) && !input.gripUp && !input.dive && !action.boundary
+    let pressed = !!(input.grip || input.gripDown) && !input.gripUp && !input.dive && !action.boundary
     const cast = input.gripDown || (pressed && !lastGrip)
+    // The web button held is a swing, always. Tapped, it is a pull to the
+    // front the player looks at; with none there it is a swing all the same,
+    // and the button counts as held until its line is gone.
+    const largou = lastGrip && !pressed && !power && !input.dive && !action.boundary
+    const tapa = largou && toque < TOQUE, curto = largou && toque < CURTO
+    lastGrip = pressed
+    toque = cast ? 0 : toque+dt
+    puxao = null
+    if (cast) { embalo = 0; daRua = null }
+    const livre = !action.wall && !action.lip && !line && !runner.on && !ledge.on && !bar.on && action.mode !== 'swim'
+    if (curto && livre && !support) {
+      const frente = adiante(viewYaw,viewPitch)
+      if (frente && tapa && (daRua !== null || zip.ready())) puxao = frente
+      else if (tapa || !frente) embala()
+    }
+    if (embalo > 0) {
+      if (!livre || support && toque > CEDO || spent || input.dive || input.jump || input.jumpDown || action.boundary) embalo = 0
+      else if (support || action.anchor || action.ascent || (embalo -= dt) > 0) {
+        pressed = true
+        input = {...input, grip:true, gripUp:false}
+      } else if (zip.ready()) puxao = alvo.copy(heading)
+    }
     // A line that ends with the button still down, at a landing, in water,
     // under a ceiling, at the end of a corner swing or a climb, or where it
     // can no longer hold, is not followed by another: the button counts as
@@ -1565,7 +1636,6 @@ export function createMotor(ctx) {
     lastJump = !!input.jump
     zip.tick(dt)
     action.moveAge += dt
-    lastGrip = pressed
     ledge.tick(dt)
     if (ledge.on) {
       const done = ledge.step(dt)
@@ -1585,15 +1655,11 @@ export function createMotor(ctx) {
       platform()
       return
     }
-    toque = cast ? 0 : toque+dt
-    puxao = !pressed && toqueAntes < .19 && !cast
-    toqueAntes = pressed ? toque : 9
     sling.passa(dt); bar.tick(dt)
     if ((deParedeT -= dt) < 0) deParede = null
     // The two lines of the sling hold for a moment after the throw.
-    if (action.linhas && !sling.on && !bar.on && sling.solto > .13) { action.linhas = null; action.tension = 0 }
+    if (action.linhas && !bar.on && sling.solto > .13) { action.linhas = null; action.tension = 0 }
     if (bar.on) { pendurado(dt,input,cast); platform(); return }
-    if (sling.on) { if (armado(dt,input,held)) { platform(); return } }
     if (action.anchor || action.mode === 'swim') runner.rest()
     if (action.mode === 'swim') {
       swim(dt,input,grip,cast)
@@ -1638,19 +1704,6 @@ export function createMotor(ctx) {
       platform()
       return
     }
-    // On their feet, a press of the web button is the sling.
-    if (!power && cast && ready && !tapped && !support.s?.dynamic && action.mode !== 'land') {
-      sling.comeca(heading,flat(v))
-      buffer = 0
-      mode('ground')
-      move('estilingue')
-      action.linhas = [sling.a,sling.b]
-      action.sling = sling
-      motor.yaw = Math.atan2(sling.dir.x,sling.dir.z)
-      armado(dt,input,held)
-      platform()
-      return
-    }
     // A jump just after reaching a perch still springs, if less far:
     // from standing on it, or over the top of the passing hop.
     const hopped = !support && action.move === 'launch' && action.moveAge < ZIP.late && action.releaseQuality < .5
@@ -1661,6 +1714,7 @@ export function createMotor(ctx) {
         (ready && (cast || action.mode !== 'land' || action.age >= .10))) {
       const lip = support && (grip || intent.lengthSq() > .1) && canopy.start(heading)
       if (grip && support?.s?.tag === 'prop') passPier(input,true)
+      if (cast && support) daRua = flat(v)
       jump(grip,input.run)
       if (lip) v.y = Math.max(v.y,canopy.speed)
     } else if (support && ctx.movers && (p.y < 0 || support.s?.tag === 'bridge' || support.s?.portal)) {
@@ -1673,9 +1727,17 @@ export function createMotor(ctx) {
     }
     // A jump with nothing underfoot is a rope zip: to a perch ahead if
     // there is one, otherwise a flat burst along the heading.
-    // So is a mere tap of the web button: up to a roof, or over to a wall.
-    const puxa = puxao && !power && !support && !line && !action.lip && !runner.on && zip.ready()
-    if (puxa) { rope.release(); ascent.clear(); if (action.mode === 'swing') mode('air'); leapTime = Math.max(leapTime,.3) }
+    // So is a tap of the web button at a front: up to a roof, or over to a
+    // wall. Off the street it is the sling that takes them there.
+    const puxa = puxao && daRua === null && zip.ready()
+    if (puxao && daRua !== null) estilinga(puxao,daRua)
+    daRua = toque < TOQUE && !puxao ? daRua : null
+    if (puxa) {
+      rope.release(); ascent.clear()
+      if (action.mode === 'swing') mode('air')
+      leapTime = Math.max(leapTime,.3)
+      heading.copy(puxao)
+    }
     if ((puxa || tapped && leapTime > .22 && eta > .2) && !support && grace <= 0 && !line && !action.anchor && !action.ascent && !action.lip &&
         !runner.on && !power && zip.ready()) {
       buffer = 0
@@ -1690,7 +1752,7 @@ export function createMotor(ctx) {
     if (onFoot(action.mode)) {
       walk(dt,input,grip)
       if (!action.wall) face(intent.x,intent.z,dt)
-    } else if (!line && !action.ascent && !runner.on && !coast && !input.dive && !power && !(action.anchor && grip && toque > .3) && (v.y < 5 && v.length() < 27 || tapped || v.y < 15 && flat(v) < 6) && leapTime > .18 && bar.pega(heading)) {
+    } else if (!line && !action.ascent && !runner.on && !coast && !input.dive && !power && !grip && (v.y < 5 && v.length() < 27 || tapped || v.y < 15 && flat(v) < 6) && leapTime > .18 && bar.pega(heading)) {
       rope.release(); ascent.clear()
       buffer = 0; recast = 0; zip.restore()
       mode('air'); move('barra')

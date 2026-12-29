@@ -49,9 +49,9 @@ test('let go and pressed again, each press catches a line of its own',()=>{
   const press = t => ({y:1,grip:(t%1.5) > .05})
   const {lines} = fly(avenue,[0,40,30],25,press,null,t=>Math.sin(t*1.3)*1.1)
   assert(lines.length >= 6,lines.length+' lines in 16 presses')
-  // Every line follows a press, after at most the sling or the spring off a wall,
+  // Every line follows a press, after at most the spring off a wall,
   // never the line before.
-  for (const {t} of lines) assert((t%1.5) < .95 || t < .2,'A line caught '+(t%1.5).toFixed(3)+' s after its press')
+  for (const {t} of lines) assert((t%1.5) < .25 || t < .2,'A line caught '+(t%1.5).toFixed(3)+' s after its press')
   assert.equal(new Set(lines.map(l=>Math.floor(l.t/1.5))).size,lines.length,'One line per press')
 })
 
@@ -163,4 +163,63 @@ test('presses let go before their lines end play out exactly as before',()=>{
   }
   assert.deepEqual(catches,[8,45,90,135,180,225,270,315])
   assert.equal(motor.position.x.toFixed(4),'-1.5284')
+})
+
+// What the web button is, from the street and from the air: held, a swing;
+// tapped, a pull to the front looked at or, with none there, a swing.
+const street = [ground]
+for (let i = 0; i < 14; i++) for (const side of [-1,1]) street.push(block(side*27,20-i*40,28,36,60+(i*7%3)*25))
+const along = () => 0, across = () => -Math.PI/2
+const pressed = (from,to,y=1) => t => ({y,grip:t > from && t < to})
+const after = (ticks,t0,t1) => ticks.filter(k=>k.t > t0 && k.t < t1)
+
+test('held from the street it is a swing at once, down the street or at a front',()=>{
+  for (const yaw of [along,across]) {
+    const {ticks,lines} = fly(street,[0,0,10],2,pressed(.3,2),null,yaw)
+    assert(lines[0].t < .5,'The line came '+lines[0].t.toFixed(2)+' s in')
+    assert(ticks.every(k=>k.move !== 'estilingada' && k.move !== 'zip' && k.move !== 'point'),'Pulled with the button held')
+    assert(ticks.at(-1).y > 15,'Still down at '+ticks.at(-1).y.toFixed(0)+' m')
+  }
+})
+
+test('tapped at a front it is a pull: the sling from the street, a line from the air',()=>{
+  const up = fly(street,[0,0,10],2,pressed(.3,.42,0),null,across)
+  assert(up.ticks.some(k=>k.move === 'estilingada'))
+  assert(up.motor.position.y > 15 && up.motor.position.x > 12,'Not up on the front')
+  const air = fly(street,[0,45,10],1,pressed(.3,.42,0),[0,0,-20],across)
+  assert(after(air.ticks,.4,.6).some(k=>k.move === 'zip' || k.move === 'point'))
+  assert(air.motor.position.x > 12)
+})
+
+test('tapped down an open street it is a whole swing, and so is the next tap',()=>{
+  for (const [start,velocity] of [[[0,0,10],null],[[0,45,10],[0,0,-20]]]) {
+    const {ticks} = fly(street,start,1.6,pressed(.3,.42),velocity,along)
+    assert(ticks.every(k=>k.move !== 'estilingada' && k.move !== 'zip' && k.move !== 'point'))
+    assert(after(ticks,.55,1.3).every(k=>k.anchor),'The line was let go with the button')
+  }
+  const {motor,lines} = fly(street,[0,0,10],3.4,t=>({y:1,grip:t > .3 && (t-.3)%1.4 < .1}),null,along)
+  assert.equal(lines.length,2)
+  assert(motor.position.z < -70 && motor.position.y > 10,'Two taps left them at '+motor.position.toArray().map(Math.round))
+})
+
+test('pressed just before the street, held or tapped, they land and spring back into a swing',()=>{
+  for (const input of [pressed(.55,3),pressed(.55,.65)]) {
+    const {ticks} = fly(street,[0,6,10],1.6,input,null,along)
+    const down = ticks.findIndex(k=>k.t > .5 && k.mode === 'land')
+    assert(down > 0,'Never touched the street')
+    assert(after(ticks,ticks[down].t+.3,1.6).every(k=>k.anchor),'Left standing in the street')
+  }
+})
+
+test('a tap with nothing in reach to swing from is a pull',()=>{
+  const {ticks} = fly([ground],[0,0,10],2,pressed(.3,.42),null,along)
+  assert(ticks.every(k=>k.mode !== 'swing') && ticks.some(k=>k.move === 'zip'))
+})
+
+test('a jump or a dive ends the swing a tap began',()=>{
+  for (const other of [t=>({jump:true,jumpDown:t < .8+beat}),()=>({dive:true})]) {
+    const {ticks} = fly(street,[0,45,10],1.2,t=>({y:1,grip:t > .3 && t < .42,...(t > .8 && t < .83 ? other(t) : {})}),[0,0,-20],along)
+    assert(after(ticks,.5,.78).every(k=>k.anchor))
+    assert(after(ticks,.85,1.2).every(k=>!k.anchor))
+  }
 })

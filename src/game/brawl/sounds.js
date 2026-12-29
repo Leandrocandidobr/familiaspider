@@ -57,8 +57,7 @@ const A=[[780,6,1],[1250,8,.6],[2700,9,.25]],E=[[520,7,1],[1900,9,.5],[2600,9,.2
 export const sounds={
   // A body flat on the ground; a dodge; the tingle before a blow.
   baque:()=>(ac,out)=>{burst(ac,out,{time:.16,gain:.26,type:'lowpass',from:520,to:120,q:.8});tone(ac,out,{type:'sine',from:92,to:44,gain:.26,time:.15})},
-  // A line to each side, drawn tight, and the throw of it.
-  estica:()=>(ac,out)=>{for(const at of [0,.05])burst(ac,out,{at,time:.10,gain:.20,type:'bandpass',from:3200,to:900,q:1.6});tone(ac,out,{at:.10,type:'sawtooth',from:92,to:236,gain:.055,time:.42});burst(ac,out,{at:.10,time:.42,gain:.09,type:'bandpass',from:500,to:1500,q:5})},
+  // A line to each side, and the throw of it.
   estilinga:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:420,to:96,gain:.30,time:.20});tone(ac,out,{type:'sawtooth',from:210,to:70,gain:.10,time:.16});burst(ac,out,{time:.46,gain:.34,type:'bandpass',from:420,to:2300,q:.9})},
   ferro:()=>(ac,out)=>{for(const [f,g] of [[392,.13],[1046,.09],[1760,.05]])tone(ac,out,{type:'triangle',from:f,to:f*.99,gain:g,time:.34});burst(ac,out,{time:.07,gain:.22,type:'bandpass',from:1500,to:700,q:1.2})},
   esquiva:()=>(ac,out)=>{burst(ac,out,{time:.24,gain:.20,type:'bandpass',from:600,to:2600,q:1.4});tone(ac,out,{type:'triangle',from:420,to:980,gain:.09,time:.18})},
