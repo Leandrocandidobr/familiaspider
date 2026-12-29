@@ -7,7 +7,7 @@ import {doTime,GENTE,TIMES} from '../src/ps/elenco.js'
 import {ARMAS,fere} from '../src/ps/armas.js'
 import {mundo,ALTO,LARGO} from '../src/ps/fisica.js'
 
-const mapas=['poeira','reparticao','rodoviaria','camelodromo'],prontos=new Map(),mapa=id=>{if(!prontos.has(id))prontos.set(id,le(id));return prontos.get(id)}
+const mapas=['poeira','reparticao','rodoviaria','camelodromo','obra'],prontos=new Map(),mapa=id=>{if(!prontos.has(id))prontos.set(id,le(id));return prontos.get(id)}
 const sorte=(s=1234)=>()=>(s=s*16807%2147483647)/2147483647
 function mesa(op={}){const acaso=sorte(op.semente),G=partida({map:mapa(op.mapa??'poeira'),nivel:'boas',acaso,...op}),L=[];G.ouve('*',(d,q)=>L.push([q,d]));return {G,L,acaso}}
 const par=(op={})=>{const o=mesa(op),{G}=o,a=G.entra({id:'a',nome:'A',time:0,heroi:'molusco'}),b=G.entra({id:'b',nome:'B',time:1,heroi:'taok'});return {...o,a,b}}

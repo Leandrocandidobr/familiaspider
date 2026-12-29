@@ -104,7 +104,7 @@ export function sons(){
     const g=ac.createGain();let s=null,fim=false;g.gain.value=.0001;g.connect(mestre);pede(k).then(q=>{if(!q||fim)return;s=ac.createBufferSource();s.buffer=q.b;if(q.volta){s.loop=true;s.loopStart=.1;s.loopEnd=.1+q.volta}s.connect(g);s.start(0,.03);g.gain.setTargetAtTime(vol,ac.currentTime,sobe)})
     return {para(d=.3){fim=true;g.gain.setTargetAtTime(.0001,ac.currentTime,d);setTimeout(()=>{try{s?.stop()}catch{/* Never began. */}g.disconnect()},d*6000)}}
   }
-  function ambiente(id){if(!ac)return;lugar?.para(.4);lugar=null;if(id){lugar=roda('amb-'+id,.30,1.5);pede('vitoria').then(v=>{if(v)pronta.vitoria=v});pede('derrota').then(v=>{if(v)pronta.derrota=v})}}
+  function ambiente(id){if(!ac)return;lugar?.para(.4);lugar=null;if(id){lugar=roda('amb-'+(id==='obra'?'poeira':id),.30,1.5);pede('vitoria').then(v=>{if(v)pronta.vitoria=v});pede('derrota').then(v=>{if(v)pronta.derrota=v})}}
   // The cover's music; until it comes, or where it does not, a slow march on
   // two strings and a drum.
   let tema=null

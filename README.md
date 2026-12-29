@@ -24,7 +24,7 @@ Para pedir a senha de novo a todo mundo, troque o nome da `key` em `src/senha.js
 Uma missão que é um jogo à parte, numa página só dela (`ps.html`). Entra-se pelo quartel-general, falando com o líder ou no computador das missões. É uma brincadeira com o CS 1.6 feita para celular: tinta no lugar de bala e nenhum superpoder.
 
 - Dois times de cinco presidentes inventados, comunistas e fascistas. Quem faltar é completado por bots: café com leite, de boas ou madeirada.
-- Quatro mapas (Poeira 2, Repartição, Rodoviária e Camelódromo) e dois modos (bomba e mata-mata).
+- Cinco mapas (Poeira 2, Repartição, Rodoviária, Camelódromo e Obra Parada) e dois modos (bomba e mata-mata).
 - Dezesseis armas de tinta, coletinho com ou sem capacete, bexiga, farinha (cega) e fumacê. O dinheiro é o do CS: todos começam com $ 800.
 - A loja abre sozinha no começo de cada rodada e volta a abrir sempre que se está na área de entrada. O botão "Pronto" começa na hora.
 - Quem nasce com a bomba é avisado, e setas mostram o caminho até o A e o B, pintados no chão e marcados com uma placa no alto.

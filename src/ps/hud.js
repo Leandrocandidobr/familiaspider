@@ -36,7 +36,8 @@ export function hud({palco,G,quem,sons,op,compra=()=>'',pronto=()=>{},usa=()=>{}
   const $=q=>no.querySelector(q),N={radar:$('.ps-radar'),lugar:$('.ps-lugar'),grana:$('.ps-grana'),g:$('.ps-grana b'),gs:$('.ps-grana span'),p0:$('.t0 b'),p1:$('.t1 b'),v0:$('.t0 em'),v1:$('.t1 em'),hora:$('.ps-hora b'),sub:$('.ps-hora small'),topo:$('.ps-topo'),mortes:$('.ps-mortes'),cruz:$('.ps-cruz'),marca:$('.ps-marca'),luneta:$('.ps-luneta'),alvo:$('.ps-alvo'),vida:$('.ps-vida'),vb:$('.ps-vida b'),capa:$('.ps-capa'),cb:$('.ps-capa b'),balas:$('.ps-balas'),bb:$('.ps-balas b'),bs:$('.ps-balas span'),bn:$('.ps-balas em'),vagas:$('.ps-vagas'),radio:$('.ps-radio'),meio:$('.ps-meio'),barra:$('.ps-barra'),manchas:$('.ps-manchas'),nevoa:$('.ps-nevoa'),farinha:$('.ps-farinha'),usa:$('.ps-usa'),loja:$('.ps-loja-b'),morto:$('.ps-morto'),mira:$('.mira'),lata:$('.ps-lata'),lt:$('.ps-lata span')}
   // --- The map, seen from above, turned with whoever looks -----------------------------------
   const PX=4,fundo=document.createElement('canvas');fundo.width=ceil(G.map.x)*PX;fundo.height=ceil(G.map.z)*PX
-  {const c=fundo.getContext('2d'),K=G.K;for(let i=0;i<K.n;i++){if(!K.vale[i])continue;const y=K.ny[i];c.fillStyle=y>.9?'#cfd6a0':y>.35?'#a9b283':y<-.5?'#5d6a45':'#838f62';c.fillRect((K.nx[i]-.25)*PX,(K.nz[i]-.25)*PX,.5*PX+.6,.5*PX+.6)}
+  {const c=fundo.getContext('2d'),K=G.K;// what is on top, over what is under it
+    for(let i=K.n-1;i>=0;i--){if(!K.vale[i])continue;const y=K.ny[i];c.fillStyle=y>.9?'#cfd6a0':y>.35?'#a9b283':y<-.5?'#5d6a45':'#838f62';c.fillRect((K.nx[i]-.25)*PX,(K.nz[i]-.25)*PX,.5*PX+.6,.5*PX+.6)}
     c.font='900 26px "Black Ops One",sans-serif';c.textAlign='center';c.textBaseline='middle';for(const q in G.map.bombas){const b=G.map.bombas[q];c.fillStyle='#e8482a66';c.fillRect(b.x0*PX,b.z0*PX,(b.x1-b.x0)*PX,(b.z1-b.z0)*PX)}}
   const rc=N.radar.getContext('2d'),visto=new Map();let tr=0
   function radar(p){

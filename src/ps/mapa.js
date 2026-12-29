@@ -10,7 +10,8 @@ export const MAPAS=[
   {id:'poeira',nome:'Poeira 2',lugar:'Interior de Goiás',dica:'Rua comprida, meio com portão e a pamonharia. O clássico.'},
   {id:'reparticao',nome:'Repartição',lugar:'Centro administrativo',dica:'Guichês, arquivo morto e a copa do cafezinho. Pegue sua senha.'},
   {id:'rodoviaria',nome:'Rodoviária',lugar:'Plataforma 13',dica:'Ônibus parado, mala no caminho e banheiro a dois reais.'},
-  {id:'camelodromo',nome:'Camelódromo',lugar:'Tudo original',dica:'Corredor apertado, lona colorida. Lugar de doze.'}
+  {id:'camelodromo',nome:'Camelódromo',lugar:'Tudo original',dica:'Corredor apertado, lona colorida. Lugar de doze.'},
+  {id:'obra',nome:'Obra Parada',lugar:'Viaduto pra nada',dica:'Um viaduto que parou no meio. Lá de cima, quem tem luneta manda.'}
 ].filter(m=>url(m.id+'.bin'))
 export const linear=h=>new T.Color(h)
 
