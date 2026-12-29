@@ -20,6 +20,7 @@ import {andaime,cabeAndaime} from './andaime.js'
 import {heroiPreso,chamaHeroi,cabeLuta} from './heroi.js'
 import {LISTA,CHAVE,salvas,atendidos,soma} from './lista.js'
 import {presos,livre as liberto} from '../libertos.js'
+import {compilaAosPoucos} from '../../render/aosPoucos.js'
 import './chamados.css'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{min,max,hypot,random}=Math
@@ -71,16 +72,14 @@ export function chamados({ctx,game,map,herois:quemHa}){
   // a hero is still held, every other call is theirs.
   const proximo=()=>{if(presos().length&&ultimo!=='heroi'&&(ultimo||atendidos('fogo')))return 'heroi';if(!fila.length)fila=Object.keys(TIPOS).sort((a,b)=>!atendidos('fogo')&&!ultimo?(b==='fogo')-(a==='fogo')||random()-.5:random()-.5);if(fila[0]===ultimo&&fila.length>1)fila.push(fila.shift());return fila.shift()}
   // What a call is drawn with goes to the driver early, off to one side, so
-  // that nothing stops for it when somebody calls. One of each is kept, and
+  // that nothing stops for it when somebody calls: one at a time, for all at
+  // once would stop the game a few seconds into it. One of each is kept, and
   // with it its program.
   let aquecer=5,guardados=null
   async function aquece(){
     const r=ctx.renderer,corpos=gente.prepara(['moca','senhora','senhor','rapaz','jovem','bombeiro','menina','menino']);if(!corpos||!r?.compileAsync){aquecer=corpos?null:2;return}
     const l=[corpos,...K.fogo.malhas];for(const faz of ['roda','farol','seta','bolha','varanda','caminhao']){l.push(coisas[faz]());await new Promise(f=>setTimeout(f,50))}
-    const tudo=new T.Group(),alvo=ctx.stand?.()??null,era=r.getRenderTarget();tudo.children.push(...l);let feito
-    try{r.setRenderTarget(alvo);feito=r.compileAsync(tudo,ctx.camera,ctx.scene)}finally{r.setRenderTarget(era)}
-    try{await feito}catch{/* They are made when they are first drawn. */}
-    alvo?.dispose();guardados=tudo
+    guardados=l;await compilaAosPoucos(ctx,l)
   }
   function procura(tipo){const c=TIPOS[tipo];busca={tipo,q:L.procura(c.busca(L,map)),vezes:0,trouxe:c.prepara?.(K,querQuem)??null,espera:0};querQuem=null}
   function comeca(tipo,F,trouxe){

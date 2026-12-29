@@ -579,11 +579,13 @@ export function fleet(ctx,edges,lights) {
   // A map may make its kerbside cars' bodies itself (kerbBody), and says so.
   const lent=!!ctx.mapTraffic?.lent
   // A kerbside car stands alone, and is filed for drawing as its number.
+  const kerb=cars.length
   for(const car of island?.parked??kerbside??[]) {
     areas.add(cars.length,car.x,car.z)
     cars.push(car)
     if(!lent) kerbBody(ctx,car,sizes,profiles)
   }
+  const kerbEnd=cars.length
   // Other road users may reserve a few loading-dock vehicles during setup.
   // Fill their transforms once, after the adjoining blocks have loaded.
   const freight=ctx.parkedTrucks??=[], firstTruck=cars.length, reserve=16
@@ -613,8 +615,21 @@ export function fleet(ctx,edges,lights) {
   let road
   const onBridge=id=>id>=start && id<moving ? road[id-start] : null
   for(let i=moving;i<cars.length;i++){
-    const {x,z,dx,dz}=cars[i]
-    poses.set([x,z,dx,dz],4*i)
+    const {x,z,dx,dz}=cars[i],j=4*i
+    poses[j]=x;poses[j+1]=z;poses[j+2]=dx;poses[j+3]=dz
+  }
+  // A whole island's kerbside cars are a hundred thousand records, and the
+  // collector goes through every one each time it runs: a stop a phone feels.
+  // Their places are in poses now, so one record does for all of a kind and
+  // a paint.
+  if(lent) {
+    const alike=new Map()
+    for(let i=kerb;i<kerbEnd;i++){
+      const {type,paint}=cars[i],key=type+paint
+      let one=alike.get(key)
+      if(!one)alike.set(key,one={type,paint})
+      cars[i]=one
+    }
   }
   const material=vehicleMaterial(ctx,motorPaint(ctx.borough),motorBend)
   const cargo=vehicleMaterial(ctx,haulPaint('ny'),haulBend)
@@ -642,6 +657,9 @@ export function fleet(ctx,edges,lights) {
   const clip=new Matrix4(), frustum=new Frustum(), sphere=new Sphere()
   const spray=roadSpray(ctx,{cars,models,sizes,poses,speed,motion})
   const [near,mid,far]=(ctx.low ? [21,52,115] : [33,76,147]).map(range=>range*range)
+  // The viewer asks about much the same place frame after frame: only the
+  // queues that can be near it are looked at (narrow), not the whole city's.
+  const about=positions.narrow?.()
   ctx.tick((time,dt,camera)=>{
     while(loaded<freight.length && loaded<reserve) {
       const {x,z,yaw=0,paint=haulColors[0]}=freight[loaded]
@@ -654,7 +672,7 @@ export function fleet(ctx,edges,lights) {
     const atCurb=viewer.y<12 && viewer.z> -150
     // The quality setting shortens how far away traffic is animated.
     const reach=317*(ctx.quality?.crowd??1)
-    positions(poses,time,meters,atCurb?speed:null,motion,viewer,reach,active)
+    positions(poses,time,meters,atCurb?speed:null,motion,viewer,reach,active,about)
     passing.length=0
     if(bridge) {
       road=ctx.roadPoses(time,viewer)
@@ -672,8 +690,8 @@ export function fleet(ctx,edges,lights) {
     frustum.setFromProjectionMatrix(clip)
     for(const group of areas.visible(viewer,frustum)) for(const area of group){
       // A run of cars from start to end about one place, or one car's number.
-      const one=typeof area==='number', at=one?cars[area]:area
-      if((at.x-viewer.x)**2+(at.z-viewer.z)**2>(reach+21)**2) continue
+      const one=typeof area==='number', x=one?poses[4*area]:area.x, z=one?poses[4*area+1]:area.z
+      if((x-viewer.x)**2+(z-viewer.z)**2>(reach+21)**2) continue
       if(one) active.push(area)
       else for(let i=area.start;i<area.end;i++) active.push(i)
     }

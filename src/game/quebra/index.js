@@ -254,6 +254,7 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
         if(k>=1){for(const h of herois())if(noPredio(P,h.p.x,h.p.z,.5)&&h.p.y<STREET+P.alto&&h.fora)h.fora(P);for(const id of P.ids)caidos.delete(id);P.queda=null;P.dano=0;quedas.splice(i,1)}
       }
     }
+    ctx.racha?.(furos.length+quedas.length+cortes.length>0)
     u.cortes.value=cortes.length;cortes.forEach((c,i)=>{u.corte.value[2*i].set(c.a.x,c.a.y,c.a.z,c.r*Math.min(1,(26-c.age)/1.5));u.corte.value[2*i+1].set(c.b.x,c.b.y,c.b.z,Math.exp(-c.age*.28))})
     u.furos.value=furos.length;furos.forEach((f,i)=>u.furo.value[i].set(f.x,f.y,f.z,f.r*f.k))
     u.quedas.value=quedas.length;quedas.forEach((o,i)=>{const P=o.P;if(P.corte){u.cai.value[2*i].fromArray(P.corte);u.cai.value[2*i+1].set(P.yaw,o.drop,-20,STREET+P.alto-o.drop);return}u.cai.value[2*i].set(P.x,P.z,P.w/2+(P.w>14?.75:.4),P.d/2+(P.d>14?.75:.4));u.cai.value[2*i+1].set(P.yaw,o.drop,Math.atan2(Math.sin(o.tomba),Math.cos(o.tomba))+(mapa==='goiania'?10:0),o.fase==='cai'?Math.min(.10,o.drop*.0035):0)})
@@ -281,6 +282,6 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     for(const o of nuvens){const k=o.age/o.time,g=o.size*(.55+1.5*(1-(1-k)**2));poeira.setMatrixAt(n,m.compose(o.p,q.identity(),s.setScalar(g)));vida.setXYZW(n++,o.forte*Math.min(1,k*9)*(1-k)**1.3,o.seed,o.seed+k*.7,o.escura)}
     poeira.count=n;poeira.visible=n>0;poeira.instanceMatrix.needsUpdate=true;vida.needsUpdate=true
   }
-  function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cortes.length=cacos.length=nuvens.length=papeis.length=0;abertas.clear();caidos.clear();predios.clear();u.furos.value=u.quedas.value=u.cortes.value=0}
+  function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cortes.length=cacos.length=nuvens.length=papeis.length=0;abertas.clear();caidos.clear();predios.clear();u.furos.value=u.quedas.value=u.cortes.value=0;ctx.racha?.(false)}
   return ctx.quebra={corta,atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,papel,abre,furo,fere,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
 }

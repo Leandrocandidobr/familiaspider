@@ -75,6 +75,6 @@ export function sementes(F,{radio,qg,parceiro,lideres,vence}){
   function larga(){for(const s of L){F.some(s.guardas??[]);s.luz.fora();ctx.scene.remove(s.g)}if(chefe&&fight.foes.includes(chefe)){chefe.mode='gone';chefe.age=1;fight.ganchos.bar?.(false)}amigo?.solta();amigo=null;lideres.vice(true)}
   return Object.defineProperties(o,Object.getOwnPropertyDescriptors({comeca,passo,larga,vai:busca,pose:olha,get L(){return L},get chefe(){return chefe},get amigo(){return amigo},fim(){o.fase='fim';caiu=0},
     alvo(){if(o.fase==='busca'){let m=null,d=1e9;for(const s of L)if(!s.pega){const l=F.longe(s.p,false);if(l<d){d=l;m=s}}return m&&{x:m.p.x,z:m.p.z,y:m.p.y}}if(o.fase==='corre'||o.fase==='chefe'){const c=chefe&&fight.foes.includes(chefe)?chefe.p:qg.lugares.centro;return {x:c.x,z:c.z,y:c.y}}if(o.fase==='planta'){let m=null,d=1e9;for(const s of L)if(!s.plantada){const l=Math.hypot(motor.position.x-s.vaso.x,motor.position.z-s.vaso.z);if(l<d){d=l;m=s}}return m&&{x:m.vaso.x,z:m.vaso.z,y:m.vaso.y}}return null},
-    outros:()=>o.fase==='busca'?L.filter(s=>!s.pega).map(s=>({x:s.p.x,z:s.p.z})):[],
+    outros:()=>o.fase==='busca'?L.filter(s=>!s.pega).map(s=>({x:s.p.x,y:s.p.y,z:s.p.z})):[],
     faixa(){return o.fase==='busca'?{texto:'Sementes de luz',de:4,sim:4-faltam()}:o.fase==='corre'?{texto:'Volte pro jardim!'}:o.fase==='chefe'?{texto:'Derrote a Rainha Vespa!'}:o.fase==='planta'?{texto:'Plante as sementes',de:4,sim:4-sobram()}:null}}))
 }

@@ -209,6 +209,8 @@ export function wires(ctx, transform) {
     mesh.name = 'East River · ropework and beacon lamps'
     mesh.userData.dynamic = true
     ctx.scene.add(mesh)
+    // Drawn once: nine thousand records nothing reads again.
+    strokes.length=0
     if (ctx.crossing) watch(ctx,mesh)
   }
   return { line, bulb, glide, draw }

@@ -63,7 +63,7 @@ export function ladrao(K,F){
   void PI;void abs;void max
   return expoe(o,{passo,larga,briga:false,n:F.n,u:F.u,roda:{x:F.ela.x,z:F.ela.z,s:1},get fase(){return fase},get ladrao(){return f},
     get at(){return fase==='corre'?V(onde.x,L.RUA,onde.z):V(ela.p.x,L.RUA,ela.p.z)},
-    alvos(){return fase==='festa'?[]:fase==='corre'?[{x:onde.x,z:onde.z,icon:'bolsa',cor:'#ff7ac0'}]:[{x:ela.p.x,z:ela.p.z,icon:fase==='longe'?'bolsa':'coracao',cor:fase==='longe'?'#ff7ac0':'#7fe08a'}]},
+    alvos(){return fase==='festa'?[]:fase==='corre'?[{x:onde.x,y:onde.y,z:onde.z,icon:'bolsa',cor:'#ff7ac0'}]:[{x:ela.p.x,y:ela.p.y,z:ela.p.z,icon:fase==='longe'?'bolsa':'coracao',cor:fase==='longe'?'#ff7ac0':'#7fe08a'}]},
     get faixa(){return fase==='festa'?null:fase==='longe'?{icon:'bolsa',texto:'Roubaram uma bolsa!'}:fase==='corre'?{icon:'bolsa',texto:'Pegue o robô ladrão'}:{icon:'coracao',texto:'Devolva pra Dona Neide'}}
   })
 }

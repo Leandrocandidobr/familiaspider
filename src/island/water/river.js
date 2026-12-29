@@ -114,7 +114,8 @@ void main() {
   vec3 deck = vec3(0.);
   for (int i = 0; i < ${WAKES}; i++) {
     vec4 k = wakes[i];
-    if (k.w <= 0.) continue;
+    // They come nearest first: past the last there are none.
+    if (k.w <= 0.) break;
     vec2 d = water.xz-k.xy;
     if (dot(d,d) > 90000.) continue;
     float lit = step(100.,k.w), v = k.w-100.*lit;

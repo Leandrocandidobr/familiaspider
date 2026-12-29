@@ -5,7 +5,7 @@
 // where the seeds of light are grown. In its own metres: x along the front,
 // z out to the crossing, y up.
 import {comum} from '../lojas.js'
-import {peca,relevo,facho,vaso,canteiro,mastro,HEROIS} from './comum.js'
+import {peca,relevo,facho,vaso,canteiro,mastro,computador,HEROIS} from './comum.js'
 
 export const VIDA={id:'vida',x:-5.6,z:-43.6,y:33.6,w:32,d:26,yaw:.12}
 export const ESTILO={placa:['#0f6048','#08352c'],pano:['#14a872','#0a5f45'],disco:['#12805c','#08352c']}
@@ -92,6 +92,7 @@ export function vida(kit,{signs:s,tela,viva}){
       HEROIS.forEach(([q],i)=>{const e=i<3?-1:1,x=e*(5.75+(i<3?i:i-3)*1.62);b.box(x,3.25,-Z+.42,1.50,1.98,.16,PAU);placa('heroi-'+q,x,3.25,-Z+.51,0,1.34,{glow:.42})})}
     // Round the low table: cushions, and what floats over it.
     {const z=-7.0;b.rod([0,.13,z],[0,.15,z],3.5,pano(0xdff3dc,.16),40).rod([0,.15,z],[0,.155,z],3.2,pano(0x12a06c,.16),40).rod([0,.155,z],[0,.16,z],3.05,pano(0xf4fbee,.16),40);b.rod([0,.12,z],[0,.52,z],.55,PAU2,18,.8).rod([0,.52,z],[0,.62,z],1.55,BR,34).rod([0,.62,z],[0,.63,z],.80,luzir(0x9af5b0,.95),24);anel(b,0,.60,z,1.55,.04,PAU2,34);o.solid(0,.36,z,3.0,.55,3.0,{r:1.5,camera:false});for(let k=0;k<6;k++){const a=k*PI/3+PI/6,x=2.35*sin(a),q=z+2.35*cos(a);b.rod([x,.14,q],[x,.46,q],.42,pano([0x12a06c,0xffe07a,0xffffff][k%3],.2),18,.38);o.assento(x,.47,q,a+PI,'sentar','Sentar no banquinho')}const p=o.at(0,z);viva.mesa={x:p[0],y:o.Y+.72,z:p[1]};for(const [u,v,h] of [[0,0,1.2],[-1.0,.8,1.6],[1.0,.7,1.9]]){f.rod([u,arco(u),z+v],[u,arco(u)-h,z+v],.012,PAU2,4).sphere(u,arco(u)-h-.24,z+v,.30,.26,.30,luzir(0xfff6dc,1),12,8)}o.luz(0,3.9,z,9,.8,0xfff0cc)}
+    computador({o,f,x:4.4,y:F,z:-7.6,yaw:-.75,liso,luzir})
     // The nursery, on the left: shelves of seedlings under a rosy light, tubes
     // of water with plants in them, jars where seeds of light wait.
     {const x0=-X+.95;for(const z of [-11.4,-8.6]){const x=x0+3.4;for(const u of [-1,1])b.box(x+u*1.9,1.35,z,.08,2.6,.7,BR);for(let j=0;j<4;j++){b.box(x,.36+j*.72,z,3.8,.06,.72,PAU);if(j)f.box(x,.30+j*.72,z,3.5,.04,.12,luzir(0xffa8e4,1));for(let k=0;k<8;k++){const u=x-1.6+k*.46,y=.39+j*.72;f.rod([u,y,z],[u,y+.14,z],.09,liso([0xffffff,0xe0a070,0xffe07a][(k+j)%3],.15),9,.115);const h=.10+.05*((k*3+j)%5);f.rod([u,y+.12,z],[u,y+.14+h,z],.014,verde(0x67b254),4);for(const e of [-1,1])f.sphere(u+e*.07,y+.16+h,z,.075,.035,.05,verde((k+j)%2?0x7ed067:0x5aa446),6,4)}}o.solid(x,1.4,z,3.9,2.7,.75,{camera:false})}
@@ -110,7 +111,7 @@ export function vida(kit,{signs:s,tela,viva}){
     s.pop();o.end()
     out.comodos.push({x:l.x,z:l.z,yaw:l.yaw,w:2*X-.4,d:D-.2,cz:cz-.1,y0:o.Y-.6,y1:o.Y+H+1.6,zoom:3.9,qg:'vida'})
     const lugar=(x,y,z,yaw)=>{const p=o.at(x,z);return {x:p[0],y:o.Y+y,z:p[1],yaw:l.yaw+yaw}}
-    viva.lugares={lider:lugar(-1.3,F,-10.4,.12),vice:lugar(1.4,F,-10.5,-.12),porta:lugar(0,.1,1.2,PI),salao:lugar(0,F,-4.0,PI),terraco:lugar(0,.1,11.0,0),liderFora:lugar(-1.2,.1,.3,0),viceFora:lugar(1.2,.1,.3,0),centro:lugar(3.6,.1,8.4,0)}
+    viva.lugares={lider:lugar(-1.3,F,-10.4,.12),vice:lugar(1.4,F,-10.5,-.12),porta:lugar(0,.1,1.2,PI),salao:lugar(0,F,-4.0,PI),terraco:lugar(0,.1,11.0,0),liderFora:lugar(-1.2,.1,.3,0),viceFora:lugar(1.2,.1,.3,0),centro:lugar(3.6,.1,8.4,0),computador:lugar(4.4,F,-7.6,-.75)}
     return o
   }
 }

@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { framed, fullGame, newTab, plainClick, tabKey, guardLink } from './src/card.js'
 import { count as phrases } from './src/sound/phrases.js'
 import { headersFile, uploadable } from './worker/files.js'
+import { threeLeve } from './scripts/build/three-leve.js'
 
 // How links to the game look when shared. Crawlers read only the static
 // HTML and need absolute URLs, so the page head is written for one address:
@@ -35,10 +36,15 @@ function release(){
 }
 const escape=text=>String(text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')
 
+// President Strike is a page of its own (ps.html), and so is an invitation to it.
+const strike={...site,title:'President Strike 1.6',description:'Escolha seu lado, pegue sua arma de tinta e entre na sala.',image:'share/ps.jpg',
+  imageAlt:'Dez presidentes de brincadeira com armas de tinta na mão, na frente de um muro de tijolos.',player:null,page:'ps.html',file:'ps-share.jpg'}
+
 // The page's tags, for search results and link previews.
-function head(version){
-  const url=site.origin+'/'
-  const image=site.origin+'/share.jpg?v='+version
+function head(version,site_=site){
+  const site=site_
+  const url=site.origin+'/'+(site.page??'')
+  const image=site.origin+'/'+(site.file??'share.jpg')+'?v='+version
   const {player}=site
   const tags=[
     ['name','description',site.description],
@@ -107,12 +113,16 @@ async function icons(out){
 // The static build installs to a phone's home screen and plays offline once
 // everything has been fetched. Files named by their hash never change, so the
 // worker keeps them; the page itself is asked for afresh when there is a
-// network.
+// network. A new version starts a new store: what it takes from the site is
+// checked with the host first, which answers in a word where the browser's own
+// copy is still the right one. The Android app has its own way (atualiza.js).
 function installable(out){
-  const page=readFileSync(out+'/index.html','utf8').replaceAll('href="/','href="./').replace(/<link rel="canonical"[^>]*>\s*/,'')
-    .replace('</head>','<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>')
-    .replace('</body>',"<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script></body>")
-  writeFileSync(out+'/index.html',page)
+  const page=['index.html','ps.html'].map(f=>{
+    const p=readFileSync(out+'/'+f,'utf8').replaceAll('href="/','href="./').replace(/<link rel="canonical"[^>]*>\s*/,'')
+      .replace('</head>','<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>')
+      .replace('</body>',"<script>if('serviceWorker' in navigator&&!/[?&]app=/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script></body>")
+    writeFileSync(out+'/'+f,p);return p
+  }).join('\n')
   writeFileSync(out+'/manifest.webmanifest',JSON.stringify({name:'Família Spider',short_name:'Família Spider',start_url:'./',scope:'./',
     display:'fullscreen',orientation:'any',background_color:site.color,theme_color:site.color,
     icons:[192,512].map(n=>({src:`./icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png',purpose:'any'}))},null,2))
@@ -126,7 +136,7 @@ addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||url.origin!==location.origin)return
   const fixed=/\\/(assets|scene|island)\\//.test(url.pathname)&&!url.pathname.endsWith('.json')
   const keep=async r=>{if(r.status===200)(await caches.open(name)).put(e.request,r.clone());return r}
-  e.respondWith(fixed?caches.match(e.request).then(hit=>hit||fetch(e.request).then(keep))
+  e.respondWith(fixed?caches.match(e.request).then(hit=>hit||fetch(e.request,{cache:'no-cache'}).then(keep))
     :fetch(e.request).then(keep).catch(()=>caches.match(e.request,{ignoreSearch:true})))
 })
 `)
@@ -301,14 +311,16 @@ export default defineConfig(({command,mode})=>{
     // The people's portraits stay files, fetched when the Character panel shows them.
     build:{target:'es2022',outDir:'out/'+target,chunkSizeWarningLimit:6000,
       // A dot in a chunk's name is not one the Worker serves.
-      rollupOptions:{output:{chunkFileNames:c=>'assets/'+c.name.replace(/[^\w-]/g,'-')+'-[hash].js'}},
+      // The game, and President Strike, a page of its own (src/ps).
+      rollupOptions:{input:{main:'index.html',ps:'ps.html'},output:{chunkFileNames:c=>'assets/'+c.name.replace(/[^\w-]/g,'-')+'-[hash].js'}},
       assetsInlineLimit:file=>file.includes('/art/people/') ? false : undefined},
-    plugins:[{
+    plugins:[threeLeve(),{
       name:'share',
-      transformIndexHtml:html=>html.replace(/<title>[^<]*<\/title>/,
-        `<title>${escape(site.title)}</title>\n${head(version)}`),
+      transformIndexHtml:(html,{path})=>{const of=path.endsWith('ps.html')?strike:site;return html.replace(/<title>[^<]*<\/title>/,
+        `<title>${escape(of.title)}</title>\n${head(of===site?version:hash(readFileSync(strike.image)).slice(0,8),of)}`)},
       async writeBundle({dir:out}){
         writeFileSync(out+'/share.jpg',card)
+        cpSync(strike.image,out+'/'+strike.file)
         writeFileSync(out+'/index.html',bootstrap(readFileSync(out+'/index.html','utf8'),version))
         await icons(out)
       }

@@ -178,8 +178,11 @@ function makeMap(ctx, name, nx, ny, type=T.UnsignedIntType) {
 // updates them itself. In particular the small moving pass reuses the exact
 // skeleton and bind matrices without traversing the rest of the scene.
 // after: what to call after each draw, if anything.
-function casters(root,material,staticOnly,after) {
-  const pass=new T.Scene()
+// kept: a store of the stand-ins of the bake before (makeShadows, bake), so
+// that hundreds are not made again, and thrown away, every few seconds.
+function casters(root,material,staticOnly,after,kept=null) {
+  const pass=kept?.pass??new T.Scene()
+  if (kept) { kept.pass=pass; pass.children.length=0 }
   pass.matrixWorldAutoUpdate=false
   root.traverseVisible(o=>{
     if (!o.isMesh || !o.castShadow || (staticOnly && o.userData.dynamic)) return
@@ -197,16 +200,35 @@ function casters(root,material,staticOnly,after) {
       // Avoid a full CPU skin of the character just to sort a single draw.
       proxy.boundingSphere=new T.Sphere()
     } else if (o.isInstancedMesh) {
-      proxy=new T.InstancedMesh(o.geometry,mat,0)
+      proxy=kept?.of.get(o)
+      if (proxy) { proxy.geometry=o.geometry; proxy.material=mat }
+      else {
+        proxy=new T.InstancedMesh(o.geometry,mat,0)
+        kept?.of.set(o,proxy)
+      }
       proxy.instanceMatrix=o.instanceMatrix
       proxy.count=o.count
       proxy.boundingSphere=o.boundingSphere
     } else {
-      proxy=new T.Mesh(o.geometry,mat)
+      proxy=kept?.of.get(o)
+      if (proxy) { proxy.geometry=o.geometry; proxy.material=mat }
+      else {
+        proxy=new T.Mesh(o.geometry,mat)
+        kept?.of.set(o,proxy)
+      }
     }
     proxy.matrixWorld=o.matrixWorld
-    if (after) proxy.onAfterRender=after
-    pass.add(proxy)
+    // One cut into squares (island/perf/runs.js) draws only those the light's
+    // own view takes in: the close map is a couple of blocks, and the tiles
+    // that touch it reach far past them.
+    if (o.userData.runs && !o.isInstancedMesh && !o.isSkinnedMesh) {
+      const {onAfterRender}=o
+      proxy.onBeforeRender=o.onBeforeRender
+      proxy.onAfterRender=after ? function (...a) { onAfterRender.apply(this,a); after.apply(this,a) } : onAfterRender
+    } else if (after) proxy.onAfterRender=after
+    // Said here, not by add(): that would look for it in its last list.
+    proxy.parent=pass
+    pass.children.push(proxy)
   })
   return pass
 }
@@ -289,12 +311,14 @@ export function makeShadows(ctx) {
     return cutouts.get(m)
   }
 
+  // The stand-ins of what casts, kept from one bake to the next.
+  const doubles={pass:null,of:new WeakMap()}
   // part: a streamed world may bake only its 'core' or its 'roofs' map,
   // to spread the work over two frames. Without it both are baked.
   function bake(part) {
     const sun=caster(u)
     scene.updateMatrixWorld()
-    const blocks=casters(scene,material,true,ctx.portions ? inPortions() : null)
+    const blocks=casters(scene,material,true,ctx.portions ? inPortions() : null,doubles)
     // A streamed world frames its own maps around the player.
     const own=ctx.shadowFrame?.()
     const bounds=own?.core??cityFrame(ctx)
@@ -333,6 +357,8 @@ export function makeShadows(ctx) {
     u.solar_active.value=1
     // Use an initialized comparison texture even before the player arrives.
     u.solar_actor.value=roofs.depthTexture
+    // What has left the city by the next bake is not held here until then.
+    doubles.pass.children.length=0
   }
 
   let subject, silhouette

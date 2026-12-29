@@ -8,6 +8,9 @@
   <application android:label="Família Spider" android:icon="@mipmap/icone" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="true" android:appCategory="game">
     <activity android:name=".Jogo" android:exported="true" android:screenOrientation="fullSensor" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" android:launchMode="singleTask">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+      <!-- A link that calls someone to play opens the app where it is installed. -->
+      <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="familiaspider" /></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="leandrocandidobr.github.io" android:pathPrefix="/familiaspider" /></intent-filter>
     </activity>
   </application>
 </manifest>

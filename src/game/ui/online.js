@@ -8,11 +8,12 @@ export function online({heroes,state,act,hold}){
   let timer=0,last=''
   function paint(){
     const s=state()
-    const list=s.gente.map(g=>`<li><img src="${heroes.find(h=>h.id===g.hero)?.picture??''}" alt="" width="64" height="64"><div><b>${g.name}</b><span>${g.here?g.far==null?'Neste mapa':'Neste mapa · '+g.far+' m':'Em '+(MAPA[g.map]??g.map)}</span></div><button type="button" class="ir" data-ate="${g.id}">${icone('correr')}<span>Ir até lá</span></button></li>`).join('')
+    const list=s.gente.map(g=>`<li><img src="${heroes.find(h=>h.id===g.hero)?.picture??''}" alt="" width="64" height="64"><div><b>${g.name}</b><span>${g.nick?'Jogando de '+g.heroi+'<br>':''}${g.here?g.far==null?'Neste mapa':'Neste mapa · '+g.far+' m':'Em '+(MAPA[g.map]??g.map)}</span></div><button type="button" class="ir" data-ate="${g.id}">${icone('correr')}<span>Ir até lá</span></button></li>`).join('')
     const say=!s.pode?'Pra jogar junto, entre com a senha da família.':!s.ligada?'Procurando a família…':s.gente.length?'':'Ninguém mais entrou ainda. Abra o jogo em outro celular, com a mesma senha.'
     const html=`<div class="corpo"><header><h2 id="online-titulo">Quem está online</h2><button type="button" data-ui="fechar" class="x" aria-label="Fechar">${icone('fechar')}</button></header>
       <ul>${list}</ul>${say?`<p role="status">${say}</p>`:''}
-      ${s.ligada?`<p class="sinal"><i></i>Conectado</p>`:''}</div>`
+      ${s.ligada?`<p class="sinal"><i></i>Conectado</p>`:''}
+      ${s.pode?`<p class="eu">${s.nick?`Você aparece como <b>${s.nick}</b>`:'Você ainda não tem nick'}<button type="button" data-ui="nick">${icone('lapis')}<span>${s.nick?'Trocar':'Escolher'}</span></button></p>`:''}</div>`
     if(html===last)return
     const f=page.contains(document.activeElement)?document.activeElement.dataset:null
     last=html;page.innerHTML=html
@@ -25,6 +26,7 @@ export function online({heroes,state,act,hold}){
     if(e.target===page)return close()
     const b=e.target.closest('button');if(!b)return
     if(b.dataset.ate){close();act.ate(b.dataset.ate)}
+    else if(b.dataset.ui==='nick'){close();act.nick()}
     else close()
   })
   for(const type of ['keydown','keyup'])page.addEventListener(type,e=>{if(e.key!=='Escape')e.stopPropagation()})

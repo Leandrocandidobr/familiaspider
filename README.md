@@ -9,6 +9,30 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - **Android:** `FamiliaSpider.apk`.
 - **Xbox em modo dev:** `FamiliaSpider-Xbox.msix` e os arquivos `.appx`, que são as dependências. No portal do Xbox, tipo do app: Game.
 
+## Publicar e atualizar
+
+`npm run publicar` monta `site/` e `docs/` e dá um número à versão (`docs/versao.txt`). Depois é gravar no git e mandar para a `main`.
+
+Quem tem o aplicativo do Android não instala de novo: a cada vez que abre, ele olha esse número, baixa só os arquivos que mudaram, confere um por um e troca. Se a versão nova não abrir, ele volta sozinho para a anterior. Mexeu à mão em alguma coisa dentro de `docs/`? Rode `npm run versao`, ou o aplicativo recusa a versão por não bater com a lista.
+
+Só quando muda o próprio aplicativo (a pasta `android/`: código Java, permissões, ícone) é preciso instalar o APK outra vez. Aí some 1 em `casca`, em `android/casca.properties`, e o menu do jogo avisa quem tem o antigo.
+
+Para pedir a senha de novo a todo mundo, troque o nome da `key` em `src/senha.js` e ponha o antigo em `antigas`.
+
+## President Strike 1.6
+
+Uma missão que é um jogo à parte, numa página só dela (`ps.html`). Entra-se pelo quartel-general, falando com o líder ou no computador das missões. É uma brincadeira com o CS 1.6 feita para celular: tinta no lugar de bala e nenhum superpoder.
+
+- Dois times de cinco presidentes inventados, comunistas e fascistas. Quem faltar é completado por bots: café com leite, de boas ou madeirada.
+- Quatro mapas (Poeira 2, Repartição, Rodoviária e Camelódromo) e dois modos (bomba e mata-mata).
+- Quem abre a sala manda o link pelo WhatsApp, e quem recebe cai direto nela.
+
+Para mexer:
+
+- `src/ps/` é o jogo: `jogo.js` as regras e as rodadas, `jogada.js` a partida na tela, `bots.js`, `rede.js` o online, `armas.js` os números de cada arma, `elenco.js` os dez presidentes, `roteiro.js` tudo o que eles falam, `capa.js` os menus.
+- `scripts/ps/` faz o que o jogo carrega de `art/ps/`: `elenco.py` e `gente.py` os presidentes, `armas.py` as armas, `mapas/` e `assa.mjs` os mapas com a luz já calculada, `capa.py` e `cartoes.py` a capa e o cartão do convite, `sons.py` os sons.
+- `scripts/vozes/` transforma as gravações em `art/vozes/`. Para trocar uma fala: mude em `roteiro.js`, grave de novo e rode `corta.py` e depois `empacota.py`.
+
 ## Pastas
 
 - `site/` é o jogo já montado para a Cloudflare, e `docs/` o mesmo jogo para o GitHub Pages e os aplicativos.
@@ -18,13 +42,16 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 - `src/game/espaco/` é a subida da rua até o espaço e a descida em outra cidade; `scripts/espaco/` pinta as nuvens e o chão visto de cima.
 - `src/povo/` são as pessoas da rua: quem são, para onde vão e como se vestem.
 - `src/game/chamados/` são os chamados da cidade: quem pede ajuda, o fogo, o caminhão dos bombeiros, quem vai nas costas do herói e o parceiro que luta ao lado. `src/game/libertos.js` diz quem ainda está preso; como criar outro herói está em `scripts/herois/LEIA.md`.
-- `src/game/alianca/` são as duas alianças: as logos, o rádio e os rostos que falam, a voz (a do próprio celular, em português), as missões (`apagao.js` e `sementes.js`), o convite e quem faz parte. Os quartéis-generais estão em `src/places/qg/`.
+- `src/game/alianca/` são as duas alianças: as logos, o rádio e os rostos que falam, a voz (gravada para os líderes e os vilões, em `src/vozes.js`, e a do próprio celular para o resto), as missões (`apagao.js` e `sementes.js`), o convite e quem faz parte. Os quartéis-generais estão em `src/places/qg/`.
+- `src/game/ui/pinos.js` é o pino da missão no cenário, com a distância; `src/nick.js`, o nick de cada um.
+- `src/cadencia.js`, `src/render/` e `src/island/perf/` são o que deixa o jogo leve em celular modesto.
 - `src/game/marcador.js` é o lugar escolhido no mapa: enquanto ele existe, a bússola mostra só ele.
 - `src/game/maremoto/` é o evento do gigante; `scripts/people/maremoto.py` esculpe o corpo dele, que é original deste jogo.
 - `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
 
 ## Créditos
 
+- As vozes gravadas, a música e parte dos sons do President Strike foram feitas no [ElevenLabs](https://elevenlabs.io), com vozes prontas de lá.
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os heróis, os robôs, as pessoas da rua e os Papais Noéis infectados partem dos corpos, cabelos e movimentos do [Quaternius](https://quaternius.com) (Universal Base Characters e Universal Animation Library 1 e 2, domínio público, CC0). Rostos, roupas, máscaras, golpes e poses foram feitos para este jogo, em `scripts/herois`.
 - Parte dos pedestres usa modelos da Renderpeople, que seguem a licença deles e não estão aqui como arquivos separados.

@@ -4,7 +4,7 @@
 // of it a terrace with a flame that never goes out, a jet and somewhere to
 // sit. In its own metres: x along the front, z out to the street, y up.
 import {comum} from '../lojas.js'
-import {peca,relevo,facho,chama,vaso,arvoreta,canteiro,mastro,HEROIS} from './comum.js'
+import {peca,relevo,facho,chama,vaso,arvoreta,canteiro,mastro,computador,HEROIS} from './comum.js'
 
 export const NACAO={id:'nacao',x:94,z:-18,y:69.18,w:32,d:26,yaw:-Math.PI/2}
 export const ESTILO={placa:['#3a1420','#1b1022'],pano:['#d3222f','#8f1020'],disco:['#3a2036','#1b1022']}
@@ -128,6 +128,8 @@ export function nacao(kit,{signs:s,tela,viva}){
       // The great ring of lamps over it.
       const y=H-1.5;for(const [r,h] of [[2.9,0],[1.8,.42]]){anel(b,0,y+h,z,r,.08,OURO,36,.16);for(let k=0;k<(r>2?16:10);k++){const a=k/(r>2?16:10)*2*PI;f.rod([r*sin(a),y+h+.10,z+r*cos(a)],[r*sin(a),y+h+.36,z+r*cos(a)],.06,luzir(0xfff0c8,1),7,.045)}}for(let k=0;k<4;k++){const a=k*PI/2+.4;f.rod([2.9*sin(a),y,z+2.9*cos(a)],[.25*sin(a),H+F-.1,z+.25*cos(a)],.018,OURO,5)}o.luz(0,y-.4,z,11,1.0)}
 
+    computador({o,f,x:4.6,y:F,z:-14.2,yaw:-.62,liso,luzir})
+
     // Hall of heroes: their pictures on the left wall, what they brought back.
     HEROIS.forEach(([q],i)=>{const z=-20.3+i*1.98,x=-X+.40;b.box(x-.03,3.45,z,.08,2.08,1.62,OURO);placa('heroi-'+q,x+.03,3.45,z,PI/2,1.44,{glow:.42});f.box(x+.22,4.66,z,.34,.05,.9,OURO).box(x+.26,4.62,z,.22,.03,.8,luzir(0xfff0c8,1))});placa('a',-X+.42,5.5,-14.36,PI/2,3.9,{glow:.5});o.luz(-X+2.2,4.4,-17,7.5,.6);o.luz(-X+2.2,4.4,-11,7.5,.6)
     {const q=[(z,y)=>{for(let k=0;k<7;k++){const a=k*.9;f.beam([-13.7+.10*cos(a),y,z+.10*sin(a)],[-13.7+(.10+.12*(k%3))*cos(a),y+.42+.18*((k*5)%4)/3,z+(.10+.12*(k%3))*sin(a)],.12,.12,luzir(k%2?0xff5fb4:0xc9308a,.7))}},(z,y)=>{f.rod([-13.76,y+.36,z],[-13.6,y+.36,z],.34,PRETO,18).rod([-13.78,y+.36,z],[-13.58,y+.36,z],.17,metal(0xb9bec4),12)},(z,y)=>{f.sphere(-13.7,y+.34,z,.32,.31,.32,tinta(0x5f9a34,.12),14,10);for(let k=0;k<14;k++){const v=1-2*(k+.5)/14,a=k*2.4,r=Math.sqrt(1-v*v);f.rod([-13.7+.30*r*cos(a),y+.34+.30*v,z+.30*r*sin(a)],[-13.7+.45*r*cos(a),y+.34+.45*v,z+.45*r*sin(a)],.035,tinta(0xf0dc9a,.2),5,.004)}},(z,y)=>{f.sphere(-13.7,y+.30,z,.38,.28,.38,tinta(0xd8261c,.16),16,9).box(-13.7,y+.52,z,.8,.05,.03,madeira(0xc99a5a)).rod([-13.7,y+.40,z],[-13.7,y+.45,z],.30,tinta(0xffe08a,.3),14)}]
@@ -152,7 +154,7 @@ export function nacao(kit,{signs:s,tela,viva}){
     out.comodos.push({x:l.x,z:l.z,yaw:l.yaw,w:2*X-.4,d:Z1-Z0-.3,cz,y0:o.Y-.6,y1:o.Y+H,zoom:4.3,qg:'nacao'})
     // Where their leaders stand, where the city is defended, and the way in.
     const lugar=(x,y,z,yaw)=>{const p=o.at(x,z);return {x:p[0],y:o.Y+y,z:p[1],yaw:l.yaw+yaw}}
-    viva.lugares={lider:lugar(0,F+.6,-18.75,0),vice:lugar(2.1,F+.6,-19.0,-.25),porta:lugar(0,.1,9.5,PI),salao:lugar(0,F,-13.4,PI),terraco:lugar(0,.1,21.5,0),liderFora:lugar(-1.2,.1,7.9,0),viceFora:lugar(1.4,.1,7.9,0),centro:lugar(0,.1,17.2,0)}
+    viva.lugares={lider:lugar(0,F+.6,-18.75,0),vice:lugar(2.1,F+.6,-19.0,-.25),porta:lugar(0,.1,9.5,PI),salao:lugar(0,F,-13.4,PI),terraco:lugar(0,.1,21.5,0),liderFora:lugar(-1.2,.1,7.9,0),viceFora:lugar(1.4,.1,7.9,0),centro:lugar(0,.1,17.2,0),computador:lugar(4.6,F,-14.2,-.62)}
     return o
   }
 }

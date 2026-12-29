@@ -22,6 +22,14 @@ varying vec2 vCard;
 #ifdef RECORDS
 uniform highp usampler2D records;
 #endif
+#ifdef CRESCE
+// A prop grows from its foot over the last metres of its reach, so that none
+// comes into the street whole from one frame to the next. alcance: how far
+// its kind is drawn from the player, said for each draw (porDesenho.js); 0
+// where it has no end. olheiro: the player's x and z.
+layout(location = 15) in float alcance;
+uniform vec2 olheiro;
+#endif
 /* bend declarations */
 void main(){
   mat4 m = modelMatrix;
@@ -64,7 +72,16 @@ void main(){
 #ifdef USE_INSTANCING_COLOR
   pigment *= instanceColor;
 #endif
+#ifdef CRESCE
+  float cresce=1.;
+  if(alcance>0.){
+    cresce=clamp((alcance-distance(instanceMatrix[3].xz,olheiro))/min(30.,.3*alcance),0.,1.);
+    cresce*=cresce*(3.-2.*cresce);
+  }
+  vec4 world = m*vec4(position*cresce,1.);
+#else
   vec4 world = m*vec4(position,1.);
+#endif
   vec3 wp = world.xyz;
   mat3 basis = mat3(m);
   vec3 norm = normalize(basis*(form/max(vec3(.0000001),vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2])))));
@@ -80,7 +97,7 @@ void main(){
   vForm=norm;
   vTint=pigment;
   vSurface=surface;
-#ifndef IN_MOTION
+#if !defined(IN_MOTION) && !defined(INTEIRA)
   // A building coming down goes into its own dust, all of it at one rate.
   for(int i=0;i<4;i++){
     if(i>=quedas)break;

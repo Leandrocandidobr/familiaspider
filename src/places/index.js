@@ -9,6 +9,22 @@ import {raised} from '../island/look/index.js'
 export const STREET=-19.2
 const builders={bistro:()=>import('./bistro.js'),goiania:()=>import('./goiania.js'),shibuya:()=>import('./shibuya.js')}
 
+// The surfaces that cover most of a place, drawn whole while nothing in it is
+// broken (render/light.js). Both ways of drawing them go to the driver now:
+// the one for broken walls is wanted in the very moment of a blow.
+async function inteiras(ctx,quantas=6){
+  if(!ctx.inteira)return
+  const peso=new Map()
+  ctx.scene.traverse(o=>{
+    const m=o.material,g=o.geometry
+    if(!o.isMesh||!m?.isShaderMaterial||!m.defines?.FACETS||m.defines.IN_MOTION||m.defines.CARD||m.transparent||!m.fragmentShader.includes('INTEIRA'))return
+    peso.set(m,(peso.get(m)??0)+(g.index?g.index.count:g.attributes.position.count)*(o.isInstancedMesh?o.count:1))
+  })
+  for(const [m] of [...peso].sort((a,b)=>b[1]-a[1]).slice(0,quantas))ctx.inteira(m)
+  if(!ctx.racha(true))return
+  await ctx.warm?.();ctx.racha(false);await ctx.warm?.()
+}
+
 export async function place(ctx,progress){
   const {build}=await builders[mapName]()
   ctx.course=false
@@ -42,6 +58,7 @@ export async function place(ctx,progress){
   const door=portals(ctx)
   if(made.portal)ctx.exit=door.add({...made.portal,go:()=>travelTo('manhattan')})
   made.ready?.(door)
+  await inteiras(ctx)
   await ctx.prime?.()
   await progress?.(1)
   await ctx.step('baked')

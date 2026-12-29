@@ -19,6 +19,7 @@ jobs:
         with: { gradle-version: '8.11.1' }
       - run: |
           mkdir -p android/app/src/main/assets && cp -r docs android/app/src/main/assets/jogo
+          node scripts/versao.mjs android/app/src/main/assets/jogo
           cd android && gradle --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../FamiliaSpider.apk
       - uses: actions/upload-artifact@v4
@@ -56,6 +57,8 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           gh release view baixar >/dev/null 2>&1 || gh release create baixar --title 'Família Spider para baixar' --notes 'Android: FamiliaSpider.apk. Xbox em modo dev: FamiliaSpider-Xbox.msix e os outros arquivos .appx, que são dependências.'
+          # O aplicativo que estava lá fica mais uma vez, para quem precisar voltar.
+          gh release download baixar -p FamiliaSpider.apk -O FamiliaSpider-anterior.apk --clobber && gh release upload baixar --clobber FamiliaSpider-anterior.apk || true
           gh release upload baixar --clobber $(find tudo -type f)
       # The same files on a branch of their own, which a web page may read:
       # the Xbox portal takes them from there.

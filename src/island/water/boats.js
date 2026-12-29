@@ -61,6 +61,10 @@ export const FLEET = [
 
 // Wakes the water draws (the most boats near the viewer at once).
 export const WAKES = 24
+// On a phone the water draws fewer of them (river.js, every pixel looks at
+// each), and with none this near the boats are placed one frame in three:
+// from there they move less than a pixel in between.
+const WAKES_LOW = 8, LONGE = 260
 
 export const draws = {ferry:b => ferry(b),express:b => express(b),tug:b => tug(b,false),small:b => tug(b,true),
   sloop:b => sloop(b),barge:b => barge(b,3),party:b => party(b)}
@@ -109,7 +113,10 @@ export function boats(ctx,air,wakes = {value:Array.from({length:WAKES},() => new
   // The water is told of those nearest the eye.
   const perto = []
   const wake = (x,z,yaw,much,d) => { perto.push({x,z,yaw,much,d}) }
+  const most = ctx.low ? WAKES_LOW : WAKES
+  let vez = 0, menor = 0
   const sail = (t,dt,camera) => {
+    if (ctx.low && dt > 0 && menor > LONGE*LONGE && ++vez%3) return
     for (const m of Object.values(meshes)) m.count = 0
     perto.length = 0
     const longe = (x,z) => camera ? (camera.position.x-x)**2+(camera.position.z-z)**2 : 0
@@ -132,7 +139,8 @@ export function boats(ctx,air,wakes = {value:Array.from({length:WAKES},() => new
     for (const m of Object.values(meshes)) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true }
     mais.sail(t,camera,wake)
     perto.sort((a,b) => a.d-b.d)
-    for (let k = 0; k < WAKES; k++) { const q = perto[k]; if (q) wakes.value[k].set(q.x,q.z,q.yaw,q.much); else wakes.value[k].w = 0 }
+    menor = perto.length ? perto[0].d : Infinity
+    for (let k = 0; k < WAKES; k++) { const q = k < most ? perto[k] : null; if (q) wakes.value[k].set(q.x,q.z,q.yaw,q.much); else wakes.value[k].w = 0 }
   }
   sail(0)
   ctx.tick(sail)

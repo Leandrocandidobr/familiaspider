@@ -1,9 +1,14 @@
 plugins { id 'com.android.application' }
 def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+// The number of the app itself, which the game checks before it changes over.
+def numeros = new Properties()
+file('../casca.properties').withInputStream { numeros.load(it) }
 android {
     namespace 'br.familia.spider'
     compileSdk 35
-    defaultConfig { applicationId 'br.familia.spider'; minSdk 26; targetSdk 35; versionCode build; versionName "1.${build}" }
+    defaultConfig { applicationId 'br.familia.spider'; minSdk 26; targetSdk 35; versionCode build; versionName "1.${build}"
+        buildConfigField 'int', 'CASCA', numeros.getProperty('casca') }
+    buildFeatures { buildConfig true }
     // One key for every build, so a new version installs over the last. It is
     // a test key, for a family's own phones: anyone can read it here.
     signingConfigs { casa { storeFile file('casa.keystore'); storePassword 'android'; keyAlias 'casa'; keyPassword 'android' } }

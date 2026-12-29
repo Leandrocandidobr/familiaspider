@@ -7,8 +7,11 @@ import {Vector3} from 'three'
 import {createFiber} from '../fiber.js'
 import {makePlayer} from '../../player/index.js'
 import {away} from '../../player/cut.js'
+import {mandaAntes} from '../../render/aosPoucos.js'
 import {linha} from './linha.js'
+import {tela} from '../../tela.js'
 import {luta} from './luta.js'
+import {nick,pronto,ouve} from '../../nick.js'
 import './junto.css'
 
 const FIELDS=['mode','age','hand','tension','impact','touchdown','clearance','dive','windup','wetTouch','move','moveAge','hoist','releaseQuality','releaseRise','speed','catchAge','catchSpeed']
@@ -23,7 +26,9 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
   let going=null;try{going=sessionStorage.getItem('familia-ir');sessionStorage.removeItem('familia-ir')}catch{/* No one. */}
   let line=null,seq=0,sent=0,shown='',lastMap=0,stopped=false,count=-1,relays=0
   const layer=document.createElement('div');layer.className='junto-nomes';layer.setAttribute('aria-hidden','true');document.body.append(layer)
-  const nameOf=id=>people.find(p=>p.id===id)?.name??'Alguém'
+  const heroi=id=>people.find(p=>p.id===id)?.name??'Alguém'
+  // By their nick; by who they play where an older game sends none.
+  const nameOf=o=>o.nick||heroi(o.hero)
 
   // --- Saying where this one is ------------------------------------------
   function mine(){
@@ -38,7 +43,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
   }
   function speak(now){
     if(!line?.ligada)return
-    if(now-lastMap>2500){lastMap=now;line.send('gente',{i:me,h:game.playing,m:map,e:born})}
+    if(now-lastMap>2500){lastMap=now;line.send('gente',{i:me,h:game.playing,m:map,e:born,a:nick()||undefined})}
     if(![...others.values()].some(o=>o.map===map&&now-o.heard<GONE))return
     const m=game.motor,calm=m.velocity.lengthSq()<.01&&!game.actor.blow&&m.action.mode==='ground'&&!fight.quente
     if(now-sent<(calm?SLOW:FAST))return
@@ -63,10 +68,10 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     if(others.size>24&&!others.has(m.i))return
     const o=meet(m.i),was=now-o.heard>GONE
     if(channel==='gente'){
-      const moved=o.map!==m.m;o.heard=now;o.map=String(m.m).slice(0,20);o.hero=m.h;if(Number.isFinite(m.e))o.born=m.e
+      const moved=o.map!==m.m;o.heard=now;o.map=String(m.m).slice(0,20);o.hero=m.h;o.nick=pronto(m.a);if(Number.isFinite(m.e))o.born=m.e
       if(m.g){drop(o);return}
-      if(was)say(nameOf(o.hero)+(o.map===map?' entrou no jogo!':' está online em '+(MAPAS[o.map]??o.map)))
-      else if(moved&&o.map===map)say(nameOf(o.hero)+' chegou!')
+      if(was)say(nameOf(o)+(o.map===map?' entrou no jogo!':' está online em '+(MAPAS[o.map]??o.map)))
+      else if(moved&&o.map===map)say(nameOf(o)+' chegou!')
       if(was)lastMap=0
       return tell()
     }
@@ -83,7 +88,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
   function drop(o){
     if(!others.delete(o.id))return
     o.tag.remove();lose(o);fight.left(o)
-    say(nameOf(o.hero)+' saiu');tell()
+    say(nameOf(o)+' saiu');tell()
   }
   function lose(o){
     if(o.actor){scene.remove(o.actor.root);o.actor.play?.hold?.()}
@@ -105,6 +110,9 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
       const sewn=look.pacote?null:await away(asset,hero)
       if(stopped||o.hero!==hero||!others.has(o.id))return
       const actor=makePlayer(asset,ctx.u,{...look,alheio:true},sewn)
+      // Their paintings go to the card before they are seen, one a frame.
+      await mandaAntes(ctx,actor.root)
+      if(stopped||o.hero!==hero||!others.has(o.id))return
       if(o.actor)scene.remove(o.actor.root)
       o.actor=actor;o.built=hero;o.dressed='';o.fresh=true
       o.fiber??=createFiber(ctx)
@@ -187,9 +195,9 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
       const out=c.z>1||Math.abs(c.x)>1.05||Math.abs(c.y)>1.05
       o.tag.hidden=out
       if(!out){
-        const to=o.motor.position.distanceTo(game.motor.position),label=nameOf(o.hero)+(to>12?' · '+Math.round(to)+' m':'')
+        const to=o.motor.position.distanceTo(game.motor.position),label=nameOf(o)+(to>12?' · '+Math.round(to)+' m':'')
         if(label!==o.label)o.tag.textContent=o.label=label
-        o.tag.style.transform=`translate(-50%,-100%) translate(${((c.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-c.y*.5)*innerHeight).toFixed(1)}px)`
+        o.tag.style.transform=`translate(-50%,-100%) translate(${((c.x*.5+.5)*tela.w).toFixed(1)}px,${((.5-c.y*.5)*tela.h).toFixed(1)}px)`
       }
     })
   }
@@ -197,13 +205,15 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
   ctx.tick(tick)
   const leave=()=>{line?.send('gente',{i:me,h:game.playing,m:map,g:1})}
   addEventListener('pagehide',leave)
+  // A new nick is told at once.
+  const calado=ouve(()=>{lastMap=0})
   linha({word,channels:['gente',map],hear,houses,changed(n){relays=n;onchange()}}).then(l=>{if(stopped)l.close();else line=l}).catch(e=>console.warn('Linha',e))
 
   const list=()=>[...others.values()].filter(o=>performance.now()-o.heard<GONE)
   const api={
     me,fight,
     get ligada(){return !!line?.ligada},get relays(){return relays},
-    get gente(){return list().map(o=>({id:o.id,hero:o.hero,name:nameOf(o.hero),map:o.map,here:o.map===map,far:o.map===map&&o.news.length?Math.round(o.motor.position.distanceTo(game.motor.position)):null}))},
+    get gente(){return list().map(o=>({id:o.id,hero:o.hero,name:nameOf(o),nick:o.nick,heroi:heroi(o.hero),map:o.map,here:o.map===map,far:o.map===map&&o.news.length?Math.round(o.motor.position.distanceTo(game.motor.position)):null}))},
     // To their side: here at once, or in the place where they are.
     ate(id){
       const o=others.get(id);if(!o)return false
@@ -223,9 +233,9 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     },
     // Where they are, for the maps and the compass.
     spots(into){let n=0;for(const o of others.values())if(o.map===map&&o.news.length&&n*2+1<into.length){into[n*2]=o.motor.position.x;into[n*2+1]=o.motor.position.z;n++}return n},
-    names(){return [...others.values()].filter(o=>o.map===map&&o.news.length).map(o=>nameOf(o.hero))},
+    names(){return [...others.values()].filter(o=>o.map===map&&o.news.length).map(nameOf)},
     stats:{},room:()=>null,rename(){},join(){},
-    stop(){if(stopped)return;leave();stopped=true;ctx.untick?.(tick);removeEventListener('pagehide',leave);for(const o of others.values()){o.tag.remove();lose(o)}others.clear();fight.stop();layer.remove();setTimeout(()=>line?.close(),300)}
+    stop(){if(stopped)return;leave();calado();stopped=true;ctx.untick?.(tick);removeEventListener('pagehide',leave);for(const o of others.values()){o.tag.remove();lose(o)}others.clear();fight.stop();layer.remove();setTimeout(()=>line?.close(),300)}
   }
   return api
 }

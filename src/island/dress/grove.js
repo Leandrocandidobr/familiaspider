@@ -81,40 +81,57 @@ export function grove(ctx,find,{near = 600,far = 7000} = {}) {
   const pool = Array.from({length:near},() => ({model:0,matrix:new Matrix4(),color:new Color()}))
   const list = [], M = new Matrix4(), S = new Matrix4(), seen = new Vector3(Infinity,0,0)
   let signature = '', last = -1, frames = 0
-  const ranked = []
+  // Every tree of the near tiles, how far it is and where its place is kept,
+  // in stores that stay from one look to the next: a district has thousands,
+  // looked at again every few metres of a flight.
+  let away = new Float32Array(2048), spot = new Int32Array(2048), owner = new Uint16Array(2048)
+  const close = [], past = [], sources = []
+  const nearest = (u,v) => away[u]-away[v]
   function refill(p) {
-    ranked.length = 0
+    let count = 0
+    sources.length = close.length = past.length = 0
     for (const m of find()) {
       const a = m.instanceMatrix.array, c = m.instanceColor?.array
       if (!a || !c) continue
+      if (count+m.count > away.length) {
+        const cap = Math.max(2*away.length,count+m.count), grown = [new Float32Array(cap),new Int32Array(cap),new Uint16Array(cap)]
+        grown.forEach((to,i) => to.set([away,spot,owner][i]));
+        [away,spot,owner] = grown
+      }
+      const who = sources.push([a,c])-1
       for (let k = 0; k < m.count; k++) {
-        const x = a[16*k+12], z = a[16*k+14]
-        ranked.push({d:Math.hypot(x-p.x,z-p.z),a,c,k})
+        const x = a[16*k+12]-p.x, z = a[16*k+14]-p.z, d = Math.sqrt(x*x+z*z)
+        away[count] = d
+        spot[count] = k
+        owner[count] = who
+        if (d < NEAR+40) close.push(count)
+        if (d > NEAR-40) past.push(count)
+        count++
       }
     }
-    ranked.sort((u,v) => u.d-v.d)
+    // The nearest are drawn first; of the rest only which, when too many.
+    close.sort(nearest)
+    if (past.length > far) past.sort(nearest)
     list.length = 0
-    let n = 0
-    for (const {d,a,c,k} of ranked) {
+    for (let i = 0; i < close.length && i < near; i++) {
+      const [a,c] = sources[owner[close[i]]], k = spot[close[i]]
       const model = Math.min(N-1,Math.round(c[3*k]))
       // The tile gives the height in metres on y: the study is 1 tall here.
-      M.fromArray(a,16*k)
-      S.makeScale(1,1/models[model].size.y,1)
-      M.multiply(S)
+      const tint = hues[Math.round(c[3*k+1])%hues.length], light = c[3*k+2], tree = pool[i]
+      tree.model = model
+      tree.matrix.multiplyMatrices(M.fromArray(a,16*k),S.makeScale(1,1/models[model].size.y,1))
+      tree.color.setRGB(tint[0]*light,tint[1]*light,tint[2]*light)
+      list.push(tree)
+    }
+    const places = mesh.instanceMatrix.array, colours = mesh.instanceColor.array
+    let n = 0
+    for (let i = 0; i < past.length && n < far; i++, n++) {
+      const [a,c] = sources[owner[past[i]]], k = spot[past[i]]
+      const model = Math.min(N-1,Math.round(c[3*k])), tall = 1/models[model].size.y
+      for (let j = 0; j < 16; j++) places[16*n+j] = j > 3 && j < 8 ? a[16*k+j]*tall : a[16*k+j]
       const tint = hues[Math.round(c[3*k+1])%hues.length], light = c[3*k+2]
-      if (d < NEAR+40 && list.length < near) {
-        const tree = pool[list.length]
-        tree.model = model
-        tree.matrix.copy(M)
-        tree.color.setRGB(tint[0]*light,tint[1]*light,tint[2]*light)
-        list.push(tree)
-      }
-      if (d > NEAR-40 && n < far) {
-        M.toArray(mesh.instanceMatrix.array,16*n)
-        mesh.instanceColor.array.set([tint[0]*light,tint[1]*light,tint[2]*light],3*n)
-        study.array[n] = model
-        n++
-      }
+      colours[3*n] = tint[0]*light; colours[3*n+1] = tint[1]*light; colours[3*n+2] = tint[2]*light
+      study.array[n] = model
     }
     fill(list)
     mesh.count = n

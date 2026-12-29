@@ -135,3 +135,14 @@ export function mastro(b,s,n,x,y,z,yaw,{alto=7,w=2.4}={}){
   b.rod([x,y,z],[x,y+alto,z],.07,{color:0xd9dde2,kind:'iron',glow:.05},9,.05).sphere(x,y+alto+.1,z,.13,.13,.13,{color:0xe0b44a,kind:'iron',glow:.2},9,6).rod([x,y,z],[x,y+.22,z],.26,{color:0xb8b2a4,kind:'stone'},12)
   const [X,Y,W,H]=PARTES[n],h=w*H/W,k=6;s.push(x,y+alto-.15-h/2,z,yaw);for(let i=0;i<k;i++){const a=i/k,c=a+1/k,f=u=>.16*Math.sin(u*6.5)*u;const u0=(X+2+(W-4)*a)/1024,u1=(X+2+(W-4)*c)/1024,v1=1-(Y+2)/1024,v0=1-(Y+H-2)/1024;s.quad([.07+w*a,-h/2-.10*a,f(a)],[.07+w*c,-h/2-.10*c,f(c)],[.07+w*c,h/2-.10*c,f(c)],[.07+w*a,h/2-.10*a,f(a)],{color:0xffffff,kind:'cloth',glow:.15},[[u0,v0],[u1,v0],[u1,v1],[u0,v1]])}s.pop()
 }
+
+// The computer of the missions, standing by the table: its case and its keys.
+// The picture on it is put there by game/alianca.
+export function computador({o,f,x,y,z,yaw,liso,luzir}){
+  const CAIXA=liso(0x2a3125,.16),ESCURO=liso(0x12160f,.10),AMBAR=luzir(0xffb62e,.95)
+  f.push(x,y,z,yaw).box(0,.05,-.04,1.34,.10,.92,ESCURO).box(0,.56,-.10,.80,.94,.44,CAIXA).box(0,.56,.125,.52,.70,.02,ESCURO)
+  for(let k=0;k<5;k++)f.box(0,.36+.10*k,.14,.40,.03,.02,k===2?AMBAR:CAIXA)
+  f.box(0,1.03,.12,1.22,.08,.56,CAIXA).box(0,1.075,.12,1.10,.015,.46,ESCURO);for(let i=0;i<3;i++)for(let j=0;j<9;j++)f.box(-.42+j*.075,1.09,-.02+i*.085,.055,.02,.06,(i*9+j)%7===3?AMBAR:liso(0xd9d4c4,.2));f.box(.36,1.09,.08,.16,.02,.20,luzir(0xb6f02a,.8))
+  f.box(0,1.36,-.16,.24,.62,.14,CAIXA).box(0,2.10,-.14,1.92,1.30,.16,CAIXA).box(0,2.10,-.052,1.80,1.18,.02,ESCURO);for(const q of [-1,1])f.box(0,2.10+q*.605,-.04,1.84,.025,.03,AMBAR);f.box(0,2.86,-.14,1.30,.20,.10,ESCURO).box(0,2.86,-.085,1.20,.03,.02,AMBAR).pop()
+  o.solid(x,y+1.4,z,1.8,2.8,.8,{turn:yaw,camera:false})
+}

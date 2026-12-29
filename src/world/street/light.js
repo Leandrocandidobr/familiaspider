@@ -287,7 +287,7 @@ function headlights(ctx,vehicles,traffic,motion) {
 }
 
 export function optics() {
-  const fixtures=nearby(310,14),vehicles=[]
+  const fixtures=nearby(310,14),vehicles=[],sizes=new Map()
   // Store each source once. Only the marks in the current view are copied
   // into the small, interleaved instance stream sent to the GPU.
   const stride=13
@@ -318,8 +318,11 @@ export function optics() {
     start=count
   }
   return {
+    // One record for all vehicles of a size: there are tens of thousands.
     auto(id,w,h,d) {
-      vehicles[id]={w,h,d}
+      const key=w+','+h+','+d
+      if(!sizes.has(key))sizes.set(key,{w,h,d})
+      vehicles[id]=sizes.get(key)
     },
     lamp(x,y,z,color) {
       patch(0,x,y,z,2.1,2.07,color,.63)

@@ -391,7 +391,7 @@ test('a tile part comes with its close layers in squares, and the same triangles
 
 test('a detail material ends at its reach, and others are left alone',async () => {
   const {fading,FADE} = await import('../src/island/perf/fade.js')
-  const surface = () => ({uniforms:{},fragmentShader:'uniform float time;\nvarying vec3 vPoint;\nvoid main(){\n  vec3 p = vPoint;\n}'})
+  const surface = () => ({uniforms:{},vertexShader:'varying vec3 vPoint;\nvoid main(){\n  vPoint = position;\n}',fragmentShader:'uniform float time;\nvarying vec3 vPoint;\nvoid main(){\n  vec3 p = vPoint;\n}'})
   const m = surface()
   const eye = fading(m,190)
   assert.equal(eye.z,190)
@@ -400,7 +400,10 @@ test('a detail material ends at its reach, and others are left alone',async () =
   // The cut is the first thing the shader does, and reads the distance in the ground plane.
   assert.match(m.fragmentShader,/void main\(\)\{\{float islandAway=length\(vPoint\.xz-islandReach\.xy\)/)
   // Whole to the reach, thinning over the metres of the fade past it.
-  assert.ok(m.fragmentShader.includes('if(islandAway>islandReach.z){') && m.fragmentShader.includes('(islandAway-islandReach.z)/'+FADE+'.'))
+  assert.ok(m.fragmentShader.includes('if(islandAway>islandReach.z)') && m.fragmentShader.includes('(islandAway-islandReach.z)/'+FADE+'.'))
+  // One built late comes in through the same pattern, by how long it has been there.
+  assert.match(m.vertexShader,/void main\(\)\{vNasce=nasce;/)
+  assert.ok(m.fragmentShader.includes('float islandKeep=vNasce;'))
   assert.equal(m.fragmentShader.split('discard').length,2)
   assert.equal(m.needsUpdate,true)
   // A layer always there, or a shader that is not the surface shader, is not touched.
@@ -408,6 +411,7 @@ test('a detail material ends at its reach, and others are left alone',async () =
   assert.equal(fading(whole,Infinity),null)
   assert.equal(fading(other,190),null)
   assert.equal(whole.fragmentShader,surface().fragmentShader)
+  assert.equal(whole.vertexShader,surface().vertexShader)
   assert.deepEqual(other.uniforms,{})
 })
 

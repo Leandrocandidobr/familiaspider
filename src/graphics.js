@@ -216,6 +216,7 @@ export function graphics(params,proof,{city=''}={}){
           return [w*f,h*f]
         },
         reset:governor.reset,
+        beat:governor.beat,
         // Once per drawn frame: seconds since the last one, main-thread
         // milliseconds spent on it, and the frame's timestamp.
         frame(seconds,cpu,now){

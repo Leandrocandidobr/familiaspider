@@ -121,6 +121,9 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
   let settle=20
   let good=0,trial=null,descent=null,last=0,busy=0
   let hold=0,patience=8,ceiling=null,mainUntil=0
+  // Frames held to an even beat (cadencia.js): the rate says nothing then of
+  // the room left in them; the main thread's share of the beat does.
+  let even=false
   // When the world last arrived, and since when a step down has waited for it.
   let arrived=-Infinity,due=null
   // The frames of the window being measured: seconds and main-thread ms.
@@ -219,7 +222,7 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
       else if(++descent.misses>=2)return undo(time,pair<descent.start*1.04)
       trial=null
     }
-    if(fps<shed){
+    if(fps<shed||even&&busy>.8&&quality.effort<efforts.length-1){
       good=0
       if(ceiling&&time-ceiling.since<6){
         // The last step up did not hold. Wait longer before trying it again.
@@ -263,7 +266,7 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
         if(pair<gained())return undo(time,true)
         descent=null
       }
-      if(fps>=raise&&(busy<.5||quality.effort>0)){
+      if(fps>=raise&&(even?busy<.55:busy<.5||quality.effort>0)){
         due=null
         if(++good>3&&time>=hold){
           // Resolution and features come back once the world has arrived:
@@ -287,6 +290,9 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
     frame,reset,
     // Call when the canvas or the mode changes: the lowest scale is new.
     fit(least){lowest=least;return place(quality.level,quality.scale)},
+    // The frames are held to `rate` a second from here on, or let go (null):
+    // the best to be had is that, or not known.
+    beat(rate){even=!!rate;peak=rate||60;last=0;good=0;trial=descent=null;reset()},
     get peak(){return peak}
   }
 }

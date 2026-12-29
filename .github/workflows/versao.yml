@@ -1,0 +1,26 @@
+name: Lista da versão
+# O aplicativo do Android se atualiza pela lista em docs/versoes, que
+# `npm run publicar` faz. Se alguém mexer em docs/ à mão e esquecer dela, aqui
+# ela é refeita, para os celulares não ficarem parados na versão anterior.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**','android/casca.properties']
+permissions:
+  contents: write
+  pages: write
+concurrency: { group: versao, cancel-in-progress: true }
+jobs:
+  versao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          node scripts/versao.mjs docs
+          if [ -z "$(git status --porcelain docs)" ]; then echo 'A lista já estava certa.'; exit 0; fi
+          git add -A docs
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm 'Refaz a lista da versão [sem apps]'
+          git push -q
+          # Um commit daqui não publica o site sozinho: é preciso pedir.
+          gh api -X POST "repos/$GH_REPO/pages/builds"

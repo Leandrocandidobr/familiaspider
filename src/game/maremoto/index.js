@@ -15,6 +15,7 @@ import {sounds} from '../brawl/sounds.js'
 import {fala} from '../ui/fala.js'
 import {feitas,anota,marcada} from '../missao/index.js'
 import {premiar} from '../roupas.js'
+import {tela as janela} from '../../tela.js'
 import './maremoto.css'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),up=V(0,1,0),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),suave=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},liso=x=>1-(1-clamp(x,0,1))**3
@@ -71,7 +72,7 @@ export function maremoto({ctx,game}){
   function armaPalco(so=null){
     const Q=ctx.quebra;palco.P=null;if(!Q)return
     if(!vitimas.length)procura()
-    let best=-1e9;const em=innerWidth<innerHeight,cara=V().copy(PE).setY(AGUA+112),de=V(),meio=V()
+    let best=-1e9;const em=janela.w<janela.h,cara=V().copy(PE).setY(AGUA+112),de=V(),meio=V()
     for(const v of dePe()){
       const P=v.P;if(so?P!==so:P.alto<44||Q.noPredio(P,TELHADO[0],TELHADO[1],8))continue
       a.set(P.x-PE.x,0,P.z-PE.z).normalize();b.set(a.z,0,-a.x)
@@ -155,7 +156,7 @@ export function maremoto({ctx,game}){
   const tela=V()
   function aponta(camera){
     const f=ativo(),q=motor.position;if(!f||cena||mudo||f.mode==='gone'){miraEl.hidden=true;return}
-    tela.copy(f.p).setY(f.p.y+1.4);const longe=tela.distanceTo(q);if(longe<11&&f.giant!=='final'){miraEl.hidden=true;return}tela.project(camera);const w=innerWidth,h=innerHeight,tras=tela.z>1;let x=tela.x*(tras?-1:1),y=tela.y*(tras?-1:1);const fora=tras||Math.max(Math.abs(x)/.86,Math.abs(y)/.74)>1;if(fora){const m=Math.max(Math.abs(x)/.86,y>0?y/.74:-y/(h>w?.32:.5))||1;x/=m;y/=m}
+    tela.copy(f.p).setY(f.p.y+1.4);const longe=tela.distanceTo(q);if(longe<11&&f.giant!=='final'){miraEl.hidden=true;return}tela.project(camera);const w=janela.w,h=janela.h,tras=tela.z>1;let x=tela.x*(tras?-1:1),y=tela.y*(tras?-1:1);const fora=tras||Math.max(Math.abs(x)/.86,Math.abs(y)/.74)>1;if(fora){const m=Math.max(Math.abs(x)/.86,y>0?y/.74:-y/(h>w?.32:.5))||1;x/=m;y/=m}
     miraEl.hidden=false;miraEl.classList.toggle('fora',fora);miraEl.classList.toggle('perto',!fora&&longe<f.alcance+20);miraEl.style.transform=`translate(${((x*.5+.5)*w).toFixed(1)}px,${((.5-y*.5)*h).toFixed(1)}px)`;miraEl.firstChild.style.transform=fora?`rotate(${Math.atan2(x*w,y*h).toFixed(2)}rad)`:'';miraEl.lastChild.textContent=fora?'':longe<f.alcance+20?'BATE!':Math.round(longe)+' m'
   }
 
@@ -505,7 +506,7 @@ export function maremoto({ctx,game}){
   const Pj=V(),Pl_=V()
   function deFora(){
     if(colado<.02)return false
-    c.copy(motor.position).y+=1.1;Pl.copy(Pj);Pc.copy(c).addScaledVector(forafinal,innerWidth<innerHeight?7.6:6.8);Pc.y+=.9
+    c.copy(motor.position).y+=1.1;Pl.copy(Pj);Pc.copy(c).addScaledVector(forafinal,janela.w<janela.h?7.6:6.8);Pc.y+=.9
     motor.geo.semVivos=true;const L=c.distanceTo(Pc),k=motor.geo.cast(c,Pc,.5,false);motor.geo.semVivos=false;if(k<L)Pc.lerpVectors(c,Pc,Math.max(.25,k/L))
     if(ctx.waterAt?.(Pc.x,Pc.z))Pc.y=Math.max(Pc.y,AGUA+1.6)
     return true
@@ -516,10 +517,10 @@ export function maremoto({ctx,game}){
     P0.copy(camera.position);Q0.copy(camera.quaternion);const fov=camera.fov
     if(cena){
       const {nome,t:s,T:T_}=cena,u=clamp(s/T_,0,1),h=motor.position
-      if(nome==='porta'){Pc.copy(h).addScaledVector(FRENTE,15-4*u).addScaledVector(LADO,innerWidth<innerHeight?2.2:5).setY(h.y+5.2+1.2*u);Pl.copy(porta.p).setY(AGUA+62);camera.fov=52-8*suave(u)}
-      else if(nome==='chegada'){const r=C.root.position;if(s<5.2){const k=s/5.2;Pc.copy(PE).addScaledVector(FRENTE,-52+40*k).addScaledVector(LADO,-126).setY(AGUA+7+5*k);Pl.copy(r).setY(AGUA+92);camera.fov=62}else{const k=(s-5.2)/(T_-5.2);b.subVectors(r,h).setY(0).normalize();c.set(-b.z,0,b.x);Pc.copy(h).addScaledVector(b,-6.4+1.2*k).addScaledVector(c,innerWidth<innerHeight?-.9:-1.7).setY(h.y+1.1);Pl.copy(r).setY(AGUA+104);camera.fov=68}}
+      if(nome==='porta'){Pc.copy(h).addScaledVector(FRENTE,15-4*u).addScaledVector(LADO,janela.w<janela.h?2.2:5).setY(h.y+5.2+1.2*u);Pl.copy(porta.p).setY(AGUA+62);camera.fov=52-8*suave(u)}
+      else if(nome==='chegada'){const r=C.root.position;if(s<5.2){const k=s/5.2;Pc.copy(PE).addScaledVector(FRENTE,-52+40*k).addScaledVector(LADO,-126).setY(AGUA+7+5*k);Pl.copy(r).setY(AGUA+92);camera.fov=62}else{const k=(s-5.2)/(T_-5.2);b.subVectors(r,h).setY(0).normalize();c.set(-b.z,0,b.x);Pc.copy(h).addScaledVector(b,-6.4+1.2*k).addScaledVector(c,janela.w<janela.h?-.9:-1.7).setY(h.y+1.1);Pl.copy(r).setY(AGUA+104);camera.fov=68}}
       else if(nome==='cara'){C.pesco.localToWorld(Pl.set(0,13,8));const k=suave(u);Pc.copy(Pl).addScaledVector(FRENTE,94-26*k).addScaledVector(LADO,-20+8*k).setY(Pl.y-20+6*k);camera.fov=50}
-      else if(nome==='arrasa'){const k=suave(u);Pc.copy(palco.de);Pl.copy(palco.para);Pc.lerp(Pl,.10*k);if(s>3.3)Pl.y-=9*suave((s-3.3)/2.6);camera.fov=innerWidth<innerHeight?60:46}
+      else if(nome==='arrasa'){const k=suave(u);Pc.copy(palco.de);Pl.copy(palco.para);Pc.lerp(Pl,.10*k);if(s>3.3)Pl.y-=9*suave((s-3.3)/2.6);camera.fov=janela.w<janela.h?60:46}
       else if(nome==='queda'){Pl.copy(porta.p).setY(AGUA+66);Pc.copy(porta.p).addScaledVector(FRENTE,214+16*u).addScaledVector(LADO,86).setY(AGUA+30+8*u);camera.fov=62}
       else if(nome==='teste'){Pc.fromArray(cena.de);Pl.fromArray(cena.para);camera.fov=cena.fov??50}
       if(ctx.waterAt?.(Pc.x,Pc.z))Pc.y=Math.max(Pc.y,AGUA+2.5)
@@ -579,7 +580,7 @@ export function maremoto({ctx,game}){
     get on(){return on},get mudo(){return mudo},get modo(){return modo},get fase(){return fase},get dono(){return dono},
     // The view: from farther off; turned his way; and with the crystal in it.
     get longe(){return on&&motor.position.distanceTo(PE)<330?1.0:0},
-    get aberto(){return on&&motor.position.distanceTo(PE)<330?(innerWidth<innerHeight?11:7):0},get ergue(){return on&&!cena&&C?.root.visible&&motor.position.distanceTo(PE)<330?.05:null},
+    get aberto(){return on&&motor.position.distanceTo(PE)<330?(janela.w<janela.h?11:7):0},get ergue(){return on&&!cena&&C?.root.visible&&motor.position.distanceTo(PE)<330?.05:null},
     // How far up past the hero to look, for his face to be in the picture; not from close by.
     get alto(){if(!on||cena||!C?.root.visible)return 0;const q=motor.position,l=Math.hypot(q.x-C.root.position.x,q.z-C.root.position.z);return l<330?clamp(Math.atan2(AGUA+150-q.y,l)-.30,0,.27)*suave((l-46)/40):0},
     olhar(){if(!on||cena||motor.position.distanceTo(PE)>330)return null;const f=ativo();return f&&f.mode!=='gone'?f.p:C.root.visible?C.root.position:porta.p},

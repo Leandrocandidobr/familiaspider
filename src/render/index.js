@@ -13,6 +13,7 @@ import {inPortions} from './portions.js'
 import {held} from './held.js'
 import {first} from './open.js'
 import {records} from './record.js'
+import {poda} from './arvore.js'
 
 const prop=value=>({value})
 // The renderer on a canvas, its flat fields read at a face's first corner
@@ -26,6 +27,7 @@ export function makeRenderer(canvas,powerPreference='high-performance'){
 export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=null,quality=createQuality({tier:low?'low':'high'})}){
   const canvas=renderer.domElement
   renderer.info.autoReset=false
+  poda()
   const camera=new T.PerspectiveCamera(44,1,.097,7800)
   // Keep centimetre details stable at the other end of the river. The
   // driver can use a floating-point reversed Z buffer for the view even

@@ -1,4 +1,5 @@
 import './letras.js'
+import {rodou,falhou,botao,ouve as ouveApp} from './atualiza.js'
 import './senha.js'
 import {carregando,pronto,fechar} from './abertura.js'
 import {names as climate} from './game/weather.js'
@@ -33,6 +34,9 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {usernameSection} from './game/routes/username.js'
+import {check} from './game/routes/names.js'
+import {nick,chamaSe} from './nick.js'
+import {mudaNick} from './game/ui/nick.js'
 import {secondPad,pads,asks} from './game/duo/pad.js'
 import {songs,jukebox} from './game/tema.js'
 import {own,songsPanel} from './game/musicas.js'
@@ -52,9 +56,13 @@ import {icone,poderes} from './game/ui/icones.js'
 import {marks} from './game/ui/bussola.js'
 import {marcador,lugares} from './game/marcador.js'
 import {cityName,island,remember,linkedMap,mapName,cities,place,travelTo} from './map.js'
+import {voz} from './game/alianca/voz.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
 import {budget} from './budget.js'
+import {cadencia,TETO} from './cadencia.js'
+import {efforts} from './quality.js'
+import {tela} from './tela.js'
 import {splitMode,wideMode} from './island/perf/runs.js'
 import {earlyMode} from './island/perf/early.js'
 import {livePill,courseButton,mapPanel,hold} from './game/live.js'
@@ -137,6 +145,7 @@ const stage=text=>{
 function failed(reason,error){
   if(error)report?.error(error)
   report?.stage('failed')
+  if(!started)falhou()
   screen.classList.remove('ready')
   screen.classList.add('error')
   fechar()
@@ -451,6 +460,8 @@ function realtime(ctx,game,wardrobe){
     }
     play(ac,mesa.boost)
   })}
+  // Who speaks in the city is heard through the same (game/alianca/voz.js).
+  ctx.voz=voz;voz.poeSaida(play=>ctx.brawlSound(play))
   ctx.brawlFeel=heavy=>ui.rumble?.(heavy?.7:.3,heavy?.5:.35,heavy?110:60)
   if(matchMedia('(pointer:coarse)').matches)game.fight.page?.classList.add('touchy')
   game.fight.page?.querySelectorAll('[data-brawl]').forEach(b=>{
@@ -514,7 +525,15 @@ function realtime(ctx,game,wardrobe){
       refresh=true
     }
   }
-  const character=outfitPanel({name:usernameSection({board}),wardrobe:wearing})
+  // One name for the player everywhere: their nick, which a leaderboard, where
+  // there is one, is told of too.
+  const apelido={get name(){return nick()||board.name},
+    async rename(name){
+      if(check(nick()).name===name)return {name:nick()}
+      chamaSe(name)
+      return board.name?board.rename(name):{name}
+    }}
+  const character=outfitPanel({name:usernameSection({board:apelido}),wardrobe:wearing})
   // The family's faces beside the suits: anyone, at any time. The one the
   // second player has changes places with the first's.
   const heroes=['jose','bruna','leandro','miguel','hicaro','rafael','valdeir'].map(id=>todos.find(p=>p.id===id)).filter(Boolean)
@@ -638,12 +657,15 @@ function realtime(ctx,game,wardrobe){
     if(!ctx.chamados)return game.fight.tell('Calma! A cidade ainda está chegando...',2.6)
     if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
     ctx.chamados.pede('heroi',id);game.fight.tell('Procurando onde prenderam ele...',2.4)}}})
+  // An invitation to President Strike, with the game already open in the app.
+  globalThis.casaConvite=q=>{if(/(^|&)ps=[A-Z0-9]{5}(&|$)/.test(q))location.href='ps.html?app=android&'+q}
   // The family, on their own phones (game/junto): only behind the door, whose
   // word opens the line between them.
   let familia=null
   const palavra=proof?null:chave()
-  const juntos=quemOnline({heroes,hold:still,state:()=>({pode:!!palavra,ligada:!!familia?.ligada,gente:familia?.gente??[]}),
-    act:{ate(id){if(familia?.ate(id))refresh=true}}})
+  const juntos=quemOnline({heroes,hold:still,state:()=>({pode:!!palavra,ligada:!!familia?.ligada,gente:familia?.gente??[],nick:nick()}),
+    act:{ate(id){if(familia?.ate(id))refresh=true},nick:()=>chama.open()}})
+  const chama=mudaNick({hold:still,diz(text){game.fight.tell(text,2.6)}})
   if(palavra&&params.get('junto')!=='nao')setTimeout(()=>import('./game/junto/index.js').then(m=>{
     const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&params.get('linha')
     familia=ctx.familia=ctx.others=m.junto({ctx,game,word:palavra,people:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),map:mapName,travel:travelTo,
@@ -651,11 +673,17 @@ function realtime(ctx,game,wardrobe){
       say(text){game.fight.tell(text,2.6)},onchange(){refresh=true}})
   }).catch(e=>console.warn('Junto',e)),low?2500:1200)
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{online:()=>juntos.open(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
+    state:()=>({...vestido(),nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{online:()=>juntos.open(),nick:()=>chama.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()
+  // A later version is here: said once, and marked on the way to it.
+  let avisado=false
+  ouveApp(e=>{
+    three.refaz();three.dots.classList.toggle('novo',e.pronta||e.app)
+    if(e.pronta&&!avisado){avisado=true;game.fight.tell('Atualização pronta! Está no menu dos três pontinhos.',4)}
+  })
   actions.guide=()=>book.open('mapas')
   ui.menu.offer(character)
   follow(()=>people?.rename())
@@ -865,15 +893,20 @@ function realtime(ctx,game,wardrobe){
     lastStep=prev=performance.now()
     pending=0
     pace.reset()
+    batida.zera()
   })
   fit()
   sync()
   if(!proof&&desceu())doCeu(game,ctx)
+  // The usual time between frames here, in seconds.
+  let ritmoQuadro=1/60
+  // On a phone that cannot keep its screen's pace, frames at an even beat.
+  const batida=cadencia({ligado:!proof&&gfx.coarse&&params.get('cadencia')!=='livre'})
   function paint(now){
     if(lost)return
     const called=performance.now()
     requestAnimationFrame(paint)
-    if(document.hidden)return
+    if(document.hidden||!batida.pode(now))return
     report?.turn()
     // The row and the radio show in play (paused, the menu has them), and
     // are asked here, before a paused frame returns, for a pause draws no
@@ -921,7 +954,12 @@ function realtime(ctx,game,wardrobe){
       courses.frame(elapsed,again)
       return
     }
-    if(!state.paused&&!halted&&!ctx.parado)pending+=Math.min(elapsed,12*beat)*(game.fight?.ritmo??1)
+    // After a frame far longer than the rest (something arrived, the browser
+    // was busy) the game does not run after all of the time lost: that frame
+    // would be long in its turn. It goes on from there, a moment late.
+    ritmoQuadro+=(Math.min(elapsed,.25)-ritmoQuadro)*.08
+    const folego=Math.min(12,Math.max(3,Math.ceil(ritmoQuadro/beat*1.6)))
+    if(!state.paused&&!halted&&!ctx.parado)pending+=Math.min(elapsed,folego*beat)*(game.fight?.ritmo??1)
     // Rounded timestamps can alternate missed and double ticks at 60 Hz.
     // Within 1 ms of a tick, favour a regular cadence and carry the error.
     const span=(now-lastStep)*.001
@@ -990,6 +1028,7 @@ function realtime(ctx,game,wardrobe){
       // The governor sees the wall time between drawn frames and how much
       // of it the main thread used. A new scale applies from the next frame.
       pace.frame(span,frame.step+frame.render,now)
+      if(batida.fez(now,span,frame.step+frame.render,quality.mode!=='high'&&(quality.effort===efforts.length-1||gfx.lowest(tela.w,tela.h))))pace.beat(batida.presa?TETO:null)
       report?.played(span,performance.now()-called)
     }
   }
@@ -1308,6 +1347,7 @@ async function start(){
     }
   }else{
     screen.classList.add('ready')
+    rodou()
     if(await pronto())sound.start()
     // "Made with RenderBoy" reads in full through loading, then folds to
     // its logo as the count of players does (game/live.js).

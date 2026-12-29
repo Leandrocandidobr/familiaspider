@@ -18,7 +18,10 @@ export const fixed={
   '/icon-192.png':['/icon-192.png','image/png',day],
   '/icon-512.png':['/icon-512.png','image/png',day],
   '/manifest.webmanifest':['/manifest.webmanifest','application/manifest+json',day],
-  '/share.jpg':['/share.jpg','image/jpeg','public,max-age=2592000']
+  '/share.jpg':['/share.jpg','image/jpeg','public,max-age=2592000'],
+  '/ps-share.jpg':['/ps-share.jpg','image/jpeg','public,max-age=2592000'],
+  // President Strike, a page of its own: read afresh, as the main one is.
+  '/ps.html':['/ps.html','text/html; charset=utf-8','no-cache']
 }
 // What the build writes under /assets/, by extension, with the type each is
 // sent as: scripts, styles, fonts, music and the people's faces. Nothing

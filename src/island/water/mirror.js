@@ -139,8 +139,24 @@ export function mirror(ctx,{extra = []} = {}) {
   mesh.name = 'Island rivers · mirrored silhouettes'
   scene.add(mesh)
   const background = new Color()
+  // On a phone the shore is mirrored every other frame (the water breaks the
+  // picture into strokes, and a frame's lag is lost in them), and not at all
+  // down in the streets with no water about: what a river shows from there is
+  // a sliver at the end of an avenue.
+  const RUA = 40, SECO = 850
+  let vez = 0, seco = false
+  const semAgua = p => {
+    if (!ctx.waterAt || p.y > RUA) return false
+    for (const r of [0,220,440,640,SECO]) for (let k = 0; k < (r ? 12 : 1); k++)
+      if (ctx.waterAt(p.x+r*Math.cos(k*Math.PI/6),p.z+r*Math.sin(k*Math.PI/6))) return false
+    return true
+  }
   ctx.tick((t,dt,camera) => {
     if (!camera || camera.position.y > 900) return
+    if (ctx.low && dt > 0) {
+      if (vez++%32 === 0) seco = semAgua(camera.position)
+      if (seco || vez%2) return
+    }
     const active = renderer.getRenderTarget(), alpha = renderer.getClearAlpha()
     renderer.getClearColor(background)
     try {

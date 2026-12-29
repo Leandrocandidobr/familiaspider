@@ -58,10 +58,13 @@ function bounds(e,u){
 }
 
 const step=7
+// Metres between the samples of a walk. A phone takes them twice as wide: a
+// block's walk is some hundreds of metres round, worked out as it comes in.
+let fine=.43
 function loop(edges,sign,seed){
   // Store lengths on the curved walk itself. Turning a corner or passing
   // a stoop does not change the distance planted shoes should travel.
-  const subdivision=.43
+  const subdivision=fine
   // Each edge shares its endpoints with the eight interior corner samples.
   // An inner corner of a map's block (turn) is cut straight, without them.
   const samples=edges.reduce((n,e)=>n+Math.ceil(e.length/subdivision)+(e.turn<=0?1:9),0)
@@ -473,14 +476,20 @@ export function routes(ctx,players,outside) {
   const guests=ctx.sidewalkGuests??=[],visitors=[],nearby=[]
   const frustum=new Frustum(),matrix=new Matrix4(),person=new Sphere(),list=[]
   const most=ctx.low?91:128
+  fine=ctx.low?.86:.43
   let max=most,far=max*max
   const trail=new Sphere(undefined,5.31)
   const sun=ctx.u?.sun?.value
   let frame=0
   person.radius=1.21
-  // One block in view: its people placed, and those in sight listed.
+  // One block in view: its people placed, and those in sight listed. Blocks
+  // new to the view are peopled one a frame: far off, where no one is seen
+  // yet, and a crossing opens several of them at once.
+  let peopled=0
   function stroll(g,t,dt,pos,player,reset,sunset){
     if(!g.people){
+      if(!reset&&frame>1&&peopled)return
+      peopled++
       g.people=populate(g,ctx.crossing===true)
       resident.add(g)
     }
@@ -515,6 +524,7 @@ export function routes(ctx,players,outside) {
     max=most*(ctx.quality?.crowd??1)
     far=max*max
     frame++
+    peopled=0
     list.length=0
     if(outside)outside.length=0
     const sunset=outside&&sun&&(ctx.u.night?.value??0)<.995

@@ -2,6 +2,7 @@
 // with a picture for whoever cannot read yet.
 import * as T from 'three'
 import {icone} from '../ui/icones.js'
+import {tela} from '../../tela.js'
 
 export function baloes(ctx){
   const camada=document.createElement('div');camada.className='chamado-baloes';camada.setAttribute('aria-hidden','true');document.body.append(camada)
@@ -16,7 +17,7 @@ export function baloes(ctx){
   function cala(quem){const o=vivos.get(quem);if(!o)return;o.no.remove();vivos.delete(quem)}
   function passo(dt,camera){
     if(!vivos.size||!camera)return
-    const duo=document.body.classList.contains('duo'),W=duo?innerWidth/2:innerWidth,H=innerHeight,e=camera.position
+    const duo=document.body.classList.contains('duo'),W=duo?tela.w/2:tela.w,H=tela.h,e=camera.position
     for(const [quem,o] of vivos){
       if((o.resta-=dt)<=0){cala(quem);continue}
       const p=o.onde();if(!p){cala(quem);continue}

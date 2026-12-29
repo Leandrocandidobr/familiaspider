@@ -54,6 +54,26 @@ export function paintStudio(ctx) {
   const block=ctx.frame=plain?null:frameBlock(ctx)
   if(ctx.look)ctx.look.shared=block?block.units?2:1:0
   const fragmentShader=frag.replace('/* aerial */',aerial).replace('/* shadows */',shadowCode)
+  // A surface that may be knocked through or come down (game/quebra) can leave
+  // pixels out, and a phone's card then has to finish shading each before it
+  // knows what stands behind it: it paints the same pixel two and three times.
+  // So the largest surfaces are drawn whole, without any of it, until
+  // something is broken, and go back to that once all is mended. inteira(m):
+  // m is one of them; nunca: nothing of it ever breaks (the ground, the far
+  // city). racha(on): whether something is broken now.
+  const podem=new Set();let rachada=false
+  ctx.inteira=(m,nunca=false)=>{
+    if(!m?.isShaderMaterial||m.defines.IN_MOTION)return m
+    m.defines.INTEIRA=1
+    if(!nunca)podem.add(m)
+    return m
+  }
+  ctx.racha=on=>{
+    if(on===rachada)return false
+    rachada=on
+    for(const m of podem){if(on)delete m.defines.INTEIRA;else m.defines.INTEIRA=1;m.needsUpdate=true}
+    return true
+  }
   ctx.material=({side=T.DoubleSide,map,transparent=false,depthWrite=!transparent,aerial:override,
     alphaTest=.42,opacity=1,bendDecl='',bend='',finish='',dynamic=false,uniforms={},name=''}={})=>{
     const defines={FACETS:1}

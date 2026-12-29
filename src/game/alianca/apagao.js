@@ -102,7 +102,7 @@ export function apagao(F,{radio,qg,parceiro,lideres,vence}){
   void hypot
   return Object.defineProperties(o,Object.getOwnPropertyDescriptors({comeca,passo,larga,vai:antenas,get as(){return as},get chefe(){return chefe},get amigo(){return amigo},
     fim(){o.fase='fim';caiu=0;if(sky)sky.forca=null},
-    alvo(){if(o.fase==='antenas'){let m=null,d=1e9;for(const a of as)if(!a.morta){const l=F.longe(a.p,false);if(l<d){d=l;m=a}}return m&&{x:m.p.x,z:m.p.z,y:m.p.y}}if(o.fase==='corre'||o.fase==='chefe'){const c=chefe&&fight.foes.includes(chefe)?chefe.p:qg.lugares.centro;return {x:c.x,z:c.z,y:c.y}}return null},
-    outros:()=>o.fase==='antenas'?as.filter(a=>!a.morta).map(a=>({x:a.p.x,z:a.p.z})):[],
+    alvo(){if(o.fase==='antenas'){let m=null,d=1e9;for(const a of as)if(!a.morta){const l=F.longe(a.p,false);if(l<d){d=l;m=a}}return m&&{x:m.p.x,z:m.p.z,y:m.p.y,alto:7.6}}if(o.fase==='corre'||o.fase==='chefe'){const c=chefe&&fight.foes.includes(chefe)?chefe.p:qg.lugares.centro;return {x:c.x,z:c.z,y:c.y}}return null},
+    outros:()=>o.fase==='antenas'?as.filter(a=>!a.morta).map(a=>({x:a.p.x,y:a.p.y,z:a.p.z,alto:7.6})):[],
     faixa(){return o.fase==='antenas'?{texto:'Quebre as antenas',de:3,sim:3-faltam()}:o.fase==='corre'?{texto:'Volte pro QG!'}:o.fase==='chefe'?{texto:'Derrote o Apagão!'}:null}}))
 }

@@ -14,6 +14,7 @@ body.duo .bussola{width:min(440px,calc(100% - 90px))}
 .tres{position:fixed;z-index:7;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;padding:11px;border:0;border-radius:50%;
   background:#1d173059;color:#fff3dc;cursor:pointer;touch-action:manipulation}
 .tres[hidden]{display:none}
+.tres.novo::after{content:'';position:absolute;top:0;right:0;width:13px;height:13px;border-radius:50%;background:#ff5367;border:2px solid #fff3dc}
 .tres:hover{background:#1d1730}
 .tres:active{transform:scale(.94)}
 .ic{display:block;width:100%;height:100%}
@@ -90,6 +91,13 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .folha .quem [data-ui=mascara] .ic{width:34px;height:34px}
 .folha .quem [aria-pressed=true]{background:#1d1730;color:#fff3dc}
 .folha .quem button:disabled{opacity:.4;cursor:default}
+.folha .quem .meu-nick{grid-column:1/-1;min-height:52px;padding:6px 14px;font-size:17px}
+.folha .quem .meu-nick .ic{width:24px;height:24px}
+.folha .quem .meu-nick b{display:inline}
+.nick h2{margin:0;font-size:26px;font-style:italic;font-weight:800;line-height:1}
+.nick input{box-sizing:border-box;display:block;width:100%;height:54px;margin:14px 0 10px;padding:0 14px;border:2px solid #1d1730;border-radius:12px;background:#fffaf0;color:#1d1730;font:800 24px/1 'Barlow Condensed',system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+.nick .corpo .ir{width:100%;justify-content:center}
+.nick [role=status]{min-height:1.35em;margin-top:10px;font-weight:600;color:#a3202a}
 .elenco h2{margin:0;font-size:26px;font-style:italic;font-weight:800;line-height:1}
 .elenco .corpo h3{margin:22px 0 0}
 .elenco .cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;margin-top:10px}
@@ -140,6 +148,9 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .online h2{margin:0;font-size:26px;font-style:italic;font-weight:800;line-height:1}
 .online .sinal{display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:600}
 .online .sinal i{width:10px;height:10px;border-radius:50%;background:#2f9a5b}
+.online .eu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.online .eu button{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 16px;border:0;border-radius:22px;background:#1d1730;color:#fff3dc;font:700 16px/1 'Barlow Condensed',system-ui,sans-serif}
+.online .eu .ic{width:20px;height:20px}
 .folha .grade .tem{background:#6cc4ff}
 .elenco .mascara{margin-top:18px}
 .elenco .mascara[aria-pressed=true]{background:#f3dfbd}
@@ -292,3 +303,33 @@ body:is(.em-missao,.em-chamado,.em-alianca) .marca-faixa{top:calc(98px + env(saf
 body.com-radio .marca-faixa,body.cinema .marca-faixa,body:has(.hide) .marca-faixa{visibility:hidden}
 body.com-marca .brawl .say.say{top:calc(106px + env(safe-area-inset-top))}
 body.com-marca:is(.em-missao,.em-chamado,.em-alianca) .brawl .say.say{top:calc(146px + env(safe-area-inset-top))}
+
+/* The pins of a mission, stood in the city itself (ui/pinos.js): the tip of
+   each is on the place, how far it is under it. */
+.pinos{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.pino{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.pino[hidden]{display:none}
+/* A drop on its corner: turned about it, so the corner stays on the place. */
+.pino b{position:absolute;left:0;top:-44px;width:44px;height:44px;display:grid;place-items:center;border-radius:50% 50% 50% 5px;transform-origin:0 100%;transform:rotate(-45deg);background:#ffcf2e;box-shadow:0 0 0 3px #1d1730,-2px 2px 10px #0009}
+.pino b::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid #ffcf2e;animation:pino 1.8s ease-out infinite}
+.pino i{width:26px;height:26px;transform:rotate(45deg);color:#1d1730}
+.pino i :is(.ic,.brasao){display:block;width:26px;height:26px}
+.pino span{position:absolute;left:0;top:6px;transform:translateX(-50%);white-space:nowrap;font:italic 800 20px/1 "Barlow Condensed",system-ui,sans-serif;color:#ffe27a;-webkit-text-stroke:4px #1d1730;paint-order:stroke}
+.pino s{display:none;position:absolute;left:0;top:0;width:0;height:0}
+/* The others of the same mission: smaller, and still. */
+.pino.outro b{transform:rotate(-45deg) scale(.76)}
+.pino.outro b::after{animation:none;border-color:transparent}
+.pino.outro span{font-size:17px}
+.pino.perto b{opacity:.72}
+/* Out of the view: a round one at the edge, with a beak to that side. */
+.pino.fora b{left:-22px;top:-22px;border-radius:50%;transform:none}
+.pino.fora i{transform:none}
+.pino.fora.outro b{transform:scale(.76);transform-origin:50% 50%}
+.pino.fora span{top:26px}
+.pino.fora s{display:block}
+.pino.fora s::before{content:"";position:absolute;left:-10px;top:-41px;border:10px solid transparent;border-top:0;border-bottom:14px solid #ffcf2e;filter:drop-shadow(0 0 1.5px #1d1730) drop-shadow(0 0 1.5px #1d1730)}
+@keyframes pino{from{transform:scale(1);opacity:.9}70%,to{transform:scale(1.55);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pino b::after{animation:none}}
+/* The nick's field stays near the top, clear of the phone's keyboard. */
+.guia.nick{inset:max(12px,env(safe-area-inset-top)) 0 auto;margin:0 auto;width:min(420px,calc(100vw - 24px));border-radius:18px}
+@media(min-height:640px){.guia.nick{top:14dvh}}

@@ -31,7 +31,7 @@ import {free,sent as discard} from '../render/free.js'
 import {gate} from '../gate.js'
 import {byQuarter} from '../render/fault.js'
 import {release as letGo} from '../render/release.js'
-import {trim} from '../render/budget.js'
+import {trim as cutSheets} from '../render/budget.js'
 import {lodsOf,reachOf} from './perf/lods.js'
 import {chunk,CHUNK,SQUARE,CELL as SIDE,written} from './perf/chunks.js'
 import {runner} from './perf/runs.js'
@@ -39,12 +39,14 @@ import {sure,settled} from './perf/sure.js'
 import {grid as colliders} from './perf/grid.js'
 import {kerb} from './perf/kerb.js'
 import {fading,FADE} from './perf/fade.js'
+import {comum,chegadas} from '../render/porDesenho.js'
 import {REACH as TIER,LOW as TIER_LOW} from './facade/kit.js'
 import {merged} from './perf/merged.js'
 import {foremost,under} from './perf/order.js'
 import {islandLook} from './look/index.js'
 import {islandLights} from './look/lights.js'
 import {lawnFinish,ROAD_SHADE} from './look/road.js'
+import {ruasDeLonge} from './look/ruasDeLonge.js'
 import {sheetMaterial} from '../world/street/paving.js'
 import {surfaceOffset} from '../render/offset.js'
 import {paveFinish,PAVE_DECL} from './look/paving.js'
@@ -93,10 +95,11 @@ export const MID = {high:400,low:300}, MID_LINGER = 110
 export const EXTRAS = [['mid',MID,MID_LINGER],['fine',FINE,LINGER]]
 // What a tile's lazy layers should do at distance d, given the job they
 // have (or none): 'ask', 'drop' or nothing. at: {high, low} the distance
-// they are asked for within; linger: how far past it they are kept.
-export function refine(d,job,low,at = FINE,linger = LINGER) {
+// they are asked for within; linger: how far past it they are kept; hold:
+// none is asked for just now (rushing below).
+export function refine(d,job,low,at = FINE,linger = LINGER,hold = false) {
   const near = low ? at.low : at.high
-  if (!job && d <= near) return 'ask'
+  if (!job && d <= near) return hold ? null : 'ask'
   if (job && d > near+linger) return 'drop'
   return null
 }
@@ -104,6 +107,13 @@ export function refine(d,job,low,at = FINE,linger = LINGER) {
 // motion (at most AHEAD_MAX metres), so tiles arrive before they are
 // needed, and puts the tiles behind the camera last.
 export const LOOKAHEAD = 2.5, AHEAD_MAX = 640, BEHIND = 250
+// In full flight a phone's workers have no time for the finest layers (sills
+// and window hardware, over half of all they build): a tile is passed before
+// its own have come, and what is seen from afar waits behind them. Past this
+// many metres a second none is asked for, and they are again once the player
+// has come down to the second figure.
+export const RUSH = {from:20,to:13}
+export const rushing = (was,speed) => speed > (was ? RUSH.to : RUSH.from)
 // The city's room is spent again (reach.js) no sooner than this many
 // milliseconds after the last time.
 export const RESPEND = 500
@@ -157,6 +167,8 @@ const RESHOW = 8
 // once the player is this many metres from their patch (perf/grid.js,
 // evict), looked at again each time the player has moved a quarter of it.
 const LET_GO = 1024
+// A reach nothing is past: for a tile's own trim while it comes in.
+const EVERYWHERE = 1e6
 // Milliseconds a frame may spend sorting the props into their levels of
 // detail (perf/pool.js): the kinds take turns over the frames that follow.
 const SORT_MS = 1.2
@@ -417,6 +429,34 @@ export async function island(ctx,progress) {
     road:Object.assign(sheetMaterial(ctx,{oneWay:true,aerial:air,shade:ROAD_SHADE}),surfaceOffset(ctx))
   }
   material.farDecks.defines.FOLDED_CELL = 1
+  // The trim is worn by meshes of three kinds: plain, with folded fields
+  // (render/pad.js) and drawn many at once. One material for all of them and
+  // the renderer works its program out again at every change of kind, a dozen
+  // times a frame: a phone feels that. So one for each, alike in the rest.
+  const twins = {folded:trim('Island trim'),many:trim('Island trim')}
+  // Those drawn many at once grow in at the end of their reach.
+  const gl = ctx.renderer?.getContext?.(), olheiro = new T.Vector2()
+  if (gl) {
+    comum(gl)
+    twins.many.defines.CRESCE = 1
+    twins.many.uniforms.olheiro = {value:olheiro}
+  }
+  // Drawn whole while nothing is broken (render/light.js): the near city's
+  // own surfaces go to the other way when something is, the ground, the
+  // roads and the far city never have to.
+  if (ctx.inteira) {
+    for (const m of [material.walls,material.decks,material.solid,twins.folded,twins.many]) ctx.inteira(m)
+    for (const m of [material.farWalls,material.farDecks,material.ground,material.road]) ctx.inteira(m,true)
+  }
+  // What arrives while the player looks on comes in over a moment.
+  const vindas = gl ? chegadas(gl) : null
+  const worn = o => {
+    if (o.material === material.solid) {
+      if (o.isInstancedMesh) o.material = twins.many
+      else if (o.geometry.attributes.color?.itemSize === 4) o.material = twins.folded
+    }
+    return o
+  }
   // Extra tile layers (storefronts, signs, fine relief), each with its own material.
   const extra = facadeMaterials(ctx,{air,low,walls:material.walls,decks:material.decks,solid:material.solid})
   // A layer seen only within a reach wears a material that ends there,
@@ -439,7 +479,7 @@ export async function island(ctx,progress) {
   if (extra['borough letter']) fade(extra['borough letter'],tier.near)
   const detailFor = far => {
     if (!Number.isFinite(far)) return material.solid
-    if (!detail.has(far)) detail.set(far,fade(trim('Island detail'),far))
+    if (!detail.has(far)) { const m = trim('Island detail'); ctx.inteira?.(m); detail.set(far,fade(m,far)) }
     return detail.get(far)
   }
   // What the registries (landmarks, dressing, grounds) are given.
@@ -474,7 +514,8 @@ export async function island(ctx,progress) {
       const keep = NEAR_RING
       const far = reachOf(k?.reach,low,keep)
       const budget = typeof k?.budget === 'object' ? (low ? k.budget.low : k.budget.high) : k?.budget
-      models.set(kind,k ? {geometry:k.geometry(),material:pick(k.material),reach:far ?? 400,shadow:!!k.shadow,
+      const wears = pick(k?.material)
+      models.set(kind,k ? {geometry:k.geometry(),material:wears === material.solid ? twins.many : wears,reach:far ?? 400,shadow:!!k.shadow,
         lods:lodsOf(k,low,keep),budget,keep} : null)
     }
     return models.get(kind)
@@ -484,7 +525,7 @@ export async function island(ctx,progress) {
   // Props are drawn together, a mesh for each kind and level of detail;
   // a kind whose material draws nothing (a marker another system reads)
   // stays with its tile.
-  const props = pools({scene,low,model:kind => {
+  const props = pools({scene,low,gl,model:kind => {
     const m = model3(kind)
     return m && m.reach > 0 && m.material.visible !== false ? m : null
   }})
@@ -528,7 +569,7 @@ export async function island(ctx,progress) {
     // (the scene asks every child for one, and there are hundreds).
     m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false
     m.userData.dynamic = false
-    scene.add(m)
+    scene.add(worn(m))
     return m
   }
 
@@ -915,7 +956,7 @@ export async function island(ctx,progress) {
     // start (render/pack.js, render/trickle.js).
     if (low) {
       pack(ctx,{loose:true,meshes:l.near})
-      for (const o of l.near) shed(o)
+      for (const o of l.near) { o.traverse(worn); shed(o) }
     }
     // Its place in the drawing order, worked out with its vertices at hand.
     l.first = foremost([l.near])
@@ -1071,6 +1112,14 @@ export async function island(ctx,progress) {
       staged.push(m)
     }
     yield* sendAll(staged,tile.parts)
+    // The road, the roofs and the walls, a frame each: each is copied into the
+    // one mesh of its material (perf/merged.js), and the three at once are a
+    // long frame. Until the last the far blocks stand there still.
+    for (const [name,g] of [['road',r.road],['roofs',r.decks],['walls',r.walls]]) {
+      if (one[name].add(tile.key,g)) tile.bytes += bytesOf(g)
+      // The one mesh of its material holds its own copy (perf/merged.js).
+      if (g) { emptied(g); if (name !== 'walls') yield 'sent' }
+    }
     // Shown: the tile's own meshes, its props and landmarks, and the far
     // blocks under it hidden.
     const d = distance(tile.i,tile.j,player)
@@ -1079,11 +1128,6 @@ export async function island(ctx,progress) {
     // The shell is only ever seen by the wide shadow map (wideCasters).
     if (tile.shade) tile.shade.visible = false
     tile.casts = tile.meshes.filter(m => m.castShadow)
-    for (const [name,g] of [['walls',r.walls],['roofs',r.decks],['road',r.road]]) {
-      if (one[name].add(tile.key,g)) tile.bytes += bytesOf(g)
-      // The one mesh of its material holds its own copy (perf/merged.js).
-      if (g) emptied(g)
-    }
     tile.quays = r.quays
     for (const [name,g] of Object.entries(r.quays ?? {})) for (const part of Array.isArray(g) ? g : [{geometry:g}]) if (part.geometry) tile.bytes += bytesOf(part.geometry)
     quays(tile,player)
@@ -1138,9 +1182,16 @@ export async function island(ctx,progress) {
     }
     setMask(tile,1)
     tile.state = 'shown'
+    // Its trim (cornices, sidewalks, kerbs) comes in over a moment, in the
+    // material whose pixels can be left out, and then wears its own again.
+    if (vindas && !loading) for (const m of tile.meshes) if (m.material === twins.folded || m.material === material.solid) {
+      const own = m.material
+      m.material = detailFor(EVERYWHERE)
+      vindas.chega(m,o => { o.material = own })
+    }
     nearBytes += tile.bytes
     touched(tile)
-    extras(tile,d)
+    extras(tile)
   }
   // The tile on its way in, and its steps; a frame takes as many steps as
   // fit its few milliseconds, and at most one send.
@@ -1265,6 +1316,7 @@ export async function island(ctx,progress) {
         if (m.castShadow) tile.casts.push(m)
       }
       job.state = 'shown'
+      if (vindas && !loading) for (const m of staged) if (m.userData.fades) vindas.chega(m)
       job.bytes = bytes
       extraBytes += bytes
       kept = true
@@ -1308,9 +1360,9 @@ export async function island(ctx,progress) {
   }
   // Ask for, or let go, each of a shown tile's richer layers by its distance.
   // Short of room, only those the budget reaches (afford below).
-  function extras(tile,d) {
+  function extras(tile) {
     for (const [name,at,linger] of EXTRAS) {
-      const want = refine(d,tile.extra[name],low,at,linger), say = spent?.verdict.get(name+' '+tile.key)
+      const want = refine(layerAway(name,tile.i,tile.j,player),tile.extra[name],low,at,linger,rush && name === 'fine'), say = spent?.verdict.get(name+' '+tile.key)
       if (want === 'drop' || say === 'shed') dropExtra(tile,name)
       else if (want === 'ask' && (!spent || say === 'ask')) requestExtra(tile,name)
     }
@@ -1345,6 +1397,8 @@ export async function island(ctx,progress) {
       else m.geometry.dispose()
     }
     discardParts(tile)
+    // One caught between two of them may have its road and its roofs in.
+    if (!whole) for (const o of [one.walls,one.roofs,one.road]) o.remove(tile.key)
     if (whole) {
       props.remove(tile.key)
       one.walls.remove(tile.key)
@@ -1415,6 +1469,11 @@ export async function island(ctx,progress) {
   // Which tiles to ask for, nearest first, and which to let go.
   const planned = new T.Vector3(Infinity,0,0), plannedAhead = new T.Vector3(Infinity,0,0)
   const need = (i,j) => Math.min(distance(i,j,player),distance(i,j,ahead))
+  // How far a tile's richer layers are taken to be: the mid ones, seen from
+  // far, by where the player is heading too, so they stand there before the
+  // player does; the finest by where the player is.
+  const layerAway = (name,i,j,p) => name === 'fine' ? distance(i,j,p) : Math.min(distance(i,j,p),distance(i,j,ahead))
+  let rush = false
   function plan(p) {
     planned.copy(p)
     plannedAhead.copy(ahead)
@@ -1429,7 +1488,7 @@ export async function island(ctx,progress) {
       }
     }
     // A tile's richer layers are asked for and let go by its distance.
-    for (const tile of tiles.values()) if (tile.state === 'shown') extras(tile,distance(tile.i,tile.j,p))
+    for (const tile of tiles.values()) if (tile.state === 'shown') extras(tile)
     for (const tile of [...tiles.values()]) {
       const past = need(tile.i,tile.j) > reach+LINGER
       // A tile let go for room that the budget reaches again stays.
@@ -1462,10 +1521,11 @@ export async function island(ctx,progress) {
       if (far > reach+(stands ? KEEP : 0)) return
       if (tile?.state === 'shown') known.learn('base',key,e[3],tile.bytes)
       part('base',key,far,stands,known.of('base',key,e[3]))
-      const d = distance(e[0],e[1],p)
       for (const [name,at] of EXTRAS) {
-        const job = stands ? tile.extra[name] : null
+        const job = stands ? tile.extra[name] : null, d = layerAway(name,e[0],e[1],p)
         if (d > (low ? at.low : at.high)+(job ? KEEP : 0)) continue
+        // Not asked for in full flight: it takes no room of the others.
+        if (!job && rush && name === 'fine') continue
         if (job?.state === 'shown') known.learn(name,key,e[3],job.bytes)
         part(name,key,d,!!job,job?.state === 'failed' ? 0 : known.of(name,key,e[3]))
       }
@@ -1508,10 +1568,10 @@ export async function island(ctx,progress) {
     const spares = []
     for (const tile of tiles.values()) {
       if (tile.state !== 'shown' || tile.leaving) continue
-      const d = distance(tile.i,tile.j,p), whole = through(need(tile.i,tile.j),reach,LINGER)
+      const whole = through(need(tile.i,tile.j),reach,LINGER)
       if (whole !== null) { spares.push({through:whole,bytes:bytesIn(tile),seen:true,tile}); continue }
       for (const [name,at,linger] of EXTRAS) {
-        const job = tile.extra[name], t = job?.state === 'shown' ? through(d,low ? at.low : at.high,linger) : null
+        const job = tile.extra[name], t = job?.state === 'shown' ? through(layerAway(name,tile.i,tile.j,p),low ? at.low : at.high,linger) : null
         if (t !== null) spares.push({through:t,bytes:job.bytes,tile,name})
       }
     }
@@ -1671,6 +1731,15 @@ export async function island(ctx,progress) {
   scene.remove(warm)
   await far
   const streets = await planning
+  // The streets past the near tiles, on the ground from the start.
+  {
+    const cellAt = (x,z) => {
+      const i = Math.floor(x/TILE)-grid.i0, j = Math.floor(z/TILE)-grid.j0
+      return i >= 0 && i < grid.cols && j >= 0 && j < grid.rows ? i+j*grid.cols : spare
+    }
+    const r = ruasDeLonge(ctx,{streets:streets.streets,y:STREET,cellOf:cellAt,aerial:air,cellDecl,hide,mask,shade:ROAD_SHADE})
+    if (r) mesh(r.geometry,r.material,'Ruas de longe',false)
+  }
   // A phone lets its worker go once the first load is in, before the
   // streets' traffic is made: a fresh one rebuilds what it held (the far
   // data, the plan, its building heap) once play has begun, when the page
@@ -1699,6 +1768,9 @@ export async function island(ctx,progress) {
     await step(.81+.11*(1-regions.filter(r => r.state === 'loading').length/Math.max(1,outlining)))
   }
   await progress?.(.92)
+  // Both ways of drawing what can break go to the driver now: the one for
+  // broken walls is wanted in the very moment of a blow.
+  if (ctx.racha?.(true)) { await ctx.warm?.(); ctx.racha(false); await ctx.warm?.() }
   // A worker that still had work then is let go as soon as it has none:
   // now, or in the first seconds of play (regrowth).
   if (stayed) stayed = !shop.retire()
@@ -1740,7 +1812,12 @@ export async function island(ctx,progress) {
     }
     last.copy(p)
     lastT = t
-    ahead.copy(velocity).setY(0).multiplyScalar(LOOKAHEAD).clampLength(0,AHEAD_MAX).add(p)
+    ahead.copy(velocity).setY(0)
+    const was = rush
+    rush = low && rushing(rush,ahead.length())
+    // Come down from a flight, the finest layers that waited are asked for.
+    if (was && !rush) planned.x = Infinity
+    ahead.multiplyScalar(LOOKAHEAD).clampLength(0,AHEAD_MAX).add(p)
     if (cam) { cam.getWorldDirection(facing); facing.y = 0; facing.normalize() }
     if (player.distanceToSquared(planned) > REPLAN*REPLAN || ahead.distanceToSquared(plannedAhead) > 48*48) plan(player)
     else respend(began)
@@ -1751,6 +1828,8 @@ export async function island(ctx,progress) {
     advance(ARRIVE_MS)
     depart(2)
     for (const eye of fades) { eye.x = p.x; eye.y = p.z }
+    olheiro.set(p.x,p.z)
+    vindas?.passo(began)
     props.update(p.x,p.z,SORT_MS)
     // A frame that showed a tile or bakes the light has done enough.
     const busy = version !== before || roofsDue
@@ -1797,13 +1876,24 @@ export async function island(ctx,progress) {
   // What moves and can be stood on: the streets' movers, if any, with the
   // crossings', trains', trams' and boats' (ctx.islandMovers).
   const moving = ctx.islandMovers ?? [], moversBefore = ctx.movers
-  if (moving.length) ctx.movers = (t,p) => (moversBefore ? moversBefore(t,p) : []).concat(...moving.map(m => m(t,p)))
+  // One list, filled again each time: it is asked for at every step of the
+  // game, and read there and then.
+  if (moving.length) {
+    const all = [], take = list => { for (const s of list) all.push(s) }
+    ctx.movers = (t,p) => {
+      all.length = 0
+      if (moversBefore) take(moversBefore(t,p))
+      for (const m of moving) take(m(t,p))
+      return all
+    }
+  }
   // A phone sends the island to the card a batch a frame, not all of it in
   // the first frame (render/trickle.js).
   // Its painted atlases and pictures are let go as they reach it, as the
   // city's are (render/release.js); its meshes keep their own release.
   // On every setting they are first cut to their shares (render/budget.js).
-  trim(ctx,scene)
+  cutSheets(ctx,scene)
+  scene.traverse(worn)
   if (low) letGo(ctx,scene,{meshes:false})
   // And the vertex arrays of what is only drawn (render/trickle.js).
   if (low) shed(scene)

@@ -29,6 +29,11 @@ export function kerbBodies(cars) {
     kerbBody(file,cars[i])
   }
   for (const [key,list] of tiles) tiles.set(key,Uint32Array.from(list))
+  // What a body is made from, kept without a record a car.
+  const place = new Float64Array(4*cars.length), names = [...new Set(cars.map(c => c.type))], kind = new Uint8Array(cars.length)
+  cars.forEach((c,i) => { place[4*i] = c.x; place[4*i+1] = c.z; place[4*i+2] = c.dx; place[4*i+3] = c.dz; kind[i] = names.indexOf(c.type) })
+  const one = {x:0,z:0,dx:0,dz:0,type:null}
+  const car_ = i => { one.x = place[4*i]; one.z = place[4*i+1]; one.dx = place[4*i+2]; one.dz = place[4*i+3]; one.type = names[kind[i]]; return one }
   const made = []
   const take = {solid(x,y,z,w,h,d,options = {}) {
     made.push(Object.assign([x,y,z,w,h,d,options.yaw ?? 0],{tag:'parked',grip:options.grip ?? false}))
@@ -40,7 +45,7 @@ export function kerbBodies(cars) {
       // A car's two bodies are made together, once for both if both are here.
       if (n >> 1 !== car) {
         made.length = 0
-        kerbBody(take,cars[car = n >> 1])
+        kerbBody(take,car_(car = n >> 1))
       }
       out.push(made[n & 1])
     }
@@ -59,6 +64,8 @@ export function islandTraffic(ctx,plan) {
   if (ctx.streamed) {
     const {keys,at} = kerbBodies(ctx.mapTraffic.parked)
     ctx.streamed.lend(keys,at)
+    // The records themselves are read no more.
+    ctx.mapTraffic.parked = {length:ctx.mapTraffic.parked.length}
   }
   lights.build(ctx)
   ctx.movers = (t,p) => query(t,p,100)

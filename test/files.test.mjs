@@ -28,7 +28,7 @@ function rules(text){
 const samples=['/assets/index-Bx4rztk1.js','/assets/courses-8bIKU5yT.css','/assets/barlow-latin-800-BaEn-VSx.woff2',
   '/assets/barlow-latin-800-CIcWFzQg.woff','/assets/crossings-D0Ya__3e.mp3','/assets/kai-Cp9SFhKV.webp',
   '/island/base-8cdfb690df.bin','/island/index.json','/island/plan.json','/favicon.ico','/apple-touch-icon.png',
-  '/icon-192.png','/icon-512.png','/manifest.webmanifest','/share.jpg']
+  '/icon-192.png','/icon-512.png','/manifest.webmanifest','/share.jpg','/ps-share.jpg']
 
 test('the Worker config runs the Worker first for exactly the paths files.js names',()=>{
   const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,''))

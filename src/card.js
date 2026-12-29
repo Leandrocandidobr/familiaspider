@@ -10,6 +10,8 @@ export function framed(view=globalThis){
   try{return view.top!==view.self}catch{return true}
 }
 
+// The game's own page, in whatever folder of a host it lives.
+const home=origin=>{const u=new URL(origin);u.search=u.hash='';if(!u.pathname.endsWith('/'))u.pathname+='/';return escape(u.href)}
 const escape=text=>String(text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')
 
 // An open-in-a-new-tab arrow, drawn with the game's pen.
@@ -19,7 +21,7 @@ export const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stro
 
 // A real link, not a script: a browser lets a framed page open one in a
 // new tab, and a frame that may not open tabs just ignores it.
-export const fullGame=origin=>`<a id="open-full" href="${escape(new URL('/',origin).href)}" target="_blank" rel="noopener" `+
+export const fullGame=origin=>`<a id="open-full" href="${home(origin)}" target="_blank" rel="noopener" `+
   `aria-label="Open full game"><span>${arrow}<span class="label">Open full game</span></span></a>`
 
 // X frames the card in a sandbox that lets it open tabs but not free them
@@ -65,7 +67,7 @@ const cross='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cur
 // The panel, closed until asked for. Its Open game is a real link, so the
 // new-tab key and a middle click work on it as on any other.
 export const newTab=(origin,key='Ctrl')=>{
-  const href=escape(new URL('/',origin).href)
+  const href=home(origin)
   return `<div id="new-tab" role="dialog" aria-modal="true" aria-labelledby="new-tab-title"><div class="sheet">`+
     `<button type="button" class="close" aria-label="${words.close}">${cross}</button>`+
     `<h2 id="new-tab-title">${words.title}</h2>`+

@@ -24,8 +24,9 @@ test('the link opens the main page in a new tab',()=>{
   assert.equal(attribute('aria-label'),'Open full game')
   assert.match(html,/<span class="label">Open full game<\/span>/)
   assert.doesNotMatch(html,/<script|on\w+=/)
-  // An origin with a trailing slash or a path still leads to the main page.
-  assert.match(fullGame('https://swing.example/x'),/ href="https:\/\/swing\.example\/"/)
+  // A game that lives in a folder of its host leads to that folder, whatever follows it.
+  assert.match(fullGame('https://swing.example/x'),/ href="https:\/\/swing\.example\/x\/"/)
+  assert.match(fullGame('https://swing.example/x/'),/ href="https:\/\/swing\.example\/x\/"/)
   assert.match(fullGame('https://a.example/?"<'),/ href="https:\/\/a\.example\/"/)
 })
 
@@ -64,10 +65,10 @@ test('the panel offers a real link to the main page and the link to copy',()=>{
   const html=newTab('https://swing.example/x')
   const go=html.match(/<a [^>]*class="go"[^>]*>/)?.[0]
   assert(go,'No Open game link')
-  assert.match(go,/ href="https:\/\/swing\.example\/"/)
+  assert.match(go,/ href="https:\/\/swing\.example\/x\/"/)
   assert.match(go,/ target="_blank"/)
   assert.match(go,/ rel="noopener"/)
-  assert.match(html,/<input readonly value="https:\/\/swing\.example\/"/)
+  assert.match(html,/<input readonly value="https:\/\/swing\.example\/x\/"/)
   assert.match(html,/<button type="button" data-copied="Copied">Copy link<\/button>/)
   assert.match(html,/<button type="button" class="close" aria-label="Close">/)
   assert.match(html,/role="dialog" aria-modal="true" aria-labelledby="new-tab-title"/)

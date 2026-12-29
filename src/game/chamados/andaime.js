@@ -58,7 +58,7 @@ export function andaime(K,F){
   function larga(){o.fim=true;if(com&&garupa.de(com)?.pessoa===g)garupa.solta(com);for(const m of [a,...arm,seta,luz,roda])coisas.tira(m);balao.cala(g);balao.cala(ele);g.some=ele.some=true}
   balanca(0);g.p.set(ponta.x,ponta.y-2,ponta.z)
   return expoe(o,{passo,larga,n:F.n,u:F.u,roda:{x:F.dele.x,z:F.dele.z,s:1},quem:g,get fase(){return fase},
-    alvos(){return fase==='festa'?[]:fase==='leva'?[{x:ele.p.x,z:ele.p.z,icon:'coracao',cor:'#7fe08a'}]:[{x:g.p.x,z:g.p.z,icon:'socorro',cor:'#ffe14a'}]},
+    alvos(){return fase==='festa'?[]:fase==='leva'?[{x:ele.p.x,y:ele.p.y,z:ele.p.z,icon:'coracao',cor:'#7fe08a'}]:[{x:g.p.x,y:g.p.y,z:g.p.z,icon:'socorro',cor:'#ffe14a'}]},
     get faixa(){return fase==='festa'?null:fase==='leva'?{icon:'coracao',texto:'Leve até o Tião'}:{icon:'socorro',texto:'Salve o Seu Zeca!'}}
   })
 }

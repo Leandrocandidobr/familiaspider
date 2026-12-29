@@ -6,9 +6,13 @@
 // nothing past the kind's reach). So a street of lamps costs one draw, and
 // only the lamps near enough to read are drawn in full.
 import {DynamicDrawUsage,InstancedBufferAttribute,InstancedMesh} from 'three'
+import {ALCANCE} from '../../render/porDesenho.js'
 
 // Metres the player moves before the props are sorted again.
 export const STEP = 14
+// How far past its end a kind that grows in is sorted: what the player
+// covers between two sorts, and a little more.
+export const PAST = 2*STEP
 
 const hold = (level,need) => {
   if (need <= level.cap) return
@@ -31,11 +35,17 @@ export const level = to => ({to,n:0,cap:0,m:new Float32Array(0),c:new Float32Arr
 // bounds of its props). A tile that falls whole inside one level is copied
 // at once; only tiles across a boundary are sorted prop by prop. A scale
 // below 1 draws the distances in, but none to less than `keep` metres (or
-// its own, if nearer): the near ring is never thinned.
-export function fill(levels,entries,px,pz,scale = 1,keep = 0) {
+// its own, if nearer): the near ring is never thinned. past: metres past the
+// last level's end within which props are put in it all the same, where its
+// material lets them grow in (render/wash.vert, CRESCE): they are there, of
+// no size, before the player has come near enough to see them. Returns where
+// the last level ends.
+export function fill(levels,entries,px,pz,scale = 1,keep = 0,past = 0) {
   for (const l of levels) l.n = 0
   const count = levels.length
   const ends = levels.map(l => Math.max(l.to*scale,Math.min(l.to,keep)))
+  const end = ends[count-1]
+  ends[count-1] += past
   const which = d => {
     for (let k = 0; k < count; k++) if (d < ends[k]) return k
     return count
@@ -68,6 +78,7 @@ export function fill(levels,entries,px,pz,scale = 1,keep = 0) {
       l.n++
     }
   }
+  return end
 }
 
 // The bounds of a tile's props of one kind, from their matrices.
@@ -93,7 +104,7 @@ export const BUDGET = {high:90000,low:36000}
 // first; keep: metres round the player within which the kind, over its
 // budget, still draws all it has, each prop in the model its own distance
 // calls for), or null for a kind it does not know.
-export function pools({scene,model,low = false}) {
+export function pools({scene,model,low = false,gl = null}) {
   const kinds = new Map(), known = []
   const at = {x:Infinity,z:Infinity}
   let dirty = false, turn = 0
@@ -105,7 +116,7 @@ export function pools({scene,model,low = false}) {
     if (m) {
       const lods = (m.lods ?? []).filter(l => l.from < m.reach).sort((a,b) => a.from-b.from)
       const models = [m.geometry,...lods.map(l => l.geometry)]
-      k = {name,material:m.material,shadow:m.shadow,scale:1,keep:m.keep ?? 0,dirty:false,tiles:new Map(),
+      k = {name,material:m.material,shadow:m.shadow,scale:1,end:0,keep:m.keep ?? 0,dirty:false,tiles:new Map(),
         budget:m.budget ?? (low ? BUDGET.low : BUDGET.high),
         levels:models.map((geometry,i) => ({...level(lods[i]?.from ?? m.reach),geometry,triangles:triangles(geometry),mesh:null,size:0}))}
     }
@@ -141,13 +152,18 @@ export function pools({scene,model,low = false}) {
       mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false
       // Standing props: they cast into the baked light like the tiles.
       mesh.userData.dynamic = false
+      if (gl && k.material.defines?.CRESCE) {
+        mesh.onBeforeRender = () => gl.vertexAttrib1f(ALCANCE,k.end)
+        mesh.onAfterRender = () => gl.vertexAttrib1f(ALCANCE,0)
+      }
       l.size = l.cap
       scene.add(mesh)
     }
   }
   function sort(k,x,z) {
     const cost = () => k.levels.reduce((n,l) => n+l.n*l.triangles,0)
-    fill(k.levels,k.tiles.values(),x,z,k.scale,k.keep)
+    const past = gl && k.material.defines?.CRESCE ? PAST : 0
+    k.end = fill(k.levels,k.tiles.values(),x,z,k.scale,k.keep,past)
     let drawn = cost()
     // Over its budget a kind draws its distances in, and lets them out
     // again once there is room.
@@ -155,7 +171,7 @@ export function pools({scene,model,low = false}) {
       // Drawn in no further than the near ring, which it keeps whole.
       const least = Math.min(1,Math.max(.25,k.keep/k.levels.at(-1).to))
       k.scale = Math.max(least,k.scale*Math.sqrt(k.budget/drawn)*.97)
-      fill(k.levels,k.tiles.values(),x,z,k.scale,k.keep)
+      k.end = fill(k.levels,k.tiles.values(),x,z,k.scale,k.keep,past)
       drawn = cost()
     } else if (k.scale < 1 && drawn < .7*k.budget) k.scale = Math.min(1,k.scale*1.08)
     k.drawn = drawn

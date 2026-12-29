@@ -76,7 +76,7 @@ export function heroiPreso(K,F,{vezes=0,trouxe}={}){
   function larga(){o.fim=true;coisas.tira(bolha);coisas.tira(farol);balao.cala(amigo);amigo.solta();for(const f of vivos())if(!f.remote){f.mode='gone';f.age=1}for(const s of solidos)s.away();for(const [i,s] of escondidos)if(ctx.cars.junk.get(i)===s)ctx.cars.junk.delete(i)}
   void garupa
   return expoe(o,{passo,larga,amigo,n:F.n,u:F.u,roda:{x:F.meio.x,z:F.meio.z,s:1},get fase(){return fase},
-    alvos(){return fase==='festa'||fase==='livre'?[]:[{x:amigo.p.x,z:amigo.p.z,icon:'heroi',cor:'#6cc4ff'}]},
+    alvos(){return fase==='festa'||fase==='livre'?[]:[{x:amigo.p.x,y:amigo.p.y,z:amigo.p.z,icon:'heroi',cor:'#6cc4ff'}]},
     get faixa(){return fase==='festa'?null:fase==='longe'?{icon:'heroi',texto:novato?`Salve ${artigo} ${nome}!`:`${nome} precisa de ajuda!`}:fase==='cerco'?{icon:'heroi',texto:`Solte ${artigo} ${nome}`,de:turma.length,sim:turma.length-vivos().length}:{icon:'heroi',texto:'Lutem juntos!',...(fase==='juntos'&&turma.length?{de:turma.length,sim:turma.length-vivos().length}:{})}}
   })
 }

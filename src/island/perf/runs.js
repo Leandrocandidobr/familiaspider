@@ -14,10 +14,10 @@
 // its runs joined with their neighbours; any other mesh draws whole. This
 // is the way without the extension, and on an iPhone or iPad (splitMode).
 //
-// The range is set for that draw alone and put back after it, so a pass
-// that draws the geometry another way (a shadow's proxy of the mesh) draws
-// all of it.
-import {Frustum,Matrix4,Sphere} from 'three'
+// The range is set for that draw alone and put back after it. A shadow's
+// proxy of the mesh takes the same hooks (render/shadows.js), and draws the
+// squares in the light's view; a pass that takes none draws all of it.
+import {Frustum,Matrix4} from 'three'
 import {SQUARE} from './chunks.js'
 
 // How this page draws its squares: by view where the browser can draw
@@ -90,8 +90,9 @@ export function runner(gl,mode = 'view') {
   }
   // The view of the camera drawing now, worked out once a draw call of the
   // renderer for every mesh it draws (the island's stand where their
-  // vertices are, so it is the same for all of them).
-  const frustum = new Frustum(), view = new Matrix4(), sphere = new Sphere()
+  // vertices are, so it is the same for all of them): its six planes in a row,
+  // for some thousands of squares are held against them every frame.
+  const frustum = new Frustum(), view = new Matrix4(), planes = new Float64Array(24)
   let seen = null, frame = -1
   const look = (renderer,camera) => {
     const now = renderer?.info.render.frame ?? -1
@@ -102,11 +103,11 @@ export function runner(gl,mode = 'view') {
     // As the renderer's own: a camera drawn into a reversed depth buffer
     // has its near and far planes the other way round.
     frustum.setFromProjectionMatrix(view,camera.coordinateSystem,camera.reversedDepth)
+    for (let k = 0; k < 6; k++) { const {normal:n,constant} = frustum.planes[k]; planes[4*k] = n.x; planes[4*k+1] = n.y; planes[4*k+2] = n.z; planes[4*k+3] = constant }
   }
   const inView = (x,y,z,radius) => {
-    sphere.center.set(x,y,z)
-    sphere.radius = radius
-    return frustum.intersectsSphere(sphere)
+    for (let k = 0; k < 24; k += 4) if (planes[k]*x+planes[k+1]*y+planes[k+2]*z+planes[k+3] < -radius) return false
+    return true
   }
   // cells: chunks.js's squares of the mesh's index; on: a byte a square,
   // 1 where it is within reach (all, if not given); groups: the larger

@@ -130,10 +130,10 @@ export function incendio(K,F,{vezes=0}={}){
   void up;void frenteCam;void vezes
   return expoe(o,{passo,larga,n:F.n,u:F.u,roda:R,get fase(){return fase},
     alvos(){
-      if(fase==='longe')return [{x:F.x,z:F.z,icon:'fogo',cor:'#ff8a2f'}]
+      if(fase==='longe')return [{x:F.x,y:F.y,z:F.z,icon:'fogo',cor:'#ff8a2f'}]
       if(fase!=='salva')return []
-      if(garupa.algum)return [{x:R.x,z:R.z,icon:'coracao',cor:'#7fe08a'}]
-      const q=game.motor.position;return vivo().filter(p=>!p.com).sort((a,b)=>a.p.distanceToSquared(q)-b.p.distanceToSquared(q)).slice(0,1).map(p=>({x:p.p.x,z:p.p.z,icon:'socorro',cor:'#ffcf4a'}))
+      if(garupa.algum)return [{x:R.x,y:R.y,z:R.z,icon:'coracao',cor:'#7fe08a'}]
+      const q=game.motor.position;return vivo().filter(p=>!p.com).sort((a,b)=>a.p.distanceToSquared(q)-b.p.distanceToSquared(q)).slice(0,1).map(p=>({x:p.p.x,y:p.p.y,z:p.p.z,icon:'socorro',cor:'#ffcf4a'}))
     },
     get faixa(){return fase==='longe'?{icon:'fogo',texto:'Prédio em chamas!'}:fase==='salva'?{icon:garupa.algum?'coracao':'socorro',texto:garupa.algum?'Leve pro círculo verde':'Suba e pegue alguém',de:presos.length,sim:salvos}:fase==='apaga'?{icon:'fogo',texto:'Apagando o fogo...'}:null}
   })

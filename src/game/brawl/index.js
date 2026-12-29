@@ -20,6 +20,8 @@ import {walkers} from './walkers.js'
 import {sounds} from './sounds.js'
 import {linha,enfeites} from './mira.js'
 import {compass,marks} from '../ui/bussola.js'
+import {pinos} from '../ui/pinos.js'
+import {tela,medida} from '../../tela.js'
 import {icone,poderes} from '../ui/icones.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -113,7 +115,9 @@ export function brawl(ctx,motor,options={}){
     document.body.append(page)
   }
   const HELP={corda:'Original',forte:'Shape',covid:'Covid',veloz:'Apressadinho',voador:'Capitão Sol'}
-  const way=page&&compass(page,()=>ctx.compassNorth)
+  const folha=page?medida(page):tela
+  let marcas=[],marcado=0
+  const way=page&&compass(page,()=>ctx.compassNorth),alfinetes=page&&pinos(page,(x,z)=>motor.below(x,460,z,700)?.y??motor.position.y)
   // The special's button shows what the suit does with it.
   if(page&&suit.list){
     let first=true
@@ -123,7 +127,7 @@ export function brawl(ctx,motor,options={}){
       first=false
     })
   }
-  function tell(text,time=2.6){if(say){say.textContent=text;say.classList.add('on');sayUntil=t+time}}
+  function tell(text,time=2.6){if(say){say.textContent=text;say.classList.add('on');sayUntil=t+time;ctx.voz?.recado(text)}}
   function pop(at,text){
     const o=pops.reduce((x,y)=>x.age>y.age?x:y,pops[0])
     if(!o)return
@@ -266,7 +270,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   let mirado=null,olhada=0
   const enfeite=host?null:enfeites(ctx.scene)
   function vista(dt,camera){
-    olhada++;linha.t.value=t;linha.px.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(320,innerHeight)
+    olhada++;linha.t.value=t;linha.px.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(320,tela.h)
     let best=null,least=1e9
     for(const [i,f] of foes.entries()){
       if(f.giant)continue
@@ -1606,8 +1610,13 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
     if(page){
       page.style.display=hide?'none':''
       ctx.brawling=!!blow||t-clashed<1.2
-      if(!hide)way?.(performance.now(),view,motor.position,marks({eu:motor.position,marca:ctx.marcador?.alvo,so:ctx.alianca?.ocupado?ctx.alianca.outros():null,qgs:ctx.casa?.dentro?.qg?null:ctx.qgs,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position}))
-      const w=page.clientWidth||innerWidth,h=page.clientHeight||innerHeight
+      if(!hide){
+        // What the compass and the pins show, looked at thirty times a second.
+        const agora=performance.now()
+        if(agora-marcado>=33||agora<marcado){marcado=agora;marcas=marks({eu:motor.position,marca:ctx.marcador?.alvo,so:ctx.alianca?.ocupado?ctx.alianca.outros():null,qgs:ctx.casa?.dentro?.qg?null:ctx.qgs,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position})}
+        way?.(agora,view,motor.position,marcas);alfinetes?.(agora,camera,motor.position,marcas)
+      }
+      const w=folha.w||tela.w,h=folha.h||tela.h
       for(const o of pops){
         o.age+=dt
         if(o.age>.62){if(o.el.style.opacity!=='0')o.el.style.opacity='0';continue}

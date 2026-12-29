@@ -14,7 +14,8 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     const s=state(),now=heroes.find(h=>h.id===s.hero)
     sheet.innerHTML=`<div class="corpo"><header><h2>Quem joga</h2><button type="button" data-ui="fechar" class="x" aria-label="Fechar">${icone('fechar')}</button></header>
       <div class="quem"><button type="button" data-ui="elenco"><img src="${now?.picture??''}" alt="" width="64" height="64"><span><b>${now?.name??''}</b>Trocar personagem</span>${icone('gente')}</button>
-        <button type="button" data-ui="mascara" aria-pressed="${s.mascara}" ${s.podeMascara?'':'disabled'}>${icone('mascara')}<span>${s.mascara?'Tirar máscara':'Pôr máscara'}</span></button></div>
+        <button type="button" data-ui="mascara" aria-pressed="${s.mascara}" ${s.podeMascara?'':'disabled'}>${icone('mascara')}<span>${s.mascara?'Tirar máscara':'Pôr máscara'}</span></button>
+        <button type="button" data-ui="nick" class="meu-nick">${icone('lapis')}<span>${s.nick?`Seu nick: <b>${s.nick}</b>`:'Escolher seu nick'}</span></button></div>
       <h2>Poder</h2>
       <div class="grade quatro" role="group" aria-label="Poder">${suits.map(p=>`<button type="button" data-suit="${p.id}" aria-pressed="${p.id===s.suit}">${icone(poderes[p.id][0])}<span>${p.name}</span></button>`).join('')}</div>
       <div class="grade tres-col">
@@ -31,6 +32,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${tile('chuva','chuva','Chuva')}
         ${tile('robos','robo',s.robots?'Robôs ligados':'Robôs desligados',`aria-pressed="${s.robots}"`)}
         ${tile('ajustes','ajustes','Ajustes')}
+        ${s.app?tile('atualizar','baixar',s.app.texto,s.app.vivo?'class="tem"':''):''}
       </div></div>`
   }
   function open(){if(sheet.open)return;paint();hold(true);sheet.showModal();dots.setAttribute('aria-expanded','true');sheet.querySelector('.x').focus({preventScroll:true})}
@@ -44,7 +46,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     if(ui==='fechar')return close()
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
-    if(['elenco','mascara','roupa','online'].includes(ui)){close();return act[ui]()}
+    if(['elenco','mascara','roupa','online','nick'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })
@@ -52,5 +54,5 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
   for(const type of ['keydown','keyup'])sheet.addEventListener(type,e=>{if(e.key!=='Escape')e.stopPropagation()})
   for(const type of ['pointerdown','pointerup','touchstart'])dots.addEventListener(type,e=>e.stopPropagation())
   dots.addEventListener('click',open)
-  return {open,close,dots,get isOpen(){return sheet.open}}
+  return {open,close,dots,refaz(){if(sheet.open)paint()},get isOpen(){return sheet.open}}
 }

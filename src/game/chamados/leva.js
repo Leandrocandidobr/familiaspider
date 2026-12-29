@@ -72,7 +72,7 @@ export function busca(K,F,{oque='gato'}={}){
   function larga(){o.fim=true;if(com&&garupa.de(com)?.coisa===coisa)garupa.solta(com);for(const m of [coisa,seta,farol,volta])coisas.tira(m);balao.cala(g);balao.cala(coisa);g.some=true}
   void ctx
   return expoe(o,{passo,larga,n:F.n,u:F.u,roda:{x:F.dono.x,z:F.dono.z,s:1},coisa,get fase(){return fase},
-    alvos(){return fase==='festa'?[]:fase==='leva'?[{x:g.p.x,z:g.p.z,icon:'coracao',cor:'#7fe08a'}]:[{x:coisa.position.x,z:coisa.position.z,icon:oque==='gato'?'gato':voa?'balao':'pipa',cor:oque==='gato'?'#ffa34d':'#7fd0ff'}]},
+    alvos(){return fase==='festa'?[]:fase==='leva'?[{x:g.p.x,y:g.p.y,z:g.p.z,icon:'coracao',cor:'#7fe08a'}]:[{x:coisa.position.x,y:coisa.position.y,z:coisa.position.z,icon:oque==='gato'?'gato':voa?'balao':'pipa',cor:oque==='gato'?'#ffa34d':'#7fd0ff'}]},
     get faixa(){return fase==='festa'?null:fase==='leva'?{icon:'coracao',texto:`Leve pro lugar da luz verde`}:{icon:oque==='gato'?'gato':voa?'balao':'pipa',texto:oque==='gato'?`Cadê o ${nome}?`:voa?'Pegue o balão':'Pegue a pipa'}}
   })
 }

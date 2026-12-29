@@ -1,5 +1,6 @@
 import { minimap } from './minimap.js'
 import { cityName } from '../../map.js'
+import { tela } from '../../tela.js'
 import { Vector3 } from 'three'
 
 const style = `
@@ -359,9 +360,9 @@ export function hud(blocks,water,north) {
     // about once a second, leaving out a stick that follows the thumb.
     const now=performance.now()
     if (!thumbs) zone.length=0, zone.at=-1e9
-    else if (zone.width!==innerWidth || zone.height!==innerHeight || now-zone.at>1000) {
+    else if (zone.width!==tela.w || zone.height!==tela.h || now-zone.at>1000) {
       zone.length=0
-      zone.width=innerWidth; zone.height=innerHeight; zone.at=now
+      zone.width=tela.w; zone.height=tela.h; zone.at=now
       for (const node of controls.querySelectorAll(':is(.stick:not(.moving),[data-hold],.pause)'))
         zone.push(node.getBoundingClientRect())
       if (!map.canvas.hidden) zone.push(map.canvas.getBoundingClientRect())
@@ -373,7 +374,7 @@ export function hud(blocks,water,north) {
       if (!r.width || r.right<box.left-6 || r.left>box.right+6) continue
       const top=box.top+dy, bottom=box.bottom+dy
       if (bottom<r.top-6 || top>r.bottom+6) continue
-      dy=r.top+r.bottom>innerHeight ? r.top-6-box.bottom : r.bottom+6-box.top
+      dy=r.top+r.bottom>tela.h ? r.top-6-box.bottom : r.bottom+6-box.top
     }
     shift=dy
     tip.style.setProperty('--dy',Math.round(dy)+'px')
@@ -415,15 +416,15 @@ export function hud(blocks,water,north) {
       feet.copy(motor.position).y-=.3
       head.project(camera); feet.project(camera)
       const hx=.5+.5*head.x, top=.5-.5*head.y, bottom=.5-.5*feet.y
-      const wide=70/Math.max(1,innerWidth), tall=80/Math.max(1,innerHeight)
+      const wide=70/Math.max(1,tela.w), tall=80/Math.max(1,tela.h)
       if (head.z<1 && Math.abs(px-hx)<wide && py>top && py-tall<bottom) py=top-.01
     }
     tip.style.setProperty('--x',px*100+'%')
     tip.style.setProperty('--y',py*100+'%')
     controls ??= document.querySelector('.ink-controls')
     tip.classList.toggle('thumbs',!!controls?.classList.contains('touch'))
-    tip.classList.toggle('by-watch',px*innerWidth<246)
-    tip.classList.toggle('by-clock',px*innerWidth>innerWidth-246)
+    tip.classList.toggle('by-watch',px*tela.w<246)
+    tip.classList.toggle('by-clock',px*tela.w>tela.w-246)
     tip.classList.toggle('past',inView)
     tip.classList.toggle('ready',ready && inView)
     arrow.style.display=inView?'none':''

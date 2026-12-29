@@ -62,7 +62,7 @@ float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
 
 void main(){
   float beira=1.,brasa=0.;
-#ifndef IN_MOTION
+#if !defined(IN_MOTION) && !defined(INTEIRA)
   // One coming down where walls are shared: it goes from the top, along a
   // broken line, and its neighbours' walls stay.
   for(int i=0;i<4;i++){

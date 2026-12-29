@@ -8,6 +8,7 @@ import {people,person} from '../../player/people/index.js'
 import {comando} from '../../player/people/comando.js'
 import {person as modelo} from '../../load.js'
 import {vestir} from '../roupas.js'
+import {mandaAntes} from '../../render/aosPoucos.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{min,max,hypot,atan2,sin,cos,abs,random}=Math,gira=a=>atan2(sin(a),cos(a))
 export const quem=id=>comando.find(p=>p.id===id)??person(id)
 // One of each is made, the first time anybody asks for them.
@@ -31,7 +32,8 @@ export function pessoa({ctx,game},id){
   const p=V(),v=V(),o={id,nome:quem(id)?.name??id,p,yaw:0,modo:'lider',visivel:false,pronto:false,falando:false,alegre:0,alto:1,olha:true,para:null,longe:90}
   const acao={mode:'ground',age:0,velocity:v,anchor:null,runWall:null,wall:null,hand:1,tension:0,impact:0,touchdown:Infinity,clearance:0,catchAge:Infinity,releaseAge:Infinity,move:null,moveAge:0},gesto={kind:'lider',u:0,side:1,w:1,phase:random()*3}
   let actor=null,pedido=false,t=0,relogio=0,fresco=true,sorri=0,abre=0
-  const chama=()=>{pedido=true;figura(ctx,id).then(f=>{if(o.fim)return;actor=f;o.alto=f.tall??1;f.root.removeFromParent();ctx.scene.add(f.root);o.pronto=true;fresco=true}).catch(e=>{pedido=false;o.longeAte=8;console.warn('Aliança',id,e)})}
+  // Their paintings go to the card before they are seen, one a frame.
+  const chama=()=>{pedido=true;figura(ctx,id).then(f=>mandaAntes(ctx,f.root).then(()=>f,()=>f)).then(f=>{if(o.fim)return;actor=f;o.alto=f.tall??1;f.root.removeFromParent();ctx.scene.add(f.root);o.pronto=true;fresco=true}).catch(e=>{pedido=false;o.longeAte=8;console.warn('Aliança',id,e)})}
   o.poe=(l,modo='lider')=>{p.set(l.x,l.y,l.z);o.yaw=o.rumo=l.yaw??o.yaw;o.para=null;v.set(0,0,0);o.modo=modo;fresco=true;return o}
   o.anda=(l,vel=2.2)=>{o.para={...l,vel}}
   // Once: a nod, a cheer.
