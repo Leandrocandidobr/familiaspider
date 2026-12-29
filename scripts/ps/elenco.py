@@ -1,5 +1,19 @@
-# Quem é quem em President Strike. Rostos e roupas inventados para o jogo:
-# são tipos de presidente, não retrato de ninguém.
+# Caricaturas de President Strike
+from gente import *
+
+def sorriso(s,largura):
+    def arco(q):
+        x,y,z=q.T
+        return np.column_stack((x,y+.058-.007*(x/largura)**2,z-.095+.011*(x/largura)**2))
+    for cor,w,h,z in [('#6b3026',largura,.007,0),('#fff6df',largura*.88,.004,.0015)]:
+        s.cabelo(lambda q,w=w,h=h,z=z:elip(arco(q),(0,z,z),(w,h,.004)),cor,(-.04,-.075,.065),(.04,-.032,.108),220,.0016,.2,60)
+
+def grisalho(s,base,claro):
+    def cor(p,n):
+        x,y,z=s.H(p).T
+        t=.18+.13*np.sin(970*x+270*y+125*z)+.36*ss(.055,.085,abs(x))
+        return hexa(base)+(hexa(claro)-hexa(base))*t[:,None]
+    return cor
 from gente import *
 def cachos(q,f,lado=.021,r=.0145,k=.006,semente=7,funda=.004):
     """f coberta de cachinhos: em cada casa de uma grade torta, uma bola se o meio dela cai dentro da forma."""
@@ -14,7 +28,16 @@ def atras(q):# cabelo curto: na nuca inteiro, dos lados só depois da têmpora
     return np.where(q[:,2]>-.05,.040-np.abs(q[:,0]),-.05)
 def molusco():
     J=juntas(perna=.84,tronco=.96,ombro=1.02,braco=.90);s=Gente('molusco',J,1.17,barriga=.058,cintura=1.08,grosso=.98,coxa=1.05,queixo=.95,gordo=.75,nariz=1.55,nariz_largo=1.35,orelha=1.22,papada=.8,sorriso=.7,boca=1.15,nuca=1.05);s.pc='#dba07c'
-    s.cabeca('#dba07c',barba='#9b9894',forca=.88,rubor=.24).olhos('#5a3b22',abre=.95).sobrancelha('#6d6864',1.5,-.4,.2)
+    s.k.update(gordo=.46,nariz=1.12,nariz_largo=1.26,orelha=1.,sorriso=1.05)
+    s.cabeca(s.pc,barba='#c8c4bd',forca=.85,rubor=.19).olhos('#61432a',abre=.65).sobrancelha('#918277',1.05,-.28,-.15)
+    def barba(q):
+        u=q.copy();u[:,0]=abs(u[:,0])
+        d=sm(cap(u,(.066,-.037,.028),(.047,-.085,.052),.011,.021),cap(u,(.047,-.085,.052),(0,-.106,.054),.021,.031),.023)
+        d=sm(d,cap(u,(0,-.041,.102),(.036,-.048,.084),.008,.010),.009)
+        d=sm(d,cap(u,(.036,-.048,.084),(.043,-.084,.062),.010,.016),.009)
+        return d+.0013*np.sin(700*u[:,0]+130*u[:,1]+310*u[:,2])
+    s.cabelo(barba,grisalho(s,'#ccc6bc','#fffdf5'),(-.09,-.15,-.01),(.09,-.02,.12),1900,.0028,.1,460)
+    sorriso(s,.030)
     s.cabelo(lambda q:np.maximum(np.maximum(np.maximum(capa(q,.0085)+.0016*np.sin(q[:,1]*420+q[:,2]*160),q[:,1]-.045),-.052-q[:,1]),np.maximum(q[:,2]-.022,atras(q))),'#8f8a86',(-.10,-.07,-.125),(.10,.06,.05),500)
     # chapéu de mafioso: copa vincada, fita e aba virada
     C='#2b2a2e';h=.050
@@ -31,16 +54,18 @@ def molusco():
     return s
 def bigode():
     J=juntas(perna=1.03,tronco=1.04,ombro=1.12,braco=1.02);s=Gente('bigode',J,1.15,peito=1.08,barriga=.035,cintura=1.12,grosso=1.10,coxa=1.06,queixo=1.12,gordo=.45,nariz=1.15,nariz_largo=1.25,orelha=.95,nuca=1.15,papada=.3);s.pc='#c98b62'
-    s.cabeca('#c98b62',barba='#4a3628',forca=.30,rubor=.12).olhos('#2e1c12',abre=.95,bravo=.25).sobrancelha('#120d0b',1.7,.5,.1,1.05)
+    s.k.update(sorriso=.95,boca=1.22,nariz=.93,gordo=.52,maxilar=1.09)
+    s.cabeca(s.pc,rubor=.16).olhos('#392718',abre=.54,bravo=-.12).sobrancelha('#382c28',1.26,.12,-.25,1.16)
+    sorriso(s,.029)
     P='#14100f'
     # o bigode: dois cachos grossos que descem dos lados
     def big(q):x=q.copy();x[:,0]=np.abs(x[:,0]);return somas(.008,cap(x,(.002,-.040,.101),(.026,-.045,.094),.0098,.0112),cap(x,(.026,-.045,.094),(.045,-.064,.074),.0112,.0062))+.0016*np.sin(x[:,0]*620+x[:,1]*240)
-    s.cabelo(big,P,(-.062,-.085,.05),(.062,-.02,.125),620,.0026,.14,140)
-    # o cabelo: crespo, cortado em asa-delta: risca no meio e duas asas
-    def asa(q):
-        x=np.c_[np.abs(q[:,0]),q[:,1:]].astype(np.float32);t=np.clip((x[:,0]-.015)/.140,0,1);y=.136-.052*t;z=.034-.050*t;e=np.hypot((x[:,1]-y)/(.036-.018*t),(x[:,2]-z)/(.066-.034*t))-1;w=np.maximum(e*(.030-.012*t),x[:,0]-.166)
-        nuca=np.maximum(elip(q,(0,.040,-.030),(.094,.104,.092)),np.where(q[:,2]>.012,.058+.10*np.abs(q[:,0])*0-q[:,1],-.070-q[:,1]));lado=np.maximum(np.maximum(capa(q,.013),-.040-q[:,1]),np.maximum(q[:,2]-.030,.058-np.abs(q[:,0])));f=somas(.020,w,nuca,lado);return np.maximum(f,-(cap(x,(0,.165,.12),(0,.150,-.02),.010)))
-    s.cabelo(lambda q:cachos(q,asa),P,(-.205,-.09,-.155),(.205,.205,.135),4200,.0046,.10,700)
+    s.cabelo(big,grisalho(s,P,'#807975'),(-.062,-.085,.05),(.062,-.02,.125),620,.0026,.14,140)
+    def curto(q):
+        x,y,z=q.T
+        linha=.064+.008*np.sin(48*x)**2-.12*ss(.056,-.034,z)
+        return np.maximum(capa(q,.013)+.0019*np.sin(500*x+190*y)*np.cos(300*z),linha-y)
+    s.cabelo(curto,grisalho(s,'#212327','#acb2b5'),(-.11,-.07,-.14),(.11,.15,.12),1700,.0038,.18,400)
     s.paleto('#234a9a',camisa='#f4f4f2',gravata='#b3202c',lapela='#1b3b80').calca('#21458f',.015).sapatos('#17120f').maos('#c98b62',1.05)
     faixa(s,['#e9bd2c','#f7f4ea','#c22f2f']);s.bola((.115,J[3][1]+.055),.013,'#e9bd2c',.8,e=.030);return s
 def faixa(s,cores,e=.030,larg=.092):# do ombro direito ao quadril esquerdo
@@ -81,12 +106,14 @@ def gola(s,cor,r=.0600,h=.030,e=.0055,abre=.012,brilho=.05,y=0.):
     J=s.J;n=s.k.get('nuca',1.)*s.h;yc=J[4][1]+.004+y;s.poe(lambda p:np.maximum(np.abs(cil(gira(p,(0,yc,-.014),.20),(0,0,0),r*n,h))-e,-np.maximum(np.abs(p[:,0])-abre,-(p[:,2]-.0))),cor,(-.13,yc-h-.04,-.14),(.13,yc+h+.04,.13),.0046,380,4,brilho,fino=90);return s
 Gente.casaco=casaco;Gente.botas=botas;Gente.gola=gola
 def generico():
-    # o Zé: homem comum, gordinho, arrumado como quem vai tomar posse
+
     J=juntas(perna=.95,tronco=.99,ombro=1.03,braco=.97);P='#b57b52';s=Gente('generico',J,1.15,peito=1.04,cintura=1.10,barriga=.046,grosso=1.05,coxa=1.05,queixo=1.0,maxilar=1.06,gordo=.58,nariz=.92,nariz_largo=1.05,orelha=1.05,nuca=1.08,papada=.70,boca=1.22,sorriso=1.0,labio=1.25);s.pc=P
-    s.cabeca(P,labios='#a85a48',rubor=.20);s.p[-1]['ao']=.45;s.olhos('#33200f',abre=.95,bravo=-.10);C='#1c1410';s.sobrancelha(C,1.15,-.1,.5,1.1)
+    s.k.update(gordo=.32,palpebra_inferior=.0036,curva_palpebra=.0062,nariz=.83,nariz_largo=1.19,labio=.88,queixo=1.,maxilar=1.16,sorriso=.78)
+    s.cabeca(P,labios='#9b5041',rubor=.13);s.p[-1]['ao']=.55
+    s.olhos('#38251b',abre=.50,bravo=-.46);C='#241914';s.sobrancelha('#71503b',.85,-.24,-.12,1.04)
     # cabelo curto, de lado, penteado; grisalho nas têmporas
     def liso(q):
-        x=np.abs(q[:,0]);linha=.066+.016*ss(.0,.06,x)*(q[:,2]>.03)-.118*ss(.050,-.030,q[:,2]);return np.maximum(sm(capa(q,.0110),elip(q,(-.012,.080,-.012),(.068,.042,.086)),.03)+.0014*np.sin(q[:,0]*430+q[:,2]*260),-(q[:,1]-linha))
+        x=np.abs(q[:,0]);linha=.060+.008*ss(.0,.06,x)*(q[:,2]>.03)-.118*ss(.050,-.030,q[:,2]);return np.maximum(sm(capa(q,.0110),elip(q,(-.016,.085,.009),(.071,.047,.087)),.03)+.0014*np.sin(q[:,0]*430+q[:,2]*260),-(q[:,1]-linha))
     def corte(p,n):q=s.H(p);t=ss(.056,.080,np.abs(q[:,0]))*ss(.050,.010,q[:,1])*.70;return hexa(C)*(1-t)[:,None]+hexa('#a7a19a')*t[:,None]
     s.cabelo(liso,corte,(-.115,-.075,-.14),(.115,.145,.12),1500,.0042,.45,360)
     s.paleto('#2c2f38',camisa='#f3f1ec',gravata='#b01e24',lapela='#23252d').calca('#282b34',.013).sapatos('#14110f',brilho=.95).maos(P,1.02)
@@ -95,12 +122,13 @@ def generico():
     return s
 def gang():
     J=juntas(perna=.90,tronco=.98,ombro=1.06,braco=.94);s=Gente('gang',J,1.20,peito=1.10,barriga=.088,cintura=1.16,grosso=1.18,coxa=1.20,queixo=.86,gordo=1.45,nariz=.88,nariz_largo=1.05,orelha=.88,papada=1.6,sorriso=.6,nuca=1.22,boca=.9,labio=1.1);s.pc='#f2cba6'
-    s.cabeca('#f2cba6',labios='#d8737a',rubor=.30).olhos('#3a241a',abre=.95).sobrancelha('#3a2748',1.0,-.2,.3)
-    # cabelo de K-pop: franja cheia de lado, duas cores
-    def tuf(q):
-        b=np.maximum(sm(capa(q,.022),elip(q,(.012,.090,.010),(.082,.052,.092)),.035),-(q[:,1]-(.030-.075*ss(.05,-.03,q[:,2]))));fr=somas(.012,cap(q,(.055,.112,.055),(-.030,.072,.112),.034,.020),cap(q,(-.030,.072,.112),(-.074,.022,.088),.020,.007),cap(q,(.060,.100,.045),(.076,.030,.078),.026,.008),cap(q,(.030,.105,.070),(.010,.040,.112),.024,.006));return sm(b,fr,.016)+.0030*np.sin(q[:,0]*210+q[:,1]*190+3*np.sin(q[:,2]*60))
-    s.cabelo(tuf,lambda p,n:(lambda t:hexa('#4a2f8f')*(1-t)[:,None]+hexa('#ff6fc0')*t[:,None])(ss(.085,.045,s.H(p)[:,1])*ss(-.02,.05,s.H(p)[:,2])),(-.125,-.06,-.14),(.125,.175,.15),2100,.0044,.45,520)
-    oculos(s,'#1a1a22','#ff8fc8',redondo=True,brilho=.9)
+    s.k.update(gordo=.67,palpebra_inferior=.004,papada=.68,sorriso=-.32,nariz=.61,labio=.88,maxilar=1.28)
+    s.cabeca(s.pc,labios='#a46456',rubor=.14).olhos('#281b13',abre=.52).sobrancelha('#392b25',.86,-.14,-.18,.88)
+    def penteado(q):
+        x,y,z=q.T
+        d=cx(q,(0,.088,-.012),(.085,.041,.090),.030)
+        return np.maximum(sm(d,capa(q,.004),.009)+.001*np.sin(440*x+75*z),.071-.085*ss(.051,-.046,z)-y)
+    s.cabelo(penteado,'#141417',(-.11,-.04,-.14),(.11,.16,.12),1500,.0036,.46,360)
     s.camisa('#f6f5f2',.012,.35,dobra=.6);s.jaqueta('#1c1c26','#19c7b9').gola('#19c7b9',.0625,.020,abre=.040,brilho=.3,y=-.012).calca('#1a1a22',.018,solta=.012).sapatos('#f4f4f6','#ff5fa8',larg=1.15,brilho=.3).maos('#f2cba6',1.10)
     s.poe(lambda p:np.maximum(np.abs(toro(gira(p,(0,J[7][1]-.012,.012),.95),(0,0,0),.098,.0052,1))-.0032,-1),'#ecc244',(-.14,J[7][1]-.13,-.10),(.14,J[7][1]+.09,.22),.0036,520,3,.9,fino=80);z=s.frente(0,J[3][1]+.03,.020);s.poe(lambda p:np.maximum(np.hypot(p[:,0],p[:,1]-J[3][1]-.028)-.024,np.abs(p[:,2]-z)-.005),'#ecc244',(-.03,J[3][1],z-.012),(.03,J[3][1]+.06,z+.012),.0036,90,3,.9,fino=16);return s
 def jaqueta(s,cor,cor2,e=.028,ate=None):
@@ -122,8 +150,22 @@ def oculos(s,aro,lente,redondo=False,brilho=.9,r=.0215,grosso=.0030,alto=1.,chei
     return s
 def taok():
     J=juntas(perna=1.08,tronco=1.07,ombro=1.34,braco=1.08);s=Gente('taok',J,1.10,peito=1.20,cintura=.98,fundo=1.16,grosso=1.42,coxa=1.20,queixo=1.62,maxilar=1.32,gordo=-.35,nariz=1.08,orelha=.95,nuca=1.42,testa=1.5,boca=1.05,sorriso=.5);s.pc='#dc9a70'
-    s.cabeca('#dc9a70',barba='#b98a5a',forca=.34,rubor=.20).olhos('#4f88a8',abre=.70,bravo=.6).sobrancelha('#c79a4e',1.35,1.)
-    s.cabelo(lambda q:np.maximum(sm(capa(q,.010),cx(q,(0,.112,-.010),(.066,.026,.082),.020),.022)+.0026*np.sin(q[:,0]*330)*np.sin(q[:,2]*340+q[:,1]*200),-(q[:,1]-(.058-.075*ss(.050,-.02,q[:,2])))),'#e3bd62',(-.11,-.06,-.135),(.11,.15,.12),1000,.0044,.2)
+    s.k.update(queixo=1.02,maxilar=1.19,gordo=.18,sorriso=-.84,nariz_largo=1.02,
+               testa=1.08,boca=1.29,labio=.83,palpebra_inferior=.0068,curva_palpebra=.005)
+    s.cabeca(s.pc,barba='#76584c',forca=.13,rubor=.18).olhos('#506e8a',abre=.93,bravo=-.23).sobrancelha('#614333',.99,.68,-.3,1.14)
+    def repartido(q):
+        x,y,z=q.T
+        risca=x+.044+.20*(z-.055)
+        linha=.077-.018*x/.08-.097*ss(.053,-.026,z)+.009*np.exp(-(risca/.012)**2)
+        topo=elip(q,(.008,.100,.018),(.065,.035,.071))
+        d=sm(capa(q,.007),topo,.012)+.005*np.exp(-(risca/.005)**2)*ss(.062,.09,y)
+        fio=.0012*np.sin(490*z+110*x+150*y+4*np.cos(33*x))
+        return np.maximum(d+fio,linha-y)
+    def temporas(p,n):
+        x,y,z=s.H(p).T
+        t=ss(.055,.082,abs(x))*ss(.088,.018,y)*(.62+.16*np.sin(650*z+150*y))
+        return hexa('#291e1c')+(hexa('#bab3ab')-hexa('#291e1c'))*t[:,None]
+    s.cabelo(repartido,temporas,(-.11,-.065,-.14),(.11,.15,.115),2100,.0035,.38,450)
     for q in(1,-1):s.poe(lambda p,q=q:cap(s.H(p)*A(q,1,1),(.052,.012,.070),(.062,.010,.056),.0011,.0008)*s.h,'#b87850',s.C+A(-.08,-.0,.03)*s.h,s.C+A(.08,.03,.09)*s.h,.0016,60,5,.05,longe=False)
     s.camisa('#f3c62b',.007,.10,None,dobra=.7);s.poe(lambda p:np.maximum(s.bracos(p,.0,1.),J[8][0]*.60-np.abs(p[:,0])),'#dc9a70',(-J[9][0]-.02,J[7][1]-.13,-.18),(J[9][0]+.02,J[7][1]+.12,.10),.0066,620,None,.22,fino=150)
     def biceps(p):q=p.copy();q[:,0]=np.abs(q[:,0]);m=(np.array(J[7])+np.array(J[8]))/2;return sm(s.bracos(p,.004,.7),elip(q,(m[0]+.02,m[1]+.012,m[2]+.012),(.085,.076,.070)),.03)
@@ -138,9 +180,9 @@ def taok():
     s.maos('#dc9a70',1.22);return s
 def detonator():
     J=juntas(perna=1.05,tronco=1.04,ombro=1.18,braco=1.03);s=Gente('detonator',J,1.10,peito=1.12,cintura=1.04,barriga=.010,grosso=1.18,coxa=1.08,queixo=1.36,maxilar=1.24,gordo=-.1,nariz=1.12,orelha=.92,nuca=1.24,boca=1.05,sorriso=-.4);s.pc='#d59a78'
-    s.cabeca('#d59a78',barba='#8b7a6a',forca=.30,rubor=.16).olhos('#4a6a58',abre=.8,bravo=.7).sobrancelha('#7f7467',1.3,1.)
-    s.cabelo(lambda q:np.maximum(np.maximum(capa(q,.0070),q[:,1]-.05),np.maximum(-.030-q[:,1],np.maximum(q[:,2]-.02,atras(q)))),'#8b8177',(-.10,-.05,-.12),(.10,.06,.04),260)
-    oculos(s,'#caa64a','#1c2420',redondo=False,brilho=1.,r=.0235,grosso=.0019,alto=1.18)
+    s.k.update(gordo=.36,queixo=1.10,maxilar=1.12,nariz=1.11,nariz_largo=.98,boca=.90,sorriso=-.64,testa=1.22)
+    s.cabeca(s.pc,rubor=.26).olhos('#66899c',abre=.40,bravo=-.54).sobrancelha('#d6b689',1.55,1.32,-.42,1.15)
+    s.cabelo(lambda q:np.maximum(np.maximum(capa(q,.0070),q[:,1]-.05),np.maximum(-.030-q[:,1],np.maximum(q[:,2]-.02,atras(q)))),'#e7c68f',(-.10,-.05,-.12),(.10,.06,.04),260)
     # quepe
     N='#3c4a2c'
     def quepe(q):x,z=q[:,0],q[:,2]+.010;y=q[:,1]-.030*np.clip(z,-1,1)/.11*.55;r=np.hypot(x/.142,z/.150);topo=np.maximum(np.maximum((r-1)*.14,y-.128),.098-y+.026*r*r*0);return sm(topo,np.maximum(np.maximum(np.hypot(x/.094,z/.111)*.1-.1,y-.112),.046-y),.030)
@@ -157,9 +199,10 @@ def detonator():
     medalha(s,(-.112,J[3][1]+.045),'#e8bf48','#c8322a',.030);medalha(s,(-.146,J[3][1]+.040),'#c9ccd0','#2f6fb0',.030);return s
 def helio():
     J=juntas(perna=1.05,tronco=1.03,ombro=1.06,braco=1.03);s=Gente('helio',J,1.10,peito=1.02,cintura=1.06,barriga=.014,grosso=1.02,coxa=1.0,queixo=1.10,maxilar=1.08,gordo=.10,nariz=1.02,orelha=1.0,nuca=1.08,boca=1.05,sorriso=.8);s.pc='#f3d3c0'
-    s.cabeca('#f3d3c0',barba='#a88f80',forca=.16,rubor=.16).olhos('#5c7f8c',abre=1.02).sobrancelha('#5a4030',1.0,0,.2)
-    s.cabelo(lambda q:np.maximum(sm(capa(q,.012),somas(.02,cap(q,(-.045,.112,.050),(.050,.118,.035),.024,.020),cap(q,(.050,.118,.035),(.062,.080,-.02),.020,.016)),.02)+.0022*np.sin(q[:,0]*190-q[:,2]*260+q[:,1]*120),-(q[:,1]-(.070-.022*q[:,0]/.05-.100*ss(.055,-.02,q[:,2])))),'#5f4433',(-.11,-.06,-.13),(.11,.16,.12),1300,.0044,.3)
-    oculos(s,'#121214',None,redondo=False,r=.0225,grosso=.0034,alto=1.05)
+    s.k.update(gordo=.24,nariz=.76,nariz_largo=.86,boca=1.18,sorriso=.92,queixo=1.04,maxilar=1.12)
+    s.cabeca(s.pc,barba='#876e5e',forca=.23,rubor=.21).olhos('#5c7f8c',abre=.68).sobrancelha('#533726',.97,.24,.06)
+    sorriso(s,.024)
+    s.cabelo(lambda q:np.maximum(sm(capa(q,.012),somas(.02,cap(q,(-.045,.112,.050),(.050,.118,.035),.024,.020),cap(q,(.050,.118,.035),(.062,.080,-.02),.020,.016)),.02)+.0022*np.sin(q[:,0]*190-q[:,2]*260+q[:,1]*120),-(q[:,1]-(.070-.022*q[:,0]/.05-.100*ss(.055,-.02,q[:,2])))),'#39251e',(-.11,-.06,-.13),(.11,.16,.12),1300,.0044,.3)
     s.camisa('#1b1c20',.013,.98,None,dobra=.8);s.poe(lambda p:np.abs(cil(p,(0,J[4][1]+.006,-.016),.058*1.08*1.10,.026,1,.004))-.0045,'#1b1c20',(-.10,J[4][1]-.04,-.12),(.10,J[4][1]+.05,.10),.0042,300,4,.03,fino=70)
     # um foguete no peito
     z0=J[3][1]+.005;s.poe(lambda p:np.maximum(np.abs(s.tronco(p,.0145))-.0038,np.minimum(np.maximum(np.abs(p[:,0])-.017*np.clip((z0+.062-p[:,1])/.05,0,1)**.5,np.abs(p[:,1]-z0-.008)-.052),np.maximum(np.abs(p[:,0])-.034+.6*np.clip(p[:,1]-(z0-.044),0,1),np.abs(p[:,1]-z0+.036)-.012))),'#f2f2f4',(-.05,z0-.06,.0),(.05,z0+.08,.30),.0032,240,None,.05,fino=40);s.poe(lambda p:np.maximum(np.abs(s.tronco(p,.0150))-.0040,np.hypot(p[:,0]*1.6,p[:,1]-z0+.064)-.018),'#ff7a2a',(-.03,z0-.10,.0),(.03,z0-.04,.30),.0032,90,None,.05,fino=20)

@@ -74,7 +74,10 @@ class Gente:
             s.poe(lambda p,e=e:esf(p,e,R*h),olho,e-.02*h,e+.02*h,.0022*h,150,5,.8,fino=30,ao=.35);s.poe(lambda p,e=e:np.maximum(esf(p,e+A(-.0010*q,0,.0024)*h,.0155*h),np.hypot(p[:,0]-e[0]+.0010*q*h,p[:,1]-e[1])-.0088*h),iris,e+A(-.011,-.011,.008)*h,e+A(.011,.011,.021)*h,.0014*h,90,5,.8,fino=24,ao=.2);s.poe(lambda p,e=e:np.maximum(esf(p,e+A(-.0010*q,0,.0030)*h,.0154*h),np.hypot(p[:,0]-e[0]+.0010*q*h,p[:,1]-e[1])-.0045*h),'#0c0a0a',e+A(-.007,-.007,.010)*h,e+A(.007,.007,.021)*h,.0011*h,60,5,.9,fino=16,ao=0.)
             # pálpebras: a de cima desce com o humor
             def pal(p,e=e,q=q):
-                u=(p-e)/h;y=u[:,1]-(u[:,0]*q)*(-.42*bravo);d=np.linalg.norm(u,axis=1)-(R+.0022);cima=.0068*abre-y;baixo=y+.0098;return np.maximum(np.maximum(d,-(np.linalg.norm(u,axis=1)-R*.90)),np.minimum(cima,baixo))*h
+                u=(p-e)/h;y=u[:,1]-(u[:,0]*q)*(-.42*bravo);d=np.linalg.norm(u,axis=1)-(R+.0022);curva=s.k.get('curva_palpebra',0.)*(u[:,0]/.016)**2
+                cima=.0068*abre-y-.62*curva
+                baixo=y+s.k.get('palpebra_inferior',.0098)-.38*curva
+                return np.maximum(np.maximum(d,-(np.linalg.norm(u,axis=1)-R*.90)),np.minimum(cima,baixo))*h
             s.poe(pal,palpebra or s.pc,e-.022*h,e+.022*h,.0017*h,260,5,.1,fino=70,ao=.4)
         return s
     def sobrancelha(s,cor,grosso=1.,bravo=0.,alto=0.,longa=1.,f=None):
