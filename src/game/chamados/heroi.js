@@ -31,8 +31,7 @@ export function heroiPreso(K,F,{vezes=0,trouxe}={}){
   const mulher=quem.id==='bruna',artigo=mulher?'a':'o',alien=ALIENS.has(ondas[0][0])
   amigo.p.copy(F.meio);amigo.yaw=atan2(F.n.x,F.n.z)
   const bolha=coisas.poe(coisas.bolha(1.75,alien?[.35,1.2,.40]:[1.25,.62,.22])),farol=coisas.poe(coisas.farol([.35,.85,1.5],1.5)),u=bolha.userData.u;farol.position.copy(F.meio)
-  const escondidos=[],solidos=[]
-  {const p=V();for(let i=ctx.cars.moving();i<ctx.cars.count();i++){ctx.cars.at(i,p);if(hypot(p.x-F.meio.x,p.z-F.meio.z)<8&&!ctx.cars.junk.has(i)){const s={matrix:null,chamado:true};ctx.cars.junk.set(i,s);escondidos.push([i,s])}}}
+  const solidos=[{away:K.vaga(F.meio.x,F.meio.z,8)}]
   if(F.carro.f){const s=ctx.rede?.trava?.(F.carro.f,F.carro.s,12);if(s)solidos.push({away:s})}
   let fase='longe',t=0,dito=.5,turma=[],abre=0,estala=0
   const vivos=()=>turma.filter(f=>fight.foes.includes(f)&&f.hp>0&&fight.alive(f))
@@ -73,7 +72,7 @@ export function heroiPreso(K,F,{vezes=0,trouxe}={}){
       if(amigo.fora&&!o.pronto){o.pronto=true;o.sobra=1.5}
     }
   }
-  function larga(){o.fim=true;coisas.tira(bolha);coisas.tira(farol);balao.cala(amigo);amigo.solta();for(const f of vivos())if(!f.remote){f.mode='gone';f.age=1}for(const s of solidos)s.away();for(const [i,s] of escondidos)if(ctx.cars.junk.get(i)===s)ctx.cars.junk.delete(i)}
+  function larga(){o.fim=true;coisas.tira(bolha);coisas.tira(farol);balao.cala(amigo);amigo.solta();for(const f of vivos())if(!f.remote){f.mode='gone';f.age=1}for(const s of solidos)s.away()}
   void garupa
   return expoe(o,{passo,larga,amigo,n:F.n,u:F.u,roda:{x:F.meio.x,z:F.meio.z,s:1},get fase(){return fase},
     alvos(){return fase==='festa'||fase==='livre'?[]:[{x:amigo.p.x,y:amigo.p.y,z:amigo.p.z,icon:'heroi',cor:'#6cc4ff'}]},

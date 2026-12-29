@@ -9,13 +9,10 @@ export function cabeRua(L,F){
   for(const u of [F.u0,F.u0+4,F.u0-4]){const [x,z]=L.frente(F,u,min(F.fundo-1.1,2.6)),y=L.firme(x,z);if(y==null)continue;const [a,b]=L.frente(F,u+3.4,min(F.fundo-1.1,2.6)),k=L.firme(a,b);if(k!=null)return {...F,ela:V(x,y,z),ele:V(a,k,b)}}
   return null
 }
-export function ladrao(K,F){
-  const {game,gente,coisas,balao,garupa,L,som,brilha,conta}=K,fight=game.fight,geo=game.motor.geo,o={tipo:'ladrao',at:V(F.x,L.RUA,F.z),fim:false}
-  const ela=gente.novo({corpo:'senhora',nome:'Dona Neide',p:F.ela,yaw:atan2(F.n.x,F.n.z),mov:'acena',cores:{pele:0xdc9c6c,cabelo:0xdcdad8,cima:0x2f8f55,seg:0xf4f1e8,baixo:0x7a3f9a}})
-  const bolsa=coisas.poe(coisas.bolsa()),seta=coisas.poe(coisas.seta(0xff5a3c)),farol=coisas.poe(coisas.farol([.35,1.35,.55],1.1));farol.visible=false;farol.position.copy(F.ela)
-  const onde=F.ele.clone(),fala=()=>V(ela.p.x,ela.p.y+gente.alto(ela)+.12,ela.p.z),a=V(),b=V()
-  let fase='longe',t=0,f=null,dito=.4,ri=3,com=null,rumo=random()*6.28,pensa=0,para=0,cai=0
-  // Which way is open, and away from whoever is after it.
+// The rule of one that runs off: which way is open, and away from whoever is
+// after it; a good way ahead it stops to laugh. For one of them at a time.
+export function fuga({game,L,som,balao}){
+  const fight=game.fight,geo=game.motor.geo,a=V(),b=V();let rumo=random()*6.28,pensa=0,para=0
   function foge(e,dt){
     const q=fight.ganchos.heroes().map(h=>h.motor.position).sort((x,y)=>x.distanceToSquared(e.p)-y.distanceToSquared(e.p))[0],dx=e.p.x-q.x,dz=e.p.z-q.z,d=hypot(dx,dz)||1
     e.mode='stand';para-=dt
@@ -32,7 +29,15 @@ export function ladrao(K,F){
     const u=game.motor.below(e.p.x,e.p.y+.6,e.p.z,2.4);if(u){e.p.y+=(u.y-e.p.y)*min(1,14*dt);e.v.y=0;e.air=false}
     const olha=para>0?atan2(-dx,-dz):atan2(e.v.x,e.v.z);e.yaw+=atan2(sin(olha-e.yaw),cos(olha-e.yaw))*min(1,10*dt)
   }
-  function nasce(){f=fight.recruit(onde.clone(),null,false,'sucata');if(f)Object.assign(f,{regra:foge,hp:3.4,ladrao:true,fresh:0,wait:9});return f}
+  return {foge,get para(){return para}}
+}
+export function ladrao(K,F){
+  const {game,gente,coisas,balao,garupa,L,som,brilha,conta}=K,fight=game.fight,corre=fuga(K),o={tipo:'ladrao',at:V(F.x,L.RUA,F.z),fim:false}
+  const ela=gente.novo({corpo:'senhora',nome:'Dona Neide',p:F.ela,yaw:atan2(F.n.x,F.n.z),mov:'acena',cores:{pele:0xdc9c6c,cabelo:0xdcdad8,cima:0x2f8f55,seg:0xf4f1e8,baixo:0x7a3f9a}})
+  const bolsa=coisas.poe(coisas.bolsa()),seta=coisas.poe(coisas.seta(0xff5a3c)),farol=coisas.poe(coisas.farol([.35,1.35,.55],1.1));farol.visible=false;farol.position.copy(F.ela)
+  const onde=F.ele.clone(),fala=()=>V(ela.p.x,ela.p.y+gente.alto(ela)+.12,ela.p.z),a=V()
+  let fase='longe',t=0,f=null,dito=.4,ri=3,com=null,cai=0
+  function nasce(){f=fight.recruit(onde.clone(),null,false,'sucata');if(f)Object.assign(f,{regra:corre.foge,hp:3.4,ladrao:true,fresh:0,wait:9});return f}
   const vivo=()=>f&&fight.foes.includes(f)&&f.hp>0&&f.mode!=='gone'&&f.mode!=='tied'
   function passo(dt,tempo){
     t+=dt;const q=game.motor.position,longe=K.longe(ela.p.x,ela.p.z)
@@ -44,7 +49,7 @@ export function ladrao(K,F){
       if(vivo()){
         onde.copy(f.p);const s=sin(f.yaw),c=cos(f.yaw);bolsa.position.set(f.p.x+c*.42+s*.18,f.p.y+.55+.10*sin(tempo*11),f.p.z-s*.42+c*.18);bolsa.rotation.y=f.yaw
         const d=q.distanceTo(f.p);seta.visible=true;seta.position.set(f.p.x,f.p.y+2.3+.14*sin(tempo*6),f.p.z);seta.rotation.y=tempo*3;seta.scale.setScalar(min(2,max(.9,d/20)))
-        if((ri-=dt)<0&&d<40){ri=7+3*random();if(para<0&&random()<.5)som('risada')}
+        if((ri-=dt)<0&&d<40){ri=7+3*random();if(corre.para<0&&random()<.5)som('risada')}
         if((dito-=dt)<0&&longe<50){dito=6;balao.diz(ela,'Ele foi por ali!',fala,{tempo:2.4})}
       }else if(f&&f.hp>0&&f.mode!=='tied'&&f.mode!=='gone'){f=null;fase='longe';seta.visible=false}     // Only left behind.
       else{fase='caiu';cai=0;seta.visible=false;som('sinos');K.diz('Pegou! Agora devolva a bolsa!',3.2);farol.visible=true}
@@ -60,7 +65,6 @@ export function ladrao(K,F){
     }else if(t>8)o.pronto=true
   }
   function larga(){o.fim=true;if(com&&garupa.de(com)?.coisa===bolsa)garupa.solta(com);for(const m of [bolsa,seta,farol])coisas.tira(m);if(vivo()){f.mode='gone';f.age=1}balao.cala(ela);if(f)balao.cala(f);ela.some=true}
-  void PI;void abs;void max
   return expoe(o,{passo,larga,briga:false,n:F.n,u:F.u,roda:{x:F.ela.x,z:F.ela.z,s:1},get fase(){return fase},get ladrao(){return f},
     get at(){return fase==='corre'?V(onde.x,L.RUA,onde.z):V(ela.p.x,L.RUA,ela.p.z)},
     alvos(){return fase==='festa'?[]:fase==='corre'?[{x:onde.x,y:onde.y,z:onde.z,icon:'bolsa',cor:'#ff7ac0'}]:[{x:ela.p.x,y:ela.p.y,z:ela.p.z,icon:fase==='longe'?'bolsa':'coracao',cor:fase==='longe'?'#ff7ac0':'#7fe08a'}]},

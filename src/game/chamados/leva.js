@@ -30,9 +30,9 @@ export function cabePar(L,F){
   let G=null;for(let i=0;i<10&&!G&&!q.fim;i++)G=q.passo(6);return G&&{...F,eu,mae:G}
 }
 
-const fala=(gente,g)=>()=>V(g.p.x,g.p.y+gente.alto(g)+.12,g.p.z)
+export const fala=(gente,g)=>()=>V(g.p.x,g.p.y+gente.alto(g)+.12,g.p.z)
 // Come down to them; the awning over their heads will do too.
-const noChao=(m,y)=>m.position.y<y+(m.voo?.on?2.4:4.6)&&(m.action.mode==='ground'||m.action.mode==='land'||m.voo?.on)
+export const noChao=(m,y)=>m.position.y<y+(m.voo?.on?2.4:4.6)&&(m.action.mode==='ground'||m.action.mode==='land'||m.voo?.on)
 
 // --- Something of theirs, up there ------------------------------------------------------
 export function busca(K,F,{oque='gato'}={}){

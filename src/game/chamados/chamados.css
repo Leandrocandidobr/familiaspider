@@ -8,11 +8,15 @@
 .chamado-faixa{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;max-width:min(76vw,340px);padding:6px 14px 6px 7px;border-radius:99px;background:#1d1730d9;color:#fff3dc;font:800 14px/1.1 "Barlow",system-ui,sans-serif;pointer-events:none;z-index:5}
 .chamado-faixa[hidden]{display:none}
 .chamado-faixa .ic{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--chamado,#ff7a2f);color:#1d1730}
+.chamado-faixa em{font:900 25px/1 "Barlow Condensed","Barlow",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#ffe08a;margin-left:2px}
+.chamado-faixa em.pressa{color:#ff7a5a;animation:chamado-pressa .5s ease-in-out infinite alternate}
+.chamado-faixa em.frio{color:#9fd3ff}
+@keyframes chamado-pressa{to{transform:scale(1.18)}}
 .chamado-faixa b{display:flex;gap:4px;margin-left:2px}
 .chamado-faixa i{width:9px;height:9px;border-radius:50%;border:2px solid #fff3dc}
 .chamado-faixa i.sim{background:#7fe08a;border-color:#7fe08a}
 .chamado-faixa.chama{animation:chamado-toca .5s ease-in-out 5 alternate}
 @keyframes chamado-toca{from{background:#1d1730d9}to{background:#b3261ee6}}
 body.capa .chamado-faixa,body.duo .chamado-faixa{top:calc(64px + env(safe-area-inset-top))}
-@media (prefers-reduced-motion:reduce){.chamado-faixa.chama,.chamado-baloes>.surge{animation:none}}
+@media (prefers-reduced-motion:reduce){.chamado-faixa.chama,.chamado-faixa em.pressa,.chamado-baloes>.surge{animation:none}}
 body.em-chamado .brawl .say.say{top:calc(104px + env(safe-area-inset-top))}

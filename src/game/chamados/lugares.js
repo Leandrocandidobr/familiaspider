@@ -61,6 +61,13 @@ export function lugares(ctx,motor){
     }
     return r
   }
+  // Whether the wall is flat and bare behind a board there: its middle `u`
+  // along and `y` up, `w` and `h` half its size.
+  function lisa(F,u,y,w,h){
+    if((ctx.tapado??[]).some(t=>t.nx*F.n.x+t.nz*F.n.z>.9&&abs((t.x-F.x)*F.n.x+(t.z-F.z)*F.n.z)<1.6&&abs((t.x-F.x)*F.u.x+(t.z-F.z)*F.u.z-u)<w+t.w&&abs(t.y-RUA-y)<h+t.h))return false
+    for(const du of [-w,-w/2,0,w/2,w])for(const dy of [-h,h]){a.set(F.x+F.u.x*(u+du)+F.n.x*2.4,RUA+y+dy,F.z+F.u.z*(u+du)+F.n.z*2.4);b.set(a.x-F.n.x*3,a.y,a.z-F.n.z*3);if(abs(geo.cast(a,b,.04,false)-2.4)>.18)return false}
+    return true
+  }
   // Ground in front of it: `u` along, `d` out from the wall.
   const frente=(F,u,d)=>[F.x+F.u.x*u+F.n.x*d,F.z+F.u.z*u+F.n.z*d]
   // Looks at a few cars each time it is asked, until there is a place or none
@@ -92,5 +99,5 @@ export function lugares(ctx,motor){
     return null
   }
   void PI
-  return {procura,vagas,frente,firme,aberto,chao,beira,proibido,parede,olha,RUA,esquece(){usados.length=0}}
+  return {procura,vagas,lisa,frente,firme,aberto,chao,beira,proibido,parede,olha,RUA,esquece(){usados.length=0}}
 }

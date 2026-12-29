@@ -86,6 +86,10 @@ export const sounds={
 
   mola:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:180,to:620,gain:.17,time:.16});tone(ac,out,{at:.10,type:'triangle',from:560,to:300,gain:.10,time:.2})},
   bipe:()=>(ac,out)=>tone(ac,out,{type:'square',from:1180,to:1180,gain:.06,time:.05}),
+  // Tyres that are held back; the bell of a bank; the last seconds of a clock.
+  freada:(k=1)=>(ac,out)=>{for(const [f,g] of [[1480,.055],[2130,.030],[960,.040]])tone(ac,out,{type:'sawtooth',from:f*(.94+.1*Math.random()),to:f*.72,gain:g*k,time:.30+.25*k});burst(ac,out,{type:'bandpass',from:2300,to:900,q:1.8,gain:.22*k,time:.30+.30*k})},
+  campainha:(k=1)=>(ac,out)=>{for(let i=0;i<14;i++)for(const [f,g] of [[2090,.050],[3140,.026]])tone(ac,out,{at:i*.062,type:'triangle',from:f,to:f*.98,gain:g*k,time:.06})},
+  tique:(k=1)=>(ac,out)=>{tone(ac,out,{type:'square',from:880*k,to:860*k,gain:.055,time:.045});burst(ac,out,{type:'highpass',from:4200,to:3000,q:.8,gain:.05,time:.03})},
   ima:()=>(ac,out)=>{tone(ac,out,{type:'sawtooth',from:70,to:210,gain:.12,time:.95});tone(ac,out,{type:'sine',from:220,to:660,gain:.09,time:.95})},
   // A wall gone through; a building down; put up again; the air broken.
   rompe:(k=1)=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:2600,to:160,q:.6,gain:.62*k,time:.42});tone(ac,out,{from:120,to:34,gain:.55*k,time:.38});for(let i=0;i<6;i++)burst(ac,out,{at:.08+.07*i+.03*Math.random(),type:'bandpass',from:1500+900*Math.random(),to:500,q:1.6,gain:.14*k,time:.09})},

@@ -4,6 +4,7 @@
 // kept in.
 import * as T from 'three'
 import {Batch} from '../../world/batch.js'
+import {veiculos} from './veiculos.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const tinta=(color,glow=0)=>({color,kind:'paint',glow}),ferro=(color,glow=0)=>({color,kind:'iron',glow}),liso=(color,glow=.1)=>({color,kind:'plain',glow}),luz=color=>({color,kind:'light',glow:1}),vidro={color:0x2b3f4c,kind:'glass',glow:.05}
@@ -177,5 +178,5 @@ export function coisas(ctx){
   const poe=o=>{cena.add(o);return o},tira=o=>{if(o)cena.remove(o)}
   // The lamps on the engine's roof, in turn.
   function pisca(o,t){const k=Math.floor(t*4.6)%2?1:-1;for(const m of o.children)if(m.userData.lado)m.visible=m.userData.lado===k}
-  return {mat,malha,caminhao,varanda,andaime,braco,bicho,pipa,balao,bolsa,roda,farol,seta,bolha,poe,tira,pisca,V}
+  return {mat,malha,texto,caminhao,varanda,andaime,braco,bicho,pipa,balao,bolsa,roda,farol,seta,bolha,poe,tira,pisca,V,...veiculos({malha,texto})}
 }

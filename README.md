@@ -37,6 +37,17 @@ Para mexer:
 - `scripts/ps/` faz o que o jogo carrega de `art/ps/`: `elenco.py` e `gente.py` os presidentes, `armas.py` as armas, `mapas/` e `assa.mjs` os mapas com a luz já calculada, `capa.py` e `cartoes.py` a capa e o cartão do convite, `sons.py` os sons.
 - `scripts/vozes/` transforma as gravações em `art/vozes/`. Para trocar uma fala: mude em `roteiro.js`, grave de novo e rode `corta.py` e depois `empacota.py`.
 
+## Chamados da cidade
+
+De vez em quando alguém pede ajuda na rua, e qualquer chamado também pode ser escolhido no menu, em Missões. Nenhum deles dá para perder.
+
+- **Entregador de pizza:** só ajudar, sem briga. São três entregas contra o cronômetro, e o melhor tempo fica guardado.
+- **Carro desgovernado** e **Ônibus sem freio:** quem chega perto segura com as teias até parar. Os outros carros saem da frente, e dá para subir no teto do ônibus.
+- **Assalto ao banco:** cada robô leva um saco de dinheiro, e o último foge.
+- E os que já existiam: prédio em chamas, herói em apuros, andaime, robô ladrão, criança perdida, bicho no telhado e a pipa do Biel.
+
+Para criar outro: um arquivo em `src/game/chamados/`, uma linha em `TIPOS` (`index.js`) e outra em `LISTA` (`lista.js`).
+
 ## Pastas
 
 - `site/` é o jogo já montado para a Cloudflare, e `docs/` o mesmo jogo para o GitHub Pages e os aplicativos.

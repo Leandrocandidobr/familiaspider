@@ -10,7 +10,11 @@ export const LISTA=[
   {id:'ladrao',icon:'bolsa',cor:'#ff7ac0',name:'O robô ladrão',com:'Com a Dona Neide',text:'Um robô fugiu com a bolsa dela. Corra atrás, derrube ele e devolva a bolsa.'},
   {id:'crianca',icon:'crianca',cor:'#ffcf4a',name:'Cadê a mamãe?',com:'Com o Pedrinho ou a Sofia',text:'Uma criança se perdeu na rua. Leve nas costas até a mãe, de cavalinho.'},
   {id:'gato',icon:'gato',cor:'#ffa34d',name:'O gato no telhado',com:'Com o Paçoca, o Mochi ou o cachorrinho Pipoca',text:'O bichinho subiu e não sabe descer. Busque ele lá no alto.'},
-  {id:'pipa',icon:'pipa',cor:'#7fd0ff',name:'A pipa e o balão',com:'Com o Biel',text:'Foi parar lá em cima! Alcance e traga de volta.'}
+  {id:'pipa',icon:'pipa',cor:'#7fd0ff',name:'A pipa e o balão',com:'Com o Biel',text:'Foi parar lá em cima! Alcance e traga de volta.'},
+  {id:'pizza',icon:'pizza',cor:'#ffb31c',name:'O entregador de pizza',com:'Com o Juninho da moto',get text(){const s=recorde('pizza');return 'O pneu furou! Leve as três pizzas pra ele, uma casa de cada vez, antes do tempo acabar.'+(s?` Seu recorde: ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}.`:'')}},
+  {id:'carro',icon:'carro',cor:'#ffb31c',name:'Carro desgovernado',com:'Com o Seu Osvaldo',text:'O carro tá sem freio! Chegue perto e fique junto: suas teias seguram ele até parar.'},
+  {id:'banco',icon:'banco',cor:'#ffd23c',name:'Assalto ao banco',com:'Com o guarda Seu Benedito',text:'Os robôs estão levando o dinheiro. Derrube todos e não deixe o último fugir!'},
+  {id:'onibus',icon:'onibus',cor:'#7fe08a',name:'Ônibus sem freio',com:'Com o motorista Jailson',text:'Tem gente lá dentro! É pesado: fique bem perto dele até parar. Dá pra subir no teto.'}
 ]
 export const CHAVE='familia-chamados'
 const le=()=>{try{return JSON.parse(localStorage.getItem(CHAVE)??'{}')??{}}catch{return {}}}
@@ -20,6 +24,9 @@ export const salvas=()=>le().salvas??0
 export function soma(n){const o=le();o.salvas=(o.salvas??0)+n;grava(o);return o.salvas}
 // How many calls of a kind were answered; with `mais`, one more.
 export function atendidos(tipo,mais=0){const o=le();if(mais){o[tipo]=(o[tipo]??0)+mais;grava(o)}return o[tipo]??0}
+// The best time of a kind that is done against the clock, in seconds; with
+// `novo`, that one from now on. 0: none yet.
+export function recorde(tipo,novo=0){const o=le();if(novo){o.tempos={...o.tempos,[tipo]:novo};grava(o)}return o.tempos?.[tipo]??0}
 // Adds to a call what is asked of it, the parts that are worked out each time
 // they are read among them.
 export const expoe=(o,mais)=>Object.defineProperties(o,Object.getOwnPropertyDescriptors(mais))
