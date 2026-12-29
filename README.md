@@ -25,8 +25,9 @@ Uma missão que é um jogo à parte, numa página só dela (`ps.html`). Entra-se
 
 - Dois times de cinco presidentes inventados, comunistas e fascistas. Quem faltar é completado por bots: café com leite, de boas ou madeirada.
 - Cinco mapas (Poeira 2, Repartição, Rodoviária, Camelódromo e Obra Parada) e dois modos (bomba e mata-mata).
+- Toda rodada começa com 5 segundos pra comprar, nos dois modos. Ninguém volta sozinho: quem é pintado assiste, e todos voltam juntos quando um time inteiro cai. No mata-mata cada pintada vale um ponto, quem fizer 40 primeiro ganha e as armas são de graça.
 - Dezesseis armas de tinta, coletinho com ou sem capacete, bexiga, farinha (cega) e fumacê. O dinheiro é o do CS: todos começam com $ 800.
-- A loja abre sozinha no começo de cada rodada e volta a abrir sempre que se está na área de entrada. O botão "Pronto" começa na hora.
+- A loja abre sozinha no começo de cada rodada e volta a abrir sempre que se está na área de entrada. O botão "Pronto" começa na hora. Quem ainda está comprando quando a rodada começa não perde a loja: ela só se fecha depois de 3 segundos sem toque. No controle, o direcional anda por ela, A compra e B fecha.
 - Quem nasce com a bomba é avisado, e setas mostram o caminho até o A e o B, pintados no chão e marcados com uma placa no alto.
 - Quem pinta vários seguidos sem ser pintado ouve o locutor: Pintada dupla, Pintada tripla, Monster Paint, Ultra Paint e Raaaampage.
 - Quem abre a sala manda o link pelo WhatsApp, e quem recebe cai direto nela.

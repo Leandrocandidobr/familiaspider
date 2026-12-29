@@ -59,7 +59,7 @@ export async function jogada({r,palco,op,sons,vozes,escolha,low=false,rede=null,
   function proximo(d=1){const L=G.vivos(eu.time).filter(p=>p!==eu),K=L.length?L:G.jogadores.filter(p=>p.vivo&&p!==eu);if(!K.length){assiste=null;return}const i=K.indexOf(assiste);assiste=K[(i+d+K.length)%K.length];troca(assiste)}
   function olha(dt){
     if(eu.vivo&&vista!==eu){assiste=null;troca(eu)}
-    if(!eu.vivo&&G.modo==='bomba'&&G.t-foraEm>2.1&&(!assiste||!assiste.vivo))proximo()
+    if(!eu.vivo&&G.t-foraEm>2.1&&(!assiste||!assiste.vivo))proximo()
     const p=vista,c=p.c;let y,yaw,pitch,rola=0
     if(p.vivo){
       y=c.y+p.olho-(p.subiu??0)
@@ -120,7 +120,7 @@ export async function jogada({r,palco,op,sons,vozes,escolha,low=false,rede=null,
   G.ouve('nuvem',({o})=>sons.toca('chia',o,{alcance:24}))
   G.ouve('acerto',({o,por,parte,dano})=>{if(por===vista&&por&&o.time!==por.time){D.acertou(parte==='cabeca',o.vida<=dano);sons.toca(parte==='cabeca'?'testa':'acerto')}})
   G.ouve('leva',({o,dano,arma,dx=0,dz=0})=>{
-    if(o!==vista)return;const c=arma==='tombo'?'#c9b48a':cor(1-o.time);D.mancha(atan2(-dx,-dz)-o.yaw<-PI?atan2(-dx,-dz)-o.yaw+2*PI:atan2(-dx,-dz)-o.yaw,dano,c);sons.toca('dor');treme.v=max(treme.v,min(.05,dano*.0011));if(o===eu&&op.vibra!==false&&C.tipo==='toque')navigator.vibrate?.(min(60,14+dano*.5))
+    if(o!==vista)return;const c=arma==='tombo'?'#c9b48a':cor(1-o.time);D.mancha(atan2(-dx,-dz)-o.yaw<-PI?atan2(-dx,-dz)-o.yaw+2*PI:atan2(-dx,-dz)-o.yaw,dano,c);sons.toca('dor');treme.v=max(treme.v,min(.05,dano*.0011));if(o===eu)D.abreLoja(false);if(o===eu&&op.vibra!==false&&C.tipo==='toque')navigator.vibrate?.(min(60,14+dano*.5))
   })
   const seguidas=new Map();let pintadas=0,minhas=0
   G.ouve('pintou',d=>{
@@ -131,11 +131,11 @@ export async function jogada({r,palco,op,sons,vozes,escolha,low=false,rede=null,
     if(por===eu&&n){
       minhas++;const como=ARMAS[arma]?.faca?'De faquinha! Que humilhação!':cabeca?'Bem na testa!':'',longe=hypot(o.c.x-eu.c.x,o.c.z-eu.c.z)>32
       D.aviso(s?s[1]:'Pintou '+o.nome+'!',s?`${n} seguidas. ${como||'Pintou '+o.nome+'!'}`:como,{tempo:s?2.1:1.5,cor:s?'seq s'+min(6,n):''});vozes.locutor(s?s[0]:ARMAS[arma]?.faca?'humilha':longe?'obra':null,{em:.25})
-      if(G.modo==='bomba'&&minhas>2&&minhas===G.doLado(1-eu.time).length)vozes.locutor('todos',{em:1.5});if(s)treme_()
+      if(minhas>2&&minhas===G.doLado(1-eu.time).length)vozes.locutor('todos',{em:1.5});if(s)treme_()
     }else if(n>2&&s){D.radio(null,`${por.nome}: ${s[1]}`,{sinal:false});if(n>3||!por.bot)vozes.locutor(s[0],{em:.3})}
     if(!pintadas++&&por&&n===1)vozes.locutor('primeira',{em:.3})
     if(por&&por!==o){const t=cabeca?'testa':'pinta';if(por===eu?random()<.75:random()<(cabeca?.5:.28))vozes.diz(por,t,{onde:onde(por),em:.35});else if(random()<.4)vozes.diz(o,'pintado',{onde:onde(o),em:.25})}else if(random()<.6)vozes.diz(o,'pintado',{onde:onde(o),em:.25})
-    if(G.modo==='bomba'&&o.time===eu.time&&eu.vivo&&G.vivos(eu.time).length===1&&G.vivos(1-eu.time).length>1)vozes.locutor('so',{em:1})
+    if(G.fase==='joga'&&o.time===eu.time&&eu.vivo&&G.vivos(eu.time).length===1&&G.vivos(1-eu.time).length>1)vozes.locutor('so',{em:1})
   })
   G.ouve('nasce',({p})=>{const q=dele(p);if(q)E.limpo(q.o);if(p===eu){assiste=null;culpado=null;troca(eu);C.limpa()}})
   G.ouve('larga',({p,q})=>{sons.toca('quica',onde(p),{alcance:14});if(q==='bomba'&&G.ataque===eu.time&&G.fase==='joga'){D.radio(null,'A bomba caiu!',{sinal:false});vozes.locutor('caiu',{em:.4})}});G.ouve('pega',({p})=>sons.toca('pega',onde(p),{alcance:10}))
@@ -154,17 +154,24 @@ export async function jogada({r,palco,op,sons,vozes,escolha,low=false,rede=null,
   let conta=null;const treme_=()=>{if(op.vibra!==false&&C.tipo==='toque')navigator.vibrate?.([70,50,70])}
   G.ouve('rodada',({n,vira})=>{
     P.limpa();D.limpa();minhas=0;pintadas=0;avisou.clear();assiste=null;const at=G.atacante(eu)
-    if(G.modo==='mata'){conta=()=>{conta=null;D.aviso('Mata-mata!',`Quem fizer ${G.alvo} primeiro ganha`,{tempo:3})};if(eu.vivo)D.abreLoja(true);if(!D.lojaAberta)conta();sons.toca('vale');vozes.locutor('valendo');return}
+    if(G.modo==='mata'){
+      const [a,b]=G.placar;conta=()=>{conta=null;D.aviso(n===1?'Mata-mata!':`Rodada ${n}`,n===1?`Quem pintar ${G.alvo} primeiro ganha`:`Está ${a} a ${b}. Quem pintar ${G.alvo} primeiro ganha`,{tempo:3.4})}
+      if(eu.vivo)D.abreLoja(true);if(!D.lojaAberta)conta();vozes.locutor(n===1?'prepara':null);return
+    }
     const decide=G.placar[0]===G.vence-1&&G.placar[1]===G.vence-1;const minha=G.bomba.quem===eu.id,nome=vira?'Troca de lado!':decide?'Rodada decisiva!':`Rodada ${n}`
     conta=()=>{conta=null;if(at&&minha){D.aviso('Você está com a bomba!','Siga as setas e plante no A ou no B',{tempo:4.5,icone:'bomba'});treme_();vozes.locutor('combomba',{em:.15})}else D.aviso(nome,at?`${G.acha(G.bomba.quem)?.nome??'Alguém'} está com a bomba. Ajude a plantar no A ou no B`:'Defesa: não deixe plantarem no A nem no B',{tempo:4,cor:'t'+eu.time})}
     if(eu.vivo)D.abreLoja(true);if(!D.lojaAberta)conta()
-    sons.toca('conta');vozes.locutor(vira?'troca':decide?'ultima':n===1?'prepara':null)
+    vozes.locutor(vira?'troca':decide?'ultima':n===1?'prepara':null)
   })
   G.ouve('pronto',({p})=>{if(p===eu&&G.jogadores.some(o=>!o.bot&&!o.pronto))D.radio(null,'Esperando os outros comprarem…',{sinal:false})})
-  G.ouve('vale',()=>{D.abreLoja(false);sons.toca('vale');vozes.locutor('valendo');const L=G.vivos(eu.time);vozes.diz(random()<.5?eu:um(L)??eu,'comeca',{em:.9,forca:true});if(L.length)setTimeout(()=>{if(G.fase==='joga'&&random()<.5)vozes.diz(um(G.vivos(1-eu.time)),'comeca',{onde:um(G.vivos(1-eu.time))?.c})},2600)})
+  G.ouve('vale',()=>{sons.toca('vale');vozes.locutor('valendo');const L=G.vivos(eu.time);vozes.diz(random()<.5?eu:um(L)??eu,'comeca',{em:.9,forca:true});if(L.length)setTimeout(()=>{if(G.fase==='joga'&&random()<.5)vozes.diz(um(G.vivos(1-eu.time)),'comeca',{onde:um(G.vivos(1-eu.time))?.c})},2600)})
   let venceu=null
   G.ouve('acabou',({time,motivo,melhor})=>{
-    venceu=time;const ganhei=time===eu.time;D.aviso(TIMES[time].nome+' venceram!',MOTIVO[motivo]+(melhor?`. Destaque: ${melhor.nome}`:''),{tempo:5,cor:'t'+time});sons.toca(ganhei?'ganha':'perde');vozes.locutor('vence'+time,{em:.7})
+    venceu=time;const ganhei=time===eu.time
+    // Nobody's round: all painted at once, or two who did not meet.
+    if(time==null){D.aviso(motivo==='tempo'?'Acabou o tempo!':'Todo mundo pintado!','Todos voltam juntos',{tempo:3});sons.toca('conta');return}
+    if(G.modo==='mata'){D.aviso(TIMES[time].nome+' levaram a rodada!','Pintaram o outro time inteiro. Todos voltam juntos',{tempo:3,cor:'t'+time});sons.toca(ganhei?'ganha':'perde');vozes.locutor('vence'+time,{em:.3});const q=um(G.vivos(time));if(q)vozes.diz(random()<.4&&ganhei?eu:q,'vence',{em:1.7,forca:true});return}
+    D.aviso(TIMES[time].nome+' venceram!',MOTIVO[motivo]+(melhor?`. Destaque: ${melhor.nome}`:''),{tempo:5,cor:'t'+time});sons.toca(ganhei?'ganha':'perde');vozes.locutor('vence'+time,{em:.7})
     const L=G.doLado(time).filter(p=>p.vivo),q=um(L.length?L:G.doLado(time)),z=um(G.doLado(1-time));if(q)vozes.diz(random()<.45&&ganhei?eu:q,'vence',{em:2,forca:true});if(z&&random()<.6)setTimeout(()=>vozes.diz(z,'perde',{forca:true}),4300)
     if(G.placar[time]===G.vence-1)vozes.locutor('perto',{em:3.4})
   })
@@ -173,7 +180,11 @@ export async function jogada({r,palco,op,sons,vozes,escolha,low=false,rede=null,
     setTimeout(()=>{if(morto)return;D.mostra(false);PN.mostra(false);D.abrePlacar(true,time<0?'Empate!':time===eu.time?`Vitória dos ${TIMES[time].nome}!`:`${TIMES[time].nome} venceram`);ao.fim?.({time,ganhou:time===eu.time,eu})},1800)
   })
   const avisou=new Set()
-  function relogio(){if(G.modo==='bomba'&&G.fase==='joga'&&G.bomba.onde!=='plantada')for(const [s,k] of [[30,'trinta'],[10,'dez']])if(G.resta<s&&G.resta>s-1&&!avisou.has(k)){avisou.add(k);vozes.locutor(k)}
+  let batida=0
+  function relogio(){
+    // The last seconds before it begins, one by one.
+    const falta=G.fase==='compra'?Math.ceil(G.resta):0;if(falta!==batida){batida=falta;if(falta>0)sons.toca('conta')}
+    if(G.fase==='joga'&&G.bomba.onde!=='plantada')for(const [s,k] of [[30,'trinta'],[10,'dez']])if(G.resta<s&&G.resta>s-1&&!avisou.has(k)){avisou.add(k);vozes.locutor(k)}
     for(const p of G.jogadores)if(p.faz?.q==='limpa'){if((esfrega-=1/60)<=0){esfrega=.42;sons.toca('esfrega',onde(p),{alcance:14})}break}}
 
   // --- Whom one means ----------------------------------------------------------------------------------
@@ -238,6 +249,8 @@ export async function jogada({r,palco,op,sons,vozes,escolha,low=false,rede=null,
   }
   aquece();progresso(.97)
   if(!rede||rede.dono){if(rede?.gente.size>1){progresso(.98,'Esperando a família carregar o mapa…');await rede.todosProntos()}G.comeca()}
+  // Whoever came in while the others buy, buys as well.
+  else if(G.fase==='compra'&&eu.vivo)D.abreLoja(true)
   return {G,M,E,P,H,D,C,cam,cena,olho,armas:A,passo,desenha,pausa,proximo,fim,
     // A room opened with the match under way: from here on it does not stop for a menu.
     conecta(q){rede=q;if(q&&pausado)C.limpa()},get eu(){return eu},get vista(){return vista},get pausado(){return pausado},get acabou(){return acabou},mapa:MAPAS.find(m=>m.id===escolha.mapa),nomeEscapado:esc(eu.nome)}

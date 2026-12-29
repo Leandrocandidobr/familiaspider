@@ -41,3 +41,11 @@ test('three phones, a line that loses messages: a room is heard of, entered, and
   B.R.larga();for(let i=0;i<60&&A.R.gente.size>2;i++)await espera(50);assert.equal(A.R.gente.size,2);assert.equal(A.G.jogadores.length,10);assert.ok(A.G.jogadores.every(p=>p.id!==B.R.id));A.R.larga();for(let i=0;i<60&&!C.log.length;i++)await espera(50);assert.equal(C.log.length,1);assert.equal(B.log.length,0);for(const a of todos)a.R.fim()
 })
 test('a room that is not there is not entered',{timeout:30000},async()=>{const a=aparelho('Só',relé(0));assert.equal(await a.R.bate('ZZZZZ'),'ninguem');assert.equal(a.R.fase,'fora');a.R.fim()})
+test('the mata-mata over the line: whoever is out waits on every phone, and all come back at once',{timeout:90000},async t=>{
+  const linha=relé(),A=aparelho('Pai',linha),B=aparelho('Filho',linha),todos=[A,B];t.after(()=>{for(const a of todos)a.R.fim()});for(const a of todos)a.R.ouveSalas()
+  const sala=await A.R.abre({mapa:'camelodromo',modo:'mata',nivel:'boas',time:0,heroi:'molusco'});assert.equal(await B.R.bate(sala,{time:1,heroi:'taok'}),true);await espera(120)
+  const vem=new Promise(f=>{B.vem=f}).then(e=>monta(B,e));await Promise.all([monta(A,A.R.comeca()),vem]);let sozinhos=0
+  for(const a of todos){a.G.ouve('nasce',({p})=>{if(p.meu&&a.G.fase!=='compra')sozinhos++})}
+  await joga(todos,()=>todos.every(a=>a.G.fase==='acabou'))
+  for(const a of todos){assert.equal(a.G.fase,'acabou',a.nome);assert.deepEqual(a.G.placar,A.G.placar);assert.deepEqual(placar(a.G),placar(A.G))}assert.equal(sozinhos,0);for(const a of todos)assert.ok(a.G.rodada>=2,a.nome+' saw '+a.G.rodada);assert.ok(Math.max(...A.G.placar)>=8)
+})

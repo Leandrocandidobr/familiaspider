@@ -12,7 +12,7 @@ import {ALTO,BAIXO} from './fisica.js'
 import {OLHO,OLHO_BAIXO,TEMPO,GANHO} from './jogo.js'
 import {pronto as limpaNome} from '../nick.js'
 const {min,max,abs,hypot,exp,PI}=Math
-export const FALA=2 // what this one speaks: another number does not understand it
+export const FALA=3 // what this one speaks: another number does not understand it
 const CASA='ps',MAOS=[...Object.keys(ARMAS),'bomba'],FASES=['espera','compra','joga','fim','acabou'],ONDE=[null,'mao','chao','plantada','limpa','estourou']
 const UMA={sala:'s',e:'e',mundo:'m',comeca:'f',volta:'f'},SOME=9000,ANUNCIA=2500,VAGAS=5,agora=()=>performance.now()
 const d1=x=>Math.round(x*10)/10,d2=x=>Math.round(x*100)/100,d3=x=>Math.round(x*1000)/1000,volta=a=>a>PI?a-2*PI:a<-PI?a+2*PI:a
@@ -128,7 +128,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
   function entraEmJogo(g){const b=G.jogadores.find(p=>p.heroi===g.heroi&&p.id!==g.id);if(b?.bot){surdo=false;G.sai(b.id);todos({q:'sai',p:b.id})}const p=G.entra({...g,bot:false,meu:false});p.vivo=false;todos({q:'entra',p:[g.id,g.nome,g.time,g.heroi,0]});G.confere()}
   function saiDoJogo(id,g=gente.get(id)){
     G.sai(id);todos({q:'sai',p:id});if(!g||G.jogadores.some(p=>p.heroi===g.heroi))return
-    const h=porId[g.heroi],p=G.entra({id:h.id,nome:h.nome,time:h.time,heroi:h.id,bot:true});if(G.modo==='bomba'&&G.fase!=='espera')p.vivo=false;todos({q:'entra',p:[h.id,h.nome,h.time,h.id,1]});G.confere()
+    const h=porId[g.heroi],p=G.entra({id:h.id,nome:h.nome,time:h.time,heroi:h.id,bot:true});p.vivo=false;todos({q:'entra',p:[h.id,h.nome,h.time,h.id,1]});G.confere()
   }
 
   // --- The room, by who came into it ------------------------------------------------------------------
@@ -185,7 +185,6 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     o('limpou',({p})=>{if(meu(p))conta_('limpou',{p:p.id})})
     // Whoever has done with the shop: the one who opened counts them.
     o('pronto',({p})=>{if(!dono&&meu(p))todos({q:'comprei'})})
-    o('nasce',({p})=>{if(g.modo==='mata'&&meu(p)&&g.fase==='joga')conta_('nasce',{p:p.id,c:[d2(p.c.x),d2(p.c.y),d2(p.c.z),d3(p.yaw)]})})
     // Where they begin again is where they are, until they say otherwise.
     o('nasce',({p})=>{if(!p.meu&&p.longe)Object.assign(p.longe,{x:p.c.x,y:p.c.y,z:p.c.z,vx:0,vz:0,b:p.longe.b|4,briga:0})})
     if(!dono)return
@@ -207,7 +206,6 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     pegaBomba(m){const p=acha(m.p);if(!p||G.bomba.onde==='plantada')return;Object.assign(G.bomba,{onde:'mao',quem:p.id});G.diz('pegaBomba',{p})},
     plantou(m){G.plantou({p:m.p,x:m.b[0],y:m.b[1],z:m.b[2]})},
     limpou(m){const p=acha(m.p);if(p){surdo=false;G.limpou(p)}},
-    nasce(m){const p=acha(m.p);if(p&&!p.meu)revive(p,m.c)},
     fala(m){const p=acha(m.p);if(p)ao.fala?.(p,String(m.t).slice(0,12),num(m.i))},
     entra(m){const [id,a,t,h,b]=m.p;if(!acha(id)&&porId[h]){const p=G.entra({id,nome:!b&&limpaNome(a)||porId[h].nome,time:t?1:0,heroi:h,bot:!!b,meu:id===eu});p.vivo=false}},
     sai(m){if(m.p!==eu)G.sai(m.p)},
@@ -217,9 +215,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     terminou(m){poeTabela(m.tab);G.terminou({time:m.time,placar:m.placar})},
     explodiu(){G.explode();G.diz('explodiu',{})}
   })
-  function revive(p,c=null){
-    const r=p.longe;if(c)Object.assign(p.c,{x:c[0],y:c[1],z:c[2]});else if(r)Object.assign(p.c,{x:r.x,y:r.y,z:r.z});if(c&&r)Object.assign(r,{x:c[0],y:c[1],z:c[2],vx:0,vz:0,b:r.b|4});Object.assign(p,{vivo:true,vida:100,baixo:0,faz:null,recarga:0});if(c)p.yaw=c[3];p.danos.clear();G.diz('nasce',{p})
-  }
+  function revive(p){const r=p.longe;if(r)Object.assign(p.c,{x:r.x,y:r.y,z:r.z});Object.assign(p,{vivo:true,vida:100,baixo:0,faz:null,recarga:0});p.danos.clear();G.diz('nasce',{p})}
 
   // Where each is and what they have in hand, some times a second.
   const estado=p=>{const c=p.c;return [p.id,d2(c.x),d2(c.y),d2(c.z),d3(p.yaw),d3(p.pitch),d1(c.vx),d1(c.vz),(c.solo?1:0)|(p.baixo>.5?2:0)|(p.vivo?4:0)|(p.recarga>0?8:0)|(p.capa>0?16:0)|(p.faz?.q==='planta'?32:0)|(p.faz?.q==='limpa'?64:0)|(p.zoom>0?128:0)|(p.kit?256:0)|(p.protege>0?512:0)|(p.capacete?1024:0),MAOS.indexOf(p.mao),max(0,Math.ceil(p.vida)),(p.tiros??0)%250]}
@@ -257,7 +253,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
   }
   // All there is, for who has just come.
   function mundo(){
-    const B=G.bomba;return {q:'mundo',e:escolha,f:FASES.indexOf(G.fase),resta:d2(G.resta),r:G.rodada,placar:[...G.placar],ataque:G.ataque,perdas:[...G.perdas],passou:d1(G.passou),b:[ONDE.indexOf(B.onde),B.quem,d2(B.x),d2(B.y),d2(B.z),d2(B.resta),B.sitio],
+    const B=G.bomba;return {q:'mundo',e:escolha,f:FASES.indexOf(G.fase),resta:d2(G.resta),r:G.rodada,placar:[...G.placar],ataque:G.ataque,perdas:[...G.perdas],passou:d1(G.passou),falta:d1(G.falta),b:[ONDE.indexOf(B.onde),B.quem,d2(B.x),d2(B.y),d2(B.z),d2(B.resta),B.sitio],
       chao:G.chao.map(o=>[o.id,o.arma,o.balas,o.guardadas,d2(o.x),d2(o.y),d2(o.z)]),g:G.jogadores.map(p=>[p.id,p.nome,p.time,p.heroi,p.bot?1:0,p.vivo?1:0,p.k,p.d,p.a,p.mvp,p.pontos,...estado(p).slice(1)])}
   }
   function poeMundo(m){
@@ -268,9 +264,9 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
         if(!porId[h])continue;const p=acha(id)??G.entra({id,nome:!bot&&limpaNome(a)||porId[h].nome,time:t?1:0,heroi:h,bot:!!bot,meu:id===eu});Object.assign(p,{k,d,a:aj,mvp,pontos})
         if(!p.meu){recebe([id,...s]);if(vivo&&!p.vivo)revive(p);else if(!vivo)p.vivo=false}
       }
-      const meu=acha(eu),era=G.fase,[onde,quem,x,y,z,rb,sitio]=m.b,outra=G.rodada!==m.r;Object.assign(G,{fase:FASES[m.f]??'espera',resta:m.resta,rodada:m.r,placar:[...m.placar],ataque:m.ataque,perdas:[...m.perdas],passou:m.passou});Object.assign(G.bomba,{onde:ONDE[onde],quem,x,y,z,resta:rb,sitio})
+      const meu=acha(eu),era=G.fase,[onde,quem,x,y,z,rb,sitio]=m.b,outra=G.rodada!==m.r;Object.assign(G,{fase:FASES[m.f]??'espera',resta:m.resta,rodada:m.r,placar:[...m.placar],ataque:m.ataque,perdas:[...m.perdas],passou:m.passou,falta:num(m.falta,G.falta)});Object.assign(G.bomba,{onde:ONDE[onde],quem,x,y,z,resta:rb,sitio})
       G.chao=(m.chao??[]).map(([id,arma,balas,guardadas,x,y,z])=>({id,arma,balas,guardadas,x,y,z,t:G.t-1,de:null}))
-      if(meu&&(era==='espera'||outra)){if(era==='espera')meu.dinheiro=min(GANHO.teto,GANHO.comeco+700*max(0,m.r-1));if(G.modo==='mata'&&G.fase==='joga'&&!meu.vivo)meu.renasce=.05;else if(G.modo==='bomba'&&G.fase==='compra'){surdo=false;G.nasce(meu,2)}else if(G.modo==='bomba')meu.vivo=false}
+      if(meu&&(era==='espera'||outra)){if(era==='espera')meu.dinheiro=min(GANHO.teto,GANHO.comeco+700*max(0,m.r-1));if(G.fase==='compra'){surdo=false;G.nasce(meu,2)}else meu.vivo=false}
     }finally{surdo=false}
   }
 
@@ -306,7 +302,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     vai(){if(dono||!gente.has(eu))return null;fase='jogo';solta();const g=gente.get(eu);return {...escolha,time:g.time,heroi:g.heroi}},
     paraSala(){if(!dono)return;fase='sala';solta();todos({q:'volta'});conta()},
     // Everyone has the map, or it has been long enough.
-    async todosProntos(ms=14000){const t=agora();while(agora()-t<ms&&!fechada){if([...gente.keys()].every(id=>id===eu||prontos.has(id)))return true;await new Promise(f=>setTimeout(f,120))}return false},
+    async todosProntos(ms=21000){const t=agora();while(agora()-t<ms&&!fechada){if([...gente.keys()].every(id=>id===eu||prontos.has(id)))return true;await new Promise(f=>setTimeout(f,120))}return false},
     // For who came in: the match as it is, once the map is here.
     async pronto(ms=9000){ultimo=null;const vem=new Promise(f=>{esperaMundo=f});const t=agora();todos({q:'pronto'});while(!ultimo&&agora()-t<ms&&!fechada&&fase==='jogo'){await Promise.race([vem,new Promise(f=>setTimeout(f,1500))]);if(!ultimo)todos({q:'pronto'},true)}esperaMundo=null;if(!ultimo)throw Error('Sem resposta de quem abriu a sala')},
     monta(g){G=g;fase='jogo';poeMundo(ultimo);liga(g);return g.acha(eu)},

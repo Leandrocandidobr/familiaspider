@@ -48,7 +48,9 @@ export function controles({palco,hud,op,pausa=()=>{},placar=()=>{},loja=()=>{},f
   function pad(){
     let g=null;for(const x of navigator.getGamepads?.()??[])if(x?.connected&&(!g||x.mapping==='standard'))g=x;P.b.length=0;P.x=P.z=P.lx=P.ly=0;if(!g){antes.length=0;return}
     const e=(a,b,m=.16)=>{const l=hypot(a,b);if(l<m)return [0,0];const k=min(1,(l-m)/(1-m-.04))/l;return [a*k,b*k]},[x,y]=e(g.axes[0]??0,g.axes[1]??0),[u,v]=e(g.axes[2]??0,g.axes[3]??0,.12);P.x=x;P.z=-y;const c=hypot(u,v);P.lx=u*c;P.ly=v*c
-    g.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.35;P.b[i]=on;if(on&&!antes[i]){muda('controle');const n={3:'frente',4:'v4',5:'antes',9:'pausa',8:'placar',12:'v3',13:'loja',14:'v1',15:'v2'}[i];if(n==='pausa')pausa();else if(n==='loja')loja();else if(n&&ativo())apertou.add(n);if(i===8)placar(true)}if(!on&&antes[i]&&i===8)placar(false);antes[i]=on});if(x||y||u||v)muda('controle')
+    // The stick goes about the shop as the cross does.
+    if(hud.lojaAberta){const v=[[12,y<-.6],[13,y>.6],[14,x<-.6],[15,x>.6]];for(const [i,on] of v){if(on&&!antes[i+100]){muda('controle');hud.botao(i)}antes[i+100]=on}}
+    g.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.35;P.b[i]=on;if(on&&!antes[i]){muda('controle');if(hud.botao?.(i)){antes[i]=on;return}const n={3:'frente',4:'v4',5:'antes',9:'pausa',8:'placar',12:'v3',13:'loja',14:'v1',15:'v2'}[i];if(n==='pausa')pausa();else if(n==='loja')loja();else if(n&&ativo())apertou.add(n);if(i===8)placar(true)}if(!on&&antes[i]&&i===8)placar(false);antes[i]=on});if(x||y||u||v)muda('controle')
   }
   const V={v1:2,v2:1,v3:0,v4:3,v5:4}
   // Into the player's words, once a frame. `ima`: {dx,dy (radians to the
@@ -68,7 +70,7 @@ export function controles({palco,hud,op,pausa=()=>{},placar=()=>{},loja=()=>{},f
     if(g>0&&(l>.2||e.atira||abs(dx)+abs(dy)>.0004)){const q=min(1,dt*(e.atira?3.4:2.1))*g;dx+=-ima.dx*q;dy+=-ima.dy*q*.7}
     p.yaw-=dx;p.pitch=max(-1.45,min(1.45,p.pitch-dy));if(p.yaw>PI)p.yaw-=2*PI;if(p.yaw<-PI)p.yaw+=2*PI
   }
-  let agacha=false;void hud;void sign
+  let agacha=false;void sign
   return {le,prende,solta(){if(document.pointerLockElement)document.exitPointerLock?.()},get tipo(){return tipo},get agacha(){return agacha},levanta(){agacha=false},limpa(){apertou.clear();T.dx=T.dy=0;for(const b in botao)delete botao[b];for(const n of document.querySelectorAll('[data-b].on'))n.classList.remove('on')},aperta(b){apertou.add(b)},
     fim(){for(const [n,t,f] of ouve)n.removeEventListener(t,f);base.remove()}}
 }

@@ -83,3 +83,40 @@ test('every weapon on sale has a model, an icon and a voice of its own or of ano
   const {LOJA,ORDEM,EXTRAS}=await import('../src/ps/armas.js'),fs=await import('node:fs'),b=fs.readFileSync(new URL('../art/ps/armas.bin',import.meta.url)),J=JSON.parse(b.subarray(4,4+b.readInt32LE(0)))
   for(const s of LOJA)for(const q of s.itens){if(EXTRAS[q])continue;assert.ok(J[q],q+' has no model');assert.ok(ORDEM.includes(q),q+' has no icon')}assert.equal(new Set(ORDEM).size,ORDEM.length)
 })
+
+// --- The shop, and the rounds of the mata-mata ---------------------------------------------
+test('what the shop looks for under a finger is nothing the page itself is marked with',async()=>{
+  const fs=await import('node:fs'),dir=new URL('../src/ps/',import.meta.url),t=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(new URL(f,dir),'utf8')).join('\n')+fs.readFileSync(new URL('../ps.html',import.meta.url),'utf8')
+  const pagina=new Set([...t.matchAll(/document\.body\.dataset\.(\w+)\s*=/g)].map(m=>m[1]));assert.ok(pagina.has('pronto'))
+  for(const [,q] of t.matchAll(/closest\('\[data-([\w-]+)/g))assert.ok(!pagina.has(q),`closest('[data-${q}]') finds the page: every touch would be that button`)
+})
+test('five seconds to buy before every round, with the bomb and without',()=>{
+  assert.equal(TEMPO.compra,5);for(const modo of ['bomba','mata']){const {G,a}=par({modo});G.comeca();assert.equal(G.fase,'compra',modo);anda(G,4.8);assert.equal(G.fase,'compra',modo);assert.ok(a.vivo);anda(G,.4);assert.equal(G.fase,'joga',modo)}
+})
+test('what is bought is there at once: in the hand, on the chest, in the pocket',()=>{
+  for(const modo of ['bomba','mata']){const {G,a}=par({modo});G.comeca();a.dinheiro=9000;assert.equal(G.compra(a,'aca'),'');assert.equal(a.mao,'aca');assert.equal(a.tem[2],'aca');assert.equal(a.balas.aca,ARMAS.aca.pente);assert.equal(G.compra(a,'capacete'),'');assert.equal(a.capa,100);assert.equal(a.capacete,true);assert.equal(G.compra(a,'bexiga'),'');assert.equal(a.joga.bexiga,1);assert.equal(a.mao,'aca','the weapon stays in the hand')}
+})
+const pinta=(G,o,por)=>G.leva(o,{dano:500,gasta:0,por,arma:'aca',parte:'corpo',x:0,y:1,z:0,dx:1,dy:0,dz:0})
+function quatro(op={}){const o=mesa({modo:'mata',...op}),{G}=o;const [a,a2,b,b2]=[['a',0,'molusco'],['a2',0,'bigode'],['b',1,'taok'],['b2',1,'detonator']].map(([id,time,heroi])=>G.entra({id,nome:id,time,heroi}));return {...o,a,a2,b,b2}}
+test('in the mata-mata whoever is painted stays out until one whole side is; then all come back together',()=>{
+  const {G,a,a2,b,b2,L}=quatro();G.comeca();anda(G,TEMPO.compra+.1);pinta(G,a,b);assert.equal(a.vivo,false);anda(G,12);assert.equal(a.vivo,false,'nobody comes back alone');assert.equal(G.fase,'joga');assert.deepEqual(G.placar,[0,1])
+  pinta(G,b,a2);anda(G,3);assert.equal(b.vivo,false);assert.equal(G.fase,'joga');pinta(G,a2,b2);assert.equal(G.fase,'fim');assert.deepEqual(G.placar,[1,2],'a round is worth nothing by itself');assert.equal(L.find(([q])=>q==='acabou')[1].time,1)
+  const falta=G.falta;anda(G,TEMPO.fimMata+.1);assert.equal(G.fase,'compra');assert.equal(G.rodada,2);assert.ok(G.jogadores.every(p=>p.vivo&&p.vida===100));assert.ok(G.livreDeComprar(a));anda(G,TEMPO.compra);assert.equal(G.fase,'joga')
+  assert.ok(Math.abs(G.resta-falta)<.2,'the clock of the match goes on from where it was');assert.ok(falta<TEMPO.mata-14)
+})
+test('they begin each round on their own side, and change ends',()=>{
+  const {G,a,a2,b,b2}=quatro(),onde=(p,l)=>G.map.nasce[l].some(([x,z])=>Math.hypot(p.c.x-x,p.c.z-z)<.5);G.comeca();assert.ok(onde(a,'ataque')&&onde(a2,'ataque')&&onde(b,'defesa')&&onde(b2,'defesa'))
+  anda(G,TEMPO.compra+.1);pinta(G,a,b);pinta(G,a2,b);anda(G,TEMPO.fimMata+.1);assert.equal(G.fase,'compra');assert.ok(onde(a,'defesa')&&onde(b,'ataque'))
+})
+test('what one chose in the mata-mata comes back whole with the round',()=>{
+  const {G,a,a2,b}=quatro();G.comeca();for(const q of ['awpincel','capacete','bexiga','bexiga'])assert.equal(G.compra(a,q),'');anda(G,TEMPO.compra+.1);a.joga.bexiga=0;a.balas.awpincel=0;pinta(G,a,b);pinta(G,a2,b);anda(G,TEMPO.fimMata+.1)
+  assert.equal(a.mao,'awpincel');assert.equal(a.balas.awpincel,ARMAS.awpincel.pente);assert.equal(a.capa,100);assert.equal(a.capacete,true);assert.equal(a.joga.bexiga,2);assert.equal(a2.capa,0,'only for whoever chose it')
+})
+test('two who never meet do not keep the others waiting, and all painted at once is nobody\'s round',()=>{
+  const {G,a,a2,b,b2,L}=quatro();G.comeca();anda(G,TEMPO.compra+.1);pinta(G,a,b);anda(G,TEMPO.rodadaMata+.2);assert.equal(G.fase,'fim');assert.deepEqual([L.at(-1)[0]==='acabou'||L.some(([q,d])=>q==='acabou'&&d.time===null&&d.motivo==='tempo'),G.placar],[true,[0,1]])
+  anda(G,TEMPO.fimMata+TEMPO.compra+.2);assert.equal(G.fase,'joga');assert.equal(G.rodada,2);const n=L.length;a.vivo=a2.vivo=b.vivo=false;b2.vivo=true;G.pintou({o:'b2',por:null,arma:'tombo',cabeca:false,ajuda:null});assert.equal(G.fase,'fim');assert.equal(L.slice(n).find(([q])=>q==='acabou')[1].time,null)
+})
+test('the mata-mata is over at so many painted, or when its time is up',()=>{
+  const {G,a,a2,b,L}=quatro({alvo:3});G.comeca();for(let i=0;i<3&&G.fase!=='acabou';i++){anda(G,TEMPO.compra+.2);pinta(G,a,b);if(G.fase==='joga')pinta(G,a2,b);if(G.fase!=='acabou')anda(G,TEMPO.fimMata+.1)}assert.equal(G.fase,'acabou');assert.equal(G.placar[1],3);assert.equal(L.at(-1)[1].time,1)
+  const o=quatro();o.G.comeca();anda(o.G,TEMPO.compra+.1);pinta(o.G,o.b,o.a);o.G.resta=.1;anda(o.G,.3);assert.equal(o.G.fase,'acabou');assert.equal(o.L.at(-1)[1].time,0)
+})

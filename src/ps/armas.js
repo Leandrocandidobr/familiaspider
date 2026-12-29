@@ -7,7 +7,7 @@ export const ARMAS={
   // forte: the other blow, slower, with the button of the scope
   faquinha:{nome:'Faquinha de Serra',vaga:0,preco:0,dano:38,cad:.42,alcance:1.70,forte:{dano:72,cad:.95,alcance:1.55},anda:5.35,saca:.25,faca:true,sobre:'Da gaveta da cozinha. Pelas costas pinta de uma vez.'},
   rolo:{nome:'Rolo de Pintura',vaga:0,preco:400,dano:58,cad:.68,alcance:2.15,forte:{dano:92,cad:1.25,alcance:2.05},anda:5.15,saca:.40,faca:true,sobre:'Mais lento que a faquinha, mas alcança longe.'},
-  bisnaga:{nome:'Bisnaga',vaga:1,preco:200,dano:25,cai:.72,cad:.15,pente:20,reserva:80,recarga:2.0,saca:.40,anda:5.15,abre:.010,sobe:[.0075,.045],move:.022,ar:.09,coice:[.012,.005],capa:.62,sobre:'A do começo: vinte squeezes de mostarda.'},
+  bisnaga:{nome:'Bisnaga',vaga:1,preco:200,dano:25,cai:.72,cad:.15,pente:20,reserva:80,recarga:2.0,saca:.40,anda:5.15,abre:.010,sobe:[.0075,.045],move:.022,ar:.09,coice:[.012,.005],capa:.62,sobre:'A do começo: vinte esguichos de mostarda.'},
   trovao:{nome:'Trovão .50',vaga:1,preco:700,dano:54,cai:.80,cad:.27,pente:7,reserva:35,recarga:2.1,saca:.5,anda:4.95,abre:.009,sobe:[.028,.09],move:.034,ar:.13,coice:[.050,.012],capa:.85,sobre:'Poucos tiros, muita tinta.'},
   doze:{nome:'Doze',vaga:2,preco:1700,dano:15,bagos:9,cai:.30,cad:.92,pente:7,reserva:28,recarga:.46,cartucho:true,saca:.65,anda:4.75,abre:.046,sobe:[0,.0],move:.012,ar:.03,coice:[.062,.014],capa:.55,ferrolho:.55,sobre:'De perto resolve qualquer discussão.'},
   metralhinha:{nome:'Metralhinha',vaga:2,preco:1300,dano:23,cai:.62,cad:.078,auto:true,pente:30,reserva:120,recarga:2.3,saca:.55,anda:5.0,abre:.014,sobe:[.0040,.040],move:.012,ar:.06,coice:[.0095,.007],capa:.60,sobre:'Leve e faladeira.'},
