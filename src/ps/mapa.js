@@ -4,6 +4,7 @@
 // in solidos (fisica.js).
 import * as T from 'three'
 import {placas} from './placas.js'
+import {alvos} from './alvos.js'
 const arquivos=import.meta.glob('../../art/ps/*.{bin,webp}',{eager:true,query:'?url',import:'default'}),url=n=>arquivos['../../art/ps/'+n]
 export const MAPAS=[
   {id:'poeira',nome:'Poeira 2',lugar:'Interior de Goiás',dica:'Rua comprida, meio com portão e a pamonharia. O clássico.'},
@@ -61,6 +62,8 @@ export async function mapa(id,{low=false,progresso=()=>{}}={}){
   const malha=new T.Mesh(g,mat);malha.name='Mapa';malha.frustumCulled=false;malha.matrixAutoUpdate=false
   const grupo=new T.Group();grupo.name='Mapa '+id;grupo.add(malha,ceu(u,dia))
   const pl=placas(c.placas,u,c.escala,low);if(pl)grupo.add(pl)
+  await document.fonts?.load("400 60px 'Black Ops One'",'AB').catch(()=>{})
+  const av=alvos(c.bombas,c.nasce.ataque,u,{low});grupo.add(av.grupo)
   // Light taken every metre; a spot that fell inside a wall has its neighbours'.
   const sonda=pega('sonda').slice(),[PX,PZ]=c.sonda
   for(let v=0;v<5;v++){const era=sonda.slice();let n=0;for(let j=0;j<PZ;j++)for(let i=0;i<PX;i++){const o=3*(j*PX+i);if(era[o]+era[o+1]+era[o+2]>70)continue;let k=0,R=0,G=0,B=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const x=i+a,z=j+b;if(x<0||z<0||x>=PX||z>=PZ)continue;const q=3*(z*PX+x);if(era[q]+era[q+1]+era[q+2]>70){k++;R+=era[q];G+=era[q+1];B+=era[q+2]}}if(k){sonda[o]=R/k;sonda[o+1]=G/k;sonda[o+2]=B/k;n++}}if(!n)break}
@@ -70,7 +73,7 @@ export async function mapa(id,{low=false,progresso=()=>{}}={}){
     claro(x,z,out){const X=Math.max(0,Math.min(PX-1.001,x-.5)),Z=Math.max(0,Math.min(PZ-1.001,z-.5)),i=Math.floor(X),j=Math.floor(Z),a=X-i,d=Z-j,p=(m,k)=>{const v=sonda[3*(Math.min(PZ-1,j+(m>>1))*PX+Math.min(PX-1,i+(m&1)))+k]/255;return v*v*c.escala};for(let k=0;k<3;k++)out.setComponent(k,(p(0,k)*(1-a)+p(1,k)*a)*(1-d)+(p(2,k)*(1-a)+p(3,k)*a)*d);return out},
     // The name of where one stands, as it is said over the radio.
     onde(x,z){for(let i=c.nomes.length-1;i>=0;i--){const q=c.nomes[i];if(x>=q[1]&&z>=q[2]&&x<=q[3]&&z<=q[4])return q[0]}return ''},
-    solta(){grupo.removeFromParent();grupo.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});pl?.material.uniforms.map.value.dispose();ml.dispose();luz.close?.()}}
+    solta(){grupo.removeFromParent();av.solta();grupo.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});pl?.material.uniforms.map.value.dispose();ml.dispose();luz.close?.()}}
 }
 
 // The sky: its colour, the sun's glow, thin clouds, and hills a long way off.

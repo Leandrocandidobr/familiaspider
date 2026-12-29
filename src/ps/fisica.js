@@ -2,7 +2,9 @@
 // same for whoever plays here, for the bots and for a paintball. Boxes along
 // the axes and slopes; no three.js, so that the tests run it as it is.
 const {min,max,abs,floor,hypot,sqrt,sign}=Math
-export const LARGO=.32,ALTO=1.78,BAIXO=1.22,DEGRAU=.52,GRAV=20,PULO=6.9
+export const LARGO=.32,ALTO=1.78,BAIXO=1.22,DEGRAU=.52,GRAV=20,PULO=7.54
+// In the air, how much higher than the feet an edge may be and still be stepped on.
+const AGARRA=.13
 const C=2 // metres to a square of the grid
 
 export function mundo({solidos,rampas=[],x:LX,z:LZ}){
@@ -49,6 +51,8 @@ export function mundo({solidos,rampas=[],x:LX,z:LZ}){
       if(cabe(x,c.y,z,h,l)){c.x=x;c.z=z;continue}
       // Up a step, if there is one and room over it.
       if(c.solo||c.vy<=0&&c.y-chao(c.x,c.z,c.y+.02).y<.1){const p=chao(x,z,c.y+DEGRAU);if(p.y>c.y+.001&&cabe(x,p.y,z,h,l)&&teto(c.x,c.y+h-.01,c.z)>=p.y+h){c.degrau+=p.y-c.y;c.y=p.y;c.x=x;c.z=z;continue}}
+      // Over the edge of a crate that a jump all but cleared.
+      else if(c.vy<2.6){const p=chao(x,z,c.y+AGARRA);if(p.y>c.y+.001&&cabe(x,p.y,z,h,l)&&teto(c.x,c.y+h-.01,c.z)>=p.y+h){c.degrau+=p.y-c.y;c.y=p.y;c.vy=0;c.x=x;c.z=z;continue}}
       // As far as it goes, then no farther.
       let a=0,b=1;for(let i=0;i<5;i++){const m=(a+b)/2;if(cabe(e?c.x:c.x+d*m,c.y,e?c.z+d*m:c.z,h,l))a=m;else b=m}
       if(e){c.z+=d*a;c.vz=0}else{c.x+=d*a;c.vx=0}

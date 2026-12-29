@@ -25,11 +25,15 @@ Uma missão que é um jogo à parte, numa página só dela (`ps.html`). Entra-se
 
 - Dois times de cinco presidentes inventados, comunistas e fascistas. Quem faltar é completado por bots: café com leite, de boas ou madeirada.
 - Quatro mapas (Poeira 2, Repartição, Rodoviária e Camelódromo) e dois modos (bomba e mata-mata).
+- Dezesseis armas de tinta, coletinho com ou sem capacete, bexiga, farinha (cega) e fumacê. O dinheiro é o do CS: todos começam com $ 800.
+- A loja abre sozinha no começo de cada rodada e volta a abrir sempre que se está na área de entrada. O botão "Pronto" começa na hora.
+- Quem nasce com a bomba é avisado, e setas mostram o caminho até o A e o B, pintados no chão e marcados com uma placa no alto.
+- Quem pinta vários seguidos sem ser pintado ouve o locutor: Pintada dupla, Pintada tripla, Monster Paint, Ultra Paint e Raaaampage.
 - Quem abre a sala manda o link pelo WhatsApp, e quem recebe cai direto nela.
 
 Para mexer:
 
-- `src/ps/` é o jogo: `jogo.js` as regras e as rodadas, `jogada.js` a partida na tela, `bots.js`, `rede.js` o online, `armas.js` os números de cada arma, `elenco.js` os dez presidentes, `roteiro.js` tudo o que eles falam, `capa.js` os menus.
+- `src/ps/` é o jogo: `jogo.js` as regras e as rodadas, `jogada.js` a partida na tela, `bots.js`, `rede.js` o online, `armas.js` os números de cada arma e o que está à venda, `pinos.js` as setas do A e do B, `alvos.js` as letras pintadas no chão, `elenco.js` os dez presidentes, `roteiro.js` tudo o que eles falam, `capa.js` os menus.
 - `scripts/ps/` faz o que o jogo carrega de `art/ps/`: `elenco.py` e `gente.py` os presidentes, `armas.py` as armas, `mapas/` e `assa.mjs` os mapas com a luz já calculada, `capa.py` e `cartoes.py` a capa e o cartão do convite, `sons.py` os sons.
 - `scripts/vozes/` transforma as gravações em `art/vozes/`. Para trocar uma fala: mude em `roteiro.js`, grave de novo e rode `corta.py` e depois `empacota.py`.
 

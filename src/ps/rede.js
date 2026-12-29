@@ -12,7 +12,7 @@ import {ALTO,BAIXO} from './fisica.js'
 import {OLHO,OLHO_BAIXO,TEMPO,GANHO} from './jogo.js'
 import {pronto as limpaNome} from '../nick.js'
 const {min,max,abs,hypot,exp,PI}=Math
-export const FALA=1 // what this one speaks: another number does not understand it
+export const FALA=2 // what this one speaks: another number does not understand it
 const CASA='ps',MAOS=[...Object.keys(ARMAS),'bomba'],FASES=['espera','compra','joga','fim','acabou'],ONDE=[null,'mao','chao','plantada','limpa','estourou']
 const UMA={sala:'s',e:'e',mundo:'m',comeca:'f',volta:'f'},SOME=9000,ANUNCIA=2500,VAGAS=5,agora=()=>performance.now()
 const d1=x=>Math.round(x*10)/10,d2=x=>Math.round(x*100)/100,d3=x=>Math.round(x*1000)/1000,volta=a=>a>PI?a-2*PI:a<-PI?a+2*PI:a
@@ -113,6 +113,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     else if(m.q==='tchau')perde(id,'saiu')
     else if(m.q==='pronto'){prontos.add(id);if(G){if(!G.acha(id))entraEmJogo(gente.get(id));pra(id,mundo())}}
     else if(m.q==='pede'){if(G)pra(id,mundo())}
+    else if(m.q==='comprei'){const p=G?.acha(id);if(p)G.pronto(p)}
     else if(m.q==='e'){if(G)for(const s of m.p??[])if(s[0]===id)recebe(s)}
     else if(G&&FEITOS[m.q]){ // what they did: here, and to the others
       if(m.q==='leva'){const o=G.acha(m.o);if(o&&!o.meu)pra(o.id,{...m});else if(o)aplica(m);return}
@@ -182,6 +183,8 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     o('pegaBomba',({p})=>{if(meu(p))conta_('pegaBomba',{p:p.id})})
     o('plantou',({p,x,y,z})=>{if(meu(p))conta_('plantou',{p:p.id,b:[d2(x),d2(y),d2(z)]})})
     o('limpou',({p})=>{if(meu(p))conta_('limpou',{p:p.id})})
+    // Whoever has done with the shop: the one who opened counts them.
+    o('pronto',({p})=>{if(!dono&&meu(p))todos({q:'comprei'})})
     o('nasce',({p})=>{if(g.modo==='mata'&&meu(p)&&g.fase==='joga')conta_('nasce',{p:p.id,c:[d2(p.c.x),d2(p.c.y),d2(p.c.z),d3(p.yaw)]})})
     // Where they begin again is where they are, until they say otherwise.
     o('nasce',({p})=>{if(!p.meu&&p.longe)Object.assign(p.longe,{x:p.c.x,y:p.c.y,z:p.c.z,vx:0,vz:0,b:p.longe.b|4,briga:0})})
@@ -219,7 +222,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
   }
 
   // Where each is and what they have in hand, some times a second.
-  const estado=p=>{const c=p.c;return [p.id,d2(c.x),d2(c.y),d2(c.z),d3(p.yaw),d3(p.pitch),d1(c.vx),d1(c.vz),(c.solo?1:0)|(p.baixo>.5?2:0)|(p.vivo?4:0)|(p.recarga>0?8:0)|(p.capa>0?16:0)|(p.faz?.q==='planta'?32:0)|(p.faz?.q==='limpa'?64:0)|(p.zoom>0?128:0)|(p.kit?256:0)|(p.protege>0?512:0),MAOS.indexOf(p.mao),max(0,Math.ceil(p.vida)),(p.tiros??0)%250]}
+  const estado=p=>{const c=p.c;return [p.id,d2(c.x),d2(c.y),d2(c.z),d3(p.yaw),d3(p.pitch),d1(c.vx),d1(c.vz),(c.solo?1:0)|(p.baixo>.5?2:0)|(p.vivo?4:0)|(p.recarga>0?8:0)|(p.capa>0?16:0)|(p.faz?.q==='planta'?32:0)|(p.faz?.q==='limpa'?64:0)|(p.zoom>0?128:0)|(p.kit?256:0)|(p.protege>0?512:0)|(p.capacete?1024:0),MAOS.indexOf(p.mao),max(0,Math.ceil(p.vida)),(p.tiros??0)%250]}
   function recebe(s){
     if(!Array.isArray(s)||!s.slice(1).every(Number.isFinite))return;const p=acha(s[0]);if(!p||p.meu)return
     const novo=!p.longe,r=p.longe??={tiros:s[11],falta:0,briga:0};Object.assign(r,{s,x:s[1],y:s[2],z:s[3],yaw:s[4],pitch:s[5],vx:s[6],vz:s[7],b:s[8],vida:s[10],t:0});if(novo&&p.vivo)Object.assign(p.c,{x:r.x,y:r.y,z:r.z})
@@ -233,7 +236,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     const a=min(.25,r.t),dx=r.x+r.vx*a-c.x,dz=r.z+r.vz*a-c.z,dy=r.y-c.y,d=hypot(dx,dy,dz),k=d>4?1:1-exp(-13*dt),k2=1-exp(-16*dt)
     c.x+=dx*k;c.z+=dz*k;c.y+=dy*(d>4?1:1-exp(-19*dt));c.vx+=(r.vx-c.vx)*k2;c.vz+=(r.vz-c.vz)*k2;c.solo=!!(r.b&1);p.yaw=volta(p.yaw+volta(r.yaw-p.yaw)*k2);p.pitch+=(r.pitch-p.pitch)*k2
     p.baixo=max(0,min(1,p.baixo+(r.b&2?1:-1)*dt/.15));c.h=ALTO-(ALTO-BAIXO)*p.baixo;p.olho=OLHO+(OLHO_BAIXO-OLHO)*p.baixo
-    p.vida=r.vida;p.capa=r.b&16?max(p.capa,50):0;p.kit=!!(r.b&256);p.zoom=r.b&128&&ARMAS[p.mao]?.zoom?1:0;p.protege=r.b&512?.2:0
+    p.vida=r.vida;p.capa=r.b&16?max(p.capa,50):0;p.capacete=!!(r.b&1024);p.kit=!!(r.b&256);p.zoom=r.b&128&&ARMAS[p.mao]?.zoom?1:0;p.protege=r.b&512?.2:0
     const rec=!!(r.b&8);if(rec&&!r.rec){p.recarga=ARMAS[p.mao]?.recarga??0;G.diz('recarrega',{p})}r.rec=rec;p.recarga=rec?max(.01,p.recarga-dt):0
     const f=r.b&32?'planta':r.b&64?'limpa':null;if((p.faz?.q??null)!==f){p.faz=f?{q:f,t:0,de:f==='planta'?TEMPO.planta:p.kit?TEMPO.kit:TEMPO.limpa}:null;if(f)G.diz('comecou',{p,q:f})}else if(p.faz)p.faz.t=min(p.faz.de,p.faz.t+dt)
     r.calma=max(0,(r.calma??0)-dt);if(r.falta>0&&r.calma<=0){r.falta--;r.calma=(ARMAS[p.mao]?.cad??.1)*.8;G.finge(p)}

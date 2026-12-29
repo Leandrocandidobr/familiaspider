@@ -17,7 +17,7 @@ export function vozes({sons}){
     const ac=sons.ac;if(!ac||!sons.ligado)return 0
     if(!tem(quem)){telefone(quem,texto);return 1.6}
     const minha=vez;try{
-      const b=await clipe(ac,quem,k);if(!b||minha!==vez||!sons.ligado)return 0
+      const b=await clipe(ac,quem,k);if(minha!==vez||!sons.ligado)return 0;if(!b){telefone(quem,texto);return 1.4}
       const o=sons.saida(onde,34,locutor?.22:onde?.12:0);if(!o)return 0
       const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=vol*alto;s.connect(g).connect(o);s.start();const q={s,g};falando.add(q);s.onended=()=>{falando.delete(q);o.disconnect?.()};return b.duration
     }catch{return 0}

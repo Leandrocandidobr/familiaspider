@@ -27,6 +27,8 @@ export function bots(G,{acaso=Math.random}={}){
     return postos[q]=r.length?r:[{...c,olha:{x:c.x+5,y:c.y,z:c.z}}]
   }
   for(const q in map.bombas)acha(q)
+  // It may begin before all of them have been to the shop: then, on the run.
+  G.ouve('vale',()=>{if(G.dono)for(const p of G.jogadores)if(p.bot&&p.meu&&p.b&&!p.comprou){p.comprou=true;compras(p)}})
 
   // --- Each round --------------------------------------------------------------------------
   const novo=p=>({alvo:null,vejo:0,visto:null,ouvi:null,rota:null,i:0,meta:null,pede:0,olha:acaso()*.2,ex:0,ey:0,rajada:0,folga:0,lado:um([-1,1]),troca:0,preso:0,ax:p.c.x,az:p.c.z,tp:0,papel:null,posto:null,compra:entre(.4,3.5),sossego:0,lanca:0,alta:acaso()<G.D.cabeca,vai:entre(0,1.6),dorme:0,gira:entre(0,6)})
@@ -43,15 +45,15 @@ export function bots(G,{acaso=Math.random}={}){
 
   function compras(p){
     const d=G.D.esperto,tem=q=>p.tem[2]===q,rifle=p.time?'emequatro':'aca',C=q=>!G.naoPode(p,q)&&!G.compra(p,q)
-    if(G.modo==='mata'){if(!p.tem[2])C(um([rifle,rifle,'metralhinha','doze',acaso()<.2?'awpincel':rifle]));C('capa');if(acaso()<.6)C('bexiga');return}
+    if(G.modo==='mata'){if(!p.tem[2])C(um([rifle,rifle,'metralhinha','doze','pipoqueira','penoventa','feira','olhuda',acaso()<.4?'metranca':rifle,acaso()<.5?'awpincel':'matapombo']));C('capacete');if(acaso()<.6)C(um(['bexiga','bexiga','farinha']));return}
     const $=p.dinheiro
-    if(!p.tem[2]){if($>=5300&&acaso()<.18+.1*d)C('awpincel');else if($>=(p.time?3300:3100))C(rifle);else if($>=2000&&acaso()<.75)C(um(['metralhinha','metralhinha','doze']));else if($>=1300&&$<1900&&acaso()<.35)C('metralhinha');else if($<=900&&acaso()<.3)C('trovao')}
-    void tem;if(p.dinheiro>=650)C('capa');if(!G.atacante(p)&&acaso()<.5)C('kit');if(p.dinheiro>=300&&acaso()<.35+.45*d)C('bexiga');if(p.dinheiro>=300&&acaso()<.22*d)C('fumace')
+    if(!p.tem[2]){if($>=5500&&acaso()<.20+.1*d)C(um(['awpincel','awpincel','metranca']));else if($>=4000&&acaso()<.25)C('olhuda');else if($>=(p.time?3300:3100))C(rifle);else if($>=2400&&acaso()<.8)C(um(['feira','feira','penoventa','pipoqueira','matapombo']));else if($>=2000&&acaso()<.75)C(um(['metralhinha','metralhinha','doze','matapombo']));else if($>=1300&&$<1900&&acaso()<.35)C('metralhinha');else if($<=900&&acaso()<.35)C(um(['trovao','tecoteco']))}
+    void tem;C(p.dinheiro>=1500?'capacete':'capa');if(!G.atacante(p)&&acaso()<.5)C('kit');if(p.dinheiro>=300&&acaso()<.35+.45*d)C(acaso()<.7?'bexiga':'farinha');if(p.dinheiro>=300&&acaso()<.22*d)C('fumace')
   }
 
   // --- Seeing ---------------------------------------------------------------------------------
   function olha(p,b,quanto){
-    const D=G.D;let m=null,nota=1e9
+    const D=G.D;let m=null,nota=1e9;if(p.cego>.3){b.alvo=null;b.vejo=0;b.rajada=0;return}
     for(const o of G.jogadores){
       if(!o.vivo||o.time===p.time||o.protege>0)continue
       const dx=o.c.x-p.c.x,dz=o.c.z-p.c.z,d=hypot(dx,dz);if(d>D.visao)continue
@@ -110,16 +112,16 @@ export function bots(G,{acaso=Math.random}={}){
     else if(!a.faca&&d<2.2&&p.balas[p.mao]===0&&D.esperto>.4)p.e.troca=p.tem[0]
     else if(!a.faca&&p.balas[p.mao]===0&&p.mao===p.tem[2]&&p.balas[p.tem[1]]>0&&d<14)p.e.troca=p.tem[1]
     else if(a.faca&&d>2.4&&(p.tem[2]||p.balas[p.tem[1]]>0))p.e.troca=p.tem[2]&&p.balas[p.tem[2]]+p.guardadas[p.tem[2]]>0?p.tem[2]:p.tem[1]
-    if(a.zoom&&!p.zoom&&!p.volta&&d>9&&p.saca<=0)p.e.mira=!p.mirou
-    const alcanca=p.mao==='doze'?13:a.faca?1.6:60,mira=max(.30/d,.02)*(D.esperto<.5?2.4:1.5)+(a.bagos?.05:0)
+    if(a.zoom&&!p.zoom&&!p.volta&&d>(a.ferrolho?9:18)&&p.saca<=0)p.e.mira=!p.mirou
+    const alcanca=a.bagos?13:a.faca?1.6:60,mira=max(.30/d,.02)*(D.esperto<.5?2.4:1.5)+(a.bagos?.05:0)
     b.folga-=dt
-    if(d<alcanca&&fora<mira+abs(b.ex)*.6&&(!a.zoom||p.zoom||d<8)){
+    if(d<alcanca&&fora<mira+abs(b.ex)*.6&&(!a.ferrolho||!a.zoom||p.zoom||d<8)){
       if(b.rajada>0||b.folga<=0){if(b.rajada<=0)b.rajada=a.auto?floor(entre(...D.rajada)+(d<9?3:0)):1
         if(p.espera<=0&&p.saca<=0&&!(p.recarga>0&&!a.cartucho)){p.e.atira=true;if(--b.rajada<=0)b.folga=entre(...D.folga)*(d<8?.45:d>22?1.35:1)*(a.auto?1:.55)}}
     }
     // The feet: aside, now one way, now the other; still, those who know better, while they shoot.
     if((b.troca-=dt)<0){b.troca=entre(.35,1.1);b.lado=acaso()<.72?-b.lado:b.lado;b.para=acaso()<D.para;b.agacha=acaso()<.18*D.esperto&&d>7}
-    const longe=d>alcanca*.8,perto=d<4&&!a.faca,l=b.para&&!perto?0:b.lado*.9,f=longe||a.faca?1:perto?-.6:p.mao==='doze'?.8:0
+    const longe=d>alcanca*.8,perto=d<4&&!a.faca,l=b.para&&!perto?0:b.lado*.9,f=longe||a.faca?1:perto?-.6:a.bagos?.8:0
     let mx=dz/d*l*-1+dx/d*f,mz=dx/d*l+dz/d*f
     // Not off an edge, nor into a wall for ever.
     if(hypot(mx,mz)>.1){const n=hypot(mx,mz),x=p.c.x+mx/n*.8,z=p.c.z+mz/n*.8;if(!M.livre(x,p.c.y+.5,z,1.2)||M.chao(x,z,p.c.y+.5).y<p.c.y-1.1){b.lado=-b.lado;mx=mz=0}}
@@ -173,6 +175,8 @@ export function bots(G,{acaso=Math.random}={}){
     const t=tarefa(p,b),B=G.bomba,urge=B.onde==='plantada'&&!G.atacante(p)&&B.resta<14
     // On the bomb one keeps at it, unless they are right there.
     if((t.limpa||t.planta)&&(!b.alvo||t.limpa&&B.resta<5||hypot(b.alvo.c.x-p.c.x,b.alvo.c.z-p.c.z)>18)){e.usa=true;if(t.limpa)vira(p,atan2(-(B.x-p.c.x),-(B.z-p.c.z)),-.7,5,dt);return}
+    // Flour in the eyes: they stand where they are and rub them.
+    if(p.cego>.3){b.lanca=null;p.yaw=volta(p.yaw+sin(G.t*7+b.gira)*1.5*dt);e.agacha=b.gira>3;return}
     if(b.alvo){b.lanca=null;luta(p,b,dt);return}if(!b.alvo&&b.visto&&G.t-b.visto.t>1.5)b.espera??=0
     b.vai-=dt;if(b.vai>0)return
     const visto=b.visto&&G.t-b.visto.t<5?b.visto:null,ouvi=b.ouvi&&G.t-b.ouvi.t<(b.ouvi.dor?3:2.2)?b.ouvi:null,sinal=visto&&(!ouvi||visto.t>ouvi.t-.5)?visto:ouvi
@@ -183,7 +187,7 @@ export function bots(G,{acaso=Math.random}={}){
     if(corre){if(!a.faca&&!p.recarga&&!p.usou)e.troca=p.tem[0]}
     else if((a.faca||p.mao==='bomba'||a.joga&&!b.lanca)&&!(G.contexto(p)?.q==='planta')){const q=p.tem[2]??p.tem[1];if(q&&p.mao!==q)e.troca=q}
     if(b.lanca){const q=visto??ouvi;if(q)lanca(p,b,q,dt);else{b.lanca=null}return}
-    if(sinal&&p.joga.bexiga&&!b.lanca&&G.t-(b.lancou??-20)>9){const d=hypot(sinal.x-p.c.x,sinal.z-p.c.z);if(d>7&&d<20&&acaso()<dt*(.12+.6*G.D.esperto)&&!G.vivos(p.time).some(o=>o!==p&&hypot(o.c.x-sinal.x,o.c.z-sinal.z)<5))b.lanca='bexiga'}
+    if(sinal&&(p.joga.bexiga||p.joga.farinha)&&!b.lanca&&G.t-(b.lancou??-20)>9){const d=hypot(sinal.x-p.c.x,sinal.z-p.c.z);if(d>7&&d<20&&acaso()<dt*(.12+.6*G.D.esperto)&&!G.vivos(p.time).some(o=>o!==p&&hypot(o.c.x-sinal.x,o.c.z-sinal.z)<5))b.lanca=p.joga.farinha?'farinha':'bexiga'}
     if(p.joga.fumace&&!b.fumou&&t.q&&G.atacante(p)&&B.onde==='mao'){const m=meio(plano[p.time].sitio),d=hypot(m.x-p.c.x,m.z-p.c.z);if(d<20&&d>9){b.fumou=true;if(acaso()<.7){b.visto={x:m.x,y:m.y,z:m.z,t:G.t};b.lanca='fumace'}}}
     // Those who wait turn to where the noise came from; the rest go on, or go to see.
     const parado=t.fica&&vaiPara(p,b,t.q,t.perto)

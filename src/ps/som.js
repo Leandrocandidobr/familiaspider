@@ -46,11 +46,14 @@ export function sons(){
     metralhinha:o=>{ruido(o,{tipo:'bandpass',de:1900*j(),ate:700,q:.9,v:.50,d:.05});tom(o,{tipo:'square',de:250*j(),ate:95,v:.17,d:.045})},
     aca:o=>{ruido(o,{tipo:'lowpass',de:3600*j(),ate:380,v:.72,d:.10});tom(o,{de:170*j(),ate:56,v:.72,d:.10});tom(o,{tipo:'square',de:96,ate:60,v:.10,d:.06})},
     emequatro:o=>{ruido(o,{tipo:'bandpass',de:2300*j(),ate:620,q:.7,v:.66,d:.08});tom(o,{de:210*j(),ate:72,v:.52,d:.075});ruido(o,{em:.02,tipo:'highpass',de:4200,v:.10,d:.05})},
+    matapombo:o=>{ruido(o,{tipo:'lowpass',de:6400,ate:420,v:.80,d:.16});tom(o,{de:310*j(),ate:70,v:.62,d:.15});ruido(o,{em:.02,tipo:'bandpass',de:2600,ate:900,q:2,v:.28,d:.12})},
     awpincel:o=>{ruido(o,{tipo:'lowpass',de:5200,ate:140,v:1.15,d:.42});tom(o,{de:150,ate:30,v:1.15,d:.36});ruido(o,{em:.05,tipo:'bandpass',de:900,ate:300,q:1,v:.35,d:.3})}
   }
-  const TV={aca:.78,emequatro:.80,metralhinha:.62,bisnaga:.62,trovao:.85,doze:.98,awpincel:1.05}
+  // The new ones sing in the voice of another, higher or lower.
+  const COMO={matapombo:['awpincel',1.36],tecoteco:['metralhinha',1.28],pipoqueira:['doze',1.24],penoventa:['metralhinha',1.12],feira:['emequatro',.90],olhuda:['emequatro',1.10],metranca:['aca',.84]}
+  const TV={matapombo:.80,tecoteco:.56,pipoqueira:.90,penoventa:.62,feira:.80,olhuda:.80,metranca:.90,aca:.78,emequatro:.80,metralhinha:.62,bisnaga:.62,trovao:.85,doze:.98,awpincel:1.05}
   const S={
-    tiro:(o,q)=>grava(o,q,{v:TV[q]??.8,solto:.035})||TIRO[q]?.(o),
+    tiro:(o,q)=>{const [k,tom]=COMO[q]??[q,1];return grava(o,k,{v:TV[q]??.8,tom,solto:.035})||(TIRO[q]??TIRO[k])?.(o)},
     seco:o=>{tom(o,{tipo:'square',de:900,ate:500,v:.10,d:.02});ruido(o,{tipo:'highpass',de:3000,v:.10,d:.02})},
     golpe:(o,q)=>{if(grava(o,'golpe',{v:.7,tom:q==='rolo'?.72:1.05}))return;if(q==='faquinha'){ruido(o,{tipo:'bandpass',de:1500*j(.1),ate:4200,q:1.6,v:.26,a:.02,d:.09});tom(o,{em:.02,tipo:'triangle',de:3100*j(.05),ate:2900,v:.035,d:.14})}else ruido(o,{tipo:'bandpass',de:500,ate:1900,q:1.1,v:.30,a:.03,d:.14})},
     // the blade on a wall, on wood, on whoever
@@ -74,6 +77,8 @@ export function sons(){
     joga:o=>ruido(o,{tipo:'bandpass',de:420,ate:1500,q:1.2,v:.28,a:.03,d:.16}),
     quica:o=>{tom(o,{de:240*j(.1),ate:120,v:.30,d:.07})},
     estoura:o=>{if(grava(o,'estoura',{v:1.1}))return;ruido(o,{tipo:'lowpass',de:4200,ate:160,v:1.2,d:.34});tom(o,{de:210,ate:38,v:1.1,d:.28});for(let i=0;i<6;i++)ruido(o,{em:.10+.05*i+.03*random(),tipo:'lowpass',de:1200,ate:260,q:3,v:.26,d:.07})},
+    farinha:o=>{if(!grava(o,'estoura',{v:1.2,tom:1.55}))ruido(o,{tipo:'highpass',de:1800,ate:900,v:1.1,d:.22});ruido(o,{em:.05,tipo:'highpass',de:3200,ate:1400,v:.35,a:.03,d:.9})},
+    zumbe:o=>{tom(o,{de:3900,ate:3700,v:.13,a:.03,d:2.6});tom(o,{de:4620,ate:4500,v:.06,a:.03,d:1.8})},
     chia:o=>grava(o,'chia',{v:.6})||ruido(o,{tipo:'highpass',de:2600,ate:1500,v:.30,a:.05,d:1.6}),
     bipe:o=>{tom(o,{tipo:'square',de:1660,ate:1660,v:.17,d:.055});tom(o,{tipo:'sine',de:3320,ate:3320,v:.08,d:.05})},
     planta:o=>{for(let i=0;i<4;i++)tom(o,{em:.12*i,tipo:'square',de:[1200,1500,1350,1800][i],v:.10,d:.05})},

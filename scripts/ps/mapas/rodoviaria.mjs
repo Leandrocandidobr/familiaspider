@@ -36,6 +36,7 @@ export default function(){
   o.escada(36,32.4,38.4,35.6,-1.2,0,'o','concreto');o.escada(37.5,31,40.5,33.4,-1.2,0,'n','concreto');o.escada(47.6,34.5,50,38,-1.2,0,'l','concreto')
   o.rampa(9.6,8.5,11,14,0,.2,'l','concreto');for(const x of [23,34])o.rampa(x,16,x+3,17.2,0,.2,'n','granilite');o.rampa(50,8.5,51.2,13,0,.2,'o','concreto')
   o.bomba('A',40,9,48.5,13.5,.2);o.bomba('B',40.4,35,47,41,-1.2)
+  o.marco('A',42,10.4,{teto:4.3,s:.45}).marco('B',44.6,37,{teto:3,s:.42})
   {const acende=o.luz;o.luz=(x,y,z,w,d,c,f,op)=>acende(x,y,z,w,d,c,f*3.4,op)}
   const {vidro,cadeira,computador,papel,mesa,redonda,armario,planta,bebedouro,coluna,ventilador,fila,filaZ,mala,maquina,carro}=moveis(o)
 

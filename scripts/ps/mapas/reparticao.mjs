@@ -33,6 +33,7 @@ export default function(){
   o.area('Porta da reunião',30.5,17,31.5,18.5,{teto:2.3,parede:BC,chao:'madeira#a87a50',diz:null});o.area('Porta da reunião 2',35.5,19.5,36.5,21,{teto:2.3,parede:BC,chao:'madeira#a87a50',diz:null})
   o.quadra(0,0,44,1,{alto:5.8});o.quadra(0,41,44,42,{alto:7});o.quadra(0,34.5,10,42,{alto:7.4});o.quadra(34,34.5,44,42,{alto:6.6})
   o.bomba('A',3,3.2,9.4,10.2,0);o.bomba('B',34.2,3.2,41.4,9.4,0)
+  o.marco('A',6.4,6.8,{teto:3.8,s:.4}).marco('B',37.6,7.2,{teto:3.4,s:.38})
 
   // Lamps are told by how they look; a room is lit by three times that.
   {const acende=o.luz;o.luz=(x,y,z,w,d,c,f,op)=>acende(x,y,z,w,d,c,f*3.4,op)}

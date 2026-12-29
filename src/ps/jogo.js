@@ -6,11 +6,11 @@
 // clock (G.dono). See rede.js.
 import {mundo,impulso,ALTO,BAIXO,PULO,LARGO} from './fisica.js'
 import {caminhos} from './caminhos.js'
-import {ARMAS,EXTRAS,fere,coice,dif} from './armas.js'
+import {ARMAS,EXTRAS,JOGA,fere,coice,dif} from './armas.js'
 import {porId} from './elenco.js'
 const {min,max,abs,hypot,sin,cos,PI,floor,exp,sqrt}=Math
 export const OLHO=1.60,OLHO_BAIXO=1.03
-export const TEMPO={compra:7,rodada:105,fim:5.5,bomba:35,planta:3,limpa:6,kit:3,renasce:3.2,mata:480,podeComprar:14}
+export const TEMPO={compra:12,rodada:105,fim:5.5,bomba:35,planta:3,limpa:6,kit:3,renasce:3.2,mata:480}
 export const GANHO={comeco:800,vence:3250,perde:1400,mais:500,ate:3400,planta:800,pinta:300,faca:1200,teto:16000}
 
 export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true,acaso=Math.random}){
@@ -21,14 +21,14 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
 
   // --- Who plays ---------------------------------------------------------------------
   function entra({id,nome,time,heroi,bot=false,meu=true}){
-    const p={id,nome,time,heroi,bot,meu,vivo:false,vida:0,capa:0,kit:false,dinheiro:GANHO.comeco,c:{x:1,y:0,z:1,vx:0,vy:0,vz:0,h:ALTO,solo:true},yaw:0,pitch:0,baixo:0,olho:OLHO,
-      tem:['faquinha','bisnaga',null],joga:{bexiga:0,fumace:0},balas:{},guardadas:{},mao:'bisnaga',antes:'faquinha',espera:0,recarga:0,saca:0,n:0,calor:0,recuo:[0,0],zoom:0,volta:0,ultimo:-9,
+    const p={id,nome,time,heroi,bot,meu,vivo:false,vida:0,capa:0,capacete:false,kit:false,cego:0,dinheiro:GANHO.comeco,c:{x:1,y:0,z:1,vx:0,vy:0,vz:0,h:ALTO,solo:true},yaw:0,pitch:0,baixo:0,olho:OLHO,
+      tem:['faquinha','bisnaga',null],joga:{bexiga:0,farinha:0,fumace:0},balas:{},guardadas:{},mao:'bisnaga',antes:'faquinha',espera:0,recarga:0,saca:0,n:0,calor:0,recuo:[0,0],zoom:0,volta:0,ultimo:-9,
       e:nada(),solto:true,pulou:false,k:0,d:0,a:0,mvp:0,pontos:0,danos:new Map(),faz:null,renasce:0,passos:0,comprou:false,protege:0,nasceu:0}
     enche(p,'bisnaga');G.jogadores.push(p);diz('entra',{p});if(modo==='mata'&&G.fase==='joga'&&meu)nasce(p);return p
   }
   function sai(id){const i=G.jogadores.findIndex(p=>p.id===id);if(i<0)return;const p=G.jogadores[i];if(p.vivo&&G.bomba.quem===id)solta(p,'bomba');G.jogadores.splice(i,1);diz('sai',{p})}
   const enche=(p,a)=>{p.balas[a]=ARMAS[a].pente??0;p.guardadas[a]=ARMAS[a].reserva??0}
-  function zera(p){p.tem=['faquinha','bisnaga',null];p.joga={bexiga:0,fumace:0};p.kit=false;p.capa=0;enche(p,'bisnaga');p.mao='bisnaga';p.antes='faquinha'}
+  function zera(p){p.tem=['faquinha','bisnaga',null];p.joga={bexiga:0,farinha:0,fumace:0};p.kit=false;p.capa=0;p.capacete=false;enche(p,'bisnaga');p.mao='bisnaga';p.antes='faquinha'}
 
   // --- Where they begin -----------------------------------------------------------------
   function lugar(p,i=0){
@@ -44,29 +44,29 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
     const k=q[0]+','+q[1];if(!rumos.has(k)){let y=q[2]??0,m=1e9;for(const b of Object.values(map.bombas)){const r=K.rota({x:q[0],y:0,z:q[1]},{x:(b.x0+b.x1)/2,y:b.y,z:(b.z0+b.z1)/2});if(!r?.length)continue;let n=min(1,r.length-1),l=0;const e=M.chao(q[0],q[1],3).y+1.4;for(let j=1;j<r.length&&M.ve(q[0],e,q[1],r[j].x,(r[j].y??0)+1.4,r[j].z);j++)n=j;for(let j=1;j<r.length;j++)l+=hypot(r[j].x-r[j-1].x,r[j].z-r[j-1].z);if(l<m){m=l;y=Math.atan2(-(r[n].x-q[0]),-(r[n].z-q[1]))}}rumos.set(k,y)}return rumos.get(k)
   }
   function nasce(p,i=0){
-    const l=lugar(p,i),[x,z]=l,yaw=rumo(l),c=p.c;Object.assign(c,{x,z,y:M.chao(x,z,3).y+.01,vx:0,vy:0,vz:0,h:ALTO,solo:true});Object.assign(p,{vivo:true,vida:100,yaw,pitch:0,baixo:0,olho:OLHO,espera:0,recarga:0,saca:.3,n:0,calor:0,recuo:[0,0],zoom:0,faz:null,protege:modo==='mata'?1.6:0,comprou:false});p.nasceu++;p.danos.clear()
+    const l=lugar(p,i),[x,z]=l,yaw=rumo(l),c=p.c;Object.assign(c,{x,z,y:M.chao(x,z,3).y+.01,vx:0,vy:0,vz:0,h:ALTO,solo:true});Object.assign(p,{vivo:true,vida:100,yaw,pitch:0,baixo:0,olho:OLHO,espera:0,recarga:0,saca:.3,n:0,calor:0,recuo:[0,0],zoom:0,faz:null,cego:0,protege:modo==='mata'?(G.passou<1&&!p.bot?8:1.6):0,comprou:false});p.nasceu++;p.danos.clear()
     for(const a of [p.tem[1],p.tem[2]])if(a)enche(p,a)
     if(p.meu){p.mao=p.tem[2]??p.tem[1]??p.tem[0];p.antes=p.tem[1]??p.tem[0]}
     diz('nasce',{p})
   }
 
   // --- What they carry -------------------------------------------------------------------
-  const livreDeComprar=p=>p.vivo&&(modo==='mata'||G.fase==='compra'||G.fase==='joga'&&G.passou<TEMPO.podeComprar&&perto(p)),perto=p=>map.nasce[atacante(p)?'ataque':'defesa'].some(q=>hypot(p.c.x-q[0],p.c.z-q[1])<7)
-  const preco=q=>modo==='mata'?0:(ARMAS[q]??EXTRAS[q]).preco
+  const livreDeComprar=p=>p.vivo&&(modo==='mata'||G.fase==='compra'||G.fase==='joga'&&perto(p)),perto=p=>map.nasce[atacante(p)?'ataque':'defesa'].some(q=>hypot(p.c.x-q[0],p.c.z-q[1])<7)
+  const preco=(q,p=null)=>modo==='mata'?0:q==='capacete'&&p?.capa>=100?EXTRAS.capacete.mais:(ARMAS[q]??EXTRAS[q]).preco
   // Why something cannot be bought, or '' where it can.
   function naoPode(p,q){
     const a=ARMAS[q],x=EXTRAS[q];if(!a&&!x)return 'Não tem'
     if(!livreDeComprar(p))return 'Agora não dá'
     if(a?.time!=null&&a.time!==p.time)return 'É do outro time'
     if(q==='kit'&&(modo!=='bomba'||atacante(p)))return 'Só pra quem defende'
-    if(q==='kit'&&p.kit||q==='capa'&&p.capa>=100||a&&!a.joga&&p.tem[a.vaga]===q&&(a.faca||p.guardadas[q]>=a.reserva))return 'Já tem'
+    if(q==='kit'&&p.kit||q==='capa'&&p.capa>=100||q==='capacete'&&p.capa>=100&&p.capacete||a&&!a.joga&&p.tem[a.vaga]===q&&(a.faca||p.guardadas[q]>=a.reserva))return 'Já tem'
     if(a?.joga&&p.joga[q]>=a.max)return 'Já tem'
-    return p.dinheiro<preco(q)?'Falta dinheiro':''
+    return p.dinheiro<preco(q,p)?'Falta dinheiro':''
   }
   function compra(p,q){
     const n=naoPode(p,q);if(n)return n
-    p.dinheiro-=preco(q);const a=ARMAS[q]
-    if(q==='capa')p.capa=100;else if(q==='kit')p.kit=true;else if(a.joga)p.joga[q]++
+    p.dinheiro-=preco(q,p);const a=ARMAS[q]
+    if(q==='capa')p.capa=100;else if(q==='capacete'){p.capa=100;p.capacete=true}else if(q==='kit')p.kit=true;else if(a.joga)p.joga[q]++
     else{if(p.tem[a.vaga]&&p.tem[a.vaga]!==q&&a.vaga===2)solta(p,p.tem[2]);p.tem[a.vaga]=q;enche(p,q);poeNaMao(p,q)}
     diz('compra',{p,q});return ''
   }
@@ -79,12 +79,12 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
   // To the next one along, or to the kind asked for: 0 the knife, 1 pistol, 2 the
   // long one, 3 what is thrown, 4 the bomb.
   function troca(p,q){
-    const L=[p.tem[0],p.tem[1],p.tem[2],p.joga.bexiga?'bexiga':null,p.joga.fumace?'fumace':null,G.bomba.quem===p.id&&G.bomba.onde==='mao'?'bomba':null]
+    const J=JOGA.filter(k=>p.joga[k]>0)
     if(typeof q==='string'&&ARMAS[q])return poeNaMao(p,q)
     if(q==='antes')return poeNaMao(p,temMao(p,p.antes)?p.antes:p.tem[2]??p.tem[1]??p.tem[0])
-    if(q===3)return poeNaMao(p,p.mao==='bexiga'&&L[4]?L[4]:L[3]??L[4])
-    if(typeof q==='number')return poeNaMao(p,q===4?L[5]:L[q])
-    const T=[p.tem[2],p.tem[1],p.tem[0],L[3],L[4]].filter(Boolean),i=T.indexOf(p.mao),d=q==='tras'?-1:1;return poeNaMao(p,T[(i+d+T.length)%T.length])
+    if(q===3)return poeNaMao(p,J[(J.indexOf(p.mao)+1)%(J.length||1)]??null)
+    if(typeof q==='number')return poeNaMao(p,q===4?'bomba':p.tem[q])
+    const T=[p.tem[2],p.tem[1],p.tem[0],...J].filter(Boolean),i=T.indexOf(p.mao),d=q==='tras'?-1:1;return poeNaMao(p,T[(i+d+T.length)%T.length])
   }
   // Leaves something on the floor in front of oneself.
   function solta(p,q){
@@ -138,7 +138,7 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
   function golpeia(p,forte=false){
     const q=p.mao,a=ARMAS[q],m=forte?a.forte:a,[ox,oy,oz]=olhos(p),[dx,dy,dz]=frente(p.yaw,p.pitch),h=M.raio(ox,oy,oz,dx,dy,dz,m.alcance),x=alvoEm(p,ox,oy,oz,dx,dy,dz,h?h.t:m.alcance,.22);p.protege=0;p.espera=m.cad;p.ultimo=G.t
     if(!x){diz('golpe',{p,forte,o:null,h:h?{x:ox+dx*h.t,y:oy+dy*h.t,z:oz+dz*h.t,nx:h.nx,ny:h.ny,nz:h.nz}:null});return}
-    const o=x.p,parte=-sin(o.yaw)*dx-cos(o.yaw)*dz>.45?'costas':'corpo',f=fere(q,0,parte,o.capa,forte);diz('golpe',{p,forte,o});machuca(o,{...f,por:p,arma:q,parte,x:ox+dx*x.t,y:oy+dy*x.t,z:oz+dz*x.t,dx,dy,dz})
+    const o=x.p,parte=-sin(o.yaw)*dx-cos(o.yaw)*dz>.45?'costas':'corpo',f=fere(q,0,parte,o.capa,forte,o.capacete);diz('golpe',{p,forte,o});machuca(o,{...f,por:p,arma:q,parte,x:ox+dx*x.t,y:oy+dy*x.t,z:oz+dz*x.t,dx,dy,dz})
   }
   function atira(p){
     const q=p.mao,a=ARMAS[q],[ox,oy,oz]=olhos(p)
@@ -150,10 +150,10 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
     for(let i=0;i<(a.bagos??1);i++){
       const g=acaso()*2*PI,r=(a.bagos?sqrt(acaso()):acaso()**.7)*abre,[dx,dy,dz]=frente(yaw+cos(g)*r/max(.35,cos(pitch)),pitch+sin(g)*r),h=M.raio(ox,oy,oz,dx,dy,dz,150),x=alvoEm(p,ox,oy,oz,dx,dy,dz,h?h.t:150),t=x?x.t:h?h.t:150
       const s={x:ox+dx*t,y:oy+dy*t,z:oz+dz*t,dx,dy,dz,t,em:x?x.p.id:null,nx:h?.nx,ny:h?.ny,nz:h?.nz,parede:!x&&!!h,m:h?.m};riscos.push(s)
-      if(x){const f=fere(q,t,x.parte,x.p.capa),m=soma.get(x.p);if(m){m.dano+=f.dano;m.gasta+=f.gasta;if(x.parte==='cabeca')m.parte='cabeca'}else soma.set(x.p,{...f,parte:x.parte,...s})}
+      if(x){const f=fere(q,t,x.parte,x.p.capa,false,x.p.capacete),m=soma.get(x.p);if(m){m.dano+=f.dano;m.gasta+=f.gasta;if(x.parte==='cabeca')m.parte='cabeca'}else soma.set(x.p,{...f,parte:x.parte,...s})}
     }
     const [ru,rl]=coice(q,p.n,acaso),b=p.baixo>.6?.8:1;p.recuo[0]=min(.22,p.recuo[0]+ru*b);p.recuo[1]+=rl*b;p.calor=min(a.sobe[1],p.calor+a.sobe[0])
-    if(a.zoom&&p.zoom){p.volta=p.zoom;p.zoom=0}
+    if(a.ferrolho&&p.zoom){p.volta=p.zoom;p.zoom=0}
     diz('tiro',{p,arma:q,ox,oy,oz,riscos})
     for(const [o,m] of soma)machuca(o,{...m,por:p,arma:q})
   }
@@ -187,7 +187,7 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
   // Only for those of this device.
   function leva(o,m){
     if(!o.vivo||G.fase==='compra'||G.fase==='acabou'||o.protege>0)return
-    const d=min(o.vida,m.dano),id=m.por?.id??m.porId??null;o.vida-=m.dano;o.capa=max(0,o.capa-(m.gasta??0));if(id)o.danos.set(id,(o.danos.get(id)??0)+d);o.tomou=G.t
+    const d=min(o.vida,m.dano),id=m.por?.id??m.porId??null;o.vida-=m.dano;o.capa=max(0,o.capa-(m.gasta??0));if(!o.capa)o.capacete=false;if(id)o.danos.set(id,(o.danos.get(id)??0)+d);o.tomou=G.t
     diz('leva',{o,...m});if(o.vida<=0)pinta(o,id,m.arma,m.parte==='cabeca',m)
   }
   // Covered in paint: out until the next one.
@@ -202,7 +202,7 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
     o.vivo=false;o.vida=0;o.d++;o.faz=null;o.renasce=TEMPO.renasce;o.zoom=0;o.volta=0;o.e=nada()
     const por=acha(pid),aj=acha(ajuda);if(por&&por!==o){if(por.time!==o.time){por.k++;por.pontos+=2;if(por.meu)por.dinheiro=min(GANHO.teto,por.dinheiro+(ARMAS[arma]?.faca?GANHO.faca:GANHO.pinta))}else por.k--}else if(por===o)o.k--
     if(aj){aj.a++;aj.pontos++}
-    if(modo==='bomba'){o.tem[2]=null;o.capa=0}
+    if(modo==='bomba'){o.tem[2]=null;o.capa=0;o.capacete=false}
     diz('pintou',{o,por,arma,cabeca,ajuda:aj,dx,dz})
     if(modo==='mata'){if(por&&por.time!==o.time)G.placar[por.time]++;else G.placar[1-o.time]+=por===o||!por?1:0}
     if(G.dono)confere()
@@ -218,9 +218,19 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
         const t=max(0,h.t-.07);o.x+=o.vx/l*t;o.y+=o.vy/l*t;o.z+=o.vz/l*t;r-=t/l;const n=o.vx*h.nx+o.vy*h.ny+o.vz*h.nz,k=o.q==='bexiga'?.42:.36;o.vx=(o.vx-n*(1+k)*h.nx)*.74;o.vy=(o.vy-n*(1+k)*h.ny)*.74;o.vz=(o.vz-n*(1+k)*h.nz)*.74;if(l>2.2)diz('quica',{o,l});o.quicou=(o.quicou??0)+1;if(o.q==='bexiga'&&(h.ny>.6||o.quicou>2)){bate=true;break}
       }
       if(o.q==='bexiga'&&!bate)for(const p of G.jogadores)if(p.vivo&&p.id!==o.por&&hypot(p.c.x-o.x,p.c.z-o.z)<.42&&o.y>p.c.y&&o.y<p.c.y+1.8){bate=true;break}
-      if(bate||o.t>a.pavio){G.voando.splice(i,1);if(o.q==='bexiga')estoura(o);else{G.nuvens.push({x:o.x,y:o.y,z:o.z,r:.6,t:0,id:o.id});diz('nuvem',{o})}}
+      if(bate||o.t>a.pavio){G.voando.splice(i,1);if(o.q==='bexiga')estoura(o);else if(o.q==='farinha')clareia(o);else{G.nuvens.push({x:o.x,y:o.y,z:o.z,r:.6,t:0,id:o.id});diz('nuvem',{o})}}
     }
     for(let i=G.nuvens.length-1;i>=0;i--){const n=G.nuvens[i];n.t+=dt;n.r=n.t<1.3?.6+(ARMAS.fumace.raio-.6)*(1-(1-n.t/1.3)**2):n.t>ARMAS.fumace.dura-2?ARMAS.fumace.raio*max(.05,(ARMAS.fumace.dura-n.t)/2):ARMAS.fumace.raio;if(n.t>=ARMAS.fumace.dura)G.nuvens.splice(i,1)}
+  }
+  // Flour in the eyes: of whoever has it in sight, the longer the nearer and the
+  // more they look at it. One's own side, too, and oneself.
+  function clareia(o){
+    const a=ARMAS.farinha;diz('farinha',{o})
+    for(const p of G.jogadores){
+      if(!p.vivo||!p.meu||p.protege>0)continue;const [x,y,z]=olhos(p),dx=o.x-x,dy=o.y+.12-y,dz=o.z-z,d=hypot(dx,dy,dz)||1;if(d>a.raio||!M.ve(x,y,z,o.x,o.y+.12,o.z)||G.nuvens.length&&naNuvem(x,y,z,o.x,o.y+.12,o.z))continue
+      const f=frente(p.yaw,p.pitch),c=(f[0]*dx+f[1]*dy+f[2]*dz)/d,t=a.cega*(c>.55?1:c>0?.35+c*1.18:.22)*(1-(d/a.raio)**2*.75);if(t<.25)continue
+      p.cego=max(p.cego,t);diz('cegou',{p,t:p.cego,por:acha(o.por)??null})
+    }
   }
   function estoura(o){
     const a=ARMAS.bexiga,por=acha(o.por);diz('estoura',{o})
@@ -280,7 +290,7 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
     Object.assign(G,{rodada:n,ataque,placar:[...placar],fase:modo==='mata'?'joga':'compra',resta:modo==='mata'?TEMPO.mata:TEMPO.compra,passou:0,voando:[],nuvens:[],chao:[]})
     Object.assign(G.bomba,{onde:bomba?'mao':null,quem:bomba,sitio:null,resta:0,quem2:null});const c=[0,0]
     if(vira&&n>1)G.perdas=[0,0]
-    for(const id of ordem){const p=acha(id);if(!p)continue;if(vira){zera(p);if(p.meu)p.dinheiro=GANHO.comeco}else if(!p.vivo&&n>1&&modo==='bomba'){const a=p.tem[1];zera(p);p.tem[1]=a??'bisnaga';enche(p,p.tem[1])}p.e=nada();p.fezRodada=0;nasce(p,c[p.time]++)}
+    for(const id of ordem){const p=acha(id);if(!p)continue;if(vira){zera(p);if(p.meu)p.dinheiro=GANHO.comeco}else if(!p.vivo&&n>1&&modo==='bomba'){const a=p.tem[1];zera(p);p.tem[1]=a??'bisnaga';enche(p,p.tem[1])}p.pronto=false;p.e=nada();p.fezRodada=0;nasce(p,c[p.time]++)}
     diz('rodada',{n,vira})
   }
   function confere(){
@@ -311,17 +321,20 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
     else if(G.fase==='fim'){const t=G.placar.findIndex(v=>v>=vence);t>=0?fimDeJogo(t):rodada()}
   }
   function explodiu(){explode();diz('explodiu',{})}
+  // Whoever has bought all they want says so; with nobody left to wait for, it begins.
+  function pronto(p){if(G.fase!=='compra'||p.pronto)return;p.pronto=true;diz('pronto',{p});if(G.dono&&!G.jogadores.some(o=>!o.bot&&!o.pronto))G.resta=min(G.resta,.7)}
   function comecaDeVerdade(){G.fase='joga';G.resta=TEMPO.rodada;G.passou=0;diz('vale',{})}
 
   // --- A moment of one player ---------------------------------------------------------------------------------------
   function age(p,dt){
     const c=p.c,e=p.e,a=ARMAS[p.mao];if(!p.vivo){if(modo==='mata'&&G.fase==='joga'&&p.meu&&(p.renasce-=dt)<=0)nasce(p);return}
-    p.protege=max(0,p.protege-dt);const preso=G.fase==='compra'||G.fase==='acabou'
+    p.protege=max(0,p.protege-dt);p.cego=max(0,p.cego-dt);const preso=G.fase==='compra'||G.fase==='acabou'
     // down and up again, where there is room for it
     const quer=e.agacha||p.faz?1:0,q=p.baixo+(quer?1:-1)*dt/.15,h=v=>ALTO-(ALTO-BAIXO)*v;if(quer||M.teto(c.x,c.y+BAIXO-.05,c.z)>=c.y+h(max(0,q))+.01)p.baixo=max(0,min(1,q));c.h=h(p.baixo);p.olho=OLHO+(OLHO_BAIXO-OLHO)*p.baixo
     const l=hypot(e.x,e.z),f=l>1?1/l:1,vel=a.anda*(e.anda?.52:1)*(1-.52*p.baixo)*(p.zoom?.55:1),X=e.x*f,Z=e.z*f
-    if(e.pula&&!p.pulou&&c.solo&&!preso&&!p.faz&&p.baixo<.5){c.vy=PULO;c.solo=false;p.pulou=true;diz('pula',{p})}
+    if(e.pula&&!p.pulou){p.pulou=true;p.querPular=.22}
     if(!e.pula)p.pulou=false
+    if(p.querPular>0){p.querPular-=dt;if(c.solo&&G.fase!=='acabou'&&!p.faz&&p.baixo<.5){c.vy=PULO;c.solo=false;p.querPular=0;diz('pula',{p})}}
     const n=max(1,Math.ceil(dt/.017)),y0=c.y;for(let i=0;i<n;i++){impulso(c,preso||p.faz?{x:0,z:0}:{x:cos(p.yaw)*X-sin(p.yaw)*Z,z:-sin(p.yaw)*X-cos(p.yaw)*Z},vel,dt/n);const ar=!c.solo;M.anda(c,dt/n);if(ar&&c.solo){diz('caiu',{p,v:c.caiu});if(c.caiu>12.5&&p.meu)leva(p,{dano:Math.round((c.caiu-12.5)*9),gasta:0,por:null,arma:'tombo',parte:'perna',x:c.x,y:c.y,z:c.z,dx:0,dy:1,dz:0})}}
     if(!p.vivo)return;p.subiu=(p.subiu??0)*exp(-14*dt)+(c.solo?c.degrau??0:0);void y0
     const v=hypot(c.vx,c.vz);if(c.solo&&v>1){p.passos+=v*dt;if(p.passos>(v>3.4?2.05:1.55)){p.passos=0;diz('passo',{p,m:c.pisa,leve:e.anda||p.baixo>.5||v<2.9})}}
@@ -357,7 +370,7 @@ export function partida({map,modo='bomba',nivel='cafe',vence=6,alvo=40,dono=true
     relogio(dt);for(const p of G.jogadores)if(p.meu){if(p.bot&&pensa&&p.vivo&&(G.fase==='joga'||G.fase==='compra'||G.fase==='fim'))pensa(p,dt);age(p,dt);if(p.vivo&&G.fase!=='compra')separa(p,dt)}else p.protege=max(0,p.protege-dt)
     voa(dt)
   }
-  Object.assign(G,{ouve,diz,acha,doLado,vivos,atacante,entra,sai,nasce,compra,naoPode,livreDeComprar,preco,troca,poeNaMao,recarrega,solta,pega,pegaBomba,finge,abertura,frente,olhos,cabecaDe,alvoEm,ve,naNuvem,machuca,leva,pinta,pintou,estoura,sitioDe,contexto,plantou,limpou,explode,comeca,rodadaNova,acaba,acabou,terminou,comecaDeVerdade,passo,confere,temMao,enche,zera,D})
+  Object.assign(G,{clareia,ouve,diz,acha,doLado,vivos,atacante,entra,sai,nasce,compra,naoPode,livreDeComprar,preco,troca,poeNaMao,recarrega,solta,pega,pegaBomba,finge,abertura,frente,olhos,cabecaDe,alvoEm,ve,naNuvem,machuca,leva,pinta,pintou,estoura,sitioDe,contexto,plantou,limpou,explode,comeca,rodadaNova,acaba,acabou,terminou,comecaDeVerdade,pronto,passo,confere,temMao,enche,zera,D})
   return G
 }
 export const nada=()=>({x:0,z:0,pula:false,agacha:false,anda:false,atira:false,mira:false,recarrega:false,usa:false,troca:null,compra:null})

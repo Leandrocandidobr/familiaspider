@@ -47,6 +47,7 @@ export default function(){
   o.caixa(47.3,1.2,5.5,47.5,2.0,9.8,'reboco#f4e8cf');o.caixa(47.3,1.2,13.7,47.5,2.0,15,'reboco#f4e8cf')
   o.bomba('A',40.5,7.5,46.5,13.5,1.2)
   o.bomba('B',4.5,9.5,12.5,16.5,0)
+  o.marco('A',46.9,9.4,{y:1.2,h:3.0}).marco('B',8.95,13.57,{h:3.2})
 
   // --- The bandstand itself: eight posts and a roof, on the raised floor ------------
   {const cx=44,cz=8.6,y=1.2,R=1.9;for(let i=0;i<6;i++){const a=i*PI/3+PI/6,x=cx+R*cos(a),z=cz+R*sin(a);o.tubo([x,y,z],[x,y+2.7,z],.075,'neutro#f4efe2',{n:7});o.caixa(x-.09,y,z-.09,x+.09,y+2.7,z+.09,'metal',{ver:false})}

@@ -56,6 +56,11 @@ export function obra({nome,titulo,x:LX,z:LZ,alto:ALTO=6.5,chao='terra',parede='r
     bomba(q,x0,z0,x1,z1,y=0){bombas[q]={x0,z0,x1,z1,y};return o},
 
     // --- Things that many maps have --------------------------------------------------
+    // What says from afar where a bomb goes: a red box with its letter on every
+    // side, on a post out of doors, hung from a ceiling (`teto`) within.
+    marco(q,x,z,{y=0,h=3.1,s=.5,teto=null,poste=true}={}){
+      const b=teto==null?y+h:teto-.22-2*s;if(teto!=null)for(const d of [-.6,.6])o.tubo([x+d*s,b+2*s,z],[x+d*s,teto,z],.018,'metal',{n:5});else if(poste){o.tubo([x,y,z],[x,b,z],.06,'metal#e8e4da',{n:8});o.caixa(x-.08,y,z-.08,x+.08,b,z+.08,'metal',{ver:false})}
+      o.caixa(x-s,b,z-s,x+s,b+2*s,z+s,'neutro#c8301f',{col:false});for(const [i,k,g] of [[0,1,0],[1,0,PI/2],[0,-1,PI],[-1,0,-PI/2]])o.placa(x+i*(s+.004),b+s,z+k*(s+.004),g,1.86*s,1.86*s,{t:q,f:'#fff6e2',c:'#d8261a',grande:1});return o},
     caixote(x,z,s=1.2,y=0,{mat='caixote',tint=''}={}){return o.caixa(x-s/2,y,z-s/2,x+s/2,y+s,z+s/2,mat+tint,{uv:'caixa'})},
     tambor(x,z,y=0,cor='#3f6f8f',{r=.3,h=.9}={}){o.tubo([x,y,z],[x,y+h,z],r,'metal'+cor,{n:12});for(const q of [.3,.6])o.tubo([x,y+h*q-.02,z],[x,y+h*q+.02,z],r*1.05,'metal'+cor,{n:12,tampa:false});return o.caixa(x-r*.86,y,z-r*.86,x+r*.86,y+h,z+r*.86,'metal',{ver:false})},
     // The tread stands out from the sides of the tyre, or a pile of them is only a black drum.

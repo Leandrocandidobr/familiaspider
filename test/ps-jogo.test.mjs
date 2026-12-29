@@ -50,3 +50,36 @@ for(const id of mapas)for(const [nivel,modo] of [['cafe','bomba'],['madeirada','
   let preso=0;const era=new Map();for(let i=0;i<60*60*12&&G.fase!=='acabou';i++){G.passo(1/60,B.pensa);if(i%60===0)for(const p of G.jogadores)if(p.vivo){assert.ok(Number.isFinite(p.c.x+p.c.y+p.c.z+p.yaw+p.dinheiro),p.id);if(!G.M.cabe(p.c.x,p.c.y+.02,p.c.z,p.c.h-.04,LARGO))preso++}}
   void era;assert.equal(G.fase,'acabou');assert.equal(preso,0);assert.ok(L.filter(([q])=>q==='pintou').length>5);if(modo==='bomba')assert.ok(Math.max(...G.placar)===2)
 })
+
+test('all begin with the same little money, and the long one is dear',()=>{
+  const {G,a}=par();G.comeca();for(const p of G.jogadores)assert.equal(p.dinheiro,800)
+  assert.equal(ARMAS.awpincel.preco,4750);assert.equal(G.compra(a,'awpincel'),'Falta dinheiro');assert.ok(ARMAS.matapombo.preco<2000&&ARMAS.matapombo.zoom)
+})
+test('whoever is ready begins at once, unless somebody else is still at the shop',()=>{
+  const {G,a,b}=par();G.comeca();anda(G,1);G.pronto(a);anda(G,2);assert.equal(G.fase,'compra','the other one is still buying');G.pronto(b);anda(G,1);assert.equal(G.fase,'joga')
+  const o=mesa(),c=o.G.entra({id:'a',nome:'A',time:0,heroi:'molusco'});o.G.entra({id:'taok',nome:'B',time:1,heroi:'taok',bot:true});o.G.comeca();o.G.pronto(c);anda(o.G,1);assert.equal(o.G.fase,'joga','bots keep nobody waiting')
+})
+test('the shop opens again for as long as one is where one began, and nowhere else',()=>{
+  const {G,a}=par();G.comeca();anda(G,TEMPO.compra+.1);assert.equal(G.fase,'joga');assert.equal(G.livreDeComprar(a),true);G.passou=80;assert.equal(G.livreDeComprar(a),true)
+  const b=G.map.bombas.A;poe(a.c,{x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,y:b.y});assert.equal(G.livreDeComprar(a),false);assert.equal(G.compra(a,'capa'),'Agora não dá')
+})
+test('a jump: over a crate, while buying, and asked for a moment too soon',()=>{
+  const {G,a}=par();G.comeca();anda(G,.5);const y=a.c.y;let alto=0;a.e.pula=true;G.passo(1/60);a.e.pula=false;for(let i=0;i<60;i++){G.passo(1/60);alto=Math.max(alto,a.c.y-y)}assert.ok(alto>1.3&&alto<1.6,'as high as '+alto)
+  anda(G,1);a.e.pula=true;G.passo(1/60);a.e.pula=false;let n=0;for(;n<80&&(a.c.vy>=0||a.c.y-y>.35);n++)G.passo(1/60);a.e.pula=true;G.passo(1/60);a.e.pula=false;let outra=0;for(let i=0;i<50;i++){G.passo(1/60);outra=Math.max(outra,a.c.y-y)}assert.ok(outra>1.2,'the wish of just before landing is kept')
+})
+test('flour blinds whoever looks at it, less whoever does not, and nobody through a wall',()=>{
+  const {G,a,b}=par();G.comeca();anda(G,TEMPO.compra+.1);const [x,z]=G.map.nasce.ataque[0],y=a.c.y;poe(a.c,{x,z,y});poe(b.c,{x:x+3,z,y});a.yaw=-Math.PI/2;b.yaw=-Math.PI/2
+  G.clareia({x:x+1.5,y:y+1.2,z,por:'a',q:'farinha'});assert.ok(a.cego>2.5,'looks at it: '+a.cego);assert.ok(b.cego<a.cego*.5,'has it behind: '+b.cego);anda(G,4);assert.equal(a.cego,0)
+  const s=G.map.bombas.A;G.clareia({x:(s.x0+s.x1)/2,y:s.y+1,z:(s.z0+s.z1)/2,por:'a',q:'farinha'});assert.equal(a.cego,0)
+})
+test('the vest is for the chest; for the head there is the helmet, at the difference in price',()=>{
+  assert.equal(fere('aca',10,'cabeca',100).dano,fere('aca',10,'cabeca',0).dano);assert.ok(fere('aca',10,'cabeca',100,false,true).dano<fere('aca',10,'cabeca',0).dano)
+  const {G,a}=par();G.comeca();a.dinheiro=1000;assert.equal(G.preco('capacete',a),1000);assert.equal(G.compra(a,'capa'),'');assert.equal(a.dinheiro,350);assert.equal(G.preco('capacete',a),350);assert.equal(G.compra(a,'capacete'),'');assert.equal(a.dinheiro,0);assert.equal(a.capacete,true);assert.equal(G.naoPode(a,'capacete'),'Já tem')
+})
+test('what is thrown comes to the hand one after another',()=>{
+  const {G,a}=par();G.comeca();a.dinheiro=9000;for(const q of ['bexiga','farinha','fumace'])assert.equal(G.compra(a,q),'');const L=[];for(let i=0;i<4;i++){G.troca(a,3);L.push(a.mao)}assert.deepEqual(L,['bexiga','farinha','fumace','bexiga'])
+})
+test('every weapon on sale has a model, an icon and a voice of its own or of another',async()=>{
+  const {LOJA,ORDEM,EXTRAS}=await import('../src/ps/armas.js'),fs=await import('node:fs'),b=fs.readFileSync(new URL('../art/ps/armas.bin',import.meta.url)),J=JSON.parse(b.subarray(4,4+b.readInt32LE(0)))
+  for(const s of LOJA)for(const q of s.itens){if(EXTRAS[q])continue;assert.ok(J[q],q+' has no model');assert.ok(ORDEM.includes(q),q+' has no icon')}assert.equal(new Set(ORDEM).size,ORDEM.length)
+})

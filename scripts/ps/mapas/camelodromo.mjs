@@ -32,6 +32,7 @@ export default function(){
   // --- Steps -----------------------------------------------------------------------------------------
   o.escada(41,17,44,22.4,0,2.2,'n','concreto#cfc6da');o.escada(32,3,37,5.5,0,2.2,'l','concreto')
   o.bomba('A',25,9,33,15.2,0);o.bomba('B',3,12,10,19,0)
+  o.marco('A',29.1,12.1,{y:2.6,h:.75}).marco('B',8.2,15.6,{teto:3.4,s:.38})
   const acende=o.luz;o.luz=(x,y,z,w,d,c,f,op)=>acende(x,y,z,w,d,c,f*3.4,op)
   const {cadeira,papel,mesa,redonda,planta,coluna,ventilador,maquina,carro,mala}=moveis(o)
 
