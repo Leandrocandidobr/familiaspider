@@ -6,7 +6,7 @@
 .radio::after{content:'';position:absolute;right:31px;top:-37px;width:11px;height:11px;border-radius:50%;background:var(--b);box-shadow:0 0 12px var(--b);animation:radio-luz 1s steps(2) infinite}
 @keyframes radio-luz{50%{opacity:.25}}
 .radio .tela{position:relative;align-self:start;width:104px;height:104px;overflow:hidden;border-radius:15px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--a) 80%,#fff 20%),var(--a) 55%,#0d0a16 120%);box-shadow:inset 0 0 0 2px #0008,0 0 0 2px var(--b)}
-.radio .rosto{position:absolute;inset:0;background-size:500% 600%;background-repeat:no-repeat;transform:scale(1.04)}
+.radio .rosto{position:absolute;inset:0;background-size:500% 800%;background-repeat:no-repeat;transform:scale(1.04)}
 .radio.mau .tela{background:radial-gradient(circle at 50% 44%,#69b4ff,#2a62d6 46%,#0c1440 112%)}
 /* Lines of the tube, always; the snow, only while the signal is bad. */
 .radio .tela::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0a061430 2px 3px);pointer-events:none}
@@ -59,7 +59,7 @@ body.em-alianca .brawl .say.say{top:calc(104px + env(safe-area-inset-top))}
 .alianca-falar{pointer-events:auto;position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + 236px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:58px;padding:0 20px 0 6px;border:0;border-radius:29px;background:#1b1626;color:#fff3dc;font:800 18px/1 'Barlow Condensed',system-ui,sans-serif;box-shadow:0 0 0 3px var(--b);cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .alianca-falar[hidden]{display:none}
 body:has(.alianca-falar:not([hidden])) .casa-botao{visibility:hidden}
-.alianca-falar i{width:46px;height:46px;border-radius:50%;background-color:var(--a);background-size:500% 600%}
+.alianca-falar i{width:46px;height:46px;border-radius:50%;background-color:var(--a);background-size:500% 800%}
 @media(max-height:520px){.alianca-falar{bottom:calc(env(safe-area-inset-bottom) + 92px)}}
 
 /* The question at the end, and the welcome. */
@@ -73,7 +73,7 @@ body:has(.alianca-falar:not([hidden])) .casa-botao{visibility:hidden}
 .convite .emblema{position:relative;display:block;width:190px;height:190px;margin:4px auto 10px;filter:drop-shadow(0 10px 18px #0007)}
 .convite .emblema .brasao{width:100%;height:100%}
 .convite .lideres{position:absolute;inset:0;pointer-events:none}
-.convite .lideres i{position:absolute;bottom:2px;width:92px;height:92px;border-radius:50%;background-color:color-mix(in srgb,var(--a) 60%,#000 40%);background-size:500% 600%;box-shadow:0 0 0 3px var(--b)}
+.convite .lideres i{position:absolute;bottom:2px;width:92px;height:92px;border-radius:50%;background-color:color-mix(in srgb,var(--a) 60%,#000 40%);background-size:500% 800%;box-shadow:0 0 0 3px var(--b)}
 .convite .lideres i:first-child{left:-84px}
 .convite .lideres i:last-child{right:-84px}
 .convite h2{position:relative;margin:0 0 4px;font:700 19px/1.2 'Barlow',system-ui,sans-serif}
@@ -98,6 +98,6 @@ body:has(.alianca-falar:not([hidden])) .casa-botao{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.convite,.convite *{animation:none!important}}
 
 /* The computer of the missions */
-.missoes{width:min(560px,calc(100vw - 24px));border-radius:10px;background:linear-gradient(#3a4432,#1c2217)}.missoes .dentro{padding:16px 18px 18px}.missoes h2{margin:0 0 10px;font:800 24px/1 'Barlow Condensed',system-ui,sans-serif;color:#ffb62e}.missoes img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 0 0 2px #0008,0 0 0 4px #ffb62e55}.missoes p{margin:12px 0;font-size:16px}.missoes h3{margin:16px 0 8px;font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;color:#cfd6b8}
-.missoes .outras{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.missoes .outras button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 10px;border:0;border-radius:6px;background:#ffffff1c;color:#fff;font:700 16px/1 'Barlow',system-ui,sans-serif;cursor:pointer}.missoes .outras svg{width:24px;height:24px}
-@media(max-height:560px){.missoes{width:min(760px,calc(100vw - 24px))}.missoes .dentro{display:grid;grid-template-columns:minmax(200px,40%) 1fr;grid-template-rows:repeat(5,auto);align-content:center;column-gap:18px;text-align:left}.missoes img{grid-column:1;grid-row:1/6;align-self:center}.missoes h2,.missoes p,.missoes .botoes,.missoes h3,.missoes .outras{grid-column:2}.missoes p{margin:0 0 10px}.missoes h3{margin:12px 0 6px}.missoes .outras{justify-content:flex-start}.missoes .botoes button{min-height:52px;font-size:20px}}
+.convite.missoes{width:min(560px,calc(100vw - 24px));border-radius:10px;background:linear-gradient(#3a4432,#1c2217)}.convite.missoes .dentro{padding:16px 18px 18px}.convite.missoes h2{margin:0 0 10px;font:800 24px/1 'Barlow Condensed',system-ui,sans-serif;color:#ffb62e}.convite.missoes img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 0 0 2px #0008,0 0 0 4px #ffb62e55}.convite.missoes p{margin:12px 0;font-size:16px}.convite.missoes h3{margin:16px 0 8px;font:700 15px/1 'Barlow Condensed',system-ui,sans-serif;color:#cfd6b8}
+.convite.missoes .outras{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.convite.missoes .outras button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 10px;border:0;border-radius:6px;background:#ffffff1c;color:#fff;font:700 16px/1 'Barlow',system-ui,sans-serif;cursor:pointer}.convite.missoes .outras svg{width:24px;height:24px}
+@media(max-height:560px){.convite.missoes{width:min(760px,calc(100vw - 24px))}.convite.missoes .dentro{display:grid;grid-template-columns:minmax(200px,40%) 1fr;grid-template-rows:repeat(5,auto);align-content:center;column-gap:18px;text-align:left}.convite.missoes img{grid-column:1;grid-row:1/6;align-self:center}.convite.missoes h2,.convite.missoes p,.convite.missoes .botoes,.convite.missoes h3,.convite.missoes .outras{grid-column:2}.convite.missoes p{margin:0 0 10px}.convite.missoes h3{margin:12px 0 6px}.convite.missoes .outras{justify-content:flex-start}.convite.missoes .botoes button{min-height:52px;font-size:20px}}

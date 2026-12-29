@@ -2,16 +2,16 @@
 // taken in the game itself, five mouths a face, on nothing. (Those the city
 // is hidden for: a black ground, then a white one, and what is left between
 // the two is how much of the picture is face.)
-//   node scripts/herois/rostos.mjs [saida]     (the game served at PORTA, with ?debug)
+//   node scripts/herois/rostos.mjs [saida]     (the game served at PORTA, or at JOGO, with ?debug)
 import {chromium} from 'playwright-core'
 import {mkdirSync} from 'fs'
-const saida=process.argv[2]??'/tmp/rostos',PORTA=process.env.PORTA??5181,quem=(process.env.QUEM??'therezinha,higinex,bruna,rafael,apagao,vespa').split(',')
+const saida=process.argv[2]??'/tmp/rostos',PORTA=process.env.PORTA??5181,quem=(process.env.QUEM??'therezinha,higinex,bruna,rafael,apagao,vespa,magnetao,nevasca').split(',')
 mkdirSync(saida,{recursive:true})
 const FALAS=[[0,.0,0],[.34,.25,0],[.95,.2,0],[.12,1,0],[0,0,1]],L=320
 const b=await chromium.launch({executablePath:process.env.CHROME??'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 const p=await (await b.newContext({viewport:{width:L,height:L}})).newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>console.log('ERR',e.message))
 await p.addInitScript(()=>{sessionStorage.setItem('swing-visit','goiania');localStorage.setItem('familia-clima','{"sky":"dia","rain":"nao"}');localStorage.setItem('familia-libertos','{"rafael":1,"valdeir":1}')})
-await p.goto(`http://localhost:${PORTA}/jogo/?debug&crowd=off`);await p.waitForFunction(()=>window.game&&document.querySelector('.tres')&&window.CHAMADOS);await p.waitForTimeout(2500)
+await p.goto(`${process.env.JOGO??`http://localhost:${PORTA}/jogo/`}?debug&crowd=off`);await p.waitForFunction(()=>window.game&&document.querySelector('.tres')&&window.CHAMADOS);await p.waitForTimeout(2500)
 await p.addStyleTag({content:'body>*:not(canvas):not(#scene){visibility:hidden!important}canvas#scene,canvas#scene *{visibility:visible!important}'})
 await p.evaluate(()=>{
   ESTUDIO.parar();game.fight.toggle(false);ESTUDIO.passo(60);const ctx=ESTUDIO.ctx,cena=ctx.scene
@@ -24,7 +24,7 @@ await p.evaluate(()=>{
   const R=ctx.render;ctx.render=function(){window.ANTES?.();return R.apply(this,arguments)}
 })
 for(const q of quem){
-  const vilao=['apagao','vespa'].includes(q)
+  const vilao=['apagao','vespa','magnetao','nevasca'].includes(q)
   await p.evaluate(async([q,vilao])=>{
     const m=game.motor.position,V=m.constructor;window.QUEM?.parent?.remove(window.QUEM)
     if(vilao){game.fight.toggle(true);if(window.VILAO){VILAO.mode='gone';VILAO.age=9}const f=game.fight.inva.vilao(q,new V(m.x+6,m.y,m.z+6));window.VILAO=f;window.ATOR=null;f.wait=99;window.QUEM=null;ESTUDIO.passo(20);window.TROPA='Robots · '+q}

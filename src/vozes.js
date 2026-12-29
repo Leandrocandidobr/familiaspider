@@ -16,7 +16,11 @@ const igual=(a,b)=>a.replace(/\s+/g,' ').trim()===b.replace(/\s+/g,' ').trim()
 export const qual=(J,texto)=>Object.keys(J).find(k=>{const [,,,t,de]=J[k];if(!de)return igual(t,texto);if(igual(t,texto))return true;const r=/^\/(.*)\/$/.exec(de);return r?new RegExp(r[1]).test(texto):texto.includes(de)})??null
 // Who of the city says a text, wherever it is shown: {q, id} or null.
 const JA=indice.map(([q,id,t,de])=>{const r=de&&/^\/(.*)\/$/.exec(de);return {q,id,t,de,r:r&&new RegExp(r[1])}})
-export function acha(texto,quem=null){for(const o of JA)if((!quem||o.q===quem)&&(igual(o.t,texto)||(o.r?o.r.test(texto):!!o.de&&texto.includes(o.de))))return o;return null}
+// A name in front of the words ("Magnetão: …") is not part of what is said.
+export function acha(texto,quem=null){
+  for(const o of JA)if((!quem||o.q===quem)&&(igual(o.t,texto)||(o.r?o.r.test(texto):!!o.de&&texto.includes(o.de))))return o
+  const so=texto.replace(/^[^:!?.]{2,24}: /,'');return so===texto?null:acha(so,quem)
+}
 // One phrase, ready to be played through `ac`; the latest few are kept.
 export async function clipe(ac,q,id){
   const k=q+'/'+id;if(prontas.has(k)){const v=prontas.get(k);prontas.delete(k);prontas.set(k,v);return v}

@@ -8,7 +8,7 @@ uniform float nearZ,farZ,focus,paint,night,vision,inkLoad;
 uniform vec3 sunRay;
 uniform vec4 press,extra,burst,dash,panel;
 uniform vec4 mist;
-uniform float apagao;
+uniform float apagao,gelo;
 uniform vec4 luzes[4];
 varying vec2 point;
 vec4 filmDepths;
@@ -183,12 +183,30 @@ vec3 apaga(vec3 col,vec2 p,float z){
   col=mix(col,mix(vec3(n),col*(n/max(l,.001)),.5)*vec3(.82,.93,1.20),fora);
   return col+onda*aqui*vec3(1.,.78,.36)*(.16+.75*min(1.,l*1.6));
 }
+// The city under snow (game/alianca/nevasca.js): it lies on all that looks up,
+// first in patches and then whole, and goes from round each place where
+// somebody has been thawed; what stands upright turns a colder colour.
+float flocos(vec2 s){vec2 i=floor(s),f=fract(s);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+vec3 neva(vec3 col,vec2 p,float z){
+  vec3 w=(world*vec4((invProj*vec4(p*2.-1.,0.,1.)).xyz*z,1.)).xyz,n=normalize(cross(dFdx(w),dFdy(w))+vec3(0.,1e-7,0.));
+  if(dot(n,w-world[3].xyz)>0.)n=-n;
+  float seco=0.,borda=0.;
+  for(int i=0;i<4;i++){float R=luzes[i].z,l=distance(w.xz,luzes[i].xy);if(R<.5)continue;seco=max(seco,1.-smoothstep(R-7.,R,l));borda=max(borda,(1.-smoothstep(0.,3.5,abs(l-R)))*(1.-smoothstep(120.,200.,R)));}
+  float aqui=gelo*(1.-seco)*(1.-actorMask)*(1.-smoothstep(1500.,2400.,z)),k=flocos(w.xz*.31)*.55+flocos(w.xz*1.7+7.)*.30+flocos(w.xz*6.1)*.15;
+  float cobre=smoothstep(1.02-aqui*1.12,1.24-aqui*1.12,k)*smoothstep(.55,.86,n.y),l=gray(col);
+  vec3 frio=mix(vec3(l),col,.62)*vec3(.86,.96,1.17)+vec3(.010,.020,.036)*(1.-.6*night);
+  col=mix(col,frio,.75*aqui);
+  vec3 neve=vec3(.80,.90,1.06)*(.12+1.25*sqrt(max(l,0.)))*mix(1.,.58,night);
+  col=mix(col,neve*(.93+.14*flocos(w.xz*2.7)),.93*cobre);
+  return col+borda*gelo*(1.-actorMask)*vec3(1.,.78,.36)*(.10+.4*min(1.,l));
+}
 void main(){
   vec2 p=point;
   float z=meters(p);
   vec3 col=scan(p,z);
   fora=0.;
   if(apagao>.001)col=apaga(col,p,z);
+  if(gelo>.001)col=neva(col,p,z);
   if(loadOnWall>.001)col=palmShadows(col,p,z);
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+

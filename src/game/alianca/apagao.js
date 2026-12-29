@@ -22,10 +22,12 @@ function forma(){
   b.box(0,.72,1.15,1.0,1.1,.5,PRETO);const r=[[.12,.42],[-.20,-.02],[.0,-.02],[-.12,-.42],[.22,.08],[.02,.08]].map(([x,y])=>[x,.74+y,1.41]);b.tri(r[0],r[1],r[2],AMARELO).tri(r[0],r[2],r[5],AMARELO).tri(r[5],r[2],r[3],AMARELO).tri(r[5],r[3],r[4],AMARELO)
   return b.geometry(true)
 }
-export function apagao(F,{radio,qg,parceiro,lideres,vence}){
+export function apagao(F,{radio,qg,parceiro,lideres,vence,vezes=0,forte=c=>c}){
   const {ctx,game,motor,fight,suit,som}=F,u=ctx.u,sky=game.sky
   const o={id:'apagao',alianca:'nacao',fase:'',pronto:false}
   const geo=forma(),mat=ctx.material({name:'Antena',side:T.DoubleSide,dynamic:true})
+  // The first time they stand where they always did; after that, on other roofs.
+  const outros=vezes?F.sitios({n:3,centro:qg,de:45,ate:210,longe:78,alto:[34,100],largura:9,serve:F.telhado(2.4)}):null
   let t=0,escuro=0,quer=0,turma=[],chefe=null,amigo=null,vindo=0,raio=0,disse=false,caiu=0
   const as=SITIOS.map(([x,y,z],i)=>{
     const g=new T.Mesh(geo,mat),p=V(x,y,z);g.castShadow=true;g.frustumCulled=false;g.userData.dynamic=true;g.name='Antena';g.visible=false;g.rotation.y=i*1.7;ctx.scene.add(g)
@@ -57,9 +59,9 @@ export function apagao(F,{radio,qg,parceiro,lideres,vence}){
     return antes
   }
   // From the words of whoever leads, to the roofs.
-  function antenas(){o.fase='antenas';for(const a of as){const y=motor.below(a.p.x,a.p.y+5,a.p.z,12)?.y;if(y!=null&&Math.abs(y-a.p.y)<3)a.p.y=y;a.foe.p.y=a.p.y+1.2;a.g.position.copy(a.p);a.g.visible=true;a.foe.mode='stand';if(!fight.foes.includes(a.foe))fight.foes.push(a.foe);a.luz.em(a.p)}quer=1;if(sky)sky.forca={night:1,day:0,rain:0}}
+  function antenas(){o.fase='antenas';for(let i=0;i<50&&outros&&!outros.pronto;i++)outros.passo(8);if(outros?.r.length===3)outros.r.forEach((s,i)=>{const a=as[i];a.p.copy(s.p);a.foe.p.set(s.p.x,s.p.y+1.2,s.p.z);luzes[i].set(s.p.x,s.p.z,0,1)});for(const a of as){const y=motor.below(a.p.x,a.p.y+5,a.p.z,12)?.y;if(y!=null&&Math.abs(y-a.p.y)<3)a.p.y=y;a.foe.p.y=a.p.y+1.2;a.g.position.copy(a.p);a.g.visible=true;a.foe.mode='stand';if(!fight.foes.includes(a.foe))fight.foes.push(a.foe);a.luz.em(a.p)}quer=1;if(sky)sky.forca={night:1,day:0,rain:0}}
   function passo(dt){
-    t+=dt
+    t+=dt;if(o.fase==='aviso')outros?.passo()
     // Dark comes quickly, and light runs out along the streets.
     escuro+=(quer-escuro)*min(1,dt*(quer?2.6:1.1));u.apagao.value=escuro<.004?0:escuro
     for(const a of as){
@@ -83,7 +85,7 @@ export function apagao(F,{radio,qg,parceiro,lideres,vence}){
       const c=qg.lugares.centro,d=F.longe(c)
       lideres.fora(true)
       if(d<30&&!radio.aberto||d<20){
-        o.fase='chefe';disse=false;const p=V(c.x,c.y,c.z);som('thunder');fight.inva?.relampago?.(V(p.x,p.y+60,p.z),p.clone(),.4,.5);fight.inva?.relampago?.(V(p.x+2,p.y+60,p.z+1),p.clone(),.2,.6);chefe=fight.inva.vilao('apagao',p);caiu=0
+        o.fase='chefe';disse=false;const p=V(c.x,c.y,c.z);som('thunder');fight.inva?.relampago?.(V(p.x,p.y+60,p.z),p.clone(),.4,.5);fight.inva?.relampago?.(V(p.x+2,p.y+60,p.z+1),p.clone(),.2,.6);chefe=forte(fight.inva.vilao('apagao',p));caiu=0
         amigo=parceiro.chama()
       }
     }else if(o.fase==='chefe'){

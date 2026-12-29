@@ -77,7 +77,7 @@ export function brawl(ctx,motor,options={}){
   // A second hero fights the same robots: the first one's fight (`host`)
   // keeps them, moves them and draws them, and this one only strikes.
   const host=options.host??null
-  const crews=host?{}:{sucata:turma(ctx,'robo',MOST,'robo',()=>puppets(ctx,'robot',MOST)),voador:puppets(ctx,'drone',6),blindado:turma(ctx,'tanque',4,'robo',()=>puppets(ctx,'tank',4)),...!ctx.arena&&{salta:puppets(ctx,'mola',6),bomba:puppets(ctx,'bomba',8),ima:puppets(ctx,'ima',4),verde:puppets(ctx,'verde',8),polvo:puppets(ctx,'polvo',6),bruto:puppets(ctx,'bruto',3),apagao:puppets(ctx,'apagao',1),vespa:puppets(ctx,'vespa',1),fantasma:puppets(ctx,'fantasma',4)},...ctx.arena&&{noel:turma(ctx,'noel',12,'noel',()=>puppets(ctx,'noel',16))}}, street=host?.street??walkers(ctx,motor), massa=host||!ctx.povo||!ctx.pavements?null:multidao(ctx,motor), foes=host?.foes??[]
+  const crews=host?{}:{sucata:turma(ctx,'robo',MOST,'robo',()=>puppets(ctx,'robot',MOST)),voador:puppets(ctx,'drone',6),blindado:turma(ctx,'tanque',4,'robo',()=>puppets(ctx,'tank',4)),...!ctx.arena&&{salta:puppets(ctx,'mola',6),bomba:puppets(ctx,'bomba',8),ima:puppets(ctx,'ima',4),verde:puppets(ctx,'verde',8),polvo:puppets(ctx,'polvo',6),bruto:puppets(ctx,'bruto',3),apagao:puppets(ctx,'apagao',1),vespa:puppets(ctx,'vespa',1),fantasma:puppets(ctx,'fantasma',4),magnetao:puppets(ctx,'magnetao',1),nevasca:puppets(ctx,'nevasca',1)},...ctx.arena&&{noel:turma(ctx,'noel',12,'noel',()=>puppets(ctx,'noel',16))}}, street=host?.street??walkers(ctx,motor), massa=host||!ctx.povo||!ctx.pavements?null:multidao(ctx,motor), foes=host?.foes??[]
   const guests=[]
   // Friends on other phones (junto/luta.js): their heroes, whom the robots
   // go for too, and a word to whoever keeps the robot that is struck here.
@@ -213,7 +213,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
   }
   // What turns up, one after another: those from the saucer first.
   const CARTAZ=['aliens','robos','vilao','robos','aliens','robos','vilao'],BANDOS=[['verde','verde','polvo'],['verde','polvo','bruto'],['polvo','verde','bruto','verde'],['bruto','polvo','verde','polvo','verde']]
-  let quadro=0,qual=Math.floor(Math.random()*3)
+  let quadro=0,qual=Math.floor(Math.random()*5)
   function gather(){
     if(inva&&!motor.action.wall&&!motor.action.runWall){
       const k=CARTAZ[quadro%CARTAZ.length],q=motor.position
@@ -221,7 +221,7 @@ harm(force,dir){if(hurt>0||blow&&strong())return;hurt=.8;chain=0;state.combo=0;c
       if(k==='vilao')for(let i=0;i<40;i++){
         const w=Math.atan2(-Math.sin(view),-Math.cos(view))+(i%2?1:-1)*.09*i,r=8.5+(i%3)*1.3,x=q.x+r*Math.sin(w),z=q.z+r*Math.cos(w),u=motor.below(x,q.y+1.3,z,2.6)
         if(!u||u.s?.dynamic||!motor.clear(x,u.y+.02,z)||motor.geo.occluded(a.set(q.x,q.y+1.2,q.z),b.set(x,u.y+1.2,z)))continue
-        inva.vilao(['apagao','vespa','fantasma'][qual++%3],V(x,u.y,z));quadro++;wave++;return 1
+        inva.vilao(['apagao','vespa','fantasma','magnetao','nevasca'][qual++%5],V(x,u.y,z));quadro++;wave++;return 1
       }
     }
     const q=motor.position,want=Math.min(5,3+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall

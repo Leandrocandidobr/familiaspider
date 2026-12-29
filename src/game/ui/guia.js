@@ -4,6 +4,7 @@ import {icone,poderes,cores,pinta} from './icones.js'
 import {RUAS_GYN,PRACA,BOSQUE,LAGOS} from '../../places/goiania-plano.js'
 import {RUAS,TRILHO,EXPRESSA} from '../../places/shibuya-plano.js'
 import {MISSOES,feitas,marcar} from '../missao/index.js'
+import {ROTEIROS,DELAS} from '../alianca/roteiros.js'
 import {LISTA,salvas,atendidos} from '../chamados/lista.js'
 import {ALIANCAS,svg,pinta as emblema} from '../alianca/logos.js'
 import {membro} from '../alianca/membro.js'
@@ -55,9 +56,13 @@ function praOnde(l,alvo){
   return `<section class="praonde"><h3>${icone('pino')}Pra onde você quer ir?</h3><p>Toque num lugar: a bússola mostra só ele, e um raio de luz marca onde fica.</p><ul>${l.map((o,i)=>{const on=!!alvo&&Math.hypot(alvo.x-o.x,alvo.z-o.z)<2;return `<li><button type="button" data-lugar="${i}" aria-pressed="${on}" style="--cor:${o.cor}"><i>${desenhoDe(o)}</i><span><b>${o.nome}</b><small>${on?'Marcado! Toque pra tirar':longe(o.longe)}</small></span></button></li>`}).join('')}</ul>${alvo?`<button type="button" class="ir fraco" data-desmarca>${icone('fechar')}<span>Tirar marcador</span></button>`:''}</section>`
 }
 // The two alliances: who leads, what they ask, and whether one has joined.
-const LIDERAM={nacao:'TherezinhaX e Bruna',vida:'Higinex e Rafael'},PEDEM={nacao:['apagao','Operação Apagão','O Apagão desligou a cidade! Quebre as 3 antenas nos telhados e defenda o QG.'],vida:['sementes','Sementes de luz','A Rainha Vespa roubou as sementes do jardim! Ache as 4 e plante de novo.']}
+const LIDERAM={nacao:'TherezinhaX e Bruna',vida:'Higinex e Rafael'}
 function asAliancas(a,here){
-  return `<section class="aliancas"><h3>Alianças de heróis</h3><p>Cada QG tem líderes que dão missões e um lugar pra descansar. Dá pra fazer parte das duas!</p><ul>${Object.values(ALIANCAS).map(A=>{const [m,nome,texto]=PEDEM[A.id],aqui=A.mapa===here,on=aqui&&a?.missao&&a.state!=='livre',n=feitas(m);return `<li style="--a:${A.cor};--b:${A.cor2}">${svg(A.id)}<div><b>${A.nome}</b><small>${membro(A.id)?`${icone('certo')}Você faz parte!`:`${A.onde} · ${LIDERAM[A.id]}`}</small><p><strong>${nome}${n?' · Feita!':''}</strong>${texto}</p></div><div class="faz">${on?'<button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-largaalianca><span>Desistir</span></button>':`<button type="button" class="ir" data-alianca="${A.id}">${icone('ir')}<span>${n?'Jogar de novo':'Começar missão'}</span></button><button type="button" class="ir fraco" data-qg="${A.id}">${icone(aqui?'pino':'portal')}<span>${aqui?'Marcar o QG':'Ir pra '+A.onde}</span></button>`}</div></li>`}).join('')}</ul></section>`
+  const missao=(A,m,i)=>{
+    const R=ROTEIROS[m],n=feitas(m),aqui=A.mapa===here,on=aqui&&a?.missao?.id===m&&a.state!=='livre',fechada=i>0&&!feitas(DELAS[A.id][i-1])
+    return `<div class="missao${fechada?' fechada':''}"><p><strong>${icone(fechada?'cadeado':R.icon)}${R.nome}${n?' · Feita!':''}</strong>${fechada?`Termine “${ROTEIROS[DELAS[A.id][i-1]].nome}” pra abrir esta.`:R.guia}</p>${fechada?'':on?'<span class="dois"><button type="button" class="ir" data-x><span>Continuar</span></button><button type="button" class="ir fraco" data-largaalianca><span>Desistir</span></button></span>':`<button type="button" class="ir" data-alianca="${A.id}" data-qual="${m}">${icone('ir')}<span>${n?'Jogar de novo':'Começar'}</span></button>`}</div>`
+  }
+  return `<section class="aliancas"><h3>Alianças de heróis</h3><p>Cada QG tem líderes que dão missões e um lugar pra descansar. Os vilões que você vence sempre voltam, um pouco mais fortes!</p><ul>${Object.values(ALIANCAS).map(A=>{const aqui=A.mapa===here;return `<li style="--a:${A.cor};--b:${A.cor2}">${svg(A.id)}<div><b>${A.nome}</b><small>${membro(A.id)?`${icone('certo')}Você faz parte!`:`${A.onde} · ${LIDERAM[A.id]}`}</small>${DELAS[A.id].map((m,i)=>missao(A,m,i)).join('')}</div><div class="faz"><button type="button" class="ir fraco" data-qg="${A.id}">${icone(aqui?'pino':'portal')}<span>${aqui?'Marcar o QG':'Ir pra '+A.onde}</span></button></div></li>`}).join('')}</ul></section>`
 }
 // The calls for help, each to be had at once from here.
 function daCidade(c,here){
@@ -83,7 +88,7 @@ export function guide({espaco,hold,go,here,bigMap,online=()=>null,missao=()=>nul
     if('x' in b.dataset)return node.close()
     if(b.dataset.lugar){const o=praLa[+b.dataset.lugar],m=marca();if(!o||!m)return;const era=b.getAttribute('aria-pressed')==='true';node.close();return era?m.tira():m.poe({...o})}
     if('desmarca' in b.dataset){marca()?.tira();return paint()}
-    if(b.dataset.alianca){const A=ALIANCAS[b.dataset.alianca],m=PEDEM[A.id][0];node.close();marca()?.tira();if(A.mapa===here)return alianca()?.begin();marcar(m);return go(A.mapa)}
+    if(b.dataset.alianca){const A=ALIANCAS[b.dataset.alianca],m=b.dataset.qual;node.close();marca()?.tira();if(A.mapa===here)return alianca()?.begin(m,{voltou:feitas(m)>0});marcar(m);return go(A.mapa)}
     if(b.dataset.qg){const A=ALIANCAS[b.dataset.qg];node.close();if(A.mapa!==here)return go(A.mapa);const q=cidade().find(o=>o.logo===A.id);return q&&marca()?.poe(q)}
     if('largaalianca' in b.dataset){alianca()?.stop();return node.close()}
     if(b.dataset.tab){tab=b.dataset.tab;paint();return node.querySelector('[aria-selected=true]').focus({preventScroll:true})}

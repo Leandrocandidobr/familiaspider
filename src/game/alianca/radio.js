@@ -3,7 +3,7 @@
 // broken into by a villain, and at the end may ask something. The game goes on
 // behind it. `agora` tells the great screens of the city who is on.
 import {svg,ALIANCAS} from './logos.js'
-import {FALANTES,DADOS,folhaUrl} from './falantes.js'
+import {FALANTES,DADOS,cara,folhaUrl} from './falantes.js'
 import {voz} from './voz.js'
 import {icone} from '../ui/icones.js'
 import {controle} from './controle.js'
@@ -23,7 +23,7 @@ export function radio({som=()=>{},comSom=()=>true}){
     else if(o.falando){const k=t*7.3,a=.38+.62*(sin(k)*.5+sin(k*1.73+1.1)*.32+sin(k*.61+.4)*.30);col=sin(t*1.9)>.93?0:a>.62?2:a>.24?1:0}
     else{pisca-=dt;if(pisca<-.13)pisca=2+3*Math.random();col=pisca<0?4:o.alegre?3:0}
     agora.quem=o.quem;agora.falando=!!o.falando;agora.col=col;agora.lin=FALANTES.indexOf(o.quem);agora.presenca=!!o.presenca;agora.ruido+=(o.ruido-agora.ruido)*min(1,dt*(o.ruido>agora.ruido?20:2.4))
-    const img=no.querySelector('.rosto');if(img&&img.q!==col+'/'+agora.lin){img.q=col+'/'+agora.lin;img.style.backgroundPosition=`${col*25}% ${agora.lin*20}%`}
+    const img=no.querySelector('.rosto');if(img&&img.q!==col+'/'+agora.lin){img.q=col+'/'+agora.lin;img.style.backgroundPosition=cara(o.quem,col)}
     no.style.setProperty('--ruido',agora.ruido.toFixed(2))
     if(o.falando)for(const [i,b] of [...no.querySelectorAll('.ondas i')].entries())b.style.transform=`scaleY(${(.2+.8*Math.abs(sin(t*9+i*1.7)*sin(t*3.1+i))).toFixed(2)})`
     if(DADOS[o.quem]?.alianca===null)img&&(img.style.transform=`translate(${(sin(t*41)*1.5).toFixed(1)}px,${(sin(t*33)*1.5+(o.falando?sin(t*15)*2:0)).toFixed(1)}px) scale(1.04)`)

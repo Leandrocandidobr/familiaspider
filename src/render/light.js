@@ -17,6 +17,8 @@ export function paintStudio(ctx) {
   // The city's lights put out, but for where they are: x, z, how far round
   // (game/alianca; render/finish.frag).
   u.luzes={value:Array.from({length:4},()=>new T.Vector4())};u.apagao={value:0}
+  // How far the city is under snow; the same four places say where it thawed.
+  u.gelo={value:0}
   u.lantern={value:array()}
   u.flare={value:array()}
   const lights=[]

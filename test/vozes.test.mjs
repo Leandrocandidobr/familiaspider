@@ -25,3 +25,12 @@ test('what is said in the city is found by its text, and nobody else answers for
   const indice=JSON.parse(readFileSync(new URL('indice.json',pasta),'utf8'));assert.ok(indice.length>70)
   for(const [q,id,texto] of indice){const v=le(q).falas[id];assert.ok(v,q+' '+id);assert.equal(v[3],texto)}
 })
+test('a villain says who he is in his own recorded voice, with his name written in front of it',()=>{
+  const indice=JSON.parse(readFileSync(new URL('indice.json',pasta),'utf8')),fonte=readFileSync(new URL('../src/game/brawl/invasores.js',import.meta.url),'utf8')
+  const vozes=readFileSync(new URL('../src/vozes.js',import.meta.url),'utf8');assert.match(vozes,/const so=texto\.replace\(/)
+  const viloes=[...fonte.matchAll(/^ {2}(\w+):\{nome:'([^']+)',hp:\d+,.*?diz:'([^']+)'\}/gm)];assert.equal(viloes.length,5)
+  for(const [,q,nome,diz] of viloes){
+    assert.match(nome+': '+diz,/^[^:!?.]{2,24}: /)
+    assert.ok(indice.some(([de,,t,mostra])=>de===q&&(t===diz||mostra===diz)),q+': '+diz)
+  }
+})

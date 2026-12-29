@@ -5,7 +5,8 @@ import * as T from 'three'
 import {ALIANCAS,pinta,formas} from '../../game/alianca/logos.js'
 import {people} from '../../player/people/index.js'
 
-export {FALANTES} from '../../game/alianca/falantes.js'
+import {FALANTES} from '../../game/alianca/falantes.js'
+export {FALANTES}
 const FACE="'Barlow Condensed',sans-serif"
 export const HEROIS=[['jose','José'],['leandro','Leandro'],['bruna','Bruna'],['miguel','J. Miguel'],['hicaro','Hicaro'],['rafael','Rafael'],['valdeir','Valdeir']]
 // Where everything is on the sheet, of 1024 by 1024: [x, y, w, h].
@@ -84,7 +85,7 @@ export function telas(ctx,id,sheet){
       else{
         if(lados>.5){vec2 g=vec2(abs(c.x)-asp*.36,c.y)/(.42*pulso)+.5;if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){vec4 m=texture2D(folha,logo.xy+vec2(c.x<0.?g.x:g.x,g.y)*logo.zw);col=mix(col,m.rgb*.85,smoothstep(.4,.6,m.a));}}
         vec2 g=vec2(c.x,c.y+.02*sin(t*1.7)*0.+.0)/1.04+vec2(.5,.5);
-        if(g.x>.004&&g.x<.996&&g.y>.004&&g.y<.996){vec2 s=(vec2(rosto.x,5.-rosto.y)+g)/vec2(5.,6.);vec4 m=texture2D(rostos,s);float brilho=smoothstep(.0,.5,m.a);col=mix(col,m.rgb,brilho);}
+        if(g.x>.004&&g.x<.996&&g.y>.004&&g.y<.996){vec2 s=(vec2(rosto.x,${FALANTES.length-1}.-rosto.y)+g)/vec2(5.,${FALANTES.length}.);vec4 m=texture2D(rostos,s);float brilho=smoothstep(.0,.5,m.a);col=mix(col,m.rgb,brilho);}
       }
       // The grain of a screen, and what comes over the air.
       col*=.93+.07*sin(q.y*420.);col+=ruido*.35*(H(floor(q*vec2(220.,130.))+floor(t*24.))-.45);

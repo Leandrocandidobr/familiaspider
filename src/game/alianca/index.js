@@ -5,7 +5,7 @@
 // both one leaves for President Strike (src/ps), a game on a page of its own.
 import * as T from 'three'
 import {svg,ALIANCAS} from './logos.js'
-import {DADOS,FALANTES,folhaUrl} from './falantes.js'
+import {DADOS,cara,folhaUrl} from './falantes.js'
 import {membro,entra,visto,viu} from './membro.js'
 import {ferramentas,V} from './ferramentas.js'
 import {pessoa} from './gente.js'
@@ -13,7 +13,8 @@ import {radio as fazRadio} from './radio.js'
 import {voz} from './voz.js'
 import {convite} from './convite.js'
 import {painel,telaUrl,abre as abreComputador} from './computador.js'
-import {feitas,anota,marcada} from '../missao/index.js'
+import {ROTEIROS,DELAS,nova,regressa,forca} from './roteiros.js'
+import {feitas,anota,marcada,marcar} from '../missao/index.js'
 import {premiar} from '../roupas.js'
 import {livre as solto,presos} from '../libertos.js'
 import {parceiro as fazParceiro} from '../chamados/parceiro.js'
@@ -21,14 +22,16 @@ import {baloes} from '../chamados/balao.js'
 import {sounds} from '../brawl/sounds.js'
 
 const {sin,cos,PI,min,max,hypot,abs,random}=Math
-const GENTE={nacao:['therezinha','bruna'],vida:['higinex','rafael']},MISSAO={nacao:'apagao',vida:'sementes'}
+const GENTE={nacao:['therezinha','bruna'],vida:['higinex','rafael']},AJUDAS=['fogo','andaime','ladrao','crianca','gato','pipa','pizza','carro','banco','onibus']
+// How long the city is left alone before somebody who was beaten comes back.
+const SOSSEGO=()=>210+210*Math.random()
 export {membro}
 export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou=()=>{}}){
   const motor=game.motor,fight=game.fight,qg=ctx.qg??null,id=qg?.id??null,A=id&&ALIANCAS[id]
   const som=(n,...a)=>ctx.brawlSound?.(sounds[n]?.(...a)??(()=>{}))
   const radio=fazRadio({som,comSom}),balao=baloes(ctx),F=ferramentas({ctx,game})
   const nome=()=>herois.lista.find(p=>p.id===game.playing)?.name??'herói'
-  let t=0,missao=null,conversa=false,espera=map==='goiania'?16:7,toques=0,calmo=0,vindo=false,saudou=-99
+  let t=0,missao=null,conversa=false,espera=map==='goiania'?16:id&&feitas(DELAS[id][0])?45:7,toques=0,calmo=0,vindo=false,saudou=-99
 
   // --- What is alive in the headquarters ----------------------------------------
   const vivos=[]
@@ -66,19 +69,20 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
   // --- The missions -----------------------------------------------------------------
   const emMissao=()=>!!missao&&!missao.acabou
   const pronto=()=>!ctx.arena&&!ctx.evento?.on&&!motor.trilho&&!motor.passeio&&!ctx.chefaoLigado&&!document.querySelector('.fala,dialog[open]')
-  let vem=null
-  async function begin(qual=MISSAO[id]){
-    if(!qg||vindo)return
+  // The one to do next: the first never done; after that any of them again.
+  const seguinte=()=>nova(id,feitas)??DELAS[id][0],aberta=m=>{const i=DELAS[id].indexOf(m);return i<=0||feitas(DELAS[id][i-1])>0}
+  let ultima='',sossego=SOSSEGO()
+  async function begin(qual=seguinte(),{voltou=false}={}){
+    const R=ROTEIROS[qual];if(!qg||vindo||R?.alianca!==id)return
     if(emMissao())stop()
-    vindo=true;conversa=true;voz.prepara(id==='nacao'?['therezinha','apagao']:['higinex','rafael','vespa'])
+    vindo=true;conversa=true;voz.prepara(R.vozes)
     try{
       ctx.chamados?.larga();if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
-      vem??=id==='nacao'?import('./apagao.js').then(m=>m.apagao):import('./sementes.js').then(m=>m.sementes)
-      const faz=await vem;missao=faz(F,{radio,qg,parceiro,lideres,vence});const m=missao,ruim=m.comeca(),de=nome(),primeira=!feitas(m.id),aqui=perto()
-      if(id==='nacao')await radio.fala('therezinha',[...primeira&&!visto('nacao')?['Aqui é a TherezinhaX, líder da Aliança Nação Profética!']:[],`${de}, a cidade precisa de você! Tenho uma missão...`,['apagao','HAHAHA! Que missão? Eu sou o Apagão! Vou apagar a cidade TODA!',ruim],['therezinha','Ele desligou tudo! Mas a nossa chama não apagou. A luz vence a escuridão!'],'São 3 antenas nos telhados. Quebre as 3 e a luz volta!'],{botoes:[{nome:'Deixa comigo!',icon:'ir'}],presenca:!!aqui})
-      else{const raf=lideres.fala('rafael');await radio.fala('higinex',[...primeira&&!visto('vida')?['Oi! Aqui é a Higinex, da Aliança Vida Nova!']:[],raf==='rafael'?['rafael',`E aí, ${de}! A gente cuida das sementes de luz. Elas fazem a cidade florescer.`]:`${de}, a gente cuida das sementes de luz. Elas fazem a cidade florescer.`,['vespa','BZZZ! Cuidavam! Agora as 4 sementes são MINHAS!',ruim],['higinex','Ah, não! Ache as 4 sementes de luz e traga pro jardim!']],{botoes:[{nome:'Deixa comigo!',icon:'ir'}],presenca:!!aqui})}
+      const faz=await R.traz(),vezes=feitas(qual),k=forca(vezes)
+      missao=faz(F,{radio,qg,parceiro,lideres,vence,vezes,forte(c){if(c)c.hp=c.cheio=Math.round(c.hp*k);return c}});const m=missao,ruim=m.comeca(),aqui=perto()
+      await radio.fala(GENTE[id][0],R[voltou&&vezes?'volta':'abre']({de:nome(),novo:!vezes&&!visto(id),ruim,vice:lideres.fala(GENTE[id][1])}),{botoes:[{nome:'Deixa comigo!',icon:'ir'}],presenca:!!aqui})
       viu(id);if(missao!==m)return
-      m.vai();som('sentido');fight.tell(id==='nacao'?'Quebre as 3 antenas!':'Ache as 4 sementes!',3)
+      m.vai();som('sentido');fight.tell(R.grito,3)
     }catch(e){console.warn('Aliança',e);missao=null}finally{vindo=false;conversa=false}
   }
   // Whoever leads comes to where the hero stands, and they are face to face,
@@ -94,14 +98,13 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
   }
   // It is done: whoever leads comes to meet them, and asks.
   async function vence(m){
-    conversa=true;const primeira=!feitas(m.id);anota(m.id);calmo=10
+    conversa=true;anota(m.id);calmo=10;ultima=m.id;sossego=SOSSEGO();espera=70;toques=0
     // The other who leads, if they fought in it, is here already.
     lideres.vice(!m.amigo);lideres.fora(true);lider.alegre=1;const l=qg.lugares.liderFora;if(!chega()&&hypot(motor.position.x-l.x,motor.position.z-l.z)<60)ctx.olha?.(l.x,l.z,.06,5.6);lider.faz('viva',2.4)
-    const vice_=lideres.fala(GENTE[id][1])
-    if(id==='nacao')await radio.fala('therezinha',[`Vocês conseguiram! A luz voltou pra cidade inteira!`,[vice_,'Foi lindo de ver!'],...membro(id)?[['therezinha','Obrigada por estar sempre com a gente!']]:[['therezinha',`${nome()}, eu tenho orgulho de você. Quero te fazer uma pergunta...`]]],{presenca:true,alegre:true})
-    else await radio.fala('higinex',['Olha que lindo! Tudo pode florescer de novo!',[vice_,'E foi você que plantou!'],...membro(id)?[['higinex','Volte sempre pra ver as árvores crescerem!']]:[['higinex',`${nome()}, posso te fazer uma pergunta?`]]],{presenca:true,alegre:true})
+    const vice_=lideres.fala(GENTE[id][1]),L=GENTE[id][0]
+    await radio.fala(L,[...ROTEIROS[m.id].fecha({vice:vice_}),[L,membro(id)?id==='nacao'?'Obrigada por estar sempre com a gente!':'Volte sempre pra ver as árvores crescerem!':id==='nacao'?`${nome()}, eu tenho orgulho de você. Quero te fazer uma pergunta...`:`${nome()}, posso te fazer uma pergunta?`]],{presenca:true,alegre:true})
     if(!membro(id))await convida()
-    void primeira;m.fim();conversa=false
+    m.fim();conversa=false
   }
   async function convida(){
     conversa=true;const h=herois.lista.find(p=>p.id===game.playing)??{id:game.playing,name:nome(),picture:''}
@@ -132,8 +135,8 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
   }
   // What else there is to do, for whoever asks at the hall.
   function missoes(){
-    const feita=feitas(MISSAO[id])>0,b=[{nome:id==='nacao'?feita?'Apagão de novo':'Começar a missão':feita?'Sementes de luz':'Começar a missão',titulo:id==='nacao'?'Apagão':'Sementes de luz',icon:'missao',faz:()=>begin()}]
-    if(feita){if(id==='nacao')b.push({nome:'Maremoto',icon:'chefe',faz(){ctx.missao?.begin?.()}});else if(ctx.chefes?.[0])b.push({nome:'Lagartão',icon:'chefe',faz(){const c=ctx.chefes[0].at;ctx.marcador?.poe({x:c[0],z:c[2],y:c[1],nome:'Lagartão',icon:'chefe'});fight.tell('Marquei no mapa! Vai lá!',2.4)}});b.push({nome:'Ajudar a cidade',icon:'socorro',faz(){const l=['fogo','andaime','ladrao','crianca','gato','pipa'];ctx.chamados?.pede(l[Math.floor(random()*l.length)]);fight.tell('Procurando quem precisa...',2.4)}})}
+    const b=DELAS[id].filter(aberta).map(m=>{const R=ROTEIROS[m],f=feitas(m)>0;return {id:m,nome:f?R.curto+' de novo':DELAS[id][0]===m?'Começar a missão':R.curto,titulo:R.nome+(f?'':' · nova!'),icon:R.icon,faz:()=>begin(m,{voltou:f})}})
+    if(feitas(DELAS[id][0])>0){if(id==='nacao')b.push({nome:'Maremoto',icon:'chefe',faz(){ctx.missao?.begin?.()}});else if(ctx.chefes?.[0])b.push({nome:'Lagartão',icon:'chefe',faz(){const c=ctx.chefes[0].at;ctx.marcador?.poe({x:c[0],z:c[2],y:c[1],nome:'Lagartão',icon:'chefe'});fight.tell('Marquei no mapa! Vai lá!',2.4)}});b.push({nome:'Ajudar a cidade',icon:'socorro',faz(){ctx.chamados?.pede(AJUDAS[Math.floor(random()*AJUDAS.length)]);fight.tell('Procurando quem precisa...',2.4)}})}
     return b
   }
   const noComputador=(raio=2.8)=>{const l=pc&&qg.lugares.computador,p=motor.position;return !!l&&hypot(p.x-l.x,p.z-l.z)<raio&&abs(p.y-l.y)<1.8}
@@ -164,11 +167,12 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
     {const p=motor.position,a=Math.atan2(o.p.x-p.x,o.p.z-p.z);if(motor.action.mode==='ground')motor.yaw=a;const lado=(o===vice?.62:-.62)*vira();ctx.olha?.(p.x+9*sin(a+lado),p.z+9*cos(a+lado),-.02,game.lens.zoom)}
     try{
       if(o===vice){vez++;await radio.fala(o.id,[(id==='nacao'?['Oi! Senta um pouco, toma um suco. Depois a gente treina!','Viu a chama lá fora? Ela nunca apaga!','Aquele jato é meu. Tá bom... pode sentar nele!']:['Fala! Já deitou na rede? É a melhor da cidade!','Fui eu que plantei aquela árvore. Era uma sementinha!','Se a Rainha Vespa voltar, me chama!'])[vez%3]],{presenca:true,alegre:true});return}
-      const m=MISSAO[id],feita=feitas(m)>0,socio=membro(id),b=[],linhas=[]
+      const feita=feitas(DELAS[id][0])>0,socio=membro(id),b=[],linhas=[],M=missoes(),agora=M.find(o=>o.id===nova(id,feitas))??M[0]
       if(id==='vida'&&!solto('rafael')){linhas.push('Que bom que você veio! O Rafael, nosso outro líder, foi preso. Ajuda ele?');b.push({nome:'Salvar o Rafael',icon:'heroi',faz(){ctx.chamados?.pede('heroi','rafael')}})}
       else linhas.push(!feita?(id==='nacao'?`Que bom que você veio, ${nome()}! Eu sou a TherezinhaX. A cidade precisa de você!`:`Bem-vindo ao jardim, ${nome()}! Eu sou a Higinex.`).replace('Bem-vindo',game.playing==='bruna'?'Bem-vinda':'Bem-vindo'):socio?`Que bom te ver, ${nome()}! O que vamos fazer hoje?`:'E aí, já pensou no meu convite?')
       if(feita&&!socio)b.push({nome:'Quero entrar na aliança!',icon:'coracao',faz:convida})
-      b.push({nome:'President Strike',icon:'soco',faz:presidentes},...missoes())
+      b.push({...agora,nome:feitas(agora.id)||agora.id===DELAS[id][0]?agora.nome:'Missão nova: '+agora.nome},{nome:'President Strike',icon:'soco',faz:presidentes})
+      if(M.length>1)b.push({nome:'Mais missões',icon:'missao',faz:computador})
       b.push({nome:'Tchau!',fraco:true})
       const r=await radio.fala(o.id,linhas,{presenca:true,alegre:true,botoes:b});conversa=false;await b[r]?.faz?.()
     }finally{conversa=false}
@@ -180,6 +184,24 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
     if(!atendeu){espera=toques<2?150:1e9;return}
     if(id)return begin()
     conversa=true;const r=await radio.fala('therezinha',['Aqui é a TherezinhaX, líder da Aliança Nação Profética!',`${nome()}, o nosso QG fica em Manhattan. Preciso da sua ajuda lá!`],{botoes:[{nome:'Ir pra Manhattan',icon:'portal'},{nome:'Depois',fraco:true}]});conversa=false;viu('goiania');if(r===0)viajar('manhattan')
+  }
+  // Villains always come back. Those that were beaten, in this city or, where
+  // there is no headquarters, in the other two: {quem, chama, linhas, sim, vai}.
+  function quemVolta(){
+    const onde={nacao:['manhattan','Manhattan'],vida:['shibuya','Shibuya']},l=[]
+    for(const A of id?[id]:['nacao','vida']){
+      const m=regressa(A,feitas,ultima);if(!m)continue;const R=ROTEIROS[m]
+      l.push({id:m,quem:GENTE[A][0],chama:`${R.vilao} voltou!`,linhas:[R.sumiu],vozes:R.vozes,sim:id?'Vou lá!':'Ir pra '+onde[A][1],vai(){if(id)return begin(m,{voltou:true});marcar(m);viajar(onde[A][0])}})
+    }
+    // The giant of the sea, and the robots who like presents.
+    if(id!=='vida'&&feitas('maremoto')&&ultima!=='maremoto')l.push({id:'maremoto',quem:'therezinha',chama:'O Maremoto voltou!',linhas:['O Maremoto está saindo do rio outra vez! Corre!'],vozes:['therezinha'],sim:id?'Vou lá!':'Ir pra Manhattan',vai(){if(id)return ctx.missao?.begin?.();marcar('maremoto');viajar('manhattan')}})
+    if(!id&&feitas('presentes')&&ultima!=='presentes')l.push({id:'presentes',quem:'therezinha',chama:'Os robôs voltaram!',linhas:['Os robôs roubaram os presentes das crianças de novo!'],vozes:['therezinha'],sim:'Vou lá!',vai(){return ctx.missao?.begin?.()}})
+    return l.length?l[Math.floor(random()*l.length)]:null
+  }
+  async function regresso(){
+    const o=quemVolta();sossego=SOSSEGO()*1.6;if(!o)return
+    conversa=true;voz.prepara(o.vozes);const atendeu=await radio.chama(o.quem,{texto:o.chama});if(!atendeu){conversa=false;return}
+    const r=await radio.fala(o.quem,o.linhas,{botoes:[{nome:o.sim,icon:'ir'},{nome:'Agora não',fraco:true}]});conversa=false;ultima=o.id;if(r===0)await o.vai()
   }
 
   // --- What is written at the top ----------------------------------------------------------
@@ -204,7 +226,7 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
       lider.passo(dt);vice.passo(dt)
       const da=!conversa&&!radio.aberto&&!emMissao()&&!fight.fighting&&!ctx.casa?.sentado,o=da?perto():null,maq=da&&!o&&noComputador();botao.hidden=!o&&!maq
       if(maq&&botao.quem!=='pc'){botao.quem='pc';botao.querySelector('i').style.cssText=`background-image:url(${telaUrl});background-size:cover;background-position:78% 30%`;botao.querySelector('span').textContent='Computador de missões'}
-      if(o&&botao.quem!==o.id){botao.quem=o.id;botao.querySelector('i').style.cssText=`background-image:url(${folhaUrl});background-position:75% ${FALANTES.indexOf(o.id)*20}%`;botao.querySelector('span').textContent=`Falar com ${o.id==='rafael'?'o':'a'} ${o.nome}`}
+      if(o&&botao.quem!==o.id){botao.quem=o.id;botao.querySelector('i').style.cssText=`background-image:url(${folhaUrl});background-position:${cara(o.id,3)}`;botao.querySelector('span').textContent=`Falar com ${o.id==='rafael'?'o':'a'} ${o.nome}`}
       // A word to whoever comes in.
       const d=lider.visivel&&lider.pronto?hypot(lider.p.x-motor.position.x,lider.p.z-motor.position.z):99;if(d<11&&d>3.6&&abs(lider.p.y-motor.position.y)<2&&t-saudou>45&&!radio.aberto&&!emMissao()){saudou=t;balao.diz(lider,`Oi, ${nome()}! Chega mais!`,lider.topo,{tempo:3.4,longe:26})}
       // Nothing comes into the house.
@@ -217,18 +239,20 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
     }else if(mostrada)nota()
     calmo-=dt
     // Asked for from another city: it begins on arrival.
-    if(id&&t>2.2&&!conversa&&!missao&&!vindo&&pedida===null){pedida=marcada(MISSAO[id]);if(pedida&&pronto())return void begin()}
+    if(id&&t>2.2&&!conversa&&!missao&&!vindo&&pedida===null){const m=DELAS[id].find(marcada);pedida=!!m;if(m&&pronto())return void begin(m,{voltou:feitas(m)>0})}
     if(!conversa&&!missao&&!vindo&&!radio.aberto&&calmo<0&&pronto()&&!fight.fighting&&!ctx.chamados?.atual&&!ctx.casa?.dentro){
-      const quer=id?!feitas(MISSAO[id]):!visto('goiania')&&!visto('nacao')&&!feitas('apagao');if(quer){if((espera-=dt)<9)ctx.chamados?.adia?.(14);if(espera<0){espera=1e9;toca()}}
+      const n=id&&nova(id,feitas),quer=id?!!n&&aberta(n):!visto('goiania')&&!visto('nacao')&&!feitas('apagao')
+      if(quer&&espera<1e8){if((espera-=dt)<9)ctx.chamados?.adia?.(14);if(espera<0){espera=1e9;toca()}}
+      else if((sossego-=dt)<9){ctx.chamados?.adia?.(14);if(sossego<0)regresso()}
     }
   }
   let pedida=null;const p0=new T.Vector3()
   const longeQG=()=>hypot(motor.position.x-qg.x,motor.position.z-qg.z)+(motor.position.y<qg.y-6?90:0)
   void V;void presos
-  return {tick,begin,stop,fala,computador,presidentes,convida,toca,radio,membro,F,id,qg,lider:()=>lider,vice:()=>vice,get missao(){return missao},get state(){return emMissao()?missao.fase||'aviso':'livre'},get ocupado(){return emMissao()||conversa},
+  return {tick,begin,stop,fala,computador,presidentes,convida,toca,regresso,quemVolta,radio,membro,F,id,qg,lider:()=>lider,vice:()=>vice,get missao(){return missao},get state(){return emMissao()?missao.fase||'aviso':'livre'},get ocupado(){return emMissao()||conversa},
     // Whoever leads is right there: a blow is a word instead (game/casa).
     get falavel(){return !botao.hidden},
     // Words, a boss or a feast: not the time to be offered a seat (game/casa).
-    get cena(){return radio.aberto||conversa||!!missao&&!['antenas','busca','corre'].includes(missao.fase)},
+    get cena(){return radio.aberto||conversa||!!missao&&!['antenas','busca','imas','gelo','corre'].includes(missao.fase)},
     pose:()=>missao?.pose?.()??null,alvo:()=>missao?.alvo?.()??null,outros:()=>missao?.outros?.()??[]}
 }

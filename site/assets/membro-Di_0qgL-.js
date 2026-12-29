@@ -1,1 +1,0 @@
-const o="familia-aliancas",a=()=>{try{return JSON.parse(localStorage.getItem(o)??"{}")??{}}catch{return{}}},n=t=>{try{localStorage.setItem(o,JSON.stringify(t))}catch{}},r=t=>!!a()[t];function s(t){const e=!r(t);return n({...a(),[t]:Date.now()}),e}const c=t=>!!a()["v-"+t],i=t=>n({...a(),["v-"+t]:1});export{c as a,s as e,r as m,i as v};

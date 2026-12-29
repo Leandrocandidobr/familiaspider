@@ -37,6 +37,19 @@ Para mexer:
 - `scripts/ps/` faz o que o jogo carrega de `art/ps/`: `elenco.py` e `gente.py` os presidentes, `armas.py` as armas, `mapas/` e `assa.mjs` os mapas com a luz já calculada, `capa.py` e `cartoes.py` a capa e o cartão do convite, `sons.py` os sons.
 - `scripts/vozes/` transforma as gravações em `art/vozes/`. Para trocar uma fala: mude em `roteiro.js`, grave de novo e rode `corta.py` e depois `empacota.py`.
 
+## Missões dos quartéis-generais
+
+Cada aliança chama pelo rádio e tem duas missões. A segunda aparece depois que a primeira foi vencida.
+
+| Aliança | Primeira | Segunda |
+| --- | --- | --- |
+| Nação Profética (Manhattan) | O **Apagão** apaga a cidade: ache as antenas dele e acenda tudo de novo | O **Magnetão** levanta os carros com três ímãs gigantes, e o chefe é em cima do quartel-general |
+| Vida Nova (Shibuya) | A **Rainha Vespa** rouba quatro sementes da horta | A **Dona Nevasca** congela a cidade: solte quatro pessoas do gelo antes de enfrentar a vilã |
+
+Vilão vencido não some para sempre. Depois de alguns minutos de sossego um deles chama no rádio, ao acaso (vale também para o Maremoto e para os robôs dos presentes): volta um pouco mais forte a cada vitória, até 50% a mais, e com tudo em outros lugares. Quem está em Goiânia pode viajar direto para lá.
+
+Fica em `src/game/alianca/`: `roteiros.js` diz quais são as missões e quem volta, `apagao.js`, `magnetao.js`, `sementes.js` e `nevasca.js` são as quatro missões, `falantes.js` tem o que cada um fala. Os golpes dos vilões estão em `src/game/brawl/invasores.js` e os corpos em `bichos.js`.
+
 ## Chamados da cidade
 
 De vez em quando alguém pede ajuda na rua, e qualquer chamado também pode ser escolhido no menu, em Missões. Nenhum deles dá para perder.

@@ -287,6 +287,12 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .guia .aliancas small .ic{flex:none;width:18px;height:18px}
 .guia .aliancas li p{margin-top:8px;font-size:15px;line-height:1.3}
 .guia .aliancas strong{display:block}
+.guia .aliancas .missao{margin-top:12px;padding-top:11px;border-top:2px solid #ffffff2e;display:grid;gap:9px}
+.guia .aliancas .missao p{margin:0}
+.guia .aliancas .missao strong{display:flex;align-items:center;gap:7px;font-size:17px;line-height:1.15;margin-bottom:3px}
+.guia .aliancas .missao strong .ic{flex:none;width:21px;height:21px;color:var(--b)}
+.guia .aliancas .missao.fechada{opacity:.72}
+.guia .aliancas .missao .dois{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .guia .aliancas .faz{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
 .guia .missoes .aliancas .ir{height:50px;margin:0;background:var(--b)}
 .guia .missoes .aliancas .ir.fraco{background:#ffffff2b;color:#fff!important}

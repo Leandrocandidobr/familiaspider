@@ -1,9 +1,9 @@
 // The question at the end of a mission: to join the alliance or not. A yes is
 // stamped on a card with the hero's own picture.
 import {svg,ALIANCAS} from './logos.js'
-import {FALANTES,folhaUrl} from './falantes.js'
+import {cara as onde,folhaUrl} from './falantes.js'
 import {controle} from './controle.js'
-const cara=(q,col)=>`<i style="background-image:url(${folhaUrl});background-position:${col*25}% ${FALANTES.indexOf(q)*20}%"></i>`
+const cara=(q,col)=>`<i style="background-image:url(${folhaUrl});background-position:${onde(q,col)}"></i>`
 const LIDERES={nacao:['therezinha','bruna'],vida:['higinex','rafael']}
 // `heroi`: {id, name, picture}; answers with {entrou, vestir}.
 export function convite({id,heroi,hold=()=>{},som=()=>{},entra=()=>{}}){

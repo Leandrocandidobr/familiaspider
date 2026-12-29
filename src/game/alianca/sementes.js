@@ -5,13 +5,15 @@
 import * as T from 'three'
 import {Batch} from '../../world/batch.js'
 import {arvoreta} from '../../places/qg/comum.js'
-import {V} from './ferramentas.js'
+import {V,naCalcada} from './ferramentas.js'
 const {sin,cos,PI,min,max,random}=Math
 const SITIOS=[[42.5,13.66,-42.5],[-74.5,11.62,-30.5],[-2.5,-.4,71.5],[-58,-19.2,-60]],CORES=[[1.9,1.5,.35],[.55,1.9,.75],[1.9,.7,1.25],[.6,1.35,2.0]],TONS=[0xffe07a,0x9af5b0,0xffb0d8,0xa8dcff]
 const GUARDAS=[['verde','polvo'],['verde','verde','polvo'],['polvo','bruto'],['verde','bruto','polvo']]
-export function sementes(F,{radio,qg,parceiro,lideres,vence}){
+export function sementes(F,{radio,qg,parceiro,lideres,vence,vezes=0,forte=c=>c}){
   const {ctx,game,motor,fight,suit,som}=F,o={id:'sementes',alianca:'vida',fase:'',pronto:false}
   let t=0,chefe=null,amigo=null,disse=false,caiu=0,plantando=null
+  // The first time they are where they always were; after that, anywhere.
+  let n0=0;const outros=vezes?F.sitios({n:4,centro:qg,de:40,ate:190,longe:50,serve:(L,G)=>++n0%2&&G.topo-L.RUA<44?F.telhado(1.6)(L,G):naCalcada(L,G)}):null
   const brilho=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffffb0');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})()
   const pele=ctx.material({name:'Sementes de luz',side:T.DoubleSide,dynamic:true})
   const grao=cor=>{const b=new Batch();b.sphere(0,0,0,.24,.34,.24,{color:cor,kind:'plain',glow:1.1},14,10).rod([0,.30,0],[.03,.50,0],.035,{color:0x6fd08a,kind:'leaf',glow:.4},6,.02);for(const s of [-1,1])b.sphere(.03+s*.13,.55,0,.14,.045,.075,{color:0x8fe06a,kind:'leaf',glow:.5},8,5);return b.geometry(true)}
@@ -21,7 +23,7 @@ export function sementes(F,{radio,qg,parceiro,lideres,vence}){
   })
   const faltam=()=>L.filter(s=>!s.pega).length,sobram=()=>L.filter(s=>!s.plantada).length
   function comeca(){o.fase='aviso';return ()=>{som('zumbido',1);const q=motor.position;for(let i=0;i<5;i++)setTimeout(()=>{suit.ring(V(q.x+(random()-.5)*16,q.y+4+5*random(),q.z+(random()-.5)*16),3,.5,CORES[i%4],true);som('zap')},i*180)}}
-  function busca(){o.fase='busca';for(const s of L){const u=motor.below(s.p.x,s.p.y+4,s.p.z,9);if(u)s.p.y=u.y;s.g.position.set(s.p.x,s.p.y+1.5,s.p.z);s.g.visible=true;s.luz.em(s.p)}}
+  function busca(){o.fase='busca';for(let i=0;i<50&&outros&&!outros.pronto;i++)outros.passo(8);if(outros?.r.length===4)outros.r.forEach((s,i)=>L[i].p.copy(s.p));for(const s of L){const u=motor.below(s.p.x,s.p.y+4,s.p.z,9);if(u)s.p.y=u.y;s.g.position.set(s.p.x,s.p.y+1.5,s.p.z);s.g.visible=true;s.luz.em(s.p)}}
   function pegou(s){
     s.pega=true;s.luz.apaga();F.anel(V(s.g.position.x,s.g.position.y-1,s.g.position.z),CORES[s.i]);som('sinos');som('viva',0,1);const n=faltam(),raf=lideres.fala('rafael')
     if(n===3)radio.fala('higinex',['Achou uma! Olha como ela brilha! Faltam 3!'],{entra:false})
@@ -38,7 +40,7 @@ export function sementes(F,{radio,qg,parceiro,lideres,vence}){
     const m=new T.Mesh(b.geometry(true),pele);m.position.set(s.vaso.x,s.vaso.y-.05,s.vaso.z);m.scale.setScalar(.01);m.castShadow=true;m.frustumCulled=false;m.name='Árvore de luz';ctx.scene.add(m);(qg.crescidas??=[])[s.i]=m;s.arvore=m;s.cresce=0
   }
   function passo(dt){
-    t+=dt;const q=motor.position
+    t+=dt;const q=motor.position;if(o.fase==='aviso')outros?.passo()
     if(o.fase==='busca'){
       for(const s of L){
         if(s.pega)continue
@@ -50,7 +52,7 @@ export function sementes(F,{radio,qg,parceiro,lideres,vence}){
         if(d<6){s.puxa+=dt;g.position.lerp(V(q.x,q.y+1.2,q.z),1-Math.exp(-7*dt*min(1,s.puxa*3)));if(g.position.distanceTo(V(q.x,q.y+1.2,q.z))<1.1||s.puxa>1){pegou(s);break}}
       }
     }else if(o.fase==='corre'){
-      lideres.fora(true);const c=qg.lugares.centro;if(F.longe(c)<26&&!radio.aberto||F.longe(c)<17){o.fase='chefe';disse=false;const p=V(c.x,c.y+2.5,c.z);som('zumbido',1);chefe=fight.inva.vilao('vespa',p);amigo=parceiro.chama()}
+      lideres.fora(true);const c=qg.lugares.centro;if(F.longe(c)<26&&!radio.aberto||F.longe(c)<17){o.fase='chefe';disse=false;const p=V(c.x,c.y+2.5,c.z);som('zumbido',1);chefe=forte(fight.inva.vilao('vespa',p));amigo=parceiro.chama()}
     }else if(o.fase==='chefe'){
       if(amigo?.pronto&&amigo.modo==='espera'){const v=qg.lugares.viceFora;amigo.p.set(v.x,v.y,v.z);amigo.yaw=v.yaw;amigo.modo='luta';lideres.vice(false);parceiro.diz(amigo,'Deixa que eu te ajudo!',2.4)}
       amigo?.passo(dt);if(!disse&&chefe&&chefe.hp<chefe.cheio*.5){disse=true;parceiro.diz(amigo,'Ela tá cansando!',2.2)}

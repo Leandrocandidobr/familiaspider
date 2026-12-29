@@ -141,7 +141,55 @@ export function vaca(){
     tint(ball(.15,.11,.15,0,.70,-.22,14),R),both(q=>tint(rod(.022,.016,.08,8).translate(q*.05,.60,-.20),R)),tint(limb(.024,.018,.56,8).rotateX(.28).translate(0,1.16,-.60),B),tint(ball(.055,.095,.055,0,.60,-.78,10),N),
     tint(ring(.190,.024,20).rotateX(1.05).translate(0,1.24,.62),0xd8322a),tint(rod(.040,.070,.10,12).translate(0,1.08,.78),0xffc62e,.3)])
 }
-export const bichos={verde,polvo,bruto,apagao,vespa,fantasma}
+// `magnetao`: Magnetão, who has all that is made of iron come to him. A great
+// red horseshoe over a small head, a moustache of steel, coils round his arms.
+const RM=0xd8322a,ACO=0xc4ccd6,FER=0x2c313d,COBRE=0xe0893a
+// A horseshoe, its two ends up: red, tipped with bare steel.
+const ima=(R,t,h,k=.62)=>[tint(new T.TorusGeometry(R,t,12,20,Math.PI).rotateZ(Math.PI).scale(1,1,k),RM,.10),both(s=>[tint(new T.CylinderGeometry(t,t,h,14).scale(1,1,k).translate(s*R,h/2,0),RM,.10),tint(new T.CylinderGeometry(t*1.03,t*1.03,h*.55,14).scale(1,1,k).translate(s*R,h*1.27,0),ACO,.16)])]
+const magnetao=()=>({
+  head:all([tint(ball(.135,.140,.135,0,.15,0,20),0xe2a27c),tint(ball(.142,.105,.142,0,.215,-.012,18),FER),tint(rod(.075,.085,.08).translate(0,.02,0),0xe2a27c),tint(ball(.036,.034,.040,0,.140,.138,12),0xf0b48c),
+    both(s=>[tint(chapa([[0,0],[.070,.030],[.066,-.018],[.010,-.026]],.014).scale(s,1,1).rotateY(s*.30).translate(s*.020,.180,.128),0xfff2a0,1.3),tint(chapa([[0,0],[.090,.046],[.094,.020],[.006,-.022]],.022).scale(s,1,1).rotateY(s*.32).translate(s*.012,.212,.126),FER),
+      // The moustache: two sickles of steel.
+      tint(chapa([[0,.012],[.060,.030],[.120,.012],[.165,.066],[.150,-.018],[.085,-.044],[.004,-.030]],.030).scale(s,1,1).rotateY(s*.42).translate(s*.004,.098,.150),ACO,.20),tint(ball(.026,.036,.026,s*.140,.150,.0,10),0xe2a27c)])]),
+  hair:all([all(ima(.175,.062,.17)).translate(0,.490,-.02),tint(rod(.060,.085,.07,12).translate(0,.285,-.02),FER),both(s=>tint(ball(.018,.018,.018,s*.175,.795,.0,8),0xfff2a0,1.5))]),
+  torso:all([tint(ball(.300,.215,.205,0,.370,0,22),RM),tint(new T.CylinderGeometry(.255,.190,.32,18).scale(1,1,.74).translate(0,.190,0),FER),[.07,.13,.19].map(y=>tint(ring(.200+.10*(y-.05),.022,22).rotateX(Math.PI/2).scale(1,1,.78).translate(0,y,0),COBRE,.14)),
+    tint(ball(.120,.120,.040,0,.365,.180,18),FER),tint(chapa([[.026,.092],[-.050,-.006],[-.006,-.006],[-.030,-.092],[.054,.020],[.008,.020]],.020).translate(0,.365,.222),0xffcf2e,.75),
+    both(s=>[tint(ball(.135,.118,.130,s*.285,.440,0,16),FER),tint(rod(.052,.052,.10,6).rotateZ(Math.PI/2).translate(s*.405,.455,0),ACO,.1),tint(ring(.108,.018,18).rotateZ(Math.PI/2).translate(s*.320,.440,0),COBRE,.14)]),tint(new T.CylinderGeometry(.12,.15,.30,12).translate(0,.33,-.185),FER),tint(ring(.13,.016,18).rotateX(Math.PI/2).translate(0,.40,-.185),COBRE,.2)]),
+  hips:all([tint(ball(.190,.130,.150,0,0,0,18),FER),tint(ring(.182,.028,22).rotateX(Math.PI/2).scale(1,1,.82).translate(0,.070,0),0xffcf2e,.18),tint(ball(.050,.050,.026,0,.070,.150,12),ACO,.2)]),
+  upper:tint(limb(.092,.076,U,14),0xe2a27c),fore:all([tint(limb(.082,.092,F,14),FER),[.06,.115,.17].map(y=>tint(ring(.094,.017,16).rotateX(Math.PI/2).translate(0,-y,0),COBRE,.16))]),
+  hand:all([tint(ball(.082,.070,.078,0,-.030,0,14),FER),all(ima(.066,.030,.060,.9)).rotateZ(Math.PI).translate(0,-.120,.010)]),
+  thigh:tint(limb(.118,.092,TH,14),FER),shin:all([tint(limb(.092,.088,SH,14),RM),tint(ring(.098,.018,16).rotateX(Math.PI/2).translate(0,-.10,0),ACO,.12)]),shoe:all([tint(ball(.090,.068,.150,0,.004,.045,14),FER),tint(ball(.084,.050,.070,0,-.006,.150,12),ACO,.16)])
+})
+
+// `nevasca`: Dona Nevasca, who thinks every city is better frozen. Her hair is
+// served in a swirl, her skirt ends in icicles, and she never takes her skates off.
+const NV=0xeaf6ff,GE=0x7fc8f4,AZ=0x2f6fb8,LL=0x5b3fa0
+const nevasca=()=>{
+  const saia=(()=>{const g=new T.CylinderGeometry(.120,.40,.60,40,6,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=(.30-y)/.60,a=Math.atan2(x,z),q=1+.09*k*Math.sin(a*10);p.setXYZ(i,x*q,y-.30-(k>.98?.085*Math.abs(Math.sin(a*5)):0),z*q*.92)}g.computeVertexNormals();return g})()
+  const forro=saia.clone().scale(.965,1,.965);{const i=forro.index.array;for(let k=0;k<i.length;k+=3){const t=i[k];i[k]=i[k+1];i[k+1]=t}forro.computeVertexNormals()}
+  return {
+    head:all([tint(ball(.122,.142,.125,0,.16,.005,20),0xcfe6f6),tint(rod(.040,.050,.08).translate(0,.03,0),0xcfe6f6),
+      both(s=>[tint(ball(.036,.030,.016,0,0,0,14).rotateZ(s*.22).translate(s*.050,.178,.112),0xffffff,.3),tint(ball(.017,.021,.010,s*.050,.178,.126,10),0x1f8fe0,1.1),tint(chapa([[0,0],[.066,.026],[.070,.012],[.004,-.012]],.010).scale(s,1,1).rotateY(s*.3).translate(s*.020,.206,.122),AZ),tint(ball(.026,.016,.010,s*.068,.118,.108,10),0xe7a8d4)]),
+      tint(ball(.030,.014,.014,0,.088,.118,10),LL,.2),both(s=>tint(new T.ConeGeometry(.012,.07,6).rotateX(Math.PI).translate(s*.118,.100,.010),GE,.9)),tint(ball(.016,.016,.018,0,.135,.130,8),0xd9ecf8)]),
+    // Three turns of it, each smaller, and a curl on top; five icicles for a crown.
+    hair:all([
+      [[.262,.150,.085],[.345,.120,.075],[.418,.086,.062],[.478,.052,.048]].map(([y,r,t],i)=>tint(new T.TorusGeometry(r*.72,t*.86,10,24).rotateX(Math.PI/2+.08*(i%2?1:-1)).translate(.006*i,y,-.028),i%2?0xdff1ff:NV,.12)),
+      tint(ball(.118,.10,.115,0,.255,-.034,16),NV,.10),tint(new T.ConeGeometry(.034,.12,8).rotateZ(-.5).translate(.030,.552,-.028),NV,.12),both(s=>tint(ball(.050,.090,.050,s*.108,.150,-.045,12),0xdff1ff,.1)),
+      [-2,-1,0,1,2].map(i=>{const k=Math.abs(i),h=.175-.045*k;return tint(new T.ConeGeometry(.017,h,6).translate(i*.044,.285+h/2,.092-.018*k),GE,.95)})]),
+    torso:all([tint(ball(.155,.125,.112,0,.39,0,18),AZ),tint(new T.CylinderGeometry(.142,.086,.30,16).scale(1,1,.76).translate(0,.22,0),AZ),[.36,.29,.22].map(y=>tint(ball(.016,.016,.010,0,y,.122-.10*(.36-y),8),NV,.6)),
+      // The collar: a boa of snow.
+      Array.from({length:11},(_,i)=>{const a=i/11*6.283;return tint(ball(.062,.056,.062,.150*Math.sin(a),.478+.012*Math.cos(a*3),.118*Math.cos(a),10),NV,.10)}),both(s=>tint(ball(.070,.062,.066,s*.172,.425,0,12),AZ))]),
+    hips:all([tint(ball(.120,.090,.105,0,.02,0,16),AZ),tint(ring(.108,.018,20).rotateX(Math.PI/2).scale(1,1,.86).translate(0,.075,0),NV,.2),tint(saia.clone().translate(0,.070,0),0x4f97d8),tint(forro.translate(0,.070,0),0xbfe4ff,.10),
+      Array.from({length:10},(_,i)=>{const a=(i+.5)/10*6.283;return tint(new T.ConeGeometry(.020,.13,6).rotateX(Math.PI).translate(.400*Math.sin(a),-.590,.368*Math.cos(a)),GE,.8)}),Array.from({length:8},(_,i)=>{const a=i/8*6.283+.2,k=.30+.42*((i*3)%5)/5;return tint(ball(.017,.017,.010,(.120+.28*k)*1.04*Math.sin(a),.07-.60*k,(.120+.28*k)*.97*Math.cos(a),6),NV,.7)})]),
+    upper:tint(limb(.046,.040,U,12),AZ),fore:all([tint(limb(.044,.040,F,12),NV,.06),tint(ball(.066,.040,.066,0,-.012,0,12),NV,.10)]),hand:tint(ball(.040,.058,.036,0,-.05,0,12),NV,.08),
+    thigh:tint(limb(.070,.054,TH,12),0xbfe4ff),shin:tint(limb(.054,.046,SH,12),NV,.05),shoe:all([tint(ball(.050,.050,.108,0,.004,.035,12),NV,.06),tint(block(.012,.030,.250,0,-.062,.040),ACO,.35),tint(block(.010,.034,.014,0,-.042,-.030),ACO,.2),tint(block(.010,.034,.014,0,-.042,.095),ACO,.2)])
+  }
+}
+// What two of them bring down: a car pressed into a cube, and a tooth of ice.
+export const cubo=()=>all([tint(block(1.25,1.15,1.25,0,.575,0),0x9aa3ad),[[0xd8322a,.16],[0xf2c21f,.44],[0x2f7fd8,.72],[0x2f8f55,.98]].map(([c,y],i)=>[tint(block(1.31,.17,1.31,.02*(i%2?1:-1),y,.02*(i%3-1)),c),tint(block(.34,.12,.06,.30*(i%2?1:-1),y+.02,.67),0x23262d),tint(block(.06,.12,.40,.67,y-.02,.22*(i%2?-1:1)),0x23262d)]),
+  tint(rod(.17,.17,.12,14).rotateX(Math.PI/2).translate(.34,.80,.66),0x17171a),tint(rod(.08,.08,.14,12).rotateX(Math.PI/2).translate(.34,.80,.66),0xc4ccd6),tint(ball(.10,.10,.05,-.38,.30,.66,10),0xfff1c8,.9)])
+export const ponta=()=>all([[0,0,.34,1.9,0,0],[.30,.10,.20,1.15,.18,-.30],[-.28,.14,.18,1.0,-.10,.34],[.05,-.30,.17,.85,-.30,-.05]].map(([x,z,r,h,a,b],i)=>tint(new T.ConeGeometry(r,h,5).rotateY(i*1.3).translate(0,h/2-.08,0).rotateX(a).rotateZ(b).translate(x,0,z),i%2?0xbfe6ff:0x8fd0f8,.34)))
+export const bichos={verde,polvo,bruto,apagao,vespa,fantasma,magnetao,nevasca}
 
 // The saucer: a hull turned on a lathe, a dome with somebody in it, lamps
 // round the rim, and the lens the beam comes out of. About ten metres across.
