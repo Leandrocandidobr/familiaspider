@@ -6,6 +6,7 @@
 import {InstancedMesh,Object3D} from 'three'
 import {rng,Batch} from '../../world/batch.js'
 import {launch} from '../../world/river/launch.js'
+import {leve} from '../../leve.js'
 
 const ink=0x19223b,cream=0xffeaca,white=0xf6f2ea,glass={color:0x2f5f86,kind:'glass'},wood=(c=0x9a6238)=>({color:c,kind:'wood'}),lamp=(color=0xffcc7d,glow=1.5)=>({color,kind:'light',glow})
 const PELE=[0xe8b48f,0x8a5636,0xc98a5e,0xf0c6a4],VIDA=[0xff7a1c,0xffd21f,0x2f8fe0,0xe0344a]
@@ -197,7 +198,7 @@ export function frota(ctx,material){
     if(camera&&!agua.has(Math.floor(camera.position.x/Q)+','+Math.floor(camera.position.z/Q))&&camera.position.y<20){for(const k in malhas)malhas[k].visible=false;return}
     for(const b of barcos){
       onde_(b,t);const {x,z,yaw}=b.at,d=camera?(camera.position.x-x)**2+(camera.position.z-z)**2:0
-      if(d>b.t.longe**2)continue
+      if(d>(leve?Math.min(620,b.t.longe):b.t.longe)**2)continue
       wake(x,z,yaw,(b.t.onda??3)+(b.t.luz?100:0),d)
       const w=t+b.i*1.7;onde(b.c,b.p+b.v*t+9,prev);let turn=prev.yaw-yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn))
       const fast=b.t.plana??0

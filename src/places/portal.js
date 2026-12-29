@@ -1,4 +1,5 @@
 // A ring of light to another place, with a beam over it to find it by.
+import {leve} from '../leve.js'
 import * as T from 'three'
 
 const STREET=-19.2
@@ -23,7 +24,7 @@ export function portals(ctx){
     for(const m of mats)m.uniforms=uniforms
     const g=new T.Group(),disc=new T.Mesh(new T.PlaneGeometry(4.2,4.2),mats[0]),tall=o.beam??90,column=new T.Mesh(new T.CylinderGeometry(1.1,1.5,tall,20,1,true).translate(0,tall/2,0),mats[1])
     disc.position.y=2.15;g.add(disc,column);g.position.set(...o.at);disc.rotation.y=o.yaw??0;disc.renderOrder=4;column.renderOrder=4
-    for(const m of [disc,column]){m.castShadow=false;m.frustumCulled=false}
+    for(const m of [disc,column]){m.castShadow=false;m.frustumCulled=false;if(leve){m.name='Portal';m.frustumCulled=true;m.geometry.computeBoundingSphere()}}
     g.name='Portal';g.visible=o.open!==false;ctx.scene.add(g)
     const p={...o,group:g,disc,uniforms,isOpen:o.open!==false,used:false,armed:0,
       open(){p.isOpen=true;g.visible=true}}

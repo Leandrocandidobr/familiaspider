@@ -2,6 +2,7 @@ import {createQuality,createGovernor,resolution,modes,levels} from './quality.js
 import {keep,kept,store,startFrom} from './start.js'
 import {createHud} from './hud.js'
 import {lightTier} from './budget.js'
+import {leve,chave} from './leve.js'
 
 // The page's side of live quality: the saved Graphics choice, the reload
 // after a lost context, and the governor and HUD for the frame loop.
@@ -9,7 +10,7 @@ import {lightTier} from './budget.js'
 // word) or one that lost its graphics context is not followed by a lighter
 // one: every load opens at its device's own settings, so those must be ones
 // it can hold.
-const modeKey='swing-quality',lostKey='swing-lost'
+const modeKey=chave,lostKey='swing-lost'
 
 // A page that lost its graphics context reloads by itself once the browser
 // gives the context back, as long as this tab has lost no more than this many
@@ -59,20 +60,20 @@ export function graphics(params,proof,{city=''}={}){
   // nothing this page draws.
   const noted=proof?null:stored(session,lostKey),before=losses(noted,now)
   if(before.ended)stored(session,lostKey,JSON.stringify({at:before.at,own:before.own}))
-  const low=proof?params.has('low'):lightTier({coarse,memory:navigator.deviceMemory,mode})
+  const low=proof?params.has('low'):leve||lightTier({coarse,memory:navigator.deviceMemory,mode})
   // In the capture build ?level=0..3 pins one quality level and ?effort=0..2
   // one main-thread effort, for measurements.
   const pin=proof&&params.has('level')?Number(params.get('level')):undefined
   const hold=proof&&params.has('effort')?Number(params.get('effort')):undefined
   const light=createQuality({tier:'low'})
   const limit=!proof&&coarse?{most:light.budget.most,samples:light.samples}:undefined
-  const quality=createQuality({tier:low?'low':'high',mode,pin,hold,limit})
+  const quality=createQuality({tier:leve?'leve':low?'low':'high',mode,pin,hold,limit})
   // Where Auto starts (start.js): on a phone or tablet from the step kept
   // for this city, else from a measure of the first view; on a desktop as
   // before. ?climb=on|kept asks for it anywhere, ?climb=off turns it off.
   const asked=params.get('climb')
   const wanted=['on','kept','off'].includes(asked)?asked:coarse?'on':'off'
-  const climb=!proof&&mode==='auto'&&wanted!=='off'?wanted:null
+  const climb=!proof&&(mode==='auto'||leve)&&wanted!=='off'?wanted:null
   const place=city+':'+quality.tier
   const known=climb?kept(local,place):null
   // How this load's Auto started, for the frame-rate tally: the step kept,
@@ -114,11 +115,14 @@ export function graphics(params,proof,{city=''}={}){
     },
     // Whether the page draws as little as it may by now, whatever the mode.
     lowest(w,h){return quality.level===quality.range[1]&&quality.scale<=floor(w,h)+.01},
-    // The pause menu's Graphics button: Auto, High, Low, and round again.
-    cycle(){
-      const next=modes[(modes.indexOf(quality.mode)+1)%modes.length]
+    // The choice made in Ajustes (game/ui/grafico.js): taken now, and kept.
+    // Returns whether it could be kept. Into Baixa or out of it, the page has
+    // to open again for it.
+    escolhe(next){
+      if(!modes.includes(next))return false
       quality.setMode(next)
       stored(local,modeKey,next==='auto'?null:next)
+      return (stored(local,modeKey)??'auto')===next
     },
     // Note a lost context, in play or while loading, and what it ended.
     // Returns whether the page may reload by itself. Where nothing can

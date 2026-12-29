@@ -9,6 +9,7 @@ import {press} from '../../world/uptown/marks/atlas.js'
 import {washes} from '../../world/blocks/masonry.js'
 import {glazing} from '../../world/uptown/glazing.js'
 import {scaleAt} from '../scale.js'
+import {leve} from '../../leve.js'
 import {atlas as plate} from '../../world/borough/atlas.js'
 import {makeIron} from '../../world/borough/iron.js'
 import {makeLetter} from '../../world/borough/letter.js'
@@ -56,6 +57,8 @@ function deepRows() {
 // 'Island walls', made in ../index.js; its shader text is edited before it
 // is first built, as the city's own builders do).
 function washWalls(walls,low) {
+  // "Baixa" (leve.js) paints no wash, nor the sheet of it.
+  if (leve) return
   if (!walls?.fragmentShader?.includes(glazing)) return
   const sheet = washes(!!low)
   walls.uniforms.washCard = {value:sheet.map}

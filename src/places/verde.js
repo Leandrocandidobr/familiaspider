@@ -2,6 +2,7 @@
 // the grass of the planted middles and the squares. The crowns are clusters
 // of leaves drawn on cards, set round a few boughs and lit as one round mass;
 // the grass stands only near the eye.
+import {leve} from '../leve.js'
 import * as T from 'three'
 import {Batch,rng} from '../world/batch.js'
 import {STREET} from './index.js'
@@ -90,18 +91,21 @@ export function plantar(ctx,lists,{low,gramado,flores=[],grande=false}){
     flores.forEach(([x,y,z,s,a,cor],i)=>{mesh.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,a),new T.Vector3(s,s,s)));if(flor)tint.set(cor).convertLinearToSRGB();else tint.setRGB(1,1,1);mesh.setColorAt(i,tint)})
     mesh.name='Flores';mesh.castShadow=false;mesh.computeBoundingSphere();ctx.scene.add(mesh)
   }
+  // "Baixa" (leve.js) has the light ones alone, by wider squares: a draw is dear there.
+  const LOTE=leve?170:60
   if(grande)rondar(ctx,lists,[0,1,2].map(k=>[arvore(k,true),arvore(k,false)]).concat([[palmeira(true),palmeira(false)]]),copa,low)
   else lists.forEach((list,k)=>{
     if(!list.length)return
     const formas=k<3?[arvore(k,true),arvore(k,false)]:[palmeira(true),palmeira(false)],plots=new Map(),r=rng(5+k)
-    for(const o of list){const key=Math.floor(o[0]/60)+','+Math.floor(o[2]/60);if(!plots.has(key))plots.set(key,[]);plots.get(key).push(o)}
+    for(const o of list){const key=Math.floor(o[0]/LOTE)+','+Math.floor(o[2]/LOTE);if(!plots.has(key))plots.set(key,[]);plots.get(key).push(o)}
     for(const plot of plots.values()){
       const tons=plot.map(()=>[.86+.26*r(),.9+.2*r(),.84+.26*r()])
-      const pair=formas.map(shape=>{
+      const pair=(leve?formas.slice(1):formas).map(shape=>{
         const mesh=new T.InstancedMesh(shape,copa,plot.length)
         plot.forEach(([x,y,z,s,a],i)=>{const e=k<3?.92+.2*((i*7)%5)/5:1;mesh.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,a),new T.Vector3(s,s*e,s)));mesh.setColorAt(i,tint.setRGB(...tons[i]))})
         mesh.name='Trees';mesh.castShadow=true;mesh.computeBoundingSphere();ctx.scene.add(mesh);return mesh
       })
+      if(leve)continue
       pair[0].visible=false;groves.push([pair,plot.reduce((c,o)=>[c[0]+o[0]/plot.length,c[1]+o[2]/plot.length],[0,0])])
     }
   })
@@ -139,7 +143,7 @@ export function plantar(ctx,lists,{low,gramado,flores=[],grande=false}){
 // that a crown of a dozen faces, which is always there. Their shadows are
 // cast by meshes of their own, that are never seen.
 function rondar(ctx,lists,formas,copa,low){
-  const R0=low?58:104,R1=low?240:420,LADO=60,GRANDE=520,MEIO=260,up=new T.Vector3(0,1,0),q=new T.Quaternion(),m=new T.Matrix4(),p=new T.Vector3(),s3=new T.Vector3(),tint=new T.Color(),cells=new Map(),blocos=new Map(),sombras=new Map(),r=rng(5)
+  const R0=leve?20:low?58:104,R1=leve?105:low?240:420,LADO=60,GRANDE=leve?260:520,MEIO=260,up=new T.Vector3(0,1,0),q=new T.Quaternion(),m=new T.Matrix4(),p=new T.Vector3(),s3=new T.Vector3(),tint=new T.Color(),cells=new Map(),blocos=new Map(),sombras=new Map(),r=rng(5)
   lists.forEach((list,k)=>{for(const [i,o] of list.entries()){
     const [x,y,z,s,a]=o,e=k<3?.92+.2*((i*7)%5)/5:1,t={k,x,z,m:new Float32Array(m.compose(p.set(x,y,z),q.setFromAxisAngle(up,a),s3.set(s,s*e,s)).elements),c:[.86+.26*r(),.9+.2*r(),.84+.26*r()]},j=Math.floor(x/LADO)+','+Math.floor(z/LADO),g=Math.floor(x/GRANDE)+','+Math.floor(z/GRANDE)
     if(!cells.has(j))cells.set(j,[]);cells.get(j).push(t);if(!blocos.has(g))blocos.set(g,[]);blocos.get(g).push(t)
@@ -160,7 +164,7 @@ function rondar(ctx,lists,formas,copa,low){
     const mine=l.filter(t=>ks.includes(t.k));if(!mine.length)continue
     const o=new T.InstancedMesh(low?LONGE[tipo]:formas[tipo?3:0][1],low?massa:copa,mine.length);mine.forEach((t,i)=>o.setMatrixAt(i,m.fromArray(t.m)));o.name='Sombra das árvores';o.castShadow=true;o.computeBoundingSphere();o.layers.set(5);ctx.scene.add(o)
   }
-  const CAP=[low?90:360,low?560:2300],malhas=formas.map(par=>par.map((g,j)=>{const o=new T.InstancedMesh(g,copa,CAP[j]);o.name='Trees';o.frustumCulled=false;o.castShadow=false;o.count=0;o.setColorAt(0,tint.setRGB(1,1,1));for(const a of [o.instanceMatrix,o.instanceColor])a.setUsage(T.DynamicDrawUsage);ctx.scene.add(o);return o}))
+  const CAP=[leve?14:low?90:360,leve?160:low?560:2300],malhas=formas.map(par=>par.map((g,j)=>{const o=new T.InstancedMesh(g,copa,CAP[j]);o.name='Trees';o.frustumCulled=false;o.castShadow=false;o.count=0;o.setColorAt(0,tint.setRGB(1,1,1));for(const a of [o.instanceMatrix,o.instanceColor])a.setUsage(T.DynamicDrawUsage);ctx.scene.add(o);return o}))
   const era=new T.Vector3(1e9,0,0),rumo=new T.Vector3(),dir=new T.Vector3(),f=new T.Vector3()
   ctx.tick(()=>{
     const cam=ctx.camera,e=cam?.position;if(!e)return

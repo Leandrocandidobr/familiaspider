@@ -3,6 +3,7 @@ import {
   InstancedBufferGeometry, InstancedMesh, Matrix4, Mesh, PlaneGeometry,
   ShaderMaterial, Sphere
 } from 'three'
+import {leve} from '../../leve.js'
 import { Batch, rng } from '../batch.js'
 import { motor, motorBend, motorPaint, motorShapes } from './motors.js'
 import { haul, haulBend, haulPaint, haulColors } from './haul.js'
@@ -656,7 +657,7 @@ export function fleet(ctx,edges,lights) {
 
   const clip=new Matrix4(), frustum=new Frustum(), sphere=new Sphere()
   const spray=roadSpray(ctx,{cars,models,sizes,poses,speed,motion})
-  const [near,mid,far]=(ctx.low ? [21,52,115] : [33,76,147]).map(range=>range*range)
+  const [near,mid,far]=(leve ? [9,24,56] : ctx.low ? [21,52,115] : [33,76,147]).map(range=>range*range)
   // The viewer asks about much the same place frame after frame: only the
   // queues that can be near it are looked at (narrow), not the whole city's.
   const about=positions.narrow?.()

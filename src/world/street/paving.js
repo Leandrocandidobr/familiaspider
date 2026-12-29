@@ -2,6 +2,8 @@ import { CanvasTexture, FrontSide } from 'three'
 import { Batch, rng } from '../batch.js'
 import { annex, asphalt, grid, bikeway, halfRoad, mills, walkY } from './map.js'
 import { runoff, roadGlaze } from './rain.js'
+import { leve } from '../../leve.js'
+import { asfaltoLeve } from '../../render/acabamentos-leves.js'
 import { ironPrints, streetMetal } from './iron.js'
 
 // Half a block in each tile, facing the incoming traffic. Keep paint and
@@ -424,7 +426,7 @@ export function sheetMaterial(ctx,{oneWay=false,aerial,shade=0}={}) {
   const giveUp=shade ? `lit-=${shade.toFixed(3)}*(direct+glints)*grip*paint;
   if(grade.y>.001)lit-=${shade.toFixed(3)}*grade.y*sunny*4.*shadow*(1.-shadow)*smoothstep(.02,.2,face)*(base*.55+.2)*vec3(1.35,.22,.06);\n` : ''
   const m=ctx.material({name:'Asphalt',map:asphaltAtlas(ctx.low,{oneWay}),side:FrontSide,alphaTest:0,aerial,
-    finish:giveUp+roadGlaze.replace(GRID,LANES),bendDecl:'attribute vec4 lane; varying vec4 vLane;',bend:'vLane=lane;'})
+    finish:giveUp+(leve?asfaltoLeve:roadGlaze.replace(GRID,LANES)),bendDecl:'attribute vec4 lane; varying vec4 vLane;',bend:'vLane=lane;'})
   m.fragmentShader='varying vec4 vLane;\n'+m.fragmentShader
   return m
 }

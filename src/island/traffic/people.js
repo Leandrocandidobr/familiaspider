@@ -3,6 +3,7 @@
 // city's grid. Here only the blocks are laid out for them: their faces in
 // order round each, how much pavement each has, how busy each is and who
 // walks there; the city's code places, walks and draws them.
+import {leve} from '../../leve.js'
 import {Sphere} from 'three'
 import {sidewalk} from '../../world/sidewalk.js'
 import {walkY} from '../../world/street/map.js'
@@ -22,7 +23,7 @@ const CASTS = [
 const CELL = 128
 // How many people are drawn: close, middle and far figures (the city's
 // own are 6, 21 and 40, and 4, 13 and 28 on a phone, kept there).
-export const CROWD = {high:[6,24,170],low:[4,13,28]}
+export const CROWD = {high:[6,24,170],low:leve ? [2,7,12] : [4,13,28]}
 // On a phone: the share a busier zone keeps of its extra people (its walks
 // too), and of the knots of people standing and the people on seats.
 export const PHONE = {extra:0,knots:0,seats:0}

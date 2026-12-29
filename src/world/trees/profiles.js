@@ -45,12 +45,12 @@ const passage = `
 
 // A screen of ink dots dissolves one drawing into the other across the
 // width of a street. The two meshes cover complementary samples.
-export function transition(start,close=true) {
+export function transition(start,close=true,over=overlap) {
   return `
     float threshold = float(${start});
     float stipple = fract(dot(floor(gl_FragCoord.xy),vec2(.385,.713)));
     ${close ? passage : ''}
-    if (smoothstep(threshold,threshold+${overlap}.,dist) ${close ? '>' : '<='} stipple) discard;
+    if (smoothstep(threshold,threshold+${over}.,dist) ${close ? '>' : '<='} stipple) discard;
   `
 }
 

@@ -7,6 +7,7 @@
 // `ctx.povo`: {quantos: how many, [low, high]; roupa: 'jp' or 'br';
 // parados: how many stand; perto: how many of them to a metre of pavement;
 // rodas: [x, z] of each ring of people round someone dancing}.
+import {leve} from '../leve.js'
 import * as T from 'three'
 import {corpos} from './corpos.js'
 import {tinta,sombraDe,TEM} from './tinta.js'
@@ -23,7 +24,7 @@ const GUARDA=[0xf6f8fa,0xf6f8fa,0xe9f1f6,0x22283a,0x17181d,0xc8302a,0xf2c21f,0x2
 const TURMA={jp:{rapaz:5,terno:5,mochileiro:3,senhor:2,moca:5,saia:4,jovem:5,senhora:2,crianca:1},br:{rapaz:7,terno:2,mochileiro:3,senhor:3,moca:3,saia:4,jovem:6,senhora:3,crianca:2}}
 const hex=c=>c
 export function povo(ctx,motor,sinais={}){
-  const G=ctx.povo,low=ctx.low,N=G.quantos[low?0:1],R=G.raio?.[low?0:1]??(low?88:128),jeito=G.roupa??'jp',FINO=low?17:30,X=ctx.travessia
+  const G=ctx.povo,low=ctx.low,N=leve?Math.round(G.quantos[0]*.36):G.quantos[low?0:1],R=leve?58:G.raio?.[low?0:1]??(low?88:128),jeito=G.roupa??'jp',FINO=leve?6:low?17:30,X=ctx.travessia
   const gente=[],grupo=new T.Group();grupo.name='Povo';ctx.scene.add(grupo)
   let K=null,malhas=null,sombras=null,guardas=null,t=0,chuva=0
   corpos().then(k=>{K=k;arma()}).catch(e=>console.warn('Povo',e))

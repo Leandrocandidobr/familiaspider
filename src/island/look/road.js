@@ -3,6 +3,8 @@
 // island keeps only how much of its higher shadow sun (look/index.js) the
 // roadway gives up, so the street stays in the evening's shade.
 import {kinds} from '../build.js'
+import {leve} from '../../leve.js'
+import {gramadoLeve} from '../../render/acabamentos-leves.js'
 
 // shade: how much of the sun the roadway gives up (0 none, 1 all of it).
 export const ROAD_SHADE = .9
@@ -24,6 +26,7 @@ export const lawnGlaze = /* glsl */`
 // The finish for the island's trim, which draws the parks' lawns (a
 // capture build can leave it out, ?ilawn=0, or try another shade, ?ilawn=).
 export function lawnFinish(shade = LAWN_SHADE) {
+  if (leve) return gramadoLeve(kinds.leaf,shade)
   if (typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ && typeof location !== 'undefined') {
     const q = new URLSearchParams(location.search)
     if (q.get('ilawn') === '0') return ''

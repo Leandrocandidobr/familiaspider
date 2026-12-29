@@ -19,6 +19,8 @@
 // squares in the light's view; a pass that takes none draws all of it.
 import {Frustum,Matrix4} from 'three'
 import {SQUARE} from './chunks.js'
+import {leve} from '../../leve.js'
+import {ate} from './perto.js'
 
 // How this page draws its squares: by view where the browser can draw
 // several runs at once, which the field found as fast or faster on every
@@ -109,6 +111,7 @@ export function runner(gl,mode = 'view') {
     for (let k = 0; k < 24; k += 4) if (planes[k]*x+planes[k+1]*y+planes[k+2]*z+planes[k+3] < -radius) return false
     return true
   }
+  const far = (camera,x,y,z) => { const e = camera.matrixWorld.elements; return Math.hypot(x-e[12],y-e[13],z-e[14]) }
   // cells: chunks.js's squares of the mesh's index; on: a byte a square,
   // 1 where it is within reach (all, if not given); groups: the larger
   // ground a layer is judged in reach by, [{sphere: [x, y, z, r],
@@ -117,6 +120,8 @@ export function runner(gl,mode = 'view') {
     const n = cells.length/SQUARE
     const r = {n:0,start:0,count:0,starts:new Int32Array(n),counts:new Int32Array(n),bytes:new Int32Array(n)}
     const picked = new Uint8Array(n)
+    // "Baixa" (leve.js): how far from the eye a square of this is drawn.
+    const fim = leve ? ate(mesh.name) : Infinity
     // The squares are of this mesh's index: chunk() leaves it whole, and
     // the hook does nothing for any other geometry it is handed.
     mesh.userData.runs = true
@@ -129,6 +134,7 @@ export function runner(gl,mode = 'view') {
         for (let k = 0, i = 0; k < n; k++, i += SQUARE) {
           if (on && on[k] !== 1) continue
           if (!inView(cells[i+2],cells[i+3],cells[i+4],cells[i+5])) continue
+          if (fim < Infinity && camera.isPerspectiveCamera && far(camera,cells[i+2],cells[i+3],cells[i+4]) > fim+cells[i+5]) continue
           r.starts[runs] = cells[i]
           r.counts[runs] = cells[i+1]
           runs++

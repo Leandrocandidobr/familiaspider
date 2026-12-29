@@ -301,7 +301,8 @@ const spent = array => { free(array) }
 // is drawn is not cut but sorted by FAR squares (or comes sorted, as
 // userData.sorted, in the form cells() returns), drawn in one draw of those
 // in view, each square its own ground.
-export function chunk(root,{size = CHUNK.size,triangles = CHUNK.triangles,each = 0,margin = 0,only = null,free = false,runs = null} = {}) {
+// square: how wide those squares are, in metres.
+export function chunk(root,{size = CHUNK.size,triangles = CHUNK.triangles,each = 0,margin = 0,only = null,free = false,runs = null,square:wideness = FAR} = {}) {
   const wide = [], padded = new Map()
   // Never read again: their arrays go once they are on the card. A padded
   // copy is made here and nothing else holds it (a field that came padded
@@ -333,7 +334,7 @@ export function chunk(root,{size = CHUNK.size,triangles = CHUNK.triangles,each =
     const kept = [o.geometry.index,...Object.values(o.geometry.attributes)].some(isKept)
     if (runs?.multi && !kept && !Object.hasOwn(o,'onBeforeRender') && o.matrixWorld.equals(still)) {
       // Sorted by square already where it was made (userData.sorted).
-      const c = o.userData.sorted?.slice() ?? cells(o.geometry,FAR,0)
+      const c = o.userData.sorted?.slice() ?? cells(o.geometry,wideness,0)
       delete o.userData.sorted
       if (c) {
         for (let k = 0; k < c.length; k += SQUARE) c[k+5] += margin

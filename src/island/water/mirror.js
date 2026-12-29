@@ -10,6 +10,7 @@ import {
 import {MIRROR} from './mirror-data.js'
 import {SITES,TOWERS} from './shores-data.js'
 import {STREET,WATER} from './kit.js'
+import {leve} from '../../leve.js'
 
 const PALETTE = [0x874c44,0xbb876b,0xc8b8a0,0x56708a,0x6c6478,0x9a6a58,0x3f4f6a].map(c => new Color(c))
 
@@ -128,7 +129,7 @@ void main() {
 // Returns the mirror texture, or null where nothing can render to one.
 export function mirror(ctx,{extra = []} = {}) {
   const renderer = ctx.renderer
-  if (!renderer?.setRenderTarget) return null
+  if (leve || !renderer?.setRenderTarget) return null
   const size = ctx.low ? 256 : 448
   const target = new WebGLRenderTarget(size,Math.round(size*9/16))
   target.texture.name = 'Island rivers · mirror'

@@ -85,12 +85,12 @@ test('a phone\'s High keeps to the light tier\'s pixels and samples, in every ci
     const auto=open('',false,etc)
     assert.equal(resolution(auto.quality,390,844,3).nominal,capped)
     // Changing the mode in the pause menu keeps the cap.
-    auto.cycle()
+    assert.equal(auto.escolhe('high'),true)
     assert.equal(auto.quality.mode,'high')
     assert.equal(auto.quality.samples,0)
     assert.equal(auto.quality.budget.most,budgets.low.most)
     // Auto and Low on the phone are as before.
-    auto.cycle()
+    auto.escolhe('low')
     assert.equal(auto.quality.budget,budgets.low)
   }
   // No city says otherwise: the page tells graphics() only which city it is.

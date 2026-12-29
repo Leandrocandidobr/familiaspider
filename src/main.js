@@ -52,6 +52,8 @@ import {chegou} from './game/ui/chegou.js'
 import {livre} from './game/libertos.js'
 import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
+import {grafico} from './game/ui/grafico.js'
+import {leve,escolhida,sofreu,sufoco,nomes as NIVEIS} from './leve.js'
 import {icone,poderes} from './game/ui/icones.js'
 import {marks} from './game/ui/bussola.js'
 import {marcador,lugares} from './game/marcador.js'
@@ -311,7 +313,7 @@ function realtime(ctx,game,wardrobe){
       }
       sync()
     },
-    quality(){gfx.cycle();sync()},
+    quality(){imagem.open()},
     toggleSound(){sound.toggle();sync()},
     robots(){game.fight.toggle()},
     // M, and the tuner's power switch: the music on or off, the radio or the
@@ -674,9 +676,16 @@ function realtime(ctx,game,wardrobe){
       houses:local?[local]:undefined,wear:{now:()=>roupaDe(game.playing).id,on:(actor,hero,power,id)=>vestir(actor,power,id)},
       say(text){game.fight.tell(text,2.6)},onchange(){refresh=true}})
   }).catch(e=>console.warn('Junto',e)),low?2500:1200)
+  // How it is drawn. Into Baixa and out of it the page opens again, with the
+  // choice in its address where it could not be kept.
+  const imagem=grafico({now:()=>escolhida(''),hold:on=>{still(on);if(!on)sync()},usa(id,abre){
+    const ficou=gfx.escolhe(id);sync();if(!abre)return
+    const u=new URL(location.href),antes=u.href;if(ficou)u.searchParams.delete('quality');else u.searchParams.set('quality',id)
+    if(u.href===antes)location.reload();else location.replace(u.href)
+  }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{online:()=>juntos.open(),nick:()=>chama.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
+    state:()=>({...vestido(),nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()
@@ -903,7 +912,11 @@ function realtime(ctx,game,wardrobe){
   // The usual time between frames here, in seconds.
   let ritmoQuadro=1/60
   // On a phone that cannot keep its screen's pace, frames at an even beat.
-  const batida=cadencia({ligado:!proof&&gfx.coarse&&params.get('cadencia')!=='livre'})
+  const batida=cadencia({ligado:!proof&&gfx.coarse&&params.get('cadencia')!=='livre',presa:leve})
+  if(batida.presa)pace.beat(TETO)
+  // One that cannot, though Auto did not know: told once, and Baixa from the
+  // next visit on (leve.js).
+  const falta=!proof&&!leve&&gfx.coarse&&navigator.deviceMemory<=4?sufoco():null
   function paint(now){
     if(lost)return
     const called=performance.now()
@@ -1030,7 +1043,9 @@ function realtime(ctx,game,wardrobe){
       // The governor sees the wall time between drawn frames and how much
       // of it the main thread used. A new scale applies from the next frame.
       pace.frame(span,frame.step+frame.render,now)
-      if(batida.fez(now,span,frame.step+frame.render,quality.mode!=='high'&&(quality.effort===efforts.length-1||gfx.lowest(tela.w,tela.h))))pace.beat(batida.presa?TETO:null)
+      const minimo=quality.mode!=='high'&&(quality.effort===efforts.length-1||gfx.lowest(tela.w,tela.h))
+      if(batida.fez(now,span,frame.step+frame.render,minimo))pace.beat(batida.presa?TETO:null)
+      if(quality.mode==='auto'&&falta?.(span,minimo)){sofreu();game.fight.tell('Tá pesado nesse celular? Nos três pontinhos, em Imagem, escolha Baixa.',6)}
       report?.played(span,performance.now()-called)
     }
   }

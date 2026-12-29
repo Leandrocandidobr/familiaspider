@@ -194,6 +194,16 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .guia .legenda i{flex:none;width:48px;height:48px;padding:10px;box-sizing:border-box;border-radius:50%;background:#1d1730;color:#fff3dc}
 .guia .legenda b{display:block;font-size:18px}
 .guia .legenda span{font:500 15px/1.3 'Barlow',system-ui,sans-serif}
+.grafico{width:min(720px,calc(100vw - 24px))}
+.grafico h2{margin:0;font-size:26px;font-style:italic;font-weight:800;line-height:1}
+.grafico .niveis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grafico .niveis button{display:flex;align-items:center;gap:14px;min-height:92px;padding:10px 14px;border:3px solid #0000;border-radius:16px;background:#f3dfbd;text-align:left;font:500 15px/1.25 'Barlow',system-ui,sans-serif}
+.grafico .niveis .ic{flex:none;width:34px;height:34px}
+.grafico .niveis b{display:block;margin-bottom:3px;font:800 21px/1.05 'Barlow Condensed',system-ui,sans-serif}
+.grafico .niveis i{font:600 15px/1 'Barlow',system-ui,sans-serif;opacity:.75}
+.grafico .niveis [aria-checked=true]{border-color:#ef6161;background:#ffe1c2}
+.grafico [role=status]{min-height:1.35em;margin:12px 0 8px;font-weight:600}
+.grafico .ir:disabled{opacity:.4;cursor:default}
 .guia .missoes{display:grid;justify-items:center;text-align:center;padding:12px 0 8px}
 .guia .missoes>.ic{width:76px;height:76px;color:#c98a00;margin-bottom:10px}
 .guia .missoes ol{display:flex;gap:14px;margin:20px 0 0;padding:0;list-style:none}
@@ -215,6 +225,9 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
   .guia .mapas p{font-size:15px}
   .guia .vai{margin:8px 0}
   .guia .ir,.guia .aqui{height:46px}
+  .grafico .niveis{gap:8px}
+  .grafico .niveis button{min-height:70px;padding:6px 12px;font-size:14px}
+  .grafico [role=status]{margin:8px 0 6px}
 }
 
 @media (orientation:portrait){
@@ -231,6 +244,8 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
   .guia .abas button{padding:0 10px;font-size:14px;gap:5px;white-space:nowrap}
   .guia .abas .ic{width:18px;height:18px}
   .guia .mapas{gap:30px}
+  .grafico .niveis{grid-template-columns:1fr}
+  .grafico .niveis button{min-height:76px}
 }
 @keyframes sobe{from{transform:translateY(60px);opacity:0}}
 @media (max-height:480px){

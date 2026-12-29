@@ -17,6 +17,9 @@ uniform vec4 furo[12];
 uniform int furos,quedas,cortes;
 uniform vec4 corte[6];
 uniform vec4 cai[8];
+#ifdef LEVE
+uniform vec4 pisa[2];
+#endif
 varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
 varying vec2 vCard;
 /* aerial */
@@ -27,7 +30,11 @@ const float finish[16]=float[16](.11,.04,.098,.24,.36,.65,.135,.16,.69,.055,.152
 
 vec3 lamplight(vec3 p,vec3 n,vec3 eye,vec3 base,float rough){
   vec3 lit=vec3(0.);
+#ifdef LEVE
+  for (int i=0;i<2;i++){
+#else
   for (int i=0;i<6;i++){
+#endif
     if(i>=lightCount)break;
     vec3 d=lantern[i].xyz-p;
     float rad2=dot(d,d);
@@ -132,10 +139,18 @@ void main(){
 #ifdef SURFACES
   w=texture(weave,vec3(page/tileSize[k],float(k)));
 #endif
+#ifdef LEVE
+  // One sheet to a surface and no strokes over it (leve.js).
+  vec4 b=vec4(.49,.49,.5,.5),s=vec4(.5,.49,.5,.5);
+#else
   vec4 b=texture2D(strokeSheet,page*vec2(.203,.174));
   vec4 s=texture2D(strokeSheet,page*vec2(.051,.067)+.52);
+#endif
   float wash = ((b.r-.49)*.39+(s.g-.49)*.35+(b.g-.49)*.135);
   float chisel=b.b-.5;
+#ifdef LEVE
+  vec3 n=N;
+#else
   vec3 dx=dFdx(p), dy=dFdy(p);
   float height=(w.b-.5)*.006+(b.g-.5)*.005;
   vec3 u1=cross(dy,N),u2=cross(N,dx);
@@ -143,6 +158,7 @@ void main(){
   vec3 scratch=(dFdx(height)*u1+dFdy(height)*u2)*sign(det)/max(.000001,abs(det));
   float relief = (k==8||k==9||k==11)?.04:(k==5?.39:1.);
   vec3 n=normalize(N-scratch*relief*(1.-smoothstep(8.,36.,dist)));
+#endif
   float grip=vSurface.z;
   float glow=vSurface.y;
   if(k==15&&glow==0.)glow=1.;
@@ -198,6 +214,12 @@ void main(){
   vec3 sunColor=mix(vec3(.902,.617,.39),vec3(.917,.52,.221),paint);
   sunColor=mix(sunColor,vec3(.80,.74,.62),mist.z);
   vec3 direct=brightness*(base+.067)*sunColor;
+#ifdef LEVE
+  float specular=0.,tap=0.;
+  vec3 skyglaze=vec3(.163,.277,.431)*spec*(.125+openSky+.24*night)*(.38+rim);
+  vec3 solar=mix(vec3(1.56,.767,.34),vec3(1.05,.98,.84),mist.z)*bright*max(solid,silk*.82);
+  vec3 glints=solar*rim*rim*(.062+spec*.45),fresnel=skyglaze*.64;
+#else
   float geometric=max(0.,dot(N,normalize(eye+sun)));
   float radial=dot(n,normalize(eye+sun));
   float specular=pow(max(0.,radial),mix(23.,90.,glass));
@@ -213,8 +235,9 @@ void main(){
 #endif
   // Flint on the turned metal, the blue violet of the city in window panes.
   vec3 fresnel=skyglaze*(.64+paint*(b.r-.5)*.98);
+#endif
   vec3 lit=(ambient+direct+glints+fresnel)*mix(.30,1.,beira);
-#ifdef MEMBRANE
+#if defined(MEMBRANE) && !defined(LEVE)
   // Dark matte bitumen, repaired with a much glossier tar. The water
   // sheen follows the light vector, broken into brush-length reflections.
   vec2 roof=(p.xz+vec2(18.,31.))/60.;
@@ -252,6 +275,9 @@ void main(){
   // Rain darkens what faces the sky and leaves a skin of water that takes
   // the light of it, broken by the drops.
   float soaked=mist.w*smoothstep(.5,.93,N.y)*(1.-glass);
+#ifdef LEVE
+  if(soaked>.002)lit=mix(lit,lit*.52+mix(vec3(.50,.56,.66),vec3(.10,.13,.24),night)*(.05+.43*rim),soaked);
+#else
   if(soaked>.002&&dist<260.){
     // Each cell of the floor takes a drop now and then: a small ring opens
     // where it fell.
@@ -264,8 +290,27 @@ void main(){
     vec3 above1=mix(vec3(.50,.56,.66),vec3(.10,.13,.24),night);
     lit=mix(lit,lit*.52+above1*(.07+.62*rim)*film+vec3(.26,.29,.33)*drops*(1.-smoothstep(9.,24.,dist))*(1.-.6*night),soaked);
   }
+#endif
   lit*=1.-.13*mist.w*(1.-soaked);
   float sunny=solid*bright;
+#ifdef LEVE
+  // None of the print's marks: the lamps' pools, and the sky in the panes.
+  if(lightCount>0&&dist<50.)lit+=lamplight(p,n,eye,base,0.)*(.49+.69*night)*(1.-smoothstep(30.,50.,dist));
+  if(glass>.5&&glow<.3){
+    float alto=reflect(-eye,N).y;
+    lit=mix(lit,mix(mix(vec3(.62,.50,.66),vec3(.15,.19,.46),night),mix(vec3(.20,.24,.58),vec3(.05,.07,.21),night),smoothstep(.02,.62,alto)),.45);
+  }
+  lit*=grip;
+#ifndef IN_MOTION
+  // The shade under whoever is played: on what they stand on, or on what they
+  // would come down on, wider and paler the higher they are over it.
+  if(N.y>.5&&dist<90.)for(int i=0;i<2;i++){
+    vec3 s=pisa[i].xyz-p;
+    float raio=.62+.035*max(0.,s.y),q=dot(s.xz,s.xz)/(raio*raio);
+    if(q<1.&&s.y>-.5&&s.y<46.)lit*=1.-pisa[i].w*(1.-q)*(1.-q)*(1.-smoothstep(4.,46.,s.y)*.7);
+  }
+#endif
+#else
   // Work out where the screens can print before paying for them: the
   // turn of a round form, a cast shadow and the rim of a lamp's pool.
   // Most of a picture is none of these.
@@ -363,12 +408,16 @@ void main(){
   vec3 raw = base*(vec3(.52,.51,.53)*(.6+.64*openSky)+bright*facing*vec3(.85,.76,.65))+.012+glints*.57;
   lit=mix(raw,lit,paint);
   lit*=grip;
+#endif
   lit=mix(lit,base*max(1.,glow),clamp(glow,0.,1.));
   if(brasa>.004)lit=mix(lit,mix(vec3(1.3,.22,.03),vec3(1.7,1.05,.42),brasa*brasa),min(1.,brasa*1.15));
   /* finish */
   // A cool shadow on the masonry picks up the same copper as the
   // high windows on the opposite side of the avenue.
   vec3 rooftops=air(max(lit,vec3(.002)),p);
+#ifdef LEVE
+  vec3 result=rooftops;
+#else
   float neighborhood=paint*smoothstep(112.,313.,cameraPosition.y)*smoothstep(286.,732.,dist);
   // Only from high up, and far off.
   vec3 result=rooftops;
@@ -385,5 +434,6 @@ void main(){
     result+=neighborhood*(1.-night)*rake*story*vec3(.125,.027,.014);
     result+=neighborhood*night*vec3(.003,.004,.014);
   }
+#endif
   gl_FragColor=vec4(result,alpha);
 }

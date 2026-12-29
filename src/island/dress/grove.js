@@ -9,10 +9,13 @@ import {grow,bend,flutter,hues} from '../../world/trees.js'
 import {studies,nearby} from '../../world/trees/specimens.js'
 import {sprays} from '../../world/trees/sprays.js'
 import {barkPrint} from '../../world/trees/bark.js'
-import {sightline,transition,print,border} from '../../world/trees/profiles.js'
+import {sightline,transition,print,border,overlap} from '../../world/trees/profiles.js'
+import {leve} from '../../leve.js'
 
-// Metres: full detail inside NEAR, elevations past it.
-export const NEAR = 130
+// Metres: full detail inside NEAR, elevations past it. In "Baixa" (leve.js)
+// only the trees one walks among are full, and none is drawn past FIM.
+export const NEAR = leve ? 22 : 130
+const FOLGA = leve ? 10 : 40, TROCA = leve ? 8 : overlap, FIM = leve ? 300 : Infinity
 
 // Three crossed planes per tree, in fractions of its study's box; which
 // plane in `plane`.
@@ -40,10 +43,10 @@ function elevations() {
 
 // ctx: the stage; find(): the near tiles' tree meshes (instanced, their
 // colours holding study, hue and light); capacity of each layer.
-export function grove(ctx,find,{near = 600,far = 7000} = {}) {
+export function grove(ctx,find,{near = leve ? 60 : 600,far = leve ? 1800 : 7000} = {}) {
   const models = studies(grow,true,true)
   const palette = {bend,flutter,map:sprays(true),grain:barkPrint(),partCanopy:sightline(ctx)}
-  const fill = nearby(ctx,models,palette,near,transition(NEAR))
+  const fill = nearby(ctx,models,palette,near,transition(NEAR,true,TROCA))
   // The far layer: one painted elevation sheet for all sixteen studies.
   const tile = ctx.low ? 64 : 96, h = border/tile, N = models.length
   const sheet = print(models,palette.map.image,tile)
@@ -67,7 +70,7 @@ export function grove(ctx,find,{near = 600,far = 7000} = {}) {
       vUv = vec2((float(s)+edge+g.x*(1.-2.*edge))/${N}., 1.-(row+1.-edge)/3.+g.y*(1.-2.*edge)/3.);
       norm = normalize(basis*(plane < .5 ? vec3(0.,0.,1.) : plane < 1.5 ? vec3(1.,0.,0.) : vec3(0.,1.,0.)));
     `+bend,
-    finish:transition(NEAR,false),
+    finish:transition(NEAR,false,TROCA),
     uniforms:{boxLow:{value:boxes.map(b => new Vector3(b.min.x,0,b.min.z))},boxHigh:{value:boxes.map(b => b.max.clone())}}})
   const mesh = new InstancedMesh(geometry,material,far)
   mesh.instanceMatrix.setUsage(DynamicDrawUsage)
@@ -104,8 +107,8 @@ export function grove(ctx,find,{near = 600,far = 7000} = {}) {
         away[count] = d
         spot[count] = k
         owner[count] = who
-        if (d < NEAR+40) close.push(count)
-        if (d > NEAR-40) past.push(count)
+        if (d < NEAR+FOLGA) close.push(count)
+        if (d > NEAR-FOLGA && d < FIM) past.push(count)
         count++
       }
     }

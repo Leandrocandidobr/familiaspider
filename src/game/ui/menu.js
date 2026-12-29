@@ -30,6 +30,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${tile('som',s.sound?'som':'mudo',s.sound?'Som ligado':'Som desligado',`aria-pressed="${s.sound}"`)}
         ${tile('ceu',s.sky==='noite'?'lua':'sol','Dia e noite')}
         ${tile('chuva','chuva','Chuva')}
+        ${tile('imagem','imagem','Imagem: '+s.imagem)}
         ${tile('robos','robo',s.robots?'Robôs ligados':'Robôs desligados',`aria-pressed="${s.robots}"`)}
         ${tile('ajustes','ajustes','Ajustes')}
         ${s.app?tile('atualizar','baixar',s.app.texto,s.app.vivo?'class="tem"':''):''}
@@ -46,7 +47,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     if(ui==='fechar')return close()
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
-    if(['elenco','mascara','roupa','online','nick'].includes(ui)){close();return act[ui]()}
+    if(['elenco','mascara','roupa','online','nick','imagem'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })

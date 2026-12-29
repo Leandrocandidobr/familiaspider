@@ -19,9 +19,11 @@ const JANELA=6,FALHAS=2 // seconds a rate is measured over, and how many short o
 const PROVA=4         // seconds a beat let go is given to show itself
 const ESPERA=[30,300] // seconds between two tries, doubling from the first to the last
 
-// ligado: false leaves every frame as it comes.
-export function cadencia({ligado=true}={}){
-  let presa=false,ultimo=-Infinity,batida=-Infinity,curtas=0,tempo=0,quadros=0,cpu=0,falhas=0,espera=ESPERA[0],falta=0,prova=0
+// ligado: false leaves every frame as it comes. presa: the beat is held from
+// the first frame, for a phone known to be a weak one (leve.js); it is let go
+// as any other, once there is room.
+export function cadencia({ligado=true,presa:desde=false}={}){
+  let presa=!!(ligado&&desde),ultimo=-Infinity,batida=-Infinity,curtas=0,tempo=0,quadros=0,cpu=0,falhas=0,espera=ESPERA[0],falta=presa?ESPERA[0]:0,prova=0
   const zera=()=>{tempo=quadros=cpu=0}
   function prende(){presa=true;prova=0;falhas=0;falta=espera;espera=Math.min(ESPERA[1],espera*2);zera()}
   return {

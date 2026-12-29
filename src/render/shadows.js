@@ -1,10 +1,12 @@
 import * as T from 'three'
 import {inPortions} from './portions.js'
+import {leve} from '../leve.js'
+import {mapName} from '../map.js'
 
 // All maps share a basis. A point can lie hundreds of metres down a
 // ray from its caster. Selecting the map in light space keeps the fixed
 // projections stationary through camera cuts.
-export const shadowCode = /* glsl */`
+const cheia = /* glsl */`
 uniform highp sampler2DShadow solar_city, solar_core, solar_roofs, solar_actor;
 uniform mat3 solar_axes;
 uniform vec4 solar_cityEye, solar_coreEye, solar_roofsEye, solar_actorEye;
@@ -108,11 +110,31 @@ float sunlit(vec3 wp, vec3 worldNormal) {
   return sunlit(wp,worldNormal,sky);
 }
 `
+// "Baixa" (leve.js) has one map, of the whole of a small place or of the
+// blocks round the player, read once a pixel; what moves casts none.
+const primeira='float sunlit(vec3 wp, vec3 worldNormal, out float sky) {'
+const umaSo=/* glsl */`
+${primeira}
+  sky=1.;
+  if (solar_active==0) return 1.;
+  vec3 q=solar_lightSpace(wp), n=solar_lightSpace(worldNormal);
+  if (n.z<0.) n=-n;
+  vec3 p=solar_project(q,n*(.055+1.3*min(abs(n.x),abs(n.y))),solar_coreEye,solar_coreScale);
+  float edge=solar_edge(p);
+  if (edge<1. && p.z>0. && p.z<1.) sky=mix(texture(solar_core,p),1.,edge);
+  return sky;
+}
+float sunlit(vec3 wp, vec3 worldNormal) {
+  float sky;
+  return sunlit(wp,worldNormal,sky);
+}
+`
+export const shadowCode = leve ? cheia.slice(0,cheia.indexOf(primeira))+umaSo : cheia
 
-function makeMap(ctx, name, nx, ny, type=T.UnsignedIntType) {
+function makeMap(ctx, name, nx, ny, type=T.UnsignedIntType, share=ctx.low ? .5 : 1) {
   const {renderer,u}=ctx
   const limit=renderer.capabilities.maxTextureSize
-  const factor=Math.min(ctx.low ? .5 : 1,limit/nx,limit/ny)
+  const factor=Math.min(share,limit/nx,limit/ny)
   nx=Math.floor(nx*factor)
   ny=Math.floor(ny*factor)
   const depthTexture=new T.DepthTexture(nx,ny,type)
@@ -274,7 +296,45 @@ export function fit(lo,hi,u) {
   }
 }
 
+// The one map of "Baixa": baked when the world is made and, in a streamed
+// one, again as the player goes (ctx.shadowFrame says of what). The other
+// maps' names all read it, so a surface that brings its own way of asking
+// for the light finds it there too.
+function umaSombra(ctx) {
+  const {u,scene}=ctx,sun=u.sun.value
+  u.solar_skew={value:sun.y*sun.x/sun.z}
+  const map=makeMap(ctx,'solar_core',4096,3072,T.UnsignedShortType,/^(goiania|shibuya)$/.test(mapName) ? .5 : .25)
+  for (const name of ['solar_city','solar_roofs','solar_actor']) {
+    u[name]=u.solar_core
+    u[name+'Eye']=u.solar_coreEye
+    u[name+'Scale']=u.solar_coreScale
+  }
+  u.solar_active={value:0}
+  u.solar_axes={value:new T.Matrix3()}
+  u.solar_low={value:true}
+  u.solar_expanded={value:false}
+  const plain=new T.MeshDepthMaterial({side:T.DoubleSide,colorWrite:false,polygonOffset:true,polygonOffsetFactor:1.52,polygonOffsetUnits:3})
+  const doubles={pass:null,of:new WeakMap()}
+  return {
+    bake() {
+      const own=ctx.shadowFrame?.()
+      const {center,width,height,depth,rows}=own?.core??cityFrame(ctx)
+      scene.updateMatrixWorld()
+      const blocks=casters(scene,()=>plain,true,ctx.portions ? inPortions() : null,doubles)
+      map.frame(width,height,depth,rows)
+      map.draw(blocks,center,depth/2)
+      map.releaseTarget()
+      u.solar_axes.value.setFromMatrix4(map.camera.matrixWorldInverse)
+      u.solar_active.value=1
+      doubles.pass.children.length=0
+    },
+    update() {},
+    dispose() { map.releaseTarget(); map.depthTexture.dispose(); plain.dispose() }
+  }
+}
+
 export function makeShadows(ctx) {
+  if (leve) return umaSombra(ctx)
   const {u,scene}=ctx
   // Align the two busiest city directions with the texture grid. A slight
   // shear keeps the long horizontal eaves on a single row while vertical

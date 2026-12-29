@@ -77,3 +77,9 @@ test('turned off it never holds',()=>{
   const c=cadencia({ligado:false});joga(c,{custo:()=>30,s:60})
   assert.equal(c.presa,false)
 })
+test('for a phone known to be weak the beat is held from the first frame, and let go only once there is room',()=>{
+  const c=cadencia({presa:true});assert.equal(c.presa,true);assert.equal(c.pode(0),true);c.fez(0,1/30,30,true);assert.equal(c.pode(16.7),false);assert.equal(c.pode(33.4),true)
+  let now=0;for(let i=0;i<30*400;i++){now+=1000/30;c.pode(now);c.fez(now,1/30,28,true)}assert.equal(c.presa,true,'a thread that is busy most of the beat stays held')
+  const d=cadencia({presa:true});now=0;let solta=false;for(let i=0;i<30*60&&!solta;i++){now+=1000/30;d.pode(now);d.fez(now,1/30,5,true);solta=!d.presa}assert.ok(solta,'an idle one is given a try')
+  assert.equal(cadencia({ligado:false,presa:true}).presa,false)
+})

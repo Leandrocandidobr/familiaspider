@@ -9,6 +9,7 @@ import {ferry,express,tug} from '../../world/river/boats.js'
 import {sloop,barge,party} from './craft.js'
 import {Batch,WATER} from './kit.js'
 import {frota} from './frota.js'
+import {leve} from '../../leve.js'
 
 // Lanes: [x, z] points in the island's frame, metres.
 export const LANES = {
@@ -64,7 +65,9 @@ export const WAKES = 24
 // On a phone the water draws fewer of them (river.js, every pixel looks at
 // each), and with none this near the boats are placed one frame in three:
 // from there they move less than a pixel in between.
-const WAKES_LOW = 8, LONGE = 260
+const WAKES_LOW = leve ? 3 : 8, LONGE = 260
+// How far off a boat is placed and drawn, squared.
+const LIMITE = leve ? 700*700 : 9e6
 
 export const draws = {ferry:b => ferry(b),express:b => express(b),tug:b => tug(b,false),small:b => tug(b,true),
   sloop:b => sloop(b),barge:b => barge(b,3),party:b => party(b)}
@@ -127,7 +130,7 @@ export function boats(ctx,air,wakes = {value:Array.from({length:WAKES},() => new
     FLEET.forEach(([kind,lane,speed,phase,scale,tow = 0],i) => {
       const p = pose(LANES[lane],lanes[lane],speed,phase,t-tow/speed)
       const d = longe(p.x,p.z)
-      if (d > 9e6) return
+      if (d > LIMITE) return
       wake(p.x,p.z,p.yaw,speed*scale*(kind === 'sloop' ? .5 : 1)+(LIT[kind] ? 100 : 0),d)
       o.position.set(p.x,WATER+.086*Math.sin(1.34*t+i),p.z)
       o.rotation.set(.013*Math.sin(t*.83+i),p.yaw,.006*Math.sin(1.12*t-i),'YXZ')

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {leve} from '../leve.js'
 
 // What every painted surface reads and no surface owns: the clock, the
 // hour, the sun, the six nearest lamps, the gains of the print, the
@@ -24,6 +25,9 @@ export const members=[
   // Holes in the walls and buildings coming down (game/quebra).
   ['vec4','furo',12],['vec4','cai',8],['int','furos'],['int','quedas'],['vec4','corte',6],['int','cortes']
 ]
+// In "Baixa" (leve.js) nobody who moves casts a shadow: a soft shade lies under
+// the feet of whoever is played (where, and how dark).
+if(leve)members.push(['vec4','pisa',2])
 // The view of the pass being drawn, under the names the renderer gives it.
 const view={projectionMatrix:'frameProjection',viewMatrix:'frameView',cameraPosition:'frameEye'}
 const names=new Set(members.map(m=>m[1]))

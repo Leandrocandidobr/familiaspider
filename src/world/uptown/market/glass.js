@@ -1,7 +1,9 @@
+import {leve} from '../../../leve.js'
+import {vitrineLeve} from '../../../render/acabamentos-leves.js'
 // The plate picks up a suggestion of the opposite building. Projecting
 // along the reflected eye ray sends the highlights across the glass as
 // you pass. Reuse the wall brush strokes to break the edges of that image.
-export const glaze = `
+export const glaze = leve ? vitrineLeve : `
   if (k==8) {
     float paneRow=1280.*vCard.y/184.;
     vec2 pane=fract(vec2(vCard.x*(paneRow<1.?(vCard.x<.5?16.:8.):6.),paneRow));

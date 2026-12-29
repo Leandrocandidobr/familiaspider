@@ -3,6 +3,10 @@
 import * as T from 'three'
 import {fit} from '../render/shadows.js'
 import {mapName,travelTo,arrival} from '../map.js'
+import {leve} from '../leve.js'
+import {runner} from '../island/perf/runs.js'
+import {chunk} from '../island/perf/chunks.js'
+import {vigia} from '../island/perf/perto.js'
 import {portals} from './portal.js'
 import {raised} from '../island/look/index.js'
 
@@ -25,6 +29,20 @@ async function inteiras(ctx,quantas=6){
   await ctx.warm?.();ctx.racha(false);await ctx.warm?.()
 }
 
+// "Baixa" (leve.js): what is spread over all of the place in one mesh is drawn
+// by squares of ground, those in view and near enough for what it is, and the
+// city painted beyond the edge, which the haze has taken, not at all.
+function enxuga(ctx){
+  const fora=[];ctx.scene.traverse(o=>{if(o.name==='Horizonte')fora.push(o)})
+  for(const o of fora){o.removeFromParent();o.geometry.dispose()}
+  const runs=runner(ctx.renderer?.getContext(),ctx.split)
+  if(runs.mode==='view')chunk(ctx.scene,{triangles:1200,margin:3,runs,square:mapName==='bistro'?24:80,only:o=>!o.material?.transparent&&o.name!=='Evening sky'})
+  // What was cut is drawn by its squares, and not looked at at all where none
+  // of it is in view: each knows its own bounds (chunks.js).
+  ctx.scene.traverse(o=>{if(o.userData.runs&&o.geometry?.boundingSphere)o.frustumCulled=true})
+  vigia(ctx)
+}
+
 export async function place(ctx,progress){
   const {build}=await builders[mapName]()
   ctx.course=false
@@ -41,7 +59,9 @@ export async function place(ctx,progress){
   ctx.towers=[]
   const u=ctx.u,all=()=>fit(new T.Vector3(x0-10,STREET-3,z0-10),new T.Vector3(x1+10,STREET+top,z1+10),u)
   const near=made.near??[x0,z0,x1,z1]
-  if(made.anda){
+  // "Baixa" (leve.js) has one drawing of its shadows, of all of it, made once.
+  if(leve)ctx.shadowFrame=()=>({core:made.anda?{...all(),rows:2048}:all()})
+  else if(made.anda){
     // A city too wide for one sharp drawing of its shadows: the nearer ones go
     // with whoever plays, drawn again as they travel.
     const longe=new T.Vector3(...made.start.position),junto=longe.clone();let toda=true,deve=''
@@ -58,6 +78,7 @@ export async function place(ctx,progress){
   const door=portals(ctx)
   if(made.portal)ctx.exit=door.add({...made.portal,go:()=>travelTo('manhattan')})
   made.ready?.(door)
+  if(leve)enxuga(ctx)
   await inteiras(ctx)
   await ctx.prime?.()
   await progress?.(1)

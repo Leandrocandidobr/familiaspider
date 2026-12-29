@@ -6,6 +6,8 @@
 // the buildings, the plazas' paving and its kerb).
 import {kinds} from '../build.js'
 import {TINT} from '../landmarks/times.js'
+import {leve} from '../../leve.js'
+import {calcadaLeve} from '../../render/acabamentos-leves.js'
 
 // How much lighter than it was built a flag is laid (1 leaves it), how
 // far its violet is turned toward the old flags' warm grey in the sun, and
@@ -61,6 +63,7 @@ export const pavingGlaze = /* glsl */`
 // leave it out, ?ipave=0, or try another lift, ?ipave=, warmth, ?ipwarm=,
 // shade, ?ipshade=, or the share of the sun given up, ?ipdusk=).
 export function paveFinish(lift = PAVE_LIFT,warm = PAVE_WARM,shade = PAVE_SHADE,dusk = PAVE_DUSK) {
+  if (leve) return calcadaLeve(kinds.stone,dusk)
   if (typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ && typeof location !== 'undefined') {
     const q = new URLSearchParams(location.search)
     if (q.get('ipave') === '0') return ''

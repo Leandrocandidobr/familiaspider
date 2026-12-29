@@ -14,6 +14,9 @@ import {held} from './held.js'
 import {first} from './open.js'
 import {records} from './record.js'
 import {poda} from './arvore.js'
+import {leve} from '../leve.js'
+import {alcance} from '../vista.js'
+import {figurasLeves} from './figuras-leves.js'
 
 const prop=value=>({value})
 // The renderer on a canvas, its flat fields read at a face's first corner
@@ -74,10 +77,11 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=n
   firmament(ctx,sky)
   air(ctx)
   const print=film(ctx)
+  if(leve)figurasLeves(ctx)
   // Whole features follow the live quality level. Builders read ctx.quality
   // for draw distances (detail, crowd) and may subscribe with quality.on.
   // The printed marks shed with the level: all of them, most, then lines only.
-  const marks={full:2,trim:2,lean:1,bare:0}
+  const marks={full:2,trim:2,lean:1,bare:0,leve:0}
   function tune(){
     u.solar_low.value=!quality.softShadows
     print.tune(quality)
@@ -187,6 +191,11 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,sheets=n
     let mark=perf.now()
     for(const fn of ticks)fn?.(t,dt,camera,p)
     if(ticks.includes(null))ticks.splice(0,ticks.length,...ticks.filter(Boolean))
+    // "Baixa" (leve.js) ends its city in the haze: nothing past that is drawn.
+    if(leve){
+      const longe=alcance(camera.position.y)
+      if(Math.abs(camera.far-longe)>.5){camera.far=longe;camera.updateProjectionMatrix()}
+    }
     frame.world=-mark+(mark=perf.now())
     // Hold the drawing of a hard landing. The canvas keeps its last picture.
     if(!fresh&&dt>0&&!halves&&style.held())return

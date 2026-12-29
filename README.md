@@ -83,6 +83,19 @@ De vez em quando alguém pede ajuda na rua, e qualquer chamado também pode ser 
 
 Para criar outro: um arquivo em `src/game/chamados/`, uma linha em `TIPOS` (`index.js`) e outra em `LISTA` (`lista.js`).
 
+## Imagem: Baixa, Média e Alta
+
+Fica nos três pontinhos, em **Imagem**, e também nos Ajustes. A escolha é guardada no aparelho.
+
+- **Automática** olha o aparelho. Celular com 2 GB de memória, ou com uma placa das mais simples, abre na Baixa; os outros ficam como sempre foram.
+- **Baixa** é a cidade feita de outro jeito, para celulares como o Moto E7: imagem menor, a cidade termina na névoa a algumas centenas de metros, menos carros e gente, uma sombra só, e 30 quadros por segundo firmes. As ruas, as missões e o jogo em família são os mesmos.
+- **Média** é o que a maioria dos celulares já usa, e **Alta** é tudo ligado.
+
+Entrar na Baixa ou sair dela abre o jogo de novo. Se um celular mais simples não der conta na Automática, o jogo avisa uma vez e abre na Baixa da próxima vez. Para testar sem guardar: `?quality=leve`, `low` ou `high` no endereço.
+
+- `src/leve.js` diz quem é o celular fraco e se a página é da Baixa; `src/vista.js`, até onde a cidade é desenhada; `src/game/ui/grafico.js` é a tela da escolha.
+- O que muda no desenho está atrás de `LEVE` em `src/render/` (`wash.frag`, `finish-leve.frag`, `ceu-leve.js`, `ar-leve.js`, `acabamentos-leves.js`, `figuras-leves.js`) e em `src/island/perf/perto.js`, que diz a que distância cada coisa some.
+
 ## Pastas
 
 - `site/` é o jogo já montado para a Cloudflare, e `docs/` o mesmo jogo para o GitHub Pages e os aplicativos.

@@ -1,11 +1,13 @@
 // Fog follows the light around the compass. Low Brooklyn streets keep their
 // blue fill while the upper stories dissolve into the rose sky.
 import {mapName} from '../map.js'
+import {leve} from '../leve.js'
+import {arLeve} from './ar-leve.js'
 // In Goiânia the air is dry and clear: the city is seen a long way off.
 const CLEAR=mapName==='goiania'?'.52':'1.'
 // Where the thin air begins: over the roofs, which in Manhattan are high.
 const ALTO=mapName==='manhattan'?'smoothstep(450.,1050.,':'smoothstep(80.,620.,'
-export const aerial = /* glsl */`
+export const aerial = leve?arLeve:/* glsl */`
 uniform vec4 mist;
 vec3 air(vec3 rgb, vec3 worldPoint){
   vec3 rayB = worldPoint - cameraPosition;

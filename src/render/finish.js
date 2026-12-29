@@ -1,5 +1,6 @@
 import * as T from 'three'
 import frag from './finish.frag?raw'
+import curto from './finish-leve.frag?raw'
 import dust from './dust.frag?raw'
 import wet from './puddles.frag?raw'
 import {gesture} from './gesture.js'
@@ -7,6 +8,7 @@ import {contactInk,wallShade} from './touch.js'
 import {shadowCode} from './shadows.js'
 import {scatter as streetLight} from './scatter.js'
 import {edgeActor} from '../player/edge.js'
+import {leve} from '../leve.js'
 
 const quad=/* glsl */`
 varying vec2 point;
@@ -50,8 +52,10 @@ export function film(ctx){
   const samples=low||test&&test.has('single')?0:Math.min(test&&test.has('two')?2:4,r.capabilities.maxSamples)
   const zType=r.capabilities.reversedDepthBuffer?T.FloatType:T.UnsignedIntType
   const hdr=new T.WebGLRenderTarget(1,1,{type,depthTexture:new T.DepthTexture(1,1,zType),samples})
-  const pyramid=[2,4,8,16,32,64].map(()=>new T.WebGLRenderTarget(1,1,{type,depthBuffer:false}))
-  const rays=new T.WebGLRenderTarget(1,1,{depthBuffer:false,count:2})
+  // "Baixa" (leve.js) finishes the picture in one pass: no halos, no
+  // shafts, no doubled plates, and none of the targets they are drawn in.
+  const pyramid=leve?[]:[2,4,8,16,32,64].map(()=>new T.WebGLRenderTarget(1,1,{type,depthBuffer:false}))
+  const rays=leve?null:new T.WebGLRenderTarget(1,1,{depthBuffer:false,count:2})
   const lens={...u,depths:value(hdr.depthTexture),nearZ:value(camera.near),farZ:value(camera.far),
     invProj:value(camera.projectionMatrixInverse),world:value(camera.matrixWorld)}
   const scatter=new T.ShaderMaterial({vertexShader:quad,defines:{SOLAR_SHAFT_TAPS:low?7:14,LIGHT_SAMPLES:low?5:10,
@@ -77,14 +81,15 @@ export function film(ctx){
     Object.assign(scatter.defines,{OWN_PLAN:1,'PLAN(q)':'.5+((q)-planCentre)*planScale'})
     scatter.needsUpdate=true
   }
-  const gestureLayer=gesture(ctx,hdr,quad)
-  const climbing=wallShade()
-  const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet)
+  if(leve){ctx.footfall=()=>{};ctx.cut=()=>{}}
+  const gestureLayer=leve?null:gesture(ctx,hdr,quad)
+  const climbing=leve?null:wallShade()
+  const surface=leve?curto.replace('/* cidade */',()=>frag.slice(frag.indexOf('vec3 apaga('),frag.indexOf('void main(){'))):frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet)
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
     defines:low?{SHORT_TRACE:1}:{},
-    uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
+    uniforms:leve?{...lens,film:value(hdr.texture),stepSize:value(new T.Vector2())}:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
       rain:ctx.rain,rainy:value(false),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
@@ -121,7 +126,7 @@ export function film(ctx){
     r.setRenderTarget(null)
     r.compile(plane,frame,scene)
     r.setRenderTarget(into)
-    for(const material of [scatter,blit,gestureLayer.exposure]){
+    if(!leve)for(const material of [scatter,blit,gestureLayer.exposure]){
       plane.material=material
       r.compile(plane,frame,scene)
     }
@@ -185,17 +190,26 @@ export function film(ctx){
   }
   function resize(w,h){
     width=w;height=h
-    gestureLayer.resize(w,h)
     hdr.setSize(w,h)
+    output.uniforms.stepSize.value.set(1/w,1/h)
+    if(leve)return
+    gestureLayer.resize(w,h)
     pyramid.forEach((a,i)=>{a.setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1)))})
     const scale=shaft
     rays.setSize(Math.ceil(w/scale),Math.ceil(h/scale))
     output.uniforms.shaftPx.value.set(1/rays.width,1/rays.height)
-    output.uniforms.stepSize.value.set(1/w,1/h)
   }
   function expose(actor){
     r.setRenderTarget(hdr)
     r.render(scene,camera)
+    if(leve){
+      lens.nearZ.value=camera.near
+      lens.farZ.value=camera.far
+      plane.material=output
+      r.setRenderTarget(null)
+      r.render(plane,frame)
+      return
+    }
     let read=hdr
     plane.material=blit
     for(const level of pyramid){

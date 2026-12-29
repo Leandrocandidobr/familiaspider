@@ -5,6 +5,8 @@
 // for how much day (z) and rain (w) there is.
 import {alturas} from './alturas.js'
 import * as T from 'three'
+import {leve} from '../leve.js'
+import {ceuLeve} from './ceu-leve.js'
 
 // Clouds, printed once: tiling noise of many sizes, two different ones.
 function vapour(size=256){
@@ -29,6 +31,7 @@ function vapour(size=256){
 }
 
 export function cerrado(ctx){
+  if(leve)return ceuLeve(ctx,{vapour:vapour()})
   const mat=new T.ShaderMaterial({name:'Céu do Cerrado',uniforms:{...ctx.u,night:ctx.u.dusk,mist:ctx.u.mist,vapour:{value:vapour()}},side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 direction;
       void main(){

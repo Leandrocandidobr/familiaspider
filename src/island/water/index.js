@@ -7,6 +7,7 @@
 // the player nears it (late.js, ../approach.js).
 import {Mesh,Vector4} from 'three'
 import {aerial} from '../../render/aerial.js'
+import {leve} from '../../leve.js'
 import {strokeMesh} from './strokes.js'
 import {river} from './river.js'
 import {bridge} from '../../world/bridge.js'
@@ -32,7 +33,7 @@ export const islandAir = aerial.replace('rayB *= 1./max(.025,reachB);',
 // Steel and stone keep some of their own ink through the haze, as the
 // city's own crossings do, so a bridge still reads against the water and
 // the sky from far up the island.
-export const crossingAir = `
+export const crossingAir = leve ? aerial : `
 #define air islandHaze
 ${islandAir}
 #undef air
@@ -137,6 +138,8 @@ export function harbour(ctx,{air=crossingAir,list=[...pieces(),isles(),liberty()
       const full = close(s,camera.position)
       if (s.near.visible !== full) { s.near.visible = full; s.far.visible = !full }
     }
+    // The cables of every bridge are one mesh: in "Baixa" only by a bridge.
+    if (leve && lines) lines.visible = shown.some(s => Math.hypot(camera.position.x-s.centre[0],camera.position.z-s.centre[2]) < 900)
   })
   // The land the pieces draw at the street past the island's outline
   // (the park piers' paving), to be stood on.

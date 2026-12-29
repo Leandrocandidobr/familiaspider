@@ -139,7 +139,7 @@ test('fixed modes pin the level and the pixel budget',()=>{
   low.setMode('auto')
   assert.equal(seen,1)
   assert.equal(low.level,3)
-  assert.deepEqual(levels.map(l=>l.name),['full','trim','lean','bare'])
+  assert.deepEqual(levels.map(l=>l.name),['full','trim','lean','bare','leve'])
 })
 
 test('a device bound by its main thread sheds detail and keeps its shading',()=>{

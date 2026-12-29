@@ -1,5 +1,6 @@
 // What a real city has overhead: roads on pillars, railways and their trains,
 // footbridges. All of it can be stood on; the trains can be ridden.
+import {leve} from '../../leve.js'
 import * as T from 'three'
 import {Batch} from '../../world/batch.js'
 import {deepen} from '../goiania.js'
@@ -142,7 +143,12 @@ function trens(ctx,{Y,linhas}){
   const O=new T.Object3D();let ult=-1
   ctx.tick(t=>{
     const agora=t??ctx.u.time.value;poe(agora);ult=agora
-    for(const g of grupos.values()){g.l.forEach((c,i)=>{O.position.set(c.x,c.y,c.z);O.rotation.set(0,c.yaw+(c.vira?Math.PI:0),0);O.scale.setScalar(c.o.e);O.updateMatrix();g.m.setMatrixAt(i,O.matrix)});g.m.instanceMatrix.needsUpdate=true}
+    // In "Baixa" (leve.js) only the ones near enough to be made out.
+    const e=leve?ctx.camera?.position:null
+    for(const g of grupos.values()){
+      let n=0;for(const c of g.l){if(e&&(c.x-e.x)**2+(c.y-e.y)**2+(c.z-e.z)**2>190**2)continue;O.position.set(c.x,c.y,c.z);O.rotation.set(0,c.yaw+(c.vira?Math.PI:0),0);O.scale.setScalar(c.o.e);O.updateMatrix();g.m.setMatrixAt(n++,O.matrix)}
+      g.m.instanceMatrix.needsUpdate=true;if(leve){g.m.count=n;g.m.visible=n>0}
+    }
   })
   const perto=[]
   return {carros,linhas,solidos(t,p){

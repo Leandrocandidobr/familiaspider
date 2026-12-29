@@ -2,12 +2,13 @@
 // lamps, the machines that sell drinks, what each shop puts by its door, the
 // letter boxes, the bus stops, the way down to the underground, the red
 // gates of a shrine and the good dog waiting by the station.
+import {leve} from '../../leve.js'
 import * as T from 'three'
 import {Batch,rng} from '../../world/batch.js'
 import {deepen} from '../goiania.js'
 import {lamplight} from '../letreiros.js'
 
-const LADO=130,TAM=2*Math.PI
+const LADO=leve?65:130,TAM=2*Math.PI
 export function rua(ctx,d,{Y,placas,fora=()=>false}){
   const K=1/d.k,r=rng(4242),cel=new Map(),low=ctx.low,{papel,face,lojas}=placas
   // Small things by the square of ground: `p` plain, `g` off the sheet of signs.
@@ -126,7 +127,7 @@ export function rua(ctx,d,{Y,placas,fora=()=>false}){
     const q=(x0,x1,z0,z1)=>b.quad([x0,.005,z1],[x1,.005,z1],[x1,.005,z0],[x0,.005,z0],giz);q(-e*.36,-e*.20,-e*.48,e*.48);q(e*.20,e*.36,-e*.48,e*.48);q(-e*.2,e*.2,-e*.08,e*.08);b.pop()
   }
   const chapa=ctx.material({name:'Rua',side:T.DoubleSide}),finos=[]
-  for(const {p,g,alto} of cel.values())for(const [b,mat,R,sombra] of [[p,chapa,low?70:125,false],[g,papel,low?70:125,false],[alto,chapa,low?230:380,true]]){
+  for(const {p,g,alto} of cel.values())for(const [b,mat,R,sombra] of [[p,chapa,leve?42:low?70:125,false],[g,papel,leve?42:low?70:125,false],[alto,chapa,leve?70:low?230:380,true]]){
     if(!b.indexCount)continue
     const geo=mat===papel?b.geometry(true):deepen(b.geometry(true));geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.name=mat===papel?'Bandeirolas':'Rua';m.castShadow=sombra;m.receiveShadow=true;ctx.scene.add(m);finos.push([m,geo.boundingSphere.center,geo.boundingSphere.radius+R])
   }

@@ -2,6 +2,7 @@
 // couriers on motorbikes between them, the long red buses of the Eixo
 // Anhanguera, and lights where avenues cross. They answer to the fight as the city's
 // fleet does (world/street/fleet.js, ctx.cars): lifted, thrown, blown up.
+import {leve} from '../leve.js'
 import * as T from 'three'
 import {Batch} from '../world/batch.js'
 import {deepen} from './goiania.js'
@@ -16,6 +17,9 @@ const green=(group,t)=>{const at=t%(2*cycle);return group?at>=cycle&&at<2*cycle-
 // `rede`: the lanes of a real city (cidade/transito.js) in place of avenues,
 // with those parked there, {x, z, yaw}.
 export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?170:300,cores,mistura,povo}={}){
+  // Fewer of them in "Baixa" (leve.js), and seen from less far.
+  if(leve){quantos=Math.round(quantos*.45);parados=parados.filter((_,i)=>i%3===0)}
+  const LONGE=leve?170:420
   // Where an avenue meets others, as metres along each direction of travel.
   function crossings(a,side){
     const [,x0,z0,x1,z1]=a,l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,out=[]
@@ -214,7 +218,7 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
   let last=0
   ctx.tick(t=>{
     const dt=Math.min(.1,Math.max(0,(t??ctx.u.time.value)-last));last=t??ctx.u.time.value
-    const hero=ctx.actor?.root?.position,k={bus:0,moto:0,rig:0,onibus:0},eye=ctx.camera?.position??hero,[near0,near1,near2]=(ctx.low?[15,42,95]:[30,72,150]).map(v=>v*v)
+    const hero=ctx.actor?.root?.position,k={bus:0,moto:0,rig:0,onibus:0},eye=ctx.camera?.position??hero,[near0,near1,near2]=(leve?[7,18,42]:ctx.low?[15,42,95]:[30,72,150]).map(v=>v*v)
     for(const mesh of all)mesh.count=0
     if(eye&&ctx.camera){view.multiplyMatrices(ctx.camera.projectionMatrix,ctx.camera.matrixWorldInverse);cone.setFromProjectionMatrix(view)}
     rede?.step(dt,last,hero,eye,junk)
@@ -238,7 +242,7 @@ export function cars(ctx,avenues,parks,r,{rede=null,parados=[],quantos=ctx.low?1
       if(c.look){
         if(o&&!o.matrix)continue
         const away=eye?(c.x-eye.x)**2+(chao-eye.y)**2+(c.z-eye.z)**2:0
-        if(!o&&eye){ball.center.set(c.x,chao+1.2,c.z);if(away>420**2||!cone.intersectsSphere(ball))continue}
+        if(!o&&eye){ball.center.set(c.x,chao+1.2,c.z);if(away>LONGE**2||!cone.intersectsSphere(ball))continue}
         const set=finer[c.look];let lod=o||away<near0?0:away<near1?1:away<near2?2:3
         while(lod<3&&set[lod].count>=set[lod].instanceMatrix.count)lod++
         const mesh=set[lod];if(mesh.count>=mesh.instanceMatrix.count)continue

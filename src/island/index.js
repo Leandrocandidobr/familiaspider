@@ -11,6 +11,7 @@ import {glazing,declarations,membrane} from '../world/uptown/glazing.js'
 import {prepare} from '../game/motion/geometry.js'
 import {fit} from '../render/shadows.js'
 import {aerial} from '../render/aerial.js'
+import {leve} from '../leve.js'
 import {perf} from '../perf.js'
 import {TILE,decodeBase} from './format.js'
 import {STREET,WATER} from './build.js'
@@ -39,6 +40,7 @@ import {sure,settled} from './perf/sure.js'
 import {grid as colliders} from './perf/grid.js'
 import {kerb} from './perf/kerb.js'
 import {fading,FADE} from './perf/fade.js'
+import {camada,vigia} from './perf/perto.js'
 import {comum,chegadas} from '../render/porDesenho.js'
 import {REACH as TIER,LOW as TIER_LOW} from './facade/kit.js'
 import {merged} from './perf/merged.js'
@@ -73,7 +75,8 @@ const path = name => new URL(name,location.href.replace(/[?#].*$/,'').replace(/[
 // Metres around the player within which tiles come in full, and the
 // distance past it at which they are let go. The light setting's far ring
 // is the shorter, as its near ring is drawn in full (NEAR_RING).
-export const REACH = {high:760,low:460}, LINGER = 260
+// ("Baixa", leve.js, whose city ends in the haze, has all of these shorter.)
+export const REACH = {high:760,low:leve ? 300 : 460}, LINGER = leve ? 130 : 260
 // The near ring: within it the light setting draws what the full one does
 // (every prop, every model and tier at the same distance); only the rings
 // past it are lighter, and a kind over its triangle budget draws in only
@@ -89,8 +92,8 @@ export const NEAR_RING = 200
 // and on its way there.
 // Each is asked for before its first pixel can show: its tier's reach and
 // the metres it thins out over past it (perf/fade.js), and a little more.
-export const FINE = {high:200,low:200}
-export const MID = {high:400,low:300}, MID_LINGER = 110
+export const FINE = {high:200,low:leve ? -1 : 200}
+export const MID = {high:400,low:leve ? 110 : 300}, MID_LINGER = leve ? 60 : 110
 // The lazy jobs of a tile, coarsest first: [detail, distance, linger].
 export const EXTRAS = [['mid',MID,MID_LINGER],['fine',FINE,LINGER]]
 // What a tile's lazy layers should do at distance d, given the job they
@@ -119,7 +122,7 @@ export const rushing = (was,speed) => speed > (was ? RUSH.to : RUSH.from)
 export const RESPEND = 500
 // A far region within this of the player is drawn building by building in
 // full outline; farther regions as plain boxes, a building each.
-export const FAR_FULL = {high:2400,low:1300}, FAR_LINGER = 300
+export const FAR_FULL = {high:2400,low:leve ? -1 : 1300}, FAR_LINGER = 300
 // A phone's one worker builds the whole island's boxes while the page makes
 // its grounds and landmarks, and can take none of them until those are
 // made: no more than this many bytes of them are on their way to it at
@@ -177,7 +180,7 @@ const LIGHT_NEAR = 700
 // The island is far longer than the old city: past a kilometre its air
 // thickens more slowly, so the far end of the island still reads.
 // The named downtown towers keep clear air against the sun (look/keep.js).
-const air = keepAir([
+const air = leve ? aerial : keepAir([
   'mix(100.,190.,deckB)','rgb = mix(rgb,flatB,mix(.9,.6,lateB)*','float depthB=distanceB*','float burnB = mist.x*sunsetB',
   'return burntB;'
 ].reduce((text,part) => {
@@ -464,6 +467,9 @@ export async function island(ctx,progress) {
   // one a reach; the shopfronts' and the signs' as they are made.
   const fades = [], detail = new Map(), ends = new Map()
   const fade = (m,far) => {
+    // In "Baixa" a square is there or not: a surface that can leave pixels
+    // out costs a small card those behind it too.
+    if (leve) return m
     const eye = fading(m,far)
     if (eye) { fades.push(eye); ends.set(m,eye) }
     return m
@@ -478,7 +484,7 @@ export async function island(ctx,progress) {
   if (extra.fixtures) fade(extra.fixtures,tier.near)
   if (extra['borough letter']) fade(extra['borough letter'],tier.near)
   const detailFor = far => {
-    if (!Number.isFinite(far)) return material.solid
+    if (leve || !Number.isFinite(far)) return material.solid
     if (!detail.has(far)) { const m = trim('Island detail'); ctx.inteira?.(m); detail.set(far,fade(m,far)) }
     return detail.get(far)
   }
@@ -496,7 +502,7 @@ export async function island(ctx,progress) {
   const held = []
   let collide = shapes => held.push(shapes)
   // How the scenery drawn from everywhere is cut (perf/chunks.js), below.
-  const cutting = {margin:60,free:true,each:low ? 0 : CHUNK.each,runs:broad,only:o => !/^Island (far|near|props|-?\d)/.test(o.name)}
+  const cutting = {margin:60,free:true,each:low ? 0 : CHUNK.each,...leve && {triangles:2000},runs:broad,only:o => !/^Island (far|near|props|-?\d)/.test(o.name)}
   const api = {T,ctx,STREET,WATER,heightAt,materials:shared,paint,
     far:{walls:material.farWalls,decks:material.farDecks,cell:spare,
       // Scenery that arrives from a worker is cut as it arrives, as the
@@ -511,12 +517,12 @@ export async function island(ctx,progress) {
       const k = kinds[kind]
       // A kind's reach may differ by graphics setting: {high, low}; the
       // light one's never short of the full one's within the near ring.
-      const keep = NEAR_RING
-      const far = reachOf(k?.reach,low,keep)
-      const budget = typeof k?.budget === 'object' ? (low ? k.budget.low : k.budget.high) : k?.budget
+      const keep = leve ? 40 : NEAR_RING
+      const far = leve ? .6*reachOf(k?.reach,low) : reachOf(k?.reach,low,keep)
+      const budget = leve ? 6000 : typeof k?.budget === 'object' ? (low ? k.budget.low : k.budget.high) : k?.budget
       const wears = pick(k?.material)
       models.set(kind,k ? {geometry:k.geometry(),material:wears === material.solid ? twins.many : wears,reach:far ?? 400,shadow:!!k.shadow,
-        lods:lodsOf(k,low,keep),budget,keep} : null)
+        lods:lodsOf(k,low,leve ? 0 : keep).map(l => leve ? {...l,from:.45*l.from} : l),budget,keep} : null)
     }
     return models.get(kind)
   }
@@ -543,7 +549,7 @@ export async function island(ctx,progress) {
   const quay = Object.fromEntries([['walk',walks.walk,false],['rails',walks.rails,false],['fixtures',walks.fixtures,true],
     ['print',docks.print,true],['detail',docks.detail,true]].map(([name,m,shadow]) =>
     [name,merged({material:m,name:'Island near · '+name,shadow,add:o => scene.add(o),remove:o => scene.remove(o)})]))
-  const QUAY_NEAR = low ? 170 : 220
+  const QUAY_NEAR = leve ? 80 : low ? 170 : 220
   function quays(tile,p) {
     const q = tile.quays
     if (!q) return
@@ -977,7 +983,7 @@ export async function island(ctx,progress) {
   function layerMeshes(l,name) {
     const g = l.geometry
     if (!g) return []
-    const bytes = bytesOf(g), reach = l.reach ?? Infinity, out = []
+    const bytes = bytesOf(g), reach = leve ? camada(l.reach ?? Infinity) : l.reach ?? Infinity, out = []
     const mat = extra[l.name] ?? detailFor(reach)
     // A named layer's material never ends short of what a layer asks.
     const end = ends.get(mat)
@@ -1047,6 +1053,7 @@ export async function island(ctx,progress) {
     // A fading layer leaves out each square whose ground lies wholly past
     // where its material has ended: no pixel of it would show.
     const end = runs.mode === 'view' ? m.userData.end : null
+    if (leve) for (let k = 0, i = 0; i < c.length; k++, i += SQUARE) { if (on[k] && away(p,c[i+6],c[i+7],c[i+8],c[i+9]) > reach) on[k] = 0 }
     if (end) {
       const limit = end.z+FADE+RESHOW
       for (let k = 0, i = 0; i < c.length; k++, i += SQUARE) if (on[k] && away(p,c[i+6],c[i+7],c[i+8],c[i+9]) > limit) on[k] = 0
@@ -1184,7 +1191,7 @@ export async function island(ctx,progress) {
     tile.state = 'shown'
     // Its trim (cornices, sidewalks, kerbs) comes in over a moment, in the
     // material whose pixels can be left out, and then wears its own again.
-    if (vindas && !loading) for (const m of tile.meshes) if (m.material === twins.folded || m.material === material.solid) {
+    if (vindas && !loading && !leve) for (const m of tile.meshes) if (m.material === twins.folded || m.material === material.solid) {
       const own = m.material
       m.material = detailFor(EVERYWHERE)
       vindas.chega(m,o => { o.material = own })
@@ -1616,6 +1623,8 @@ export async function island(ctx,progress) {
   let wide = true
   ctx.shadowFrame = () => {
     const c = baked
+    // "Baixa" has one map, of the blocks round the player.
+    if (leve) return {core:fit(new T.Vector3(c.x-250,STREET-3,c.z-250),new T.Vector3(c.x+250,Math.max(150,c.y+40),c.z+250),u)}
     const [x0,z0,x1,z1] = index.bounds
     const city = wide ? {...fit(new T.Vector3(x0,STREET-3,z0),new T.Vector3(x1,480,z1),u),rows:2048} : null
     wide = false
@@ -1639,7 +1648,7 @@ export async function island(ctx,progress) {
     closeAt = t
     wideCasters(true)
     try { ctx.rebake('core') } finally { wideCasters(false) }
-    roofsDue = true
+    roofsDue = !leve
   }
   function wideCasters(on) {
     for (const tile of tiles.values()) {
@@ -1836,7 +1845,9 @@ export async function island(ctx,progress) {
     for (const region of regions) if (region.urgent) uncover(region)
     if (roofsDue) { roofsDue = false; ctx.rebake('roofs'); frameWork = performance.now()-began; return }
     const moved = Math.hypot(p.x-baked.x,p.z-baked.z)
-    if (moved > 360 || bakedVersion !== lightVersion && t-bakedAt > 3 && !arrived.length && !arriving && !props.unsettled) bake(p,t)
+    if (leve) {
+      if (moved > 130 || bakedVersion !== lightVersion && t-bakedAt > 9 && !arrived.length && !arriving) bake(p,t)
+    } else if (moved > 360 || bakedVersion !== lightVersion && t-bakedAt > 3 && !arrived.length && !arriving && !props.unsettled) bake(p,t)
     else if ((p.y < baked.y-CLOSE_BELOW || p.y > baked.y+CLOSE_ABOVE) && t-closeAt > CLOSE_EVERY) {
       // The player has left the close map's box by height: that map alone, at their height.
       bakes++
@@ -1851,6 +1862,7 @@ export async function island(ctx,progress) {
     frameWork = performance.now()-began
   })
   props.warm(Object.keys(kinds))
+  if (leve) vigia(ctx)
   // Scenery drawn from everywhere (the shores, the bridges' cables) is cut
   // into squares that are left out when behind the camera. On the light
   // setting, whose upright view takes in few of them, the smallest squares:

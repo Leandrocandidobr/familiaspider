@@ -16,7 +16,7 @@ test('a device counts on the memory it tells, between 2 GB and its tier\'s figur
     assert.equal(memoryOf({low:true,memory}),light,'a computer on the light tier that tells '+memory)
     assert.equal(memoryOf({memory}),full,'the full tier, told '+memory)
   }
-  assert.match(read('../src/graphics.js'),/const low=proof\?params\.has\('low'\):lightTier\(\{coarse,memory:navigator\.deviceMemory,mode\}\)/)
+  assert.match(read('../src/graphics.js'),/const low=proof\?params\.has\('low'\):leve\|\|lightTier\(\{coarse,memory:navigator\.deviceMemory,mode\}\)/)
   // The light tier: held in the hand, 4 GB or less told, or Low chosen.
   assert.equal(lightTier(),false)
   assert.equal(lightTier({memory:8,mode:'auto'}),false)

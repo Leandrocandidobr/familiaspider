@@ -1,3 +1,5 @@
+import {leve} from '../../leve.js'
+import {vidroLeve,lonaLeve} from '../../render/acabamentos-leves.js'
 // vBay = bay count, storey count and relative aperture. vHouse stores
 // the atlas row, parcel seed, width and height in metres.
 export const declarations = /* glsl */`
@@ -11,7 +13,7 @@ vec3 apartment(vec2 cell){
 }
 `
 
-export const glazing = /* glsl */`
+export const glazing = leve ? vidroLeve : /* glsl */`
 {
   vec2 grid=vCard*vBay.xy;
   vec2 dxGrid=dFdx(grid), dyGrid=dFdy(grid);
@@ -234,7 +236,7 @@ export const glazing = /* glsl */`
 }
 `
 
-export const membrane = /* glsl */`
+export const membrane = leve ? lonaLeve : /* glsl */`
 {
   vec2 felt=p.xz*vec2(.37,.19);
   vec4 dust=texture2D(strokeSheet,p.xz*vec2(.048,.067));

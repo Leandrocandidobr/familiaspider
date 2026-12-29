@@ -10,6 +10,7 @@ import * as T from 'three'
 import {ripples,strokes} from '../../world/river/water.js'
 import {WATER} from './kit.js'
 import {WAKES} from './boats.js'
+import {leve} from '../../leve.js'
 
 const vertexShader = /* glsl */`
 varying vec3 water;
@@ -146,6 +147,47 @@ void main() {
 }
 `
 
+// The river of "Baixa" (leve.js): its colours by the hour, two looks at the
+// tide for its strokes, the sun's path and the lighter line at the bulkheads.
+const curto = air => /* glsl */`
+varying vec3 water;
+varying vec4 lens;
+uniform vec3 sun;
+uniform float time, night;
+uniform sampler2D tide, shore;
+uniform vec4 field;
+uniform vec4 wakes[${WAKES}];
+${air}
+float soft(float x) { return exp2(-x*x); }
+void main() {
+  vec2 rel = water.xz-cameraPosition.xz;
+  float dist = max(.5,length(rel)), view = smoothstep(127.,520.,dist);
+  vec2 sight = rel/dist;
+  float a = texture2D(tide,water.xz*vec2(.011,.023)+time*vec2(.006,-.004)).r-.5;
+  float b = texture2D(tide,water.xz*vec2(.047,.083)-time*vec2(.011,.007)).g-.5;
+  float stroke = a+.8*b*(1.-.6*view), path = soft(2.65*dot(sight,normalize(vec2(-sun.z,sun.x))));
+  vec3 c = mix(mix(vec3(.199,.243,.446),vec3(.516,.489,.662),view),mix(vec3(.064,.103,.255),vec3(.212,.177,.31),view),night);
+  c += vec3(.163,.146,.122)*(1.-.49*night)*stroke*1.6+vec3(.42,.20,-.02)*path*(1.-night)*(.45+.8*smoothstep(.02,.3,stroke));
+  vec2 cell = (water.xz-field.xy)/field.zw;
+  float bank = cell.x < 0. || cell.y < 0. || cell.x > 1. || cell.y > 1. ? 240. : texture2D(shore,cell).r*240.;
+  c *= 1.-.34*(1.-smoothstep(10.,90.,bank));
+  c = mix(c,mix(vec3(.86,.72,.74),vec3(.36,.38,.6),night),.5*soft(bank/2.2)*smoothstep(-.2,.3,stroke));
+  for (int i = 0; i < 3; i++) {
+    vec4 k = wakes[i];
+    if (k.w <= 0.) break;
+    vec2 d = water.xz-k.xy;
+    if (dot(d,d) > 40000.) continue;
+    vec2 fwd = vec2(cos(k.z),-sin(k.z));
+    float along = -dot(d,fwd), across = abs(dot(d,vec2(-fwd.y,fwd.x))), t = max(along,0.);
+    float foam = (soft((across-.36*t-3.)/(1.2+.05*t))+soft(across/(2.5+.08*t)))*smoothstep(-8.,3.,along)*(1.-smoothstep(20.,150.,t));
+    c = mix(c,mix(vec3(.86,.8,.82),vec3(.42,.45,.64),night),min(.7,foam*.7));
+  }
+  c = mix(c,c*vec3(.52,.72,.66)+mix(vec3(.05,.17,.24),vec3(.18,.36,.50),view)+vec3(.10,.12,.12)*stroke,.8*mist.z);
+  c = mix(c,c*.5+mix(vec3(.17,.20,.25),vec3(.03,.04,.08),night),.7*mist.w);
+  gl_FragColor = vec4(air(max(c,vec3(.002)),water),1.);
+}
+`
+
 // Distance from the land, a byte per cell (240 m at 255), by a two-pass
 // chamfer over the game's water test. [x0, z0, width, depth] in metres.
 export function shoreField(waterAt,[x0,z0,w,d],cell=16) {
@@ -196,7 +238,7 @@ export function river(ctx,air,bounds,{margin=7000,cell=16,add=true,wakes,glass} 
   clear.needsUpdate = true
   const u = ctx.u
   const material = new T.ShaderMaterial({
-    name:'Island rivers',vertexShader,fragmentShader:fragment(air),
+    name:'Island rivers',vertexShader,fragmentShader:(leve ? curto : fragment)(air),
     uniforms:{sun:u.sun,night:u.night,paint:u.paint,time:u.time,...u.mist ? {mist:u.mist} : {},
       tide:{value:ripples()},shore:{value:blank},field:{value:field},
       mirror:{value:glass ?? clear},

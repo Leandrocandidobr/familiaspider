@@ -4,6 +4,7 @@ import {aerial} from './aerial.js'
 import {shadowCode} from './shadows.js'
 import {paper} from './paper.js'
 import {frameBlock} from './frame.js'
+import {leve} from '../leve.js'
 import vert from './wash.vert?raw'
 import frag from './wash.frag?raw'
 
@@ -20,6 +21,7 @@ export function paintStudio(ctx) {
   // How far the city is under snow; the same four places say where it thawed.
   u.gelo={value:0}
   u.lantern={value:array()}
+  if(leve)u.pisa={value:Array.from({length:2},()=>new T.Vector4(0,-1e4,0,0))}
   u.flare={value:array()}
   const lights=[]
   ctx.light=(x,y,z,radius,color,intensity=1)=>{
@@ -31,13 +33,18 @@ export function paintStudio(ctx) {
   ctx.lamp=(p,radius,color,intensity=1)=>{const s={p:p.clone(),radius,c:new T.Color(color).convertLinearToSRGB(),intensity,rank:0,off(){const i=lights.indexOf(s);if(i>=0)lights.splice(i,1)}};lights.push(s);return s}
   // Only the six nearest lights reach the shader. Keep them in order as the
   // list is read, instead of sorting every light in the city each frame.
-  const nearest=[],aceso=(x,z)=>{const k=u.apagao.value;if(!k)return 1;let l=0;for(const q of u.luzes.value)if(q.z>0)l=Math.max(l,1-Math.min(1,Math.max(0,(Math.hypot(x-q.x,z-q.y)-q.z+14)/14)));return 1-k*(1-l)}
+  const nearest=[],most=leve?2:6,aceso=(x,z)=>{const k=u.apagao.value;if(!k)return 1;let l=0;for(const q of u.luzes.value)if(q.z>0)l=Math.max(l,1-Math.min(1,Math.max(0,(Math.hypot(x-q.x,z-q.y)-q.z+14)/14)));return 1-k*(1-l)}
   ctx.tick((t,dt,camera,p)=>{
+    if(leve){
+      const [um,dois]=u.pisa.value,r=ctx.actor?.root,s=ctx.segundo?.()
+      if(r)um.set(r.position.x,r.position.y,r.position.z,r.visible?.72:0)
+      dois.set(s?.x??0,s?.y??-1e4,s?.z??0,s?.72:0)
+    }
     nearest.length=0
     for(const s of lights){
       const rank=s.rank=s.p.distanceToSquared(p)/(s.radius+.2)
-      if(nearest.length===6&&rank>=nearest[5].rank)continue
-      let i=Math.min(nearest.length,5)
+      if(nearest.length===most&&rank>=nearest[most-1].rank)continue
+      let i=Math.min(nearest.length,most-1)
       while(i>0&&nearest[i-1].rank>rank){nearest[i]=nearest[i-1];i--}
       nearest[i]=s
     }
@@ -80,6 +87,7 @@ export function paintStudio(ctx) {
     alphaTest=.42,opacity=1,bendDecl='',bend='',finish='',dynamic=false,uniforms={},name=''}={})=>{
     const defines={FACETS:1}
     if (dynamic)defines.IN_MOTION=1
+    if (leve)defines.LEVE=1
     if(map){
       defines.CARD=1
       if(transparent)defines.CARD_TRANSPARENT=1

@@ -6,6 +6,7 @@ import * as T from 'three'
 import './ps.css'
 import {nick} from '../nick.js'
 import {cadencia} from '../cadencia.js'
+import {leve as baixa} from '../leve.js'
 import {opcoes} from './controles.js'
 import {sons as facaSons} from './som.js'
 import {vozes as facaVozes} from './vozes.js'
@@ -21,7 +22,8 @@ const SITE='https://leandrocandidobr.github.io/familiaspider/',local=/^(localhos
 const convite=id=>new URL('ps.html?ps='+id,local&&debug?location.href:/(^|\.)github\.io$|workers\.dev$/.test(location.hostname)?location.href:SITE).href.replace(/&.*/,'')
 
 const canvas=document.getElementById('ps'),palco=document.createElement('div');palco.className='ps-palco';document.body.append(palco)
-const op=opcoes(),fraco=(navigator.deviceMemory??8)<=4||(navigator.hardwareConcurrency??8)<=4,low=()=>op.baixa||fraco
+// Baixa, as chosen in the city or for it (leve.js), is a smaller picture here.
+const op=opcoes(),fraco=baixa||(navigator.deviceMemory??8)<=4||(navigator.hardwareConcurrency??8)<=4,low=()=>op.baixa||fraco
 const sons=facaSons(),vozes=facaVozes({sons})
 let r=null,leve=null,jogo=null,raf=0,antes=0,razao=1
 function pinta(){
@@ -31,7 +33,7 @@ function pinta(){
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(jogo)location.reload()})
 
 // --- How sharp: as much as keeps the beat of the screen --------------------------------------
-const teto=()=>min(leve?1.5:2,devicePixelRatio||1),piso=()=>min(teto(),leve?.7:.85),ritmo=cadencia()
+const teto=()=>min(baixa?1.15:leve?1.5:2,devicePixelRatio||1),piso=()=>min(teto(),baixa?.55:leve?.7:.85),ritmo=cadencia()
 const M={t:0,n:0,bom:0}
 function mede(){const w=innerWidth,h=innerHeight;if(!r)return;razao=max(piso(),min(teto(),razao));r.setPixelRatio(razao);r.setSize(w,h,false)}
 function regula(dt){

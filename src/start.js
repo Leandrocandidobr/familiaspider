@@ -39,7 +39,7 @@ export function store(storage,place,{level,scale,effort},now=Date.now()){
 
 // What each level costs the card, against full, at the same pixels: fewer
 // samples, plainer shadows, a smaller light-shaft buffer.
-export const cost=[1,.88,.75,.65]
+export const cost=[1,.88,.75,.65,.2]
 
 // The step to start from, given one frame of the first view at full scale
 // (the card's milliseconds, and the main thread's to send it) and the

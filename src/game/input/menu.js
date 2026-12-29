@@ -24,7 +24,7 @@ const button = (action, label, glyph, code='') => `
 
 // A switch that is on or off: lit when on, faded and struck through when off.
 const onOff = (field, on, off) => s => s[field] ? {on:true, value:'Sim', icon:on} : {on:false, value:'Não', icon:off}
-const levels = {auto:'Auto',low:'Leve',medium:'Média',high:'Alta',ultra:'Máxima'}
+const levels = {auto:'Auto',leve:'Baixa',low:'Média',high:'Alta'}
 const title = word => levels[word]??word[0].toUpperCase()+word.slice(1)
 
 // The settings, in order. Adding one is one entry here: `do` is the action

@@ -91,6 +91,7 @@ export function play(ctx,asset,first){
   const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>ctx.alianca?.ocupado?ctx.alianca.alvo():ctx.missao?.alvo()??routes.target})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__)globalThis.fight=fight
   // The city knocked about (quebra/).
+  ctx.segundo=()=>second?.motor.position
   const herois=()=>[game_(motor),...(second?[game_(second.motor)]:[])]
   const game_=m=>({p:m.position,solta(){if(m.action.mode==='ground'||m.action.wall)m.fling(m.velocity.x*.3,2,m.velocity.z*.3)},
     fora(P){for(let r=1;r<9;r++){const x=P.x+Math.sin(P.yaw)*(P.d/2+r),z=P.z+Math.cos(P.yaw)*(P.d/2+r);if(m.clear(x,-19.1,z)){m.position.set(x,-19.1,z);return}}m.position.y=-19.2+P.alto+1}})
