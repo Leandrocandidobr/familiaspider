@@ -25,16 +25,18 @@ export function obra(){
   return {
     // A skin along a line in the plane down its middle: [z, y, half its width, half its height] one after another.
     // `cor(u,v)`: u round it, 0 along the back and .5 under the belly; v along it. `x`: how far to one side, and which way it leans out.
-    pele(L,{nu=12,nv=18,p=.94,cor,osso=CORPO,x=0,abre=0,rugas=null}={}){
+    pele(L,{nu=12,nv=18,p=.94,cor,osso=CORPO,x=0,abre=0,rugas=null,vira=0}={}){
       nu=corta(nu,5);nv=corta(nv,min(nv,4));const c=curva(L),G=[],K=w(cor),Q=w(osso),idx=[]
       for(let i=0;i<=nv;i++){const v=i/nv,[z,y,rw,rh]=c(v),d=c(min(1,v+.01)),e=c(max(0,v-.01));let tz=d[0]-e[0],ty=d[1]-e[1];const l=hypot(tz,ty)||1;tz/=l;ty/=l;const f=rugas?rugas(v):1,r=[];for(let k=0;k<nu;k++){const g=k/nu*TAU,s=box(sin(g),p)*max(.001,rw)*f,h=box(cos(g),p)*max(.001,rh)*f;r.push([x+s+abre*v,y+tz*h,z-ty*h])}G.push(r)}
       const nn=G.map(r=>r.map(()=>[0,0,0])),soma=(q,x,y,z)=>{q[0]+=x;q[1]+=y;q[2]+=z}
       const face=(A,B,D,na,nb,nd)=>{const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=D[0]-A[0],vy=D[1]-A[1],vz=D[2]-A[2],X=uy*vz-uz*vy,Y=uz*vx-ux*vz,Z=ux*vy-uy*vx;for(const q of [na,nb,nd])soma(q,X,Y,Z)}
       for(let i=0;i<nv;i++)for(let k=0;k<nu;k++){const m=(k+1)%nu;face(G[i][k],G[i][m],G[i+1][m],nn[i][k],nn[i][m],nn[i+1][m]);face(G[i][k],G[i+1][m],G[i+1][k],nn[i][k],nn[i+1][m],nn[i+1][k])}
-      const id=G.map((r,i)=>r.map((q,k)=>{const h=nn[i][k],l=hypot(...h)||1;return ponto(q,h.map(t=>t/l),K(k/nu,i/nv,q),Q(k/nu,i/nv,q))}))
+      // `vira`: turned so far round the middle of it, once it is made.
+      const vc=cos(vira),vs=sin(vira),R=vira?q=>[q[0]*vc+q[2]*vs,q[1],q[2]*vc-q[0]*vs]:q=>q
+      const id=G.map((r,i)=>r.map((q,k)=>{const h=nn[i][k],l=hypot(...h)||1;return ponto(R(q),R(h.map(t=>t/l)),K(k/nu,i/nv,q),Q(k/nu,i/nv,q))}))
       for(let i=0;i<nv;i++)for(let k=0;k<nu;k++){const m=(k+1)%nu;idx.push(id[i][k],id[i][m],id[i+1][m],id[i][k],id[i+1][m],id[i+1][k])}
       // Its two ends.
-      for(const [i,s] of [[0,-1],[nv,1]]){const q=[0,1,2].map(o=>G[i].reduce((t,r)=>t+r[o],0)/nu),z=c(i/nv),d=c(min(1,i/nv+.01)),e=c(max(0,i/nv-.01)),l=hypot(d[0]-e[0],d[1]-e[1])||1,o=ponto(q,[0,s*(d[1]-e[1])/l,s*(d[0]-e[0])/l],K(0,i/nv,q),Q(0,i/nv,q));void z;for(let k=0;k<nu;k++){const m=(k+1)%nu;s<0?idx.push(o,id[i][m],id[i][k]):idx.push(o,id[i][k],id[i][m])}}
+      for(const [i,s] of [[0,-1],[nv,1]]){const q=[0,1,2].map(o=>G[i].reduce((t,r)=>t+r[o],0)/nu),z=c(i/nv),d=c(min(1,i/nv+.01)),e=c(max(0,i/nv-.01)),l=hypot(d[0]-e[0],d[1]-e[1])||1,o=ponto(R(q),R([0,s*(d[1]-e[1])/l,s*(d[0]-e[0])/l]),K(0,i/nv,q),Q(0,i/nv,q));void z;for(let k=0;k<nu;k++){const m=(k+1)%nu;s<0?idx.push(o,id[i][m],id[i][k]):idx.push(o,id[i][k],id[i][m])}}
       I.push(...idx);return this
     },
     // A thin sheet: f(u,v) its places, for a wing or a fin; seen from both sides. `meio`: what it is wrapped round, if anything.
@@ -162,10 +164,12 @@ const FAZ={
     const o=obra(),onda=z=>[6,0,0,max(0,min(1,(.1-z)/.6))];o.pele([[-.36,.0,.012,.03],[-.24,.0,.03,.06],[-.04,.0,.075,.135],[.14,.0,.085,.140],[.30,-.005,.055,.09],[.37,-.01,.015,.03]],{nu:10,nv:12,cor:(u,v)=>abs(u-.5)<.2?[0xfff4e0,0]:(v*8|0)%3===1?[0xffd23f,0]:[0xffffff,T_],osso:(u,v,q)=>onda(q[2])});o.folha((u,v)=>[0,(v-.5)*(.10+.34*u),-.33-.20*u+.10*abs(v-.5)*u],{nu:4,nv:4,cor:[0xffd23f,0],osso:[6,0,0,1]});o.folha((u,v)=>[0,.12+.13*v*sin(PI*min(1,u*1.1)),.14-u*.30],{nu:5,nv:2,cor:[0xffd23f,0],osso:[6,0,0,.3]});for(const s of [-1,1]){o.poe(BOLINHA,[s*.062,.035,.25],[.018,.028,.028],[0x17131f,60]);o.folha((u,v)=>[s*(.07+u*.20),-.03+.05*u,.12-(v*.5+.3)*u*.22],{nu:4,nv:2,cor:[0xffe58a,0],osso:u=>[2,.07,-.03,u]})}return o
   }
 }
+// Others, made elsewhere (bichos-do-mar.js).
+export const nascem=novos=>{Object.assign(FAZ,novos);BICHARIO.push(...Object.keys(novos).filter(k=>!BICHARIO.includes(k)))}
 const feitos=new Map()
 // `{geo, tam}` of one, made the first time it is asked for.
 export function bicho(n,longe=false){const k=n+(longe?'-':'');let b=feitos.get(k);if(!b){FINO=longe?.5:1;try{const g=FAZ[n]().pronta();feitos.set(k,b={geo:g,tam:g.boundingBox.getSize(new T.Vector3())})}finally{FINO=1}}return b}
 export const BICHARIO=Object.keys(FAZ)
-export {mistura}
+export {mistura,olhos,pernas,BOLA,BOLINHA,CONE,CONE5,CORPO}
 // For whoever makes other things in the same way (maquinas.js): each piece apart.
-export const solta=g=>{const o=g.toNonIndexed();o.deleteAttribute('osso');return o}
+export const solta=g=>{const o=g.index?g.toNonIndexed():g.clone();o.deleteAttribute('osso');return o}

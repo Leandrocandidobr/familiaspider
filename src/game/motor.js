@@ -84,7 +84,7 @@ export function createMotor(ctx) {
   const motor = {position:p, velocity:v, yaw:Math.PI, runSpeed:0, action, reset, step, cast:geo.cast, geo, street:feet.street, below:feet.below, clear:feet.clear, fling,
     get power() { return power }, set power(next) { if (power !== next) { asas?.sai(); soltaTudo() } power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
     limits:limits(geo), pesa(k) { G = GRAVIDADE*k }, salto, get descanso() { return descanso }, lento:1}
-  const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond,geo.nivel?.agua)
+  const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond,ctx.mundo ? geo.nivel : geo.nivel?.agua)
   const canopy = awning(geo,p,v)
   const rope = strand(geo,feet,p,v,action)
   const ascent = wallRide(geo,feet,p,v,action,rope)

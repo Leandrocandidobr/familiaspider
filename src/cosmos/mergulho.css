@@ -1,0 +1,12 @@
+.mar-botao{background:#5fe0f0;display:flex;align-items:center;justify-content:center;gap:10px}
+.mar-botao svg{width:26px;height:26px}
+.mar-veu{position:fixed;inset:0;z-index:39;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;background:linear-gradient(#5fe6ee,#1c8fd0 45%,#0b3f94);transition:opacity .38s ease-in,visibility 0s .38s}
+.mar-veu.on{opacity:1;visibility:visible;transition:opacity .38s ease-out}
+.mar-veu.ja{transition:none}
+.mar-veu i{position:absolute;bottom:-14vh;border-radius:50%;border:2px solid #e8fcffb0;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#ffffff00 11%),radial-gradient(circle,#ffffff14 55%,#ffffff52 100%);animation:sobe-bolha linear infinite}
+.mar-veu:not(.on) i{animation-play-state:paused}
+.mar-veu b{position:absolute;left:0;right:0;top:44%;text-align:center;color:#fff;font:900 italic clamp(28px,7vw,46px)/1 'Barlow Condensed',system-ui,sans-serif;text-shadow:0 3px 0 #0b2a5c;opacity:0;animation:mostra-tarde .4s .9s forwards}
+.mar-veu:not(.on) b{animation:none}
+@keyframes sobe-bolha{to{transform:translate(var(--x),-130vh)}}
+@keyframes mostra-tarde{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mar-veu i{animation-duration:9s!important}}

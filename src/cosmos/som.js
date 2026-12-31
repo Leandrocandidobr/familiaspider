@@ -40,6 +40,15 @@ const SONS={
   guincho:(a,o)=>{const f=900+random()*700;nota(a,o,{de:f,ate:f*1.7,v:.06,t:.09});nota(a,o,{de:f*1.5,ate:f*.8,v:.05,t:.12,em:.09})},
   carinho:(a,o)=>{const f=420+random()*160;nota(a,o,{tipo:'triangle',de:f,ate:f*1.35,v:.10,t:.16});nota(a,o,{tipo:'triangle',de:f*1.35,ate:f*1.1,v:.10,t:.22,em:.17});[988,1319].forEach((q,i)=>nota(a,o,{de:q,v:.05,t:.22,em:.34+i*.08}))},
   descobre:(a,o)=>[659,784,988,1319].forEach((f,i)=>{nota(a,o,{tipo:'triangle',de:f,v:.10,t:.32,em:i*.09});nota(a,o,{de:f*2,v:.03,t:.3,em:i*.09+.03})}),
+  golfinho:(a,o)=>{for(let i=0;i<6;i++)nota(a,o,{tipo:'triangle',de:1400+i*160,ate:2300-i*110,v:.07,t:.09,em:i*.085});nota(a,o,{tipo:'triangle',de:900,ate:1900,v:.08,t:.22,em:.55})},
+  nhac:(a,o)=>{sopro(a,o,{tipo:'highpass',de:1800,ate:600,v:.16,t:.07});nota(a,o,{de:220,ate:90,v:.20,t:.10,em:.05})},
+  incha:(a,o)=>{nota(a,o,{de:140,ate:520,v:.12,t:.55});sopro(a,o,{de:300,ate:1400,v:.12,t:.5,sobe:.3})},
+  peido:(a,o)=>{for(let i=0;i<9;i++)nota(a,o,{de:190-i*9+random()*40,ate:120-i*5,v:.10,t:.07,em:i*.075})},
+  choque:(a,o)=>{for(let i=0;i<7;i++)sopro(a,o,{tipo:'highpass',de:3000+random()*3000,ate:1200,v:.20,t:.05,em:i*.045});nota(a,o,{de:90,ate:60,v:.20,t:.4})},
+  tinta:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:900,ate:200,v:.24,t:.16});nota(a,o,{de:300,ate:110,v:.10,t:.14})},
+  mergulha:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:2600,ate:140,v:.42,t:.8,sobe:.02});for(let i=0;i<7;i++)nota(a,o,{de:260+random()*260,ate:760+random()*500,v:.05,t:.10,em:.12+i*.08+random()*.04})},
+  emerge:(a,o)=>{sopro(a,o,{de:500,ate:3600,v:.24,t:.45,sobe:.08});sopro(a,o,{de:3800,ate:1500,v:.10,t:.6,em:.25})},
+  torpedo:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:300,ate:2200,v:.36,t:.4,sobe:.05});nota(a,o,{de:120,ate:420,v:.14,t:.35});for(let i=0;i<4;i++)nota(a,o,{de:400+random()*300,ate:1000,v:.04,t:.08,em:.1+i*.06})},
   mergulho:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:3000,ate:120,v:.5,t:1.1,sobe:.03});nota(a,o,{de:90,ate:30,v:.4,t:.6});sopro(a,o,{de:2600,ate:900,v:.12,t:.9,em:.2,sobe:.1})},
   pingo:(a,o)=>{sopro(a,o,{de:2400,ate:900,q:2,v:.05,t:.10});nota(a,o,{de:500,ate:1100,v:.03,t:.07})}
 }

@@ -2,7 +2,8 @@
 // opened once, the first time it is asked for.
 import * as T from 'three'
 
-const urls=import.meta.glob('../../art/cosmos/*.bin',{query:'?url',import:'default',eager:true}),abertos=new Map()
+// (Without Vite, as in the tests, there are no files to be had.)
+const urls=import.meta.env?import.meta.glob('../../art/cosmos/*.bin',{query:'?url',import:'default',eager:true}):{},abertos=new Map()
 const nome=u=>u.match(/([^/]+)\.bin$/)[1],onde=Object.fromEntries(Object.entries(urls).map(([k,v])=>[nome(k),v]))
 
 // Those made here, out of plain shapes (feitos.js), are asked for in the same words.

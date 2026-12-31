@@ -93,13 +93,24 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 - **Veículos:** o botão do carro chama, e ele desce do céu. **Brasa**, o jipe vermelho e azul, vira um robô bombeiro; **Canarinho**, o bugue amarelo e verde, vira um robô passarinho, que plana. Onde tem mar há a lancha **Lambari**. Os robôs dão soco, atiram e fazem as missões também.
 - **Trajes:** doze trajes de astronauta de corpo inteiro, com capacete e mochila a jato, e três armas (Laser, Bolhão e Raio de Gelo). São postos por cima do corpo de quem joga, na medida de cada um; as roupas da cidade ficam como estavam.
 - **Teleporte:** em cada povoado há um, que leva de volta para a cidade. A nave também desce em Goiânia, Nova York e Shibuya.
-- Na **Baixa**, o espaço é uma página à parte (`nave.html`), aberta dentro das nuvens, para a cidade não ocupar a memória.
+- Na **Baixa**, o espaço e o fundo do mar são uma página à parte (`nave.html`), aberta dentro das nuvens ou das bolhas, para a cidade não ocupar a memória.
+
+### Fundo do mar
+
+Quem nada no rio de Nova York, no mar ou nos lagos de Goiânia tem o botão **Mergulhar** (segurar **Descer** faz o mesmo). Chega-se no recife, a poucos metros da luz, e dali o fundo vai descendo até **Atlântida**, a 118 m, e a fossa, mais funda ainda. Subir até a superfície leva de volta ao mesmo lugar da cidade.
+
+- **Nado:** para onde se olha, em três dimensões, com **Rápido**, **Giro** (o torpedo), **Subir** e **Descer**. Dentro das cúpulas há ar, e se anda a pé.
+- **Lugares:** a Base Tatuí, com piscina de lua e gente para conversar; Atlântida, com o palácio, o templo e a feira debaixo da cúpula; o naufrágio; o estaleiro do Sucatão; e a Fossa do Polvão. Seis missões, uma delas uma corrida de argolas.
+- **Bichos:** peixinhos em cardume, golfinhos, tartarugas, águas-vivas, cavalos-marinhos, baleias. As ilhas de Mil Ilhas também têm um recife em volta.
+- **Trajes de mergulho:** Mergulhador, Coralino, Escafandro, Abissal e o Guardião de Atlântida, que se ganha vencendo o Polvão. O traje do espaço e o do mar são guardados separados.
+- **Boto**, o submarino, com torpedo e buzina de golfinho, vem pelo botão do carro.
 
 Tudo está em `src/cosmos/`:
 
 - `cidade.js` é a nave na cidade, e `index.js` o voo e os mundos; `universo.js` é o espaço, `carta.js` a folha plana em que se joga perto do chão, `relevo.js` o chão, `mapa.js` o mapa de cada mundo.
 - `mundos.js` diz que mundos há e `conteudo.js` o que há em cada um: lugares, gente, plantas, inimigos e missões. `povoados.js` monta as vilas.
 - `fauna.js` diz o que os bichos fazem e `bichario.js` desenha cada um; `veiculos.js` é como se dirige e `maquinas.js` as peças dos carros, cada uma com um lugar no carro e outro no robô; `sorteio.js` mobilia os planetas sorteados.
+- `oceano.js` é o fundo do mar da Terra: o relevo, os lugares e as missões. `mar.js` é como ele se vê, `nado.js` como se nada, `bichos-do-mar.js` e `marinhos.js` os bichos e os corais, e `mergulho.js` a entrada pela cidade.
 - `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js` e `armadura.js`, os trajes; `bando.js`, os inimigos.
 - Os modelos ficam em `art/cosmos/`, feitos por `scripts/cosmos/`.
 
@@ -137,7 +148,7 @@ Entrar na Baixa ou sair dela abre o jogo de novo. Se um celular mais simples nã
 - As vozes gravadas, a música e parte dos sons do President Strike foram feitas no [ElevenLabs](https://elevenlabs.io), com vozes prontas de lá.
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os heróis, os robôs, as pessoas da rua e os Papais Noéis infectados partem dos corpos, cabelos e movimentos do [Quaternius](https://quaternius.com) (Universal Base Characters e Universal Animation Library 1 e 2, domínio público, CC0). Rostos, roupas, máscaras, golpes e poses foram feitos para este jogo, em `scripts/herois`.
-- No espaço, as naves, os bichos, os robôs, as plantas e os astronautas partem de modelos do [Quaternius](https://quaternius.com) (Ultimate Space Kit, Ultimate Spaceships, Cyberpunk Game Kit e Animated Mech Pack), e as bases, do [KayKit Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0), de Kay Lousberg: todos de domínio público, CC0. Os planetas, o relevo, os trajes, os povoados, a cabine, os bichos soltos, os carros e os robôs em que eles viram foram feitos para este jogo.
+- No espaço, as naves, os bichos, os robôs, as plantas e os astronautas partem de modelos do [Quaternius](https://quaternius.com) (Ultimate Space Kit, Ultimate Spaceships, Cyberpunk Game Kit e Animated Mech Pack), e as bases, do [KayKit Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0), de Kay Lousberg; o navio afundado, o bote e os canhões partem do [Pirate Kit](https://kenney.nl/assets/pirate-kit), da Kenney, e o baú, do Low Poly RPG Pack, do Quaternius: todos de domínio público, CC0. Os planetas, o relevo, os trajes, os povoados, a cabine, os bichos soltos, os do mar, os corais, Atlântida, o submarino, os carros e os robôs em que eles viram foram feitos para este jogo.
 - Parte dos pedestres usa modelos da Renderpeople, que seguem a licença deles e não estão aqui como arquivos separados.
 - O planeta e as regiões vistas de cima foram pintados a partir dos contornos do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).
 - Goiânia: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0). As ruas, as quadras, os parques e os nomes de rua do centro são os de verdade; os prédios comuns, as lojas, os letreiros e os murais são inventados. `art/places/goiania.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades/goiania`.

@@ -87,7 +87,12 @@ export function relevo(renderer,u,{low,leve,sombra}){
       float h=f.z+(vF-(f.z-escalaH.y)*escalaH.x)*(1./1900.);vec3 c=chaoDe(h,min(tipo,1.),e*1.9,n*1.5);c=mix(c,pal[7],smoothstep(1.02,1.5,tipo)*.6);vec3 c0=c;c*=tom;
       // Strokes of the brush: tones of the same colour, with an edge between.
       c*=.90+.12*smoothstep(.49,.53,g2+n*.25)+.08*smoothstep(.60,.64,g1+n*.2);c*=1.-.20*p2*smoothstep(.56,.62,g4);
-      if(temMar>.5){float m=vP.y-nivelMar;c=mix(pal[0]*mix(.80,1.05,g2),c,smoothstep(2.2,9.,m+n*9.));c*=mix(.62,1.,smoothstep(-.2,1.5,m+n*1.4));}
+      if(temMar>1.5){
+        // The bed of the sea: bright sand by the reef, with a crust of what lives on it; paler
+        // and bluer the deeper it is; and bare rock where it is steep.
+        float m=vP.y+n*16.;vec3 a=mix(pal[0],pal[1],smoothstep(-24.,-66.,m));a=mix(a,pal[2],smoothstep(-82.,-122.,m));a=mix(a,pal[3],smoothstep(.07,.13,n)*smoothstep(-74.,-22.,m)*.72);
+        vec3 b=pal[6]*(.80+.34*g1);b=mix(b,pal[4],smoothstep(.56,.62,g2)*smoothstep(-80.,-20.,m)*.6);c=mix(a,b,smoothstep(.15,.30,e+n*.10));c*=.92+.12*smoothstep(.49,.53,g2+n*.25)+.07*smoothstep(.60,.64,g1+n*.2);c*=1.-.14*p2*smoothstep(.56,.62,g4);
+      }else if(temMar>.5){float m=vP.y-nivelMar;c=mix(pal[0]*mix(.80,1.05,g2),c,smoothstep(2.2,9.,m+n*9.));c*=mix(nevoa.w>.5?.90:.62,1.,smoothstep(-.2,1.5,m+n*1.4));}
       #ifdef ACESO
       float fogo=smoothstep(.40,.10,tipo);c=mix(c,c*.35,fogo);
       #endif
@@ -109,9 +114,15 @@ export function relevo(renderer,u,{low,leve,sombra}){
     void main(){
       ${furou}
       if(vF<-.6)discard;vec3 V=cameraPosition-vP;float D=length(V);V/=D;vec2 q=vP.xz,dx=dFdx(q),dy=dFdy(q);float t=time;
+      // From below it is a bright skin, that lets the day in overhead.
+      if(!gl_FrontFacing){float a=gr(q+vec2(t*.9,t*.5),dx,dy,D,19.,30.)-.5,k=smoothstep(.30,.75,abs(V.y)+a*.32);
+        #ifndef LEVE
+        k=smoothstep(.30,.75,abs(V.y)+a*.22+(gr(q.yx*1.07-vec2(t*1.2,-t*.8),dx.yx,dy.yx,D,7.3,24.)-.5)*.14);
+        #endif
+        gl_FragColor=vec4(max(aoLonge(mix(fundoAgua*1.5,vec3(.72,.95,1.)*(.7+.5*smoothstep(-.12,.25,sol.y)),k),vP),vec3(0.)),.96);return;}
       // Two swells across each other, each as coarse as it is far.
       float e=.35+.65*smoothstep(900.,60.,D),a0=gr(q+vec2(t*.9,t*.5),dx,dy,D,19.,30.),a1=gr(q+vec2(t*.9+1.4,t*.5),dx,dy,D,19.,30.),b0=gr(q.yx*1.07-vec2(t*1.2,-t*.8),dx.yx,dy.yx,D,7.3,24.),b1=gr(q.yx*1.07-vec2(t*1.2-.6,-t*.8),dx.yx,dy.yx,D,7.3,24.),c=gr(q,dx,dy,D,240.,200.);
-      vec3 N=normalize(vec3(((a0-a1)*1.6+(b0-b1)*1.3)*e,1.,((a0-.5)*.20+(b0-.5)*.16)*e));bool baixo=!gl_FrontFacing;
+      vec3 N=normalize(vec3(((a0-a1)*1.6+(b0-b1)*1.3)*e,1.,((a0-.5)*.20+(b0-.5)*.16)*e));
       float fr=pow(1.-max(0.,abs(dot(N,V))),4.),f=clamp(vF,0.,60.);vec3 w=mix(agua[0],agua[1],1.-exp(-f*.075));w*=.90+.10*smoothstep(.49,.53,c*.6+a0*.4)+.08*smoothstep(.56,.60,a0*.5+b0*.5);
       float dia=smoothstep(-.12,.25,sol.y);vec3 R=reflect(-V,N),ceu=corDoAr(max(.02,R.y)*.8,dot(R,sol),sol.y);
       vec3 r=mix(w*mix(vec3(.12,.15,.28),luzSol*.82+luzCeu*.25,dia),ceu,clamp(.08+.62*fr,0.,1.));
@@ -119,7 +130,6 @@ export function relevo(renderer,u,{low,leve,sombra}){
       // Foam where it is shallow, coming and going.
       float borda=1.-smoothstep(.0,1.9,f),vai=sin(f*3.4-t*1.5+c*9.)*.5+.5,esp=smoothstep(.50,.62,b0*.55+a0*.45+borda*.30-.10+vai*borda*.18)*borda;esp=max(esp,1.-smoothstep(.0,.35,f+.3*(b0-.5)));esp=max(esp,.42*smoothstep(.665,.70,a0*.5+b0*.5+vO*.3)*smoothstep(.0,4.,f)*smoothstep(1600.,200.,D));
       r=mix(r,mix(vec3(.5),vec3(1.),dia)*1.02,esp*.92);float al=mix(.62,.985,smoothstep(.0,5.5,f+fr*6.));al=max(al,esp);
-      if(baixo){r=mix(fundoAgua*1.5,vec3(.72,.95,1.)*(.7+.5*dia),smoothstep(.30,.75,abs(V.y)+(a0-.5)*.22+(b0-.5)*.14));al=.96;}
       gl_FragColor=vec4(max(aoLonge(r,vP),vec3(0.)),al);
     }`
   for(let l=0;l<NIVEIS;l++){
@@ -133,8 +143,7 @@ export function relevo(renderer,u,{low,leve,sombra}){
   let corpo=null,C=null,tomM=1,fino=FINO.lua,base=0,A_=1,sem=0,marH=-1,ativo=false,planos=[],extra=null
   const d=V(),cache=new Map()
   function altura(x,z){
-    C.dir(x,z,d);const h=corpo.altura(d.x,d.y,d.z);let y=(h-base)*A_+fino(x,z,h,0,sem,marH)
-    if(extra)y=extra(x,z,y)
+    let y;if(extra)y=extra(x,z);else{C.dir(x,z,d);const h=corpo.altura(d.x,d.y,d.z);y=(h-base)*A_+fino(x,z,h,0,sem,marH)}
     for(const p of planos){const r=hypot(x-p.x,z-p.z);if(r<p.R)y=p.y+(y-p.y)*passo(p.r,p.R,r)}
     return y
   }
@@ -164,7 +173,7 @@ export function relevo(renderer,u,{low,leve,sombra}){
     // As bright from high up as it is from space; nearer, the eye gets used to it.
     comum.tom.value=tomM+(1-tomM)*passo(2500,15000,alt)
     // Nothing finer than can be told from this high; nothing wider than the horizon.
-    const lo=clamp(floor(Math.log2(max(1,alt/(N*(leve?.55:1.1)*S0)))),0,NIVEIS-3),longe=sqrt(2*C.R*(max(alt,0)+900))*1.25+400,hi=clamp(Math.ceil(Math.log2(longe/(N*.5*S0))),lo+2,NIVEIS-1);let conta=tudo?99:alt>4000?2:1
+    const lo=clamp(floor(Math.log2(max(1,alt/(N*(leve?.55:1.1)*S0)))),0,NIVEIS-3),longe=comum.temMar.value>1.5?560:sqrt(2*C.R*(max(alt,0)+900))*1.25+400,hi=clamp(Math.ceil(Math.log2(longe/(N*.5*S0))),lo+2,NIVEIS-1);let conta=tudo?99:alt>4000?2:1
     for(let l=hi;l>=0;l--){
       const n=niveis[l],usa=l>=lo&&l<=hi;if(!usa){n.terra.visible=n.mar.visible=false;continue}
       const q=2*n.s,ox=round(p.x/q)*q-N/2*n.s,oz=round(p.z/q)*q-N/2*n.s
@@ -193,7 +202,7 @@ export function relevo(renderer,u,{low,leve,sombra}){
     poe(c,carta_,{nivel,lugares=[],molda=null}){
       corpo=c;C=carta_;cache.clear();fino=FINO[c.m.cara]??FINO.lua;A_=ALTURA[c.m.cara]??6000;sem=c.m.sem;marH=c.m.mar??-1;base=nivel;planos=[];extra=molda;ativo=true
       for(const l of lugares)planos.push({...l,y:l.y??altura(l.x,l.z)+(l.sobe??0)})
-      const m=c.m;comum.foto.value=c.tex;comum.pal.value=m.pal.map(cor);comum.lim.value.set(...m.lim);comum.agua.value=(m.agua??[0x3fd0e0,0x0d57b8]).map(cor);comum.raio.value=C.R;comum.escalaH.value.set(A_,base);comum.tom.value=tomM=m.tom??.92;comum.ancoraP.value.copy(C.ancora);comum.temMar.value=m.mar?1:0;comum.nivelMar.value=m.mar?C.agua??0:-1e6
+      const m=c.m;comum.foto.value=c.tex;comum.pal.value=m.pal.map(cor);comum.lim.value.set(...m.lim);comum.agua.value=(m.agua??[0x3fd0e0,0x0d57b8]).map(cor);comum.raio.value=C.R;comum.escalaH.value.set(A_,base);comum.tom.value=tomM=m.tom??.92;comum.ancoraP.value.copy(C.ancora);comum.temMar.value=m.fundo?2:m.mar?1:0;comum.nivelMar.value=m.mar?C.agua??0:-1e6
       C.dir(1,0,vista).sub(C.ancora).normalize();comum.lesteP.value.copy(vista);C.dir(0,1,vista).sub(C.ancora).normalize();comum.sulP.value.copy(vista)
       for(const n of niveis){n.pronto=false;for(const o of [n.terra]){const aceso=m.cara==='fogo';if(!!o.material.defines.ACESO!==aceso){if(aceso)o.material.defines.ACESO=1;else delete o.material.defines.ACESO;o.material.needsUpdate=true}}}
       grupo.visible=true

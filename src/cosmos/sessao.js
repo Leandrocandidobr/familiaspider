@@ -27,7 +27,7 @@ export function solidos(){
 }
 
 export function sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca=()=>{},sente=()=>{},som=()=>{},po=null}){
-  let mundo=null
+  let mundo=null,secos=()=>[]
   const camera=new T.PerspectiveCamera(44,1,renderer.capabilities.reversedDepthBuffer?.08:.2,renderer.capabilities.reversedDepthBuffer?4e5:1.2e5),S=solidos(),tiques=[]
   // The lights a body is painted by (heroi/material.js) and what the clock of
   // the game moves, apart from the world's own.
@@ -48,21 +48,22 @@ export function sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca=()=>{},se
   const jogo=play(ctx,quem.asset,quem)
   // Whoever turns up here is asked for by the place, not by the city's list.
   jogo.fight.state.enabled=false
-  const luta=jogo.fight,F=luta.mundo,R=regras({F,luta,motor:jogo.motor,chao:(x,z)=>terra.chao(x,z),som,po}),p=V()
+  const luta=jogo.fight,F=luta.mundo,R=regras({F,luta,motor:jogo.motor,chao:(x,z)=>terra.chao(x,z),som,po,anel:(p,r,t,c)=>jogo.suit.ring(p,r,t,c,false,V(0,1,0)),topo:()=>mundo?.mar?0:1e9,secos:()=>secos()}),p=V()
   // One of them, there. What is said in `o` goes over what it is by nature.
   function chama(tipo,x,z,o={}){
     const D=TIPOS[tipo],y=o.y??(jogo.motor.below(x,terra.chao(x,z)+9,z,30)?.y??terra.chao(x,z)),f=luta.recruit(p.set(x,y+(D.voa?1.6:0),z),null,!!D.big,tipo)
-    Object.assign(f,{hp:D.hp,size:D.size,regra:R[tipo],guard:0,orbit:Math.random()*6.28,wait:.6+1.6*Math.random(),fly:false,mode:'stand',...(D.parado&&{boss:true,daze:-1e9}),...(D.chefe&&{boss:true,daze:0,nome:D.chefe,regra:R.chefe}),...o});f.hpMax=f.hp
-    const antes=o.fim;f.fim=f=>{
-      F.middle(f,p);F.flash(p,D.big||D.chefe?1.4:.9);som(D.de==='robos'?'estouro':'quebra');F.pop(p,D.de==='robos'?'CRASH!':'PLUFT!');jogo.suit.ring(p.clone(),D.size*2,.32,D.de==='robos'?[2.2,1.2,.4]:[1.2,1.4,2.2],false,V(0,0,1))
-      if(D.de==='robos')jogo.suit.shatter?.(p.clone(),D.chefe?22:9,7,f.p.y)
+    Object.assign(f,{hp:D.hp,size:D.size,regra:R[tipo],guard:0,orbit:Math.random()*6.28,wait:.6+1.6*Math.random(),fly:false,mode:'stand',...(D.parado&&{boss:true,daze:-1e9}),...(D.chefe&&{boss:true,daze:0,nome:D.chefe,regra:R[tipo]??R.chefe}),...o});f.hpMax=f.hp
+    const antes=o.fim,lata=D.de==='robos'||D.lata;f.fim=f=>{
+      F.middle(f,p);F.flash(p,D.big||D.chefe?1.4:.9);som(lata?'estouro':'quebra');F.pop(p,lata?'CRASH!':D.agua?'BLUP!':'PLUFT!');jogo.suit.ring(p.clone(),D.size*2,.32,lata?[2.2,1.2,.4]:[1.2,1.4,2.2],false,V(0,0,1))
+      if(D.agua)for(let i=0;i<(leve?5:16)*(D.chefe?2:1);i++)po?.solta(p.clone().add(V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(D.size*1.6)),V((Math.random()-.5)*3,1.5+Math.random()*2,(Math.random()-.5)*3),.10+.30*Math.random()**2,1.4+Math.random(),0xd8f8ff,{bolha:true,peso:-2.4,segura:1.7,de:.6})
+      if(lata)jogo.suit.shatter?.(p.clone(),D.chefe?22:9,7,f.p.y)
       if(f.nome)F.barra(false);if(tipo==='trio')for(let i=0;i<3;i++){const w=i*2.1;chama('pingo',f.p.x+Math.sin(w),f.p.z+Math.cos(w),{y:f.p.y+1,tom:f.tom,grupo:f.grupo})}
       antes?.(f)
     }
     if(tipo==='casulo')f.solta??=f=>{const w=Math.random()*6.283,g=chama(Math.random()<.72?'pingo':'bicudo',f.p.x+Math.sin(w)*1.6,f.p.z+Math.cos(w)*1.6,{y:f.p.y+1.6});g.v.set(Math.sin(w)*4,5,Math.cos(w)*4);som('bolha')}
     return f
   }
-  return {ctx,jogo,camera,S,uh,clima,tiques,chama,luta,set mundo(m){mundo=m},get mundo(){return mundo},
+  return {ctx,jogo,camera,S,uh,clima,tiques,chama,luta,set mundo(m){mundo=m},set secos(f){secos=f},get mundo(){return mundo},
     // All of them gone at once: somewhere else now.
     limpa(){for(const f of luta.foes)f.mode='gone';luta.foes.length=0;F.barra(false)}}
 }

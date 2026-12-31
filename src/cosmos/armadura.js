@@ -6,6 +6,7 @@
 // the body from the neck down while it is on. The clothes are not touched.
 import * as T from 'three'
 import {OSSOS} from '../heroi/ossos.js'
+import {forma} from './feitio.js'
 
 const {sin,cos,abs,min,max,sqrt,pow,hypot,PI,floor,sign}=Math,TAU=PI*2,G=PI/180,ID=Object.fromEntries(OSSOS.map((n,i)=>[n,i])),lerp=(a,b,t)=>a+(b-a)*t,suave=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 const cache=new WeakMap()
@@ -145,7 +146,7 @@ export function armadura(M,E,{capacete=true,leve=false,so=false}={}){
     O.placa(Pe,.25,.235,.115,.105,{ossos:['thigh_'+l],alto:.015*e,cor:casco,n:4.5,sulco:luz});O.cinta(Pe,.345,.375,{ossos:['thigh_'+l],alto:.007*e,cor:escuro,nu:N(18)})
     O.placa(Pe,0,.505,.145,.066,{ossos:['calf_'+l],alto:.022*e,incha:.010*e,base:.008*e,cor:casco,n:3});O.placa(Pe,0,.505,.070,.030,{ossos:['calf_'+l],alto:.038*e,base:.008*e,cor:vivo,n:3,nos:14})
     O.placa(Pe,0,.715,.135,.108,{ossos:['calf_'+l],alto:.016*e,cor:seg,n:4});O.placa(Pe,0,.715,.028,.082,{ossos:['calf_'+l],alto:.022*e,cor:luz,borda:escuro,n:5,nos:12})
-    bota(O,M,s,l,{casco,seg,vivo,escuro,luz});luva(O,M,s,l,{pano:[E.g??escurece(E.t,.55),0],casco,vivo,luz})
+    bota(O,M,s,l,{casco,seg,vivo,escuro,luz});if(E.pe==='nadadeira')nadadeira(O,M,s,l,{seg,vivo,luz});luva(O,M,s,l,{pano:[E.g??escurece(E.t,.55),0],casco,vivo,luz})
   }
   // --- The chest, the belly, the belt ----------------------------------------------------------------
   const pe={ossos:['spine_03']}
@@ -189,6 +190,11 @@ function bota(O,M,s,l,{casco,seg,vivo,escuro,luz}){
   // The cuff, and what shuts it.
   const an=(y,r,h,c)=>O.tubo(Array.from({length:20},(_,i)=>{const a=i/20*TAU;return [x+sin(a)*r,y,f[2]+.004*e+cos(a)*r*1.12]}),h,c,'foot_'+l,{fecha:true,lados:8});an(f[1]+.030*e,.072*e,.017*e,vivo);an(f[1]+.060*e,.069*e,.012*e,escuro)
   O.placa(pe,0,.62,.13,.16,{ossos:'foot_'+l,alto:.012*e,cor:vivo,n:5});O.placa(pe,.25*1,.42,.05,.12,{ossos:'foot_'+l,alto:.010*e,cor:luz,borda:escuro,n:5,nos:12});O.placa(pe,-.25,.42,.05,.12,{ossos:'foot_'+l,alto:.010*e,cor:luz,borda:escuro,n:5,nos:12})
+}
+// A fin on the end of the boot, for the water: wider the farther out, with ribs, and two points.
+function nadadeira(O,M,s,l,{seg,vivo,luz}){
+  const {j,E:e}=M,f=j('foot_l'),b=j('ball_l'),x=s*f[0]*1.16,z0=b[2]+.02*e,L=.46*e,g=new T.BoxGeometry(1,1,1,8,1,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getZ(i)+.5,u=p.getX(i)*2,w=lerp(.066,.128,suave(t*1.15))*e;p.setXYZ(i,x+u*w,.022*e+p.getY(i)*lerp(.036,.012,t)*e+.05*e*t*t,z0-.05*e+t*(L-abs(u)**1.5*-.02*e-(1-abs(u))*.075*e*suave((t-.6)*2.5)))}g.computeVertexNormals();O.peca(forma(g,seg[0],34),new T.Matrix4(),'ball_'+l)
+  for(const u of [-.86,0,.86]){const n=new T.BoxGeometry(.016*e,.016*e,L*(u?.94:.74),1,1,4),q=n.attributes.position;for(let i=0;i<q.count;i++){const t=q.getZ(i)/(L*(u?.94:.74))+.5,w=lerp(.066,.128,suave(t*1.15))*e;q.setXYZ(i,x+q.getX(i)+u*w,.022*e+q.getY(i)+.018*e*(1-t*.5)+.05*e*t*t,z0-.04*e+t*L*(u?.96:.80))}n.computeVertexNormals();O.peca(forma(n,u?vivo[0]:luz[0],u?40:255),new T.Matrix4(),'ball_'+l)}
 }
 // A glove: every finger on its own bones, the palm, a guard on the back of it.
 function luva(O,M,s,l,{pano,casco,vivo,luz}){

@@ -6,16 +6,17 @@ const REST = .72
 // The collision root stays below the surface while treading. A damped
 // vertical response carries the entry impulse into a short plunge.
 // `pond` is a second water at a height of its own, over ground that can be
-// walked underneath: {level, floor, at(x,z)}.
+// walked underneath: {level, floor, at(x,z)}. RIVER: how high the first is; in
+// another world (cosmos/) that is asked of the place each time.
 export function water(at,body,p,v,action,pond,RIVER=-22.2) {
-  const target = new Vector3()
-  let level = RIVER
+  const target = new Vector3(), river = () => RIVER.agua ?? RIVER
+  let level = river()
   let initial, plunge, time
   action.splashPoint = new Vector3()
   action.splashVelocity = new Vector3()
 
   function over() {
-    if (at(p.x,p.z)) level = RIVER
+    if (at(p.x,p.z)) level = river()
     else if (pond && p.y > pond.floor && pond.at(p.x,p.z)) level = pond.level
     else return false
     return true
@@ -54,7 +55,7 @@ export function water(at,body,p,v,action,pond,RIVER=-22.2) {
   // speed left to splash with: `struck` is what it hit the bed at.
   function enter(dive,struck) {
     const speed = Math.hypot(v.x,v.z)
-    const impact = Math.max(0,-v.y,level === RIVER ? 0 : struck)
+    const impact = Math.max(0,-v.y,level === river() ? 0 : struck)
     // Let one fast, shallow approach skip, then settle into the water.
     // A new arc high enough to stay aloft can skim again.
     const skim = !dive && speed > 19 && impact < Math.min(20,speed*.56) &&

@@ -13,10 +13,12 @@ const V=(...a)=>new T.Vector3(...a),{sin,cos,abs,min,max,hypot,atan2,exp,PI,rand
 export const VEICULOS={
   brasa:{nome:'Brasa',frase:'Jipe de resgate que vira robô bombeiro',icone:'carro',top:27,turbo:43,pega:15,robo:true,fechado:true},
   canarinho:{nome:'Canarinho',frase:'Bugue ligeiro que vira robô passarinho',icone:'carro',top:31,turbo:50,pega:19,robo:true},
-  lambari:{nome:'Lambari',frase:'Lancha pra voar por cima da onda',icone:'mergulho',top:30,turbo:48,pega:15,mar:true}
+  lambari:{nome:'Lambari',frase:'Lancha pra voar por cima da onda',icone:'mergulho',top:30,turbo:48,pega:15,mar:true},
+  // Under water: it goes any way its driver looks.
+  boto:{nome:'Boto',frase:'Submarino cor-de-rosa que solta torpedo',icone:'mergulho',top:14,turbo:27,pega:9,sub:true}
 }
 
-export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1}){
+export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false}){
   const E1=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),a=V(),b=V(),n=V(),quieto={x:0,y:0,quiet:true},pose={kind:'cadeira',u:.5,side:1,aim:V(),w:1,t:0}
   const todos=new Map();let mundo=null,atual=null,t=0,cam={yaw:0,pitch:.2,solto:0,p:V(),fov:0,d:9,novo:true},antesFov=0,jumpAntes=false,hitAntes=false
   const novo=id=>{const M=maquina(id,tinta);cena.add(M.raiz);const o={id,D:VEICULOS[id],M,p:V(),yaw:0,pitch:0,roll:0,vel:V(),vy:0,noChao:true,base:0,robo:false,muda:0,estado:'parado',tt:0,ritmo:0,vira:0,fase:0,soco:0,bateu:false,cala:0,hop:0,passoF:0};todos.set(id,o);return o}
@@ -66,6 +68,24 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     return {fr,la,gas,turbo,v}
   }
 
+  // --- Down in the water ------------------------------------------------------------------------------------
+  // As somebody swims (nado.js): on the way they look, but heavier.
+  function navega(o,dt,i){
+    const D=o.D,x=clamp(i?.x||0,-1,1),y=clamp(i?.y||0,-1,1),turbo=!!i?.grip,p=o.p,v=o.vel,pit=cam.pitch-.20,sy=sin(cam.yaw),cy=cos(cam.yaw),cp=cos(pit);b.set(-sy*cp*y+cy*x,-sin(pit)*y+(i?.jump?1:0)-(i?.dive?1:0),-cy*cp*y-sy*x);const l=min(1,b.length());if(l>.05)b.normalize()
+    b.multiplyScalar(l*(turbo?D.turbo:D.top));v.lerp(b,1-exp(-dt*(l>.05?1.9:1.1)));if(l<.05)v.y+=.18*sin(t*1.2)*dt;p.addScaledVector(v,dt)
+    // Off the ground, the walls, the domes; and no higher than the top of the water.
+    let bate=0;const R=1.35,fora=(nx,ny,nz,d)=>{p.x+=nx*d;p.y+=ny*d;p.z+=nz*d;const k=v.x*nx+v.y*ny+v.z*nz;if(k<0){bate=max(bate,-k);v.x-=nx*k*1.3;v.y-=ny*k*1.3;v.z-=nz*k*1.3}},F=sin(o.yaw),C=cos(o.yaw)
+    for(const s of [2.0,0,-2.0]){const h=terra.chao(p.x+F*s*cos(o.pitch),p.z+C*s*cos(o.pitch))+1.05-(p.y-sin(o.pitch)*s);if(h>0){const gx=terra.g.x,gz=terra.g.z,q=hypot(gx,1,gz);fora(-gx/q,1/q,-gz/q,h/q)}}
+    S.query(p.x-R,p.z-R,p.x+R,p.z+R,c=>{for(const s of c){if(s===o.solido||s.tag==='hero'||p.y-R>s.maxY||p.y+R<s.minY)continue;const cyy=clamp(p.y,s.minY,s.maxY);let nx,ny=p.y-cyy,nz;if(s.r){const dx=p.x-s.x,dz=p.z-s.z,q=hypot(dx,dz)||1e-4,k=min(q,s.r);nx=dx-dx/q*k;nz=dz-dz/q*k}else{const [u,w]=local(s,p.x,p.z),du=u-clamp(u,-s.w/2,s.w/2),dw=w-clamp(w,-s.d/2,s.d/2);nx=du*s.cos+dw*s.sin;nz=-du*s.sin+dw*s.cos}const d=hypot(nx,ny,nz);if(d>=R)continue;if(d<1e-3)fora(0,1,0,s.maxY-p.y+R);else fora(nx/d,ny/d,nz/d,R-d)}})
+    for(const s of secos()){n.set(p.x-s.x,p.y-s.y,p.z-s.z);const d=n.length(),r=s.r+2.1;if(d<r&&d>.01)fora(n.x/d,n.y/d,n.z/d,r-d)}
+    if(p.y>-1.5&&v.y>.2&&topo())p.y=min(p.y,-1.8);if(p.y>-.72){p.y=-.72;if(v.y>0)v.y=0}
+    if(bate>4)pancada(o,min(16,bate))
+    const h=hypot(v.x,v.z),s=v.length();if(h>.7){const d=atan2(sin(atan2(v.x,v.z)-o.yaw),cos(atan2(v.x,v.z)-o.yaw)),g=clamp(d,-dt*2.9,dt*2.9);o.yaw+=g;o.vira+=(clamp(-d*1.6,-1,1)-o.vira)*(1-exp(-dt*5))}else o.vira*=exp(-dt*3)
+    o.pitch+=((s>.8?-clamp(atan2(v.y,max(h,1.4)),-1.05,1.05):0)-o.pitch)*(1-exp(-dt*3.6));o.roll+=(o.vira*.42*clamp(s/10,0,1)+.03*sin(t*1.1)-o.roll)*(1-exp(-dt*3.5));o.rapido=s;o.M.E.gira+=(2+s*2.2)*dt;o.vy=v.y;o.noChao=false
+    if(random()<dt*(leve?8:26)*clamp(.15+s/16,0,1.6)){a.set((random()-.5)*.7,.12+(random()-.5)*.7,-3.1).applyMatrix4(o.M.raiz.matrixWorld);po.solta(a,b.copy(v).multiplyScalar(-.12).setY(.7+random()),.07+.20*random()**2,1.1+random(),0xe8fcff,{bolha:true,peso:-2.4,segura:1.7,de:.6})}
+    return {fr:s,la:0,gas:l,turbo:turbo&&l>.2,v:s}
+  }
+
   // --- On two legs ------------------------------------------------------------------------------------------
   function anda(o,dt,i,yaw){
     const E=o.M.E,x=clamp(i?.x||0,-1,1),y=clamp(i?.y||0,-1,1),l=min(1,hypot(x,y)),corre=!!i?.grip,ave=o.M.D.ave,quer=l*(corre?(ave?21:18):(ave?11:9.5)),fx=-sin(yaw),fz=-cos(yaw);let dx=0,dz=0;if(l>.08){dx=(fx*y-fz*x)/l;dz=(fz*y+fx*x)/l}
@@ -90,23 +110,25 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
   }
 
   // --- In and out, and out of the sky ----------------------------------------------------------------------------
-  function firma(o){o.solido?.away?.();o.solido=null;if(o===atual||o.estado!=='parado')return;const D=o.M.D,r=o.robo;o.solido=S.add({x:o.p.x,z:o.p.z,y:o.p.y,w:r?2.6:D.largo*2-1,d:r?1.8:D.longo*2-.6,h:r?D.alt*.8:o.D.mar?.95:1.9,yaw:o.yaw,tag:'building',grip:true})}
+  function firma(o){o.solido?.away?.();o.solido=null;if(o===atual||o.estado!=='parado')return;const D=o.M.D,r=o.robo;o.solido=S.add({x:o.p.x,z:o.p.z,y:o.p.y-(o.D.sub?.8:0),w:r?2.6:D.largo*2-1,d:r?1.8:D.longo*2-.6,h:r?D.alt*.8:o.D.mar?.95:o.D.sub?1.6:1.9,yaw:o.yaw,tag:'building',grip:true})}
   function entra(o){
-    if(atual||!o)return;atual=o;o.solido?.away?.();o.solido=null;o.estado='uso';o.base=o.p.y;o.vy=0;o.noChao=true;cam.yaw=o.robo?jogo.lens.yaw:o.yaw+PI;cam.pitch=.22;cam.novo=true;cam.solto=0;antesFov=jogo.camera?.fov??0;som('entra');const m=jogo.motor;m.velocity.set(0,0,0);m.action.mode='ground';hitAntes=jumpAntes=true;return o
+    if(atual||!o)return;atual=o;o.solido?.away?.();o.solido=null;o.estado='uso';o.base=o.p.y;o.vy=0;o.noChao=true;cam.yaw=o.robo?jogo.lens.yaw:o.yaw+PI;cam.pitch=.22;cam.novo=true;cam.solto=0;if(o.D.sub)cam.pitch=.26;antesFov=jogo.camera?.fov??0;som('entra');const m=jogo.motor;m.velocity.set(0,0,0);m.action.mode='ground';hitAntes=jumpAntes=true;return o
   }
   function sai(){
-    const o=atual;if(!o)return;const r=o.robo?2.6:o.M.D.largo+.5,alt=o.p.y+1.6;let onde=o.D.mar?[o.p.x,o.p.y+1.05,o.p.z]:null;if(!onde)for(const w of [PI/2,-PI/2,PI,0]){const x=o.p.x+sin(o.yaw+w)*r*(abs(w)===PI/2?1:1.7),z=o.p.z+cos(o.yaw+w)*r*(abs(w)===PI/2?1:1.7),y=piso(x,z,o.p.y,2.2);let livre=true;S.query(x-.4,z-.4,x+.4,z+.4,c=>{for(const s of c)if(s!==o.solido&&s.maxX>x-.4&&s.minX<x+.4&&s.maxZ>z-.4&&s.minZ<z+.4&&s.maxY>y+.6&&s.minY<y+1.6)livre=false});if(livre&&(!mundo.mar||terra.chao(x,z)>-.6||w===0)){onde=[x,max(y,o.p.y-1)+.1,z];break}}
+    const o=atual;if(!o)return;const r=o.robo?2.6:o.M.D.largo+.5,alt=o.p.y+1.6;let onde=o.D.mar?[o.p.x,o.p.y+1.05,o.p.z]:o.D.sub?[o.p.x+cos(o.yaw)*2.1,max(o.p.y-.4,terra.chao(o.p.x+cos(o.yaw)*2.1,o.p.z-sin(o.yaw)*2.1)+.1),o.p.z-sin(o.yaw)*2.1]:null;if(!onde)for(const w of [PI/2,-PI/2,PI,0]){const x=o.p.x+sin(o.yaw+w)*r*(abs(w)===PI/2?1:1.7),z=o.p.z+cos(o.yaw+w)*r*(abs(w)===PI/2?1:1.7),y=piso(x,z,o.p.y,2.2);let livre=true;S.query(x-.4,z-.4,x+.4,z+.4,c=>{for(const s of c)if(s!==o.solido&&s.maxX>x-.4&&s.minX<x+.4&&s.maxZ>z-.4&&s.minZ<z+.4&&s.maxY>y+.6&&s.minY<y+1.6)livre=false});if(livre&&(!mundo.mar||terra.chao(x,z)>-.6||w===0)){onde=[x,max(y,o.p.y-1)+.1,z];break}}
     atual=null;o.estado='parado';o.vel.set(0,0,0);onde??=[o.p.x,alt+(o.robo?5:1.4),o.p.z];const R=jogo.actor.root;R.rotation.set(0,o.yaw,0);R.visible=true;jogo.leva({position:onde,heading:o.yaw,view:{yaw:cam.yaw,pitch:.14,zoom:6}});firma(o);som('sai');return o
   }
   // `onde`: {x,z}: it falls from up there, and is caught by its own jets.
-  function chama(id,onde,yaw=0){let o=todos.get(id);if(o===atual&&o)return o;o??=novo(id);o.solido?.away?.();o.solido=null;o.robo=false;o.M.E.t=0;o.estado='vem';o.tt=0;o.p.set(onde.x,0,onde.z);o.yaw=yaw;o.pitch=o.roll=0;o.vel.set(0,0,0);o.vy=0;o.base=VEICULOS[id].mar?0:piso(onde.x,onde.z,1e5);o.p.y=o.base;som('carga');return o}
-  function deixa(id,x,z,yaw){const o=todos.get(id)??novo(id);o.estado='parado';o.robo=false;o.M.E.t=0;o.p.set(x,VEICULOS[id].mar?0:piso(x,z,1e5),z);o.yaw=yaw;o.pitch=o.roll=0;o.vel.set(0,0,0);o.vy=0;assenta(o);firma(o);return o}
+  function chama(id,onde,yaw=0){let o=todos.get(id);if(o===atual&&o)return o;o??=novo(id);o.solido?.away?.();o.solido=null;o.robo=false;o.M.E.t=0;o.estado='vem';o.tt=0;o.p.set(onde.x,0,onde.z);o.yaw=yaw;o.pitch=o.roll=0;o.vel.set(0,0,0);o.vy=0;o.base=VEICULOS[id].sub?onde.y:VEICULOS[id].mar?0:piso(onde.x,onde.z,1e5);o.p.y=o.base;som('carga');return o}
+  function deixa(id,x,z,yaw,y=null){const o=todos.get(id)??novo(id);o.estado='parado';o.robo=false;o.M.E.t=0;o.p.set(x,y??(VEICULOS[id].mar?0:piso(x,z,1e5)),z);o.yaw=yaw;o.pitch=o.roll=0;o.vel.set(0,0,0);o.vy=0;assenta(o);firma(o);return o}
   // Level with the ground it stands on.
-  function assenta(o){if(o.D.mar)return;const L=o.M.D.eixo[0]*.95,W=o.M.D.vao+.45,F=sin(o.yaw),C=cos(o.yaw),H=(f,s)=>piso(o.p.x+F*f+C*s,o.p.z+C*f-F*s,o.p.y+1.2),fe=H(L,-W),fd=H(L,W),te=H(-L,-W),td=H(-L,W);o.pitch=atan2((te+td-fe-fd)/2,2*L);o.roll=atan2((fd+td)-(fe+te),4*W);o.p.y=(fe+fd+te+td)/4}
+  function assenta(o){if(o.D.mar||o.D.sub)return;const L=o.M.D.eixo[0]*.95,W=o.M.D.vao+.45,F=sin(o.yaw),C=cos(o.yaw),H=(f,s)=>piso(o.p.x+F*f+C*s,o.p.z+C*f-F*s,o.p.y+1.2),fe=H(L,-W),fd=H(L,W),te=H(-L,-W),td=H(-L,W);o.pitch=atan2((te+td-fe-fd)/2,2*L);o.roll=atan2((fd+td)-(fe+te),4*W);o.p.y=(fe+fd+te+td)/4}
 
   function desenha(o){
     const M=o.M,E=M.E;E.tempo=t;const quer=o.robo?1:0;E.t+=clamp(quer-E.t,-1,1)?0:0;M.raiz.position.copy(o.p);M.raiz.quaternion.setFromEuler(E1.set(o.pitch,o.yaw,o.roll))
-    if(o.estado==='vem'){const k=min(1,o.tt/1.5),h=(1-k)**2*90+.5*sin(k*PI)*(k>.7?1:0);M.raiz.position.y+=h}
+    // (That one comes along out of the blue.)
+    if(o.estado==='vem'&&o.D.sub){const k=min(1,o.tt/1.5),h=(1-k)**2*70;M.raiz.position.x-=sin(o.yaw)*h;M.raiz.position.z-=cos(o.yaw)*h;E.gira=o.tt*30}
+    else if(o.estado==='vem'){const k=min(1,o.tt/1.5),h=(1-k)**2*90+.5*sin(k*PI)*(k>.7?1:0);M.raiz.position.y+=h}
     if(o.treme>0){M.raiz.position.y+=sin(t*70)*.05*o.treme}M.raiz.updateMatrixWorld(true);M.veste()
   }
   // Each step of the game. True: whoever plays is in one of these, and it has moved them.
@@ -114,29 +136,29 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     t+=dt
     for(const o of todos.values()){
       o.treme=max(0,(o.treme??0)-dt*3);const E=o.M.E;if(o.muda>0){o.muda-=dt}
-      if(o.estado==='vem'){o.tt+=dt;if(random()<dt*(leve?10:40)&&o.tt<1.5)po.solta(a.set(o.p.x+(random()-.5)*2,o.p.y+(1-o.tt/1.5)**2*90,o.p.z+(random()-.5)*2),b.set(0,-8,0),1.4,.5,0xffc86a,{brasa:true});if(o.tt>=1.5){o.estado='parado';assenta(o);firma(o);som('pousou');sente(true);po.roda(o.p,leve?6:18,11,2.6,1.2,mundo.poCor??0xd8d0c4,.7)}}
+      if(o.estado==='vem'){o.tt+=dt;if(!o.D.sub&&random()<dt*(leve?10:40)&&o.tt<1.5)po.solta(a.set(o.p.x+(random()-.5)*2,o.p.y+(1-o.tt/1.5)**2*90,o.p.z+(random()-.5)*2),b.set(0,-8,0),1.4,.5,0xffc86a,{brasa:true});if(o.tt>=1.5){o.estado='parado';assenta(o);firma(o);som(o.D.sub?'golfinho':'pousou');sente(!o.D.sub);if(!o.D.sub)po.roda(o.p,leve?6:18,11,2.6,1.2,mundo.poCor??0xd8d0c4,.7)}}
     }
     const o=atual;if(!o){for(const o of todos.values()){o.M.E.t=o.robo?1:0;if(o.p.distanceToSquared(jogo.motor.position)<90000)desenha(o),o.M.raiz.visible=true;else o.M.raiz.visible=false}return false}
     i??={x:0,y:0};const E=o.M.E;let r
     // From the one shape to the other, while it goes on.
     if(o.muda>0){const k=1-clamp(o.muda/1.35,0,1);E.t=o.robo?k:1-k}else E.t=o.robo?1:0
-    r=o.robo||o.muda>.5&&!o.robo?anda(o,dt,o.muda>0?null:i,cam.yaw):roda(o,dt,o.muda>0?null:i)
+    r=o.D.sub?navega(o,dt,i):o.robo||o.muda>.5&&!o.robo?anda(o,dt,o.muda>0?null:i,cam.yaw):roda(o,dt,o.muda>0?null:i)
     // Whom it meets on the way.
     if(!o.robo&&r.v>8)for(const f of [...luta.foes]){if(!luta.alive(f)||(f.pisado??-9)>t-.9)continue;b.copy(f.p).sub(o.p);if(hypot(b.x,b.z)<2.3+.4*f.size&&abs(b.y)<2.6){f.pisado=t;fere(f,{dano:3+r.v*.16,de:{}},b.setY(0).normalize().clone());if(!f.boss&&f.v){f.v.x+=o.vel.x*.7;f.v.z+=o.vel.z*.7;f.v.y=7}else o.vel.multiplyScalar(-.3);luta.mundo.pop(V(f.p.x,f.p.y+1.7,f.p.z),['BONK!','STRIKE!','OPA!'][floor(random()*3)]);som('pancadao');sente(true);o.treme=.5}}
-    o.cala-=dt;if((o.robo?i.laser:i.hit||i.laser)&&o.cala<=0&&o.muda<=0){o.cala=o.id==='brasa'?.24:.16;const P=o.M.boca(V());dispara(P,o)}
+    o.cala-=dt;if((o.robo?i.laser:i.hit||i.laser)&&o.cala<=0&&o.muda<=0){o.cala=o.D.sub?.42:o.id==='brasa'?.24:.16;const P=o.M.boca(V());dispara(P,o)}
     // Whoever sits in it goes where it goes.
     const m=jogo.motor,D=o.M.D;m.velocity.copy(o.vel).setY(o.vy);m.runSpeed=0;m.yaw=o.yaw;desenha(o);if(!o.robo&&D.assento&&!o.D.fechado){a.copy(D.assento).applyMatrix4(o.M.raiz.matrixWorld);const tall=jogo.actor.tall??1;m.position.set(a.x,a.y-.46*tall,a.z)}else m.position.set(o.p.x,o.p.y+(o.robo?2.2:.6),o.p.z)
     for(const k of todos.values())if(k!==o)desenha(k);jumpAntes=!!i.jump;hitAntes=!!i.hit;o.leitura=r;return true
   }
 
   // --- The view ------------------------------------------------------------------------------------------------------
-  function olha(l){if(l?.dx||l?.dy){cam.solto=1.6;cam.yaw+=l.dx||0;cam.pitch=clamp(cam.pitch+(l.dy||0),-.25,1.1)}}
+  function olha(l){if(l?.dx||l?.dy){cam.solto=1.6;cam.yaw+=l.dx||0;cam.pitch=clamp(cam.pitch+(l.dy||0),atual?.D.sub?-1.05:-.25,1.1)}}
   function filma(c,dt){
     const o=atual;if(!o)return;const rob=o.M.E.t,W=aspecto()<1,v=o.rapido??0;cam.solto-=dt;const atras=o.yaw+PI
-    if(cam.solto<=0&&(!o.robo)){const re=o.leitura?.fr<-2,quer=re?o.yaw+PI:atras,d=atan2(sin(quer-cam.yaw),cos(quer-cam.yaw));cam.yaw+=d*(1-exp(-dt*(1.1+min(3.2,v*.16))));cam.pitch+=(.20-cam.pitch)*(1-exp(-dt*1.6))}
-    const D=((o.D.fechado?8.6:7.6)*(W?1.95:1)*(1-rob)+13.2*(W?1.42:1)*rob)*(1+.10*clamp(v/40,0,1)),alvoY=(1.5*(1-rob)+(o.M.D.alt*.66)*rob);cam.d+=(D-cam.d)*(cam.novo?1:1-exp(-dt*4))
+    if(cam.solto<=0&&!o.robo&&!o.D.sub){const re=o.leitura?.fr<-2,quer=re?o.yaw+PI:atras,d=atan2(sin(quer-cam.yaw),cos(quer-cam.yaw));cam.yaw+=d*(1-exp(-dt*(1.1+min(3.2,v*.16))));cam.pitch+=(.20-cam.pitch)*(1-exp(-dt*1.6))}
+    const D=((o.D.sub?9.6:o.D.fechado?8.6:7.6)*(W?o.D.sub?1.6:1.95:1)*(1-rob)+13.2*(W?1.42:1)*rob)*(1+.10*clamp(v/40,0,1)),alvoY=((o.D.sub?.9:1.5)*(1-rob)+(o.M.D.alt*.66)*rob);cam.d+=(D-cam.d)*(cam.novo?1:1-exp(-dt*4))
     n.set(o.p.x,o.p.y+alvoY,o.p.z);if(cam.novo)cam.p.copy(n);cam.p.x=n.x;cam.p.z=n.z;cam.p.y+=(n.y-cam.p.y)*(1-exp(-dt*11));cam.novo=false
-    a.set(sin(cam.yaw)*cos(cam.pitch),sin(cam.pitch),cos(cam.yaw)*cos(cam.pitch));const K=terra.raio(cam.p,b.copy(cam.p).addScaledVector(a,cam.d),.4),dist=max(2.6,cam.d*K);c.position.copy(cam.p).addScaledVector(a,dist);c.position.y=max(c.position.y,terra.chao(c.position.x,c.position.z)+.7,mundo.mar?.8:-1e9)
+    a.set(sin(cam.yaw)*cos(cam.pitch),sin(cam.pitch),cos(cam.yaw)*cos(cam.pitch));const K=terra.raio(cam.p,b.copy(cam.p).addScaledVector(a,cam.d),.4),dist=max(2.6,cam.d*K);c.position.copy(cam.p).addScaledVector(a,dist);c.position.y=max(c.position.y,terra.chao(c.position.x,c.position.z)+.7,mundo.mar&&!o.D.sub?.8:-1e9);if(o.D.sub&&o.p.y<-1.4&&c.position.y>-.3)c.position.y=-.3
     if(o.treme>0){c.position.x+=sin(t*51)*.10*o.treme;c.position.y+=sin(t*63)*.10*o.treme}c.lookAt(cam.p.x-a.x*3,cam.p.y+.35-a.y*1,cam.p.z-a.z*3)
     const fov=(W?64:50)+12*clamp((v-14)/34,0,1)*(1-rob);cam.fov+=((fov)-(cam.fov||fov))*(1-exp(-dt*5));if(!cam.fov)cam.fov=fov;if(abs(c.fov-cam.fov)>.02){c.fov=cam.fov;c.updateProjectionMatrix()}c.updateMatrixWorld(true)
     // Them, as the machine leans; unseen where it is shut.
@@ -146,6 +168,8 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     poe(m){for(const o of todos.values()){o.solido?.away?.();o.M.solta()}todos.clear();atual=null;mundo=m},
     limpa(){for(const o of todos.values()){o.solido?.away?.();o.M.solta()}todos.clear();atual=null},
     perto(p,r=3.4){let k=null,l=1e9;for(const o of todos.values()){if(o.estado!=='parado')continue;const d=hypot(o.p.x-p.x,o.p.z-p.z)-(o.robo?1.2:1.3);if(d<r&&abs(p.y-o.p.y)<4&&d<l){l=d;k=o}}return k},
+    // And in the water: beside them, and as deep.
+    vagaNoMar(p,yaw=0){for(let r=6;r<=26;r+=2.5)for(let i=0;i<12;i++){const w=yaw+((i+1)>>1)*(i&1?1:-1)*PI/6,x=p.x+sin(w)*r,z=p.z+cos(w)*r,h=terra.chao(x,z);if(h>-3.6)continue;const y=min(-1.7,max(p.y+.6,h+1.7));let livre=!secos().some(s=>hypot(x-s.x,y-s.y,z-s.z)<s.r+4);if(livre)S.query(x-3.4,z-3.4,x+3.4,z+3.4,c=>{for(const s of c)if(s.maxX>x-3.4&&s.minX<x+3.4&&s.maxZ>z-3.4&&s.minZ<z+3.4&&s.maxY>y-1.5&&s.minY<y+1.8)livre=false});if(livre)return {x,y,z}}return null},
     // Somewhere about here with room for one, and nothing over it.
     vaga(x0,z0,{de=7,ate=30,mar=false,folga=3.2,yaw=0}={}){for(let r=de;r<=ate;r+=2.4)for(let i=0;i<14;i++){const w=yaw+((i+1)>>1)*(i&1?1:-1)*PI/7,x=x0+sin(w)*r,z=z0+cos(w)*r,h=terra.chao(x,z);if(mar?h>-1.2:mundo.mar&&h<.6)continue;if(!mar&&max(abs(terra.chao(x+2,z)-h),abs(terra.chao(x,z+2)-h),abs(terra.chao(x-2,z)-h),abs(terra.chao(x,z-2)-h))>1.1)continue;let livre=true;S.query(x-folga,z-folga,x+folga,z+folga,c=>{for(const s of c)if(s.maxX>x-folga&&s.minX<x+folga&&s.maxZ>z-folga&&s.minZ<z+folga&&s.maxY>h+.5)livre=false});if(livre)return {x,z}}return null}
   }

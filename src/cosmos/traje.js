@@ -27,7 +27,17 @@ export const TRAJES=[
     mais({O,M,r,o,vivo,luz}){const [x,y,z]=M.cab;for(let i=0;i<6;i++){const w=.55+i*.40,k=1-.09*abs(i-2);O.peca(forma(new T.ConeGeometry(r*.17*k,r*.44*k,5),i%2?vivo[0]:luz[0],20),em(x,y+cos(w-.55)*r*1.16,z-sin(w-.55)*r*1.16,0,1,-(w-.55)),o)}}},
   {id:'tubarao',nome:'Tubarão',frase:'Bom de espaço, melhor de mar',t:0x2f3f54,a:0x5f86a8,d:0xf6f8fa,b:0xf6f8fa,c:0x7ff0ff,visor:'bolha',vidro:[0xbfeaff,0x5fa0c0,.20],emblema:'barra',
     mais({O,M,r,o,casco}){const [x,y,z]=M.cab,f=new T.ConeGeometry(r*.42,r*.95,4);f.scale(.22,1,1);O.peca(forma(f,casco[0],20),em(x,y+r*1.22,z-r*.28,0,1,-.42),o);for(let i=0;i<9;i++){const w=-1.05+i*.2625;O.peca(forma(new T.ConeGeometry(r*.07,r*.17,4),0xffffff,20),em(x+sin(w)*r*.86,y+r*.44+cos(w)*r*.34,z+r*.80*cos(w*.8),0,1,PI),o)}}},
-  {id:'nada',nome:'Minha roupa',frase:'Só o capacete e a mochila, por cima da sua',t:0x2b3350,a:0xf4efe4,d:0xff8a2a,b:0xff8a2a,c:0x62e8ff,visor:'bolha',vidro:[0xbfe6ff,0x9fd0f0,.12],crista:'antena',emblema:'',so:true}
+  {id:'nada',nome:'Minha roupa',frase:'Só o capacete e a mochila, por cima da sua',t:0x2b3350,a:0xf4efe4,d:0xff8a2a,b:0xff8a2a,c:0x62e8ff,visor:'bolha',vidro:[0xbfe6ff,0x9fd0f0,.12],crista:'antena',emblema:'',so:true},
+  // For the bottom of the sea, with fins.
+  {id:'mergulhador',mar:true,nome:'Mergulhador',frase:'Preto e amarelo, clássico do fundo',t:0x191c27,a:0xffc52e,d:0x2a3040,b:0xffc52e,c:0x7ff0ff,visor:'bolha',vidro:[0xc8f0ff,0x7fb8d8,.12],emblema:'barra',pe:'nadadeira',
+    mais({O,M,r,o,vivo}){const [x,y,z]=M.cab;for(const s of [-1,1])O.peca(argola(r*.30,r*.075,vivo[0],40,22),em(x+s*r*1.04,y-r*.05,z,PI/2),o)}},
+  {id:'coralino',mar:true,nome:'Coralino',frase:'Listrado pra sumir no recife',t:0x33202a,a:0xff7426,d:0xfff6ea,b:0xfff6ea,c:0x8ff4ff,visor:'panorama',vidro:[0x9fecff,0x2f86b0,.30],crista:'barbatana',emblema:'triplo',pe:'nadadeira'},
+  {id:'escafandro',mar:true,nome:'Escafandro',frase:'De bronze, do tempo do bisavô',t:0x6a5a44,t2:0x574936,g:0x7a5a3a,a:0xc78a3c,d:0x96622a,b:0xe8c478,c:0xffd98a,brilho:85,visor:'bolha',vidro:[0xcfeeff,0x9fd0f0,.10],emblema:'',
+    mais({O,M,r,o,casco,seg}){const [x,y,z]=M.cab;for(const s of [-1,1]){O.peca(argola(r*.34,r*.10,seg[0],85,22),em(x+s*r*1.02,y+r*.08,z-r*.05,PI/2),o);O.peca(tora(r*.30,r*.30,r*.05,0x9fe4ff,120,20),em(x+s*r*1.0,y+r*.08,z-r*.05,0,1,0,PI/2),o)}O.peca(argola(r*.30,r*.09,seg[0],85,22),em(x,y+r*.86,z+r*.52,0,1,-1.0),o);O.peca(tora(r*.27,r*.27,r*.05,0x9fe4ff,120,20),em(x,y+r*.84,z+r*.50,0,1,.57),o);for(const k of [-.36,0,.36])O.peca(tora(r*.038,r*.038,r*1.10,casco[0],85,8),em(x+k*r,y-r*.50,z+r*(1.035-k*k*.55),0,1,-.10),o);for(let i=0;i<14;i++){const w=i/14*PI*2;O.peca(bola(r*.055,casco[0],85,6),em(x+sin(w)*r*.92,y-r*.93,z+cos(w)*r*.96),o)}}},
+  {id:'abissal',mar:true,nome:'Abissal',frase:'Traz a própria lanterna na testa',t:0x0f1329,a:0x26306a,d:0x161c3e,b:0x37e8c8,c:0x7ffff0,visor:'gota',vidro:[0x39e0cc,0x060b1c,.97],fio:true,emblema:'hexa',pe:'nadadeira',
+    mais({O,M,r,o,luz}){const [x,y,z]=M.cab,p=[];for(let i=0;i<=9;i++){const t=i/9;p.push([0,.94+.62*sin(t*2.2),-.10+1.55*t*t+.12*t])}for(let i=0;i<9;i++){const a=p[i],b=p[i+1],d=[0,b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[1],d[2]);O.peca(tora(r*.055*(1-i*.05),r*.05*(1-i*.05),r*l*1.08,0x26306a,40,8),em(x,y+a[1]*r,z+a[2]*r,0,1,Math.atan2(d[2],d[1])),o)}const f=p[9];O.peca(bola(r*.17,luz[0],255,12),em(x,y+f[1]*r-r*.10,z+f[2]*r),o)}},
+  {id:'guardiao',mar:true,nome:'Guardião de Atlântida',frase:'Presente do Rei Girinão',t:0x123c48,a:0x1eb2a8,d:0xf0c050,b:0xf0c050,c:0xa8fff2,brilho:70,visor:'asa',vidro:[0x8ff4e4,0x0f4a60,.92],crista:'aro',emblema:'triplo',pe:'nadadeira',trava:['atlantida','polvao','Vença o Polvão pra ganhar'],
+    mais({O,M,r,o,vivo}){const [x,y,z]=M.cab;for(let i=0;i<5;i++){const w=(i-2)*.42,k=1-abs(i-2)*.22;O.peca(forma(new T.ConeGeometry(r*.13,r*.62*k,5).scale(1,1,.5),vivo[0],85),em(x+sin(w)*r*1.0,y+r*(.72+cos(w)*.50),z+r*.42,0,1,-.15,-w*.7),o)}}}
 ]
 export const ARMAS=[
   {id:'laser',nome:'Laser',frase:'Rápido e certeiro',cor:0x5fe8ff,ritmo:.17,v:70,dano:1,raio:.35,larg:.075,longo:1.5},
@@ -60,14 +70,15 @@ function arma(id,k){
 }
 
 export function traje({tinta,u,leve=false}){
-  let salvo={traje:'viajante',arma:'laser',capacete:true};try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
+  // One suit for up there and one for the sea; `noMar`: which of them it is now.
+  let salvo={traje:'viajante',mar:'mergulhador',arma:'laser',capacete:true},noMar=false;try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
   const guarda=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(salvo))}catch{/* Not kept. */}}
   let corpo=null,posto=[],id='',M=null,jatos=null,mao=null,naMao='',ligado=false,armado=false,k=1,coberto=null;const mat=tinta.comum({nome:'Traje',lado:T.DoubleSide}),forca=um(0),boca=V()
   // What is on now can be put away, and what was under it is seen again.
   function tira(){for(const m of posto){m.removeFromParent();m.geometry.dispose()}posto=[];jatos=null;mao=null;naMao='';if(coberto){coberto.m.geometry=coberto.g;coberto=null}}
-  const marcaDe=()=>salvo.traje+(salvo.capacete?'':'-')
+  const qual=()=>noMar?salvo.mar:salvo.traje,estilo=()=>TRAJES.find(t=>t.id===qual())??TRAJES[0],marcaDe=()=>qual()+(salvo.capacete?'':'-')
   function veste(c){
-    tira();corpo=c;id=marcaDe();if(!c)return;const E=TRAJES.find(t=>t.id===salvo.traje)??TRAJES[0],osso=n=>c.b.ossos.find(o=>o.name===n);M=medidas(c);const A=armadura(M,E,{capacete:salvo.capacete,leve,so:E.so}),pai=c.b.malha.parent;k=M.box('spine_03').w/.12
+    tira();corpo=c;id=marcaDe();if(!c)return;const E=estilo(),osso=n=>c.b.ossos.find(o=>o.name===n);M=medidas(c);const A=armadura(M,E,{capacete:salvo.capacete,leve,so:E.so}),pai=c.b.malha.parent;k=M.box('spine_03').w/.12
     const s=new T.SkinnedMesh(A.geo,mat);s.name='Traje';s.bind(c.b.malha.skeleton,new T.Matrix4());s.customDepthMaterial=DE_LONGE;s.frustumCulled=false;s.userData.dynamic=true;marca(s);pai.add(s);posto.push(s)
     const m=c.b.malha,elmo=salvo.capacete;if(!E.so||elmo){coberto={m,g:m.geometry};m.geometry=soCabeca(M,{so:!E.so,elmo,nada:!E.so&&elmo&&E.vidro[2]>=.9})}
     if(salvo.capacete){const v=new T.Mesh(visor(M,E),vidroMat(u,E.vidro));v.frustumCulled=false;v.renderOrder=22;osso('head')?.add(v);posto.push(v)}
@@ -78,7 +89,9 @@ export function traje({tinta,u,leve=false}){
     if(naMao===salvo.arma)return;const velha=posto.findIndex(m=>m.name==='Arma');if(velha>=0){posto[velha].removeFromParent();posto[velha].geometry.dispose();posto.splice(velha,1)}naMao=salvo.arma;const m=new T.Mesh(arma(salvo.arma,k*1.12),mat);m.name='Arma';m.customDepthMaterial=DE_LONGE;m.frustumCulled=false;marca(m);m.position.set(-.028*k,-.012*k,0);mao?.add(m);posto.push(m)
   }
   return {get salvo(){return salvo},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
-    escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return TRAJES.find(t=>t.id===salvo.traje)??TRAJES[0]},
+    escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return estilo()},get noMar(){return noMar},set noMar(v){noMar=!!v},
+    // Those there are to choose from here.
+    get lista(){return TRAJES.filter(t=>t.so||!!t.mar===noMar)},veste(id){Object.assign(salvo,noMar?{mar:id}:{traje:id});guarda();corpo=null},
     // `jato`: how hard the pack pushes, 0 to 1.
     passo(dt,actor,jato=0){
       if(!ligado)return;const c=actor?.corpo;if(c&&(c!==corpo||id!==marcaDe()))veste(c);if(!corpo)return

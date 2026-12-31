@@ -9,7 +9,7 @@ import {controls} from '../game/controls.js'
 import {closet} from '../game/closet.js'
 import {person} from '../load.js'
 import {roupaDe,vestir} from '../game/roupas.js'
-import {veioSubindo,deixaDescer} from './cidades.js'
+import {veioSubindo,deixaDescer,veioDoMar,deixaTopo} from './cidades.js'
 import {travelTo} from '../map.js'
 
 const canvas=document.getElementById('nave'),q=new URLSearchParams(location.search),debug=q.has('debug'),renderer=makeRenderer(canvas)
@@ -23,11 +23,11 @@ const fit=()=>{const r=Math.min(leve?.62:low?1.1:1.5,devicePixelRatio||1);render
 fit();addEventListener('resize',fit)
 let antes=performance.now()
 quem().then(async w=>{
-  const teste={x:0,y:0},olhar={dx:0,dy:0},maos=debug&&!q.has('maos')?{...ui,read:()=>({...teste}),look:()=>({...olhar})}:ui
-  jogo=cosmos({renderer,canvas,low,leve,toca:p=>som.toca(p),quem:w,ui:maos,casa:{nome:'Voltar pra cidade',volta(){location.href='./'+location.search},desce(o){deixaDescer(o.id);travelTo(o.id,null,new URL('./'+location.search,location.href).href);return false}}})
+  const mar=veioDoMar(),teste={x:0,y:0},olhar={dx:0,dy:0},maos=debug&&!q.has('maos')?{...ui,read:()=>({...teste}),look:()=>({...olhar})}:ui
+  jogo=cosmos({renderer,canvas,low,leve,toca:p=>som.toca(p),quem:w,ui:maos,casa:{nome:'Voltar pra cidade',volta(){location.href='./'+location.search},...(mar&&{mar(){deixaTopo(mar);location.href='./'+location.search}}),desce(o){deixaDescer(o.id);travelTo(o.id,null,new URL('./'+location.search,location.href).href);return false}}})
   if(debug)Object.assign(globalThis,{JOGO:jogo,ENTRADA:teste,OLHAR:olhar,T,RENDERER:renderer,ARMARIO:armario})
   // From a city's clouds, on a weak phone (cidade.js): on from there. Else in orbit.
-  const veio=veioSubindo();if(veio){await jogo.prepara();const n=jogo.nave;n.q.fromArray(veio.q);n.v.fromArray(veio.v);n.rapido=veio.rapido;jogo.vemDaCidade(veio)}else await jogo.entra()
+  const veio=veioSubindo();if(veio){await jogo.prepara();const n=jogo.nave;n.q.fromArray(veio.q);n.v.fromArray(veio.v);n.rapido=veio.rapido;jogo.vemDaCidade(veio)}else if(mar)await jogo.aoMar();else await jogo.entra()
   document.body.classList.add('pronta')
   if(q.get('ir'))await jogo.aoLugar(q.get('ir'),null,{pe:q.has('pe')})
   globalThis.PRONTO=true;const roda=n=>{requestAnimationFrame(roda);const dt=(n-antes)/1000;antes=n;if(!globalThis.PARADO&&!document.hidden)jogo.frame(dt)};requestAnimationFrame(roda)})

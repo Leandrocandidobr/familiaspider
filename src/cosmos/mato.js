@@ -20,7 +20,7 @@ export function mato({cena,tinta,u,terra,S,low,leve,sente}){
     const parcelas=[...new Set(['feitos',...lista.map(l=>l.de??'mato')])],M=Object.assign({},...await Promise.all(parcelas.map(abre)));if(vez!==minha)return
     camadas=lista.map((l,i)=>{
       const raio=(l.raio??200)*(leve?.55:low?.8:1),cela=l.cela*(leve?1.35:1),tot=(2*ceil(raio/cela)+1)**2*(l.chance??.5),U={cresce:{value:new T.Vector2(raio*.70,raio*.97)}}
-      const pecas=l.n.map(n=>{const g=M[n].geo,mat=tinta.comum({nome:'Mato '+n,lado:T.DoubleSide,def:{CRESCE:1,...(l.balanca&&!leve&&{BALANCA:1})},extra:U}),o=new T.InstancedMesh(g,mat,Math.max(4,ceil(tot/l.n.length*1.5)+6));o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*o.instanceMatrix.count).fill(1),3);o.count=0;o.frustumCulled=false;o.customDepthMaterial=DE_LONGE;o.name=n;grupo.add(o);if(!leve&&raio<420)marca(o);return {n,o,tam:M[n].tam}})
+      const pecas=l.n.map(n=>{const g=M[n].geo,mat=tinta.comum({nome:'Mato '+n,lado:T.DoubleSide,def:{CRESCE:1,...(l.balanca&&!leve&&{BALANCA:1})},extra:U}),o=new T.InstancedMesh(g,mat,Math.max(4,ceil(tot/l.n.length*1.5)+6));o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*o.instanceMatrix.count).fill(1),3);o.count=0;o.frustumCulled=false;o.customDepthMaterial=DE_LONGE;o.name=n;grupo.add(o);if(!leve&&raio<420&&l.sombra!==false)marca(o);return {n,o,tam:M[n].tam}})
       return {l,i,raio,cela,pecas,celas:new Map(),suja:false,ci:NaN,cj:NaN,falta:[],pula}
     })
   }

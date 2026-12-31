@@ -111,7 +111,21 @@ function lambari(){
   const rabo=obra().folha((u,v)=>[0,(v-.5)*(.34+1.05*u),-.05-.62*u+.30*abs(v-.5)*u],{nu:6,nv:6,cor:(u,v)=>(v*7|0)%2?[LA,34]:[AZ,34]}).pronta();poe('rabo',[[solta(rabo),0]],lug(0,1.02,-2.24),{leme:1})
   return {id:'lambari',nome:'Lambari',alt:2,partes,ossos:{},boca:{carro:V(0,1.05,2.3)},passada:1,largo:1.35,longo:2.5,eixo:[1.6,-1.6],vao:.62,assento:V(-.36,1.02,-.44),buzina:'apito',cor:0x7ff0ff}
 }
-const FAZ={brasa,canarinho,lambari},feitas=new Map()
+// A submarine that is a dolphin of the rivers of the north, and as pink as one;
+// whoever drives it sits under a bubble of glass on its back.
+function boto(){
+  const RO=0xff86b4,RC=0xffdbe8,RE=0xd9568a,BR=0xfff8ea,LU=0xfff0a8,partes=[],poe=(id,l,carro,o={})=>partes.push({id,...junta(l),carro,osso:null,robo:null,t:[0,1],...o})
+  const casco=obra().pele([[-2.80,.12,.08,.09],[-2.55,.12,.24,.26],[-1.60,.04,.62,.62],[-.40,-.02,.86,.80],[.70,-.02,.82,.76],[1.45,.04,.62,.58],[1.92,.02,.37,.33],[2.25,-.10,.19,.16],[2.85,-.17,.135,.105],[3.10,-.18,.04,.04]],{nu:24,nv:38,p:.95,cor:(u,v)=>{const b=abs(u-.5);return b<.150?[RC,34]:b<.172?[RE,34]:[RO,34]}}).pronta()
+  poe('casco',[[solta(casco),0],[aro(.70,.085,30),BR,60,0,.66,.28,-90,0,0,[1,1.18,1]],[aro(.70,.03,30),LU,255,0,.75,.28,-90,0,0,[.93,1.10,1]],[bisel(.62,.66,.16,.06),0x3a2a44,0,0,.42,-.28,-14],[bisel(.56,.12,.50,.05),0x3a2a44,0,0,.14,.02],[bisel(.86,.16,.22,.05),0x3a2a44,20,0,.62,.92],
+    ...pelosDois(s=>[[cil(.20,.20,.06,18),0xffffff,40,s*.545,.16,1.52,0,s*66,90],[cil(.115,.115,.08,16),0x17131f,60,s*.565,.17,1.555,0,s*66,90],[cil(.035,.035,.09,8),0xffffff,255,s*.590,.215,1.60,0,s*66,90],[cil(.19,.15,.26,16),BR,60,s*.60,-.34,1.22,90],[cil(.15,.15,.05,16),LU,255,s*.60,-.34,1.36,90],[bisel(.10,.10,1.5,.04),BR,34,s*.83,.12,-.35],[cil(.20,.20,1.15,14),RE,34,s*.70,-.50,-.62,90],[cil(.13,.20,.22,14),0x3a2a44,60,s*.70,-.50,-1.28,90],[cil(.15,.15,.04,14),0x8ff4ff,255,s*.70,-.50,-1.38,90]]),
+    [aro(.20,.028,22),0x7a2a4c,20,0,-.13,2.42,-78,0,0,[1,1.6,1]]],lug(0,0,0))
+  const dorso=obra().folha((u,v)=>[0,.66+.62*u,-.62-1.05*v*(1-u*.62)-.60*u],{nu:7,nv:6,cor:u=>u>.84?[RE,34]:[RO,34],meio:[-1,0]}).pronta(),lado_=obra();for(const s of [-1,1]){lado_.folha((u,v)=>[s*(.72+1.05*u),-.22-.42*u,.92-.62*u*u+(v-.5)*.74*(1-.62*u)],{nu:8,nv:5,cor:u=>u>.84?[RE,34]:[RO,34]});lado_.folha((u,v)=>[s*(.10+1.02*u),.12+.06*u,-2.30-.42*u**1.3+(v-.5)*.62*(1-.75*u)],{nu:7,nv:5,cor:u=>u>.84?[RE,34]:[RO,34]})}
+  poe('dorso',[[solta(dorso),0]],lug(0,0,0));poe('asas',[[solta(lado_.pronta()),0]],lug(0,0,0))
+  poe('aro',[[aro(.52,.065,28),BR,60,0,0,0],...[0,90,180,270].map(a=>[bisel(.06,.42,.10,.02),BR,34,sin((a+45)*G)*.32,cos((a+45)*G)*.32,.02,0,0,-(a+45)])],lug(0,.12,-2.98))
+  poe('helice',[[cil(.11,.07,.26,14),0xffd23f,60,0,0,0,90],...[0,120,240].map(a=>[bisel(.17,.40,.045,.02),0xffd23f,60,sin(a*G)*.25,cos(a*G)*.25,0,0,28,-a])],lug(0,.12,-3.0),{helice:1})
+  return {id:'boto',nome:'Boto',alt:2,partes,ossos:{},boca:{carro:V(0,-.30,2.9)},passada:1,largo:1.2,longo:2.9,eixo:[1.6,-1.6],vao:.62,assento:V(0,.56,-.02),buzina:'golfinho',cor:0xff9ac8,domo:[0,.66,.28,.70,1.02,.84]}
+}
+const FAZ={brasa,canarinho,lambari,boto},feitas=new Map()
 export const MAQUINAS=Object.keys(FAZ),planta=id=>{let p=feitas.get(id);if(!p)feitas.set(id,p=FAZ[id]());return p}
 
 // One of them, to be drawn: `poe(...)` says how it stands.
@@ -146,6 +160,7 @@ export function maquina(id,tinta){
       const c=k.carro,b=bones[i],u=suave((t-k.t[0])/(k.t[1]-k.t[0]));let px=c.p.x,py=c.p.y,pz=c.p.z;p.set(px,py,pz);q.copy(c.q);let esc=c.k
       if(k.roda){const w=(k.id.charCodeAt(4)-48)*2+(k.id.endsWith('D')?1:0);p.y+=(E.susp[w]??0)*(1-u);if(k.frente)q.multiply(q2.setFromEuler(e.set(0,-E.vira*.5*(1-u),0)));q.multiply(q2.setFromEuler(e.set(E.gira*(1-u)+u*0,0,0)))}
       if(k.leme)q.multiply(q2.setFromEuler(e.set(0,E.vira*.7+sin(E.tempo*7)*.12,0)))
+      if(k.helice)q.multiply(q2.setFromEuler(e.set(0,0,E.gira)))
       if(k.canhao&&u<1)q.multiply(q2.setFromEuler(e.set(E.miraX*(1-u),E.mira*(1-u),0)))
       if(u>0){
         const R=k.robo;m.compose(R.p,R.q,um).premultiply(nos[k.osso].matrixWorld);m.decompose(pr,qr,sr);p.lerp(pr,u);q.slerp(qr,u);esc+=(R.k-esc)*u
@@ -155,9 +170,12 @@ export function maquina(id,tinta){
       b.matrix.compose(p,q,s.setScalar(esc));b.matrixWorldNeedsUpdate=true
     })
   }
+  // The bubble over the seat: hardly there but for its edge, and the light in it.
+  let vidro=null;if(D.domo){const [x,y,z,a,b,c]=D.domo;vidro=new T.Mesh(new T.SphereGeometry(1,28,14,0,PI*2,0,PI/2).scale(a,b,c),new T.ShaderMaterial({name:'Cabine de vidro',transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:'varying vec3 P,N;void main(){vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 P,N;void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N);float f=pow(1.-max(0.,dot(n,V)),2.6),s=smoothstep(.93,.97,dot(n,normalize(V+vec3(.3,.9,.2))));gl_FragColor=vec4(vec3(.55,.85,1.)*(.05+f*.75)+s*.55,1.);}'}));vidro.position.set(x,y,z);vidro.renderOrder=22;vidro.frustumCulled=false;raiz.add(vidro)}
   return {D,raiz,malha,mat,E,veste,
     // Where it shoots from, in the world.
     boca(out=bocaP){const t=E.t;if(t<.5)return out.copy(D.boca.carro).applyMatrix4(raiz.matrixWorld);return out.copy(D.boca.robo).applyMatrix4(nos[D.boca.osso].matrixWorld).applyMatrix4(raiz.matrixWorld)},
     punho(out=bocaP){const b=bones[D.partes.findIndex(k=>k.id==='punho'+(E.lado>0?'D':'E'))];return out.setFromMatrixPosition(b.matrix).applyMatrix4(raiz.matrixWorld)},
-    solta(){raiz.removeFromParent();g.dispose();mat.dispose();malha.skeleton.dispose()}}
+    solta(){raiz.removeFromParent();vidro?.geometry.dispose();vidro?.material.dispose();g.dispose();mat.dispose();malha.skeleton.dispose()}}
 }

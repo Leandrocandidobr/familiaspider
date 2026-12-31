@@ -159,6 +159,8 @@ export function play(ctx,asset,first){
   function step(input,look){
     if(state.paused)return
     t=origin+(++frame)*beat
+    // What the hands ask, for whoever else has to know (cosmos/mergulho.js).
+    ctx.entrada=input
     // At the stick of the ship (cosmos/cidade.js) the look goes round its seat.
     if(ctx.nave?.dentro){ctx.nave.olha(look);look={dx:0,dy:0,zoom:0,span:look?.span??1}}
     lens.look(look)

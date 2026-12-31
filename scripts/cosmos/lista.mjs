@@ -10,6 +10,8 @@ const bicho=(f,o={})=>{let foi=false;return {f:E+f+'-transformed.glb',cor:c=>{fo
 const robo=(f,o={})=>{let foi=false;return {f:Q+'cyberpunk_pack/'+f+'.glb',cor:(c,p,m)=>{foi=/^(main|material\.001|orange)$/i.test(m);return foi?[.92,.92,.92].map(v=>v*Math.min(1,claro(c)/.9)):c},brilho:(c,p,m)=>foi?TOM:/^(eye|material)$/i.test(m)?255:/edge|main2|002|004|grey/i.test(m)?60:0,...o}}
 const pedra=(f,o={})=>{let foi=false;return {f:E+f+'-transformed.glb',cor:c=>{foi=true;const v=c[0]*.45+c[1]*.4+c[2]*.15;return [v/.56,v/.56,v/.56].map(x=>Math.min(1,x))},brilho:()=>TOM,...o}}
 const mato=(f,o={})=>({f:E+f+'-transformed.glb',...o}),kit=(f,o={})=>({f:K+f+'.gltf',k:4.2,...o})
+// Wood that has been long in the water.
+const velho=c=>[c[0]*.60,c[1]*.64,c[2]*.72]
 const GENTE={parado:'Idle',anda:'Walk',corre:'Run',acena:'Wave',sim:'Yes',nao:'No'}
 const VOA={parado:'Flying_Idle',anda:'Flying_Idle',corre:'Fast_Flying',bate:'Headbutt',soco:'Punch',leva:'HitReact',cai:'Death'},PE={parado:'Idle',anda:'Walk',corre:'Run',bate:'Punch',arma:'Weapon',leva:'HitReact',cai:'Death',pula:'Jump_Idle',festa:'Wave'}
 const LATA={parado:'Idle',anda:'Walk',corre:'Run',bate:'Attack',atira:'Shoot',cai:'Death',pula:'Jump'},MECH={parado:'Idle',anda:'Walk',corre:'Run',bate:'Punch',chuta:'Kick',atira:'Shoot',leva:'HitRecieve_1',cai:'Death',pula:'Jump',danca:'Dance'}
@@ -33,5 +35,7 @@ export const PARCELAS={
   naves:{
     jabuticaba:nave('Challenger'),caca:nave('Striker',{simples:.7,foto:256}),garra:nave('Dispatcher',{foto:256}),martelo:nave('Executioner',{simples:.75,foto:256}),
     cargueiro:nave('Imperial',{foto:256}),capivara:nave('Insurgent',{simples:.6}),flecha:nave('Omen',{foto:256}),besouro:nave('Bob',{foto:256}),argola:nave('Zenith',{foto:256})
-  }
+  },
+  // What went to the bottom of the sea (Kenney).
+  mar:{navio:{f:F+'shipwreck.glb',k:3.5,cor:velho},canhao:{f:F+'low-poly-ship-cannon.glb',k:1.15,cor:velho},bote:{f:F+'pirate-rowboat.glb',k:1.9,cor:velho},bau:{f:F+'treasure-chest-full-of-gold.glb',k:2.4}}
 }

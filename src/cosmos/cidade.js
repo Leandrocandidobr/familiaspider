@@ -10,7 +10,7 @@ import {frota as frotaDe,CORES} from './frota.js'
 import {luzes,tintas} from './tinta.js'
 import {po as poDe} from './po.js'
 import {rasgo} from './nave.js'
-import {CIDADES,deixaDescer,deixaSubir} from './cidades.js'
+import {CIDADES,deixaDescer,deixaSubir,deixaMar} from './cidades.js'
 import {posto as postoDe} from './posto.js'
 import {telasDe} from './telas.js'
 import {SOLO,TOPO,MAR,tons} from '../game/espaco/ceu.js'
@@ -41,7 +41,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   }
   // The other half of it is got ready while they are still on their way; on a
   // weak phone it is a page of its own (nave.html), with the city put away.
-  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),desce:o=>desce(o)}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
+  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:()=>volta({mar:true}),desce:o=>desce(o)}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
   function nova(){if(minha)scene.remove(minha.g);minha=frota.faz('jabuticaba',quemE.id in CORES?quemE.id:'outra');minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g)}
   const som=(n,...x)=>P?.snd.toca(n,...x),meio=()=>minha.tam.y*.5+.55,diz=(s,q=2.6)=>dentro?P.painel.diz(s,q):game.fight.tell(s,q)
 
@@ -159,8 +159,20 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
     if(o.id!==mapa){deixaDescer(o.id);viaja(o.id);return false}
     volta({voando:o});return true
   }
-  function volta({voando=null}={}){
+  // Under the water of this city there is the sea (oceano.js): down, and up again where they went in.
+  let deOnde=null
+  async function mergulha(){
+    if(dentro||la||indo)return;indo=true;const p=motor().position;deOnde={p:p.toArray(),yaw:game.lens.yaw,heading:motor().yaw}
+    try{
+      await carrega();const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}som('mergulha')
+      if(leve){deixaMar({id:mapa,quem:quemE.id,...deOnde});await new Promise(r=>setTimeout(r,250));location.href=new URL('nave.html'+location.search,location.href).href;await new Promise(()=>{})}
+      await abre();if(!alem?.pronto)throw Error('Sem mar')
+      if(minha)minha.g.visible=false;la=true;await alem.aoMar()
+    }catch(e){if(la){la=false;alem?.sai()}throw e}finally{indo=false}
+  }
+  function volta({voando=null,mar=false}={}){
     la=false;alem.sai()
+    if(mar){ctx.aguas?.ja();if(minha)minha.g.visible=ato==='chao';game.leva({position:deOnde.p,heading:deOnde.heading,view:{yaw:deOnde.yaw,pitch:.12,zoom:6}});game.actor.root.visible=true;som('emerge');ctx.aguas?.desce();return}
     if(!voando){motor().trilho=null;dentro=false;game.actor.root.visible=true;minha.g.visible=false;ato='';vaga=null;const p=motor().position,y=piso(0,SOLO+200,0,60,400);if(p.y>SOLO+400||p.y<SOLO-5)game.summit?.();else game.leva({position:p.toArray(),view:{yaw:game.lens.yaw,pitch:.1,zoom:6}});void y;return}
     chegaVoando(voando)
   }
@@ -220,7 +232,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   const pingo=new Uint8Array(4),ceuCor=V(-1,0,0);function cheira(){const gl=renderer.getContext();gl.readPixels(ctx.canvas.width>>1,ctx.canvas.height*.66|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pingo);a.set(pingo[0],pingo[1],pingo[2]).divideScalar(255);if(ceuCor.x<0)ceuCor.copy(a);else ceuCor.lerp(a,.25)}
   function troca(){vista=vista==='dentro'?'fora':'dentro';qCam.copy(P.nave.q);try{localStorage.setItem('familia-nave-vista',vista)}catch{/* Not kept. */}diz(vista==='dentro'?'Vista da cabine':'Vista de fora',1.4)}
 
-  return {chama,filma,chega,get dentro(){return dentro&&!la},get la(){return la},get alem(){return alem},get posto(){return P},get ato(){return ato},get fase(){return fase},get minha(){return minha},get vaga(){return vaga},entra,sai,decola,pousa,
+  return {chama,filma,chega,mergulha,get dentro(){return dentro&&!la},get la(){return la},get alem(){return alem},get posto(){return P},get ato(){return ato},get fase(){return fase},get minha(){return minha},get vaga(){return vaga},entra,sai,decola,pousa,
     // Where people had better not be.
     get susto(){return !la&&vaga&&(ato==='vem'||dentro&&(fase==='desce'||fase==='sobe'))?susto.set(vaga.x,vaga.y,vaga.z):null},
     // The look round, asked of the view of the game.
