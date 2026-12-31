@@ -26,6 +26,8 @@ import {icone,poderes} from '../ui/icones.js'
 import {modoDe,GOLPES_NOVOS,ARREMATE,MEMBROS} from './estilos.js'
 import {efeitos} from './efeitos.js'
 import {leve} from '../../leve.js'
+import {conta} from '../../mundo/conta.js'
+import {forca,descanso} from '../../mundo/poder.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const up=V(0,1,0),PESO=23.5,MOST=10,COILS=4
@@ -332,8 +334,11 @@ export function brawl(ctx,motor,options={}){
   // The great blow that ends a run: a moment to look at it.
   function arremata(kind,at){const M=escola();lento=Math.max(lento,.42);soco=1;stop=.12;fx?.raia(at,M.cor,2.3,.42);fx?.raia(at,M.luz,1.4,.30);fx?.solta(at,blow?.dir,M.luz,18,1.5);suit.ring(at.clone(),2.4,.34,[1.8,1.7,1.5],false,blow?.dir?.clone()??V(0,0,1));pop(at,M.grito[Math.floor(Math.random()*M.grito.length)],cssDe(M.cor));play('arremate');options.feel?.(true)}
   // One kept on another phone falls here at once, and is told of there.
+  // How much more than its worth a blow takes: the combo's share, and the level of the power
+  // (mundo/poder.js); not on a blow that somebody else struck.
+  const nivel=()=>conta.nivel('poder',suit.id),brio=()=>(1+Math.min(.6,state.combo*.02))*(calado?1:forca(nivel()))
   function strike(f,kind,dir){
-    if(f.remote){rede.golpe(f,kind,dir,1+Math.min(.6,state.combo*.02),!!hero?.air);f.prev=.5}
+    if(f.remote){rede.golpe(f,kind,dir,brio(),!!hero?.air);f.prev=.5}
     bate(f,kind,dir)
     if(f.remote)f.hp=Math.max(.3,f.hp)
   }
@@ -347,11 +352,11 @@ export function brawl(ctx,motor,options={}){
   function bate(f,kind,dir){
     const k=BLOWS[kind],heavy=k.hurt>=1.6
     if(f.copia){inva.errou(f);stop=.03;return}
-    if(f.chefe){f.chefe.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=kind==='raio'?0:heavy?.085:.045;score(1);return}
-    if(f.giant){if(f.remote)return void(stop=heavy?.085:.045,score(1),arena?.santa?.toque(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy));arena?.santa?.struck(f,k.hurt*(1+Math.min(.6,state.combo*.02)),heavy);stop=heavy?.085:.045;score(1);return}
+    if(f.chefe){f.chefe.struck(f,k.hurt*brio(),heavy);stop=kind==='raio'?0:heavy?.085:.045;score(1);return}
+    if(f.giant){if(f.remote)return void(stop=heavy?.085:.045,score(1),arena?.santa?.toque(f,k.hurt*brio(),heavy));arena?.santa?.struck(f,k.hurt*brio(),heavy);stop=heavy?.085:.045;score(1);return}
     if(f.boss){
       if(!alive(f))return
-      f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));middle(f,a);a.addScaledVector(c.subVectors(motor.position,f.p).setY(0).normalize(),.55*f.size);a.y=Math.min(a.y,motor.position.y+1.6)
+      f.hp-=k.hurt*brio();middle(f,a);a.addScaledVector(c.subVectors(motor.position,f.p).setY(0).normalize(),.55*f.size);a.y=Math.min(a.y,motor.position.y+1.6)
       flash(a,heavy?.95:.6);if(!calado&&fx){const M=escola();fx.solta(a,dir,M.luz,heavy?8:3,1);if(heavy)fx.raia(a,M.cor,1.5)}if(heavy||Math.random()<.4)pop(a,words[Math.floor(Math.random()*words.length)])
       play(heavy?'heavy':'hit',1);play('clang');options.feel?.(heavy);stop=heavy?.085:.045;score(1)
       // (Dizzy once, they take more to be so again: it would be no fight.)
@@ -370,7 +375,7 @@ export function brawl(ctx,motor,options={}){
     }
     // A flier that is hit drops out of the air and lies there a while.
     if(f.fly){f.fly=false;f.fell=true}
-    f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));f.age=0
+    f.hp-=k.hurt*brio();f.age=0
     middle(f,a);flash(a,heavy?.82:.5);if(!calado&&fx){const M=escola();fx.solta(a,dir,M.luz,heavy?9:4,heavy?1.15:.8);if(heavy)fx.raia(a,M.cor,1.25)}
     if(heavy||Math.random()<.4)pop(a,words[Math.floor(Math.random()*words.length)])
     play(heavy?'heavy':'hit',1);if(!calado)options.feel?.(heavy)
@@ -388,6 +393,8 @@ export function brawl(ctx,motor,options={}){
   function finish(f){
     if(f.mode==='gone')return
     if(f.kind==='bomba'&&!f.foi){estouro(f);return}
+    // Small change for a robot of the street, something more for a villain (mundo/tabela.js).
+    if(!calado&&!f.remote&&!f.copia)conta.fez(f.vilao?'vilao':'rua')
     // Somebody else's, who says what becomes of it (cosmos/bando.js).
     if(f.fim){f.mode='gone';state.score+=f.boss?1000:f.big?300:100;f.fim(f);return}
     if(f.vilao){state.score+=1000;inva.derrota(f);return}
@@ -766,7 +773,7 @@ export function brawl(ctx,motor,options={}){
   // as it passes (hud.css, ui.css).
   const recarga={cord:0,grip:0},cheia={cord:1,grip:1},visto={cord:-1,grip:-1}
   let calor=0,quente=false,negou=0
-  function esfria(k,s){recarga[k]=Math.max(recarga[k],s);cheia[k]=recarga[k]}
+  function esfria(k,s){s*=descanso(nivel());recarga[k]=Math.max(recarga[k],s);cheia[k]=recarga[k]}
   const pode=k=>recarga[k]<=0
   // Asked for too soon: a dull knock, and the button shakes.
   function nega(k){if(t-negou<.25)return;negou=t;play('vazio');const b=botao(k);if(b){b.classList.remove('nega');void b.offsetWidth;b.classList.add('nega')}}

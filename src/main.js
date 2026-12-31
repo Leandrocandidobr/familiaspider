@@ -46,11 +46,15 @@ import {desceu,doCeu} from './game/espaco/chegada.js'
 import {ceu} from './game/espaco/ceu.js'
 import {sobe} from './game/espaco/trilho.js'
 import {chegaDescendo,veioDoFundo} from './cosmos/cidades.js'
-import {chave} from './senha.js'
+import {chave,sala} from './senha.js'
+import {conta} from './mundo/conta.js'
+import {mundo as mundoSalvo} from './mundo/index.js'
+import {acerta} from './mundo/acerta.js'
+import {TABELA} from './mundo/tabela.js'
 import {online as quemOnline} from './game/ui/online.js'
-import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
+import {vestir,roupaDe,roupasDe,escolher,aberta,premiar,PREMIOS} from './game/roupas.js'
 import {chegou} from './game/ui/chegou.js'
-import {livre,CADETES} from './game/libertos.js'
+import {livre,solto,CADETES} from './game/libertos.js'
 import {fala} from './game/ui/fala.js'
 import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
@@ -426,7 +430,7 @@ function realtime(ctx,game,wardrobe){
     if(alone)ui.pad.yield()
     remembered(alone||mine===undefined?'keys':'pads')
     try{
-      const order=['jose','leandro','bruna','hicaro','miguel'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&p.id!==game.playing&&(!p.look||p.novo||__PEOPLE__[p.id]))
+      const order=['jose','leandro','bruna','hicaro','miguel'],who=order.map(id=>wardrobe.people.find(p=>p.id===id)).find(p=>p&&livre(p.id)&&p.id!==game.playing&&(!p.look||p.novo||__PEOPLE__[p.id]))
       const joined=who?.look?await join(who):null
       if(who&&joined)await game.castLater(joined.id,joined.asset,joined.look)
       const id=joined?.id??(game.playing==='rook'?'jose':'rook')
@@ -545,7 +549,8 @@ function realtime(ctx,game,wardrobe){
   const soltos=()=>heroes.filter(p=>livre(p.id))
   let turning=false
   async function become(id){
-    if(turning||id===game.playing||trip||!livre(id))return
+    if(turning||id===game.playing||trip)return
+    if(!livre(id))return TABELA.loja.heroi.itens[id]&&conta.falta('heroi',id)
     turning=true
     try{
       const was=game.playing,taken=game.second?.id===id
@@ -613,8 +618,15 @@ function realtime(ctx,game,wardrobe){
   }
   actions.mascara=()=>{if(!state.paused)mascarar()}
   const vestido=()=>({mascara:!!game.actor.mask?.on,podeMascara:!!game.actor.mask&&!poder(),poder:game.suit.list.find(p=>p.id===game.suit.id)?.name})
+  // What the account may put on (mundo/): their own, what was bought, what was won. The first
+  // is everybody's; and some go with a power, which has to be theirs too.
+  const daConta=(h,r)=>conta.livre||!!r.premio||r.id==='segunda'||conta.veste(h,r.id),comPoder=r=>!r.poder||conta.tem('poder',r.poder)
+  const podeUsar=(h,r)=>aberta(r)&&daConta(h,r)&&comPoder(r),nomePoder=id=>game.suit.list.find(p=>p.id===id)?.name??''
+  // A look that goes with a power is no use without it: said before its price.
+  const comoTer=(h,r)=>!aberta(r)?PREMIOS[r.premio]:!comPoder(r)?'Precisa do poder '+nomePoder(r.poder):daConta(h,r)?undefined:`Tá na loja por ${TABELA.loja.roupa.preco.g} de grana`
   // Clothes put on: seen at once on the page, and said out loud in play.
   const trocar=id=>{
+    const quer=roupasDe(game.playing).find(r=>r.id===id);if(quer&&!podeUsar(game.playing,quer))return null
     const roupaAnterior=roupaDe(game.playing)
     const r=escolher(game.playing,id);if(!r)return null
     const alvo=r.poder??(poder()||roupaAnterior?.visual?'corda':game.suit.id)
@@ -673,7 +685,7 @@ function realtime(ctx,game,wardrobe){
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   // The city calls for help (game/chamados).
-  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{get lista(){return heroes.filter(p=>livre(p.id)||!CADETES.includes(p.id))},model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
+  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{get lista(){return heroes.filter(p=>solto(p.id)||!CADETES.includes(p.id))},model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
   // The arena's posters, and the strip that says how far along it is.
   if(!proof&&mapName==='bistro')import('./game/arena/painel.js').then(m=>{ctx.arena.painel=o=>m.painelDaArena({...o,hold:still,som:(n,...x)=>game.suit.som?.(n,...x)})}).catch(e=>console.warn('Arena',e))
   // The two alliances (game/alianca): their houses, who leads them, what they ask.
@@ -681,18 +693,19 @@ function realtime(ctx,game,wardrobe){
   // Somebody who has just been freed: the call is over, and they are played.
   const chegada=chegou({act:{hero:id=>{ctx.chamados?.larga();return become(id)}}})
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,arena:mapName==='bistro',...vestido(),roupa:roupaDe(game.playing).id,
-    roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar,salva(id){
+    roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:podeUsar(game.playing,r),como:comoTer(game.playing,r)}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar,salva(id){
+    if(TABELA.loja.heroi.itens[id])return void salvo.abreLoja?.('heroi')
     // Those who are up in space are met there (cosmos/cadetes.js).
     if(CADETES.includes(id)){const nome=heroes.find(p=>p.id===id).name,vai=temNave()&&mapName!=='bistro';return void fala('Rádio da Família',['O '+nome+' tá lá no espaço, no Porto Estrela! '+(id==='noah'?'A cápsula dele ficou sem combustível. Fala com o Jeremy, no Clube dos Cadetes.':'Ele vive escondido. Procura o Clube dos Cadetes e brinca com ele.')],{colour:'#2f6fe0',then:Object.assign(vai?[{label:'Chamar a nave',act:()=>ctx.chamaNave()},{label:'Depois'}]:[{label:'Beleza!'}],{text:vai?'Quer chamar a nave agora?':'É só chamar a nave quando estiver na cidade.'})})}
     if(!ctx.chamados)return game.fight.tell('Calma! A cidade ainda está chegando...',2.6)
     if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
     ctx.chamados.pede('heroi',id);game.fight.tell('Procurando onde prenderam ele...',2.4)}}})
   // An invitation to President Strike, or to somebody's ship, with the game already open in the app.
-  globalThis.casaConvite=q=>{const m=/(^|&)(ps|nave)=[A-Z0-9]{5}(&|$)/.exec(q);if(m)location.href=m[2]+'.html?app=android&'+q}
+  globalThis.casaConvite=q=>{const c=/(^|&)cla=([a-z0-9]{6,12})(&|$)/i.exec(q);if(c)return salvo.abreCla?.(c[2].toLowerCase());const m=/(^|&)(ps|nave)=[A-Z0-9]{5}(&|$)/.exec(q);if(m)location.href=m[2]+'.html?app=android&'+q}
   // The family, on their own phones (game/junto): only behind the door, whose
   // word opens the line between them.
   let familia=null
-  const palavra=proof?null:chave()
+  const palavra=proof?null:sala()
   const juntos=quemOnline({heroes,hold:still,state:()=>({pode:!!palavra,ligada:!!familia?.ligada,gente:familia?.gente??[],nick:nick()}),
     act:{ate(id){if(familia?.ate(id))refresh=true},nick:()=>chama.open()}})
   const chama=mudaNick({hold:still,diz(text){game.fight.tell(text,2.6)}})
@@ -710,11 +723,23 @@ function realtime(ctx,game,wardrobe){
     if(u.href===antes)location.reload();else location.replace(u.href)
   }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',deserto:temNave()&&!!ctx.mar&&'Deserto',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),deserto:()=>ctx.mar?.deserto(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
+    state:()=>({...vestido(),conta:salvo.resumo(game.suit.id),meu:id=>conta.tem('poder',id),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',deserto:temNave()&&!!ctx.mar&&'Deserto',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),deserto:()=>ctx.mar?.deserto(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),loja:aba=>salvo.abreLoja(aba),conta:()=>salvo.abreConta(),cla:()=>salvo.abreCla(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()
+  // The account of whoever plays on this phone, and what comes with it (mundo/).
+  if(!conta.livre)for(const p of heroes)if(TABELA.loja.heroi.itens[p.id])Object.defineProperty(p,'espera',{configurable:true,get:()=>[`${p.name} ainda não tá no seu time. Custa ${TABELA.loja.heroi.preco.g.toLocaleString('pt-BR')} de grana.`,'Ver na loja']})
+  // The clothes and the power put right: on whoever has something on that is not theirs.
+  const arruma=()=>{
+    if(conta.dono)for(const p of Object.keys(PREMIOS))premiar(p)
+    for(const h of heroes){const r=roupaDe(h.id);if(r&&!podeUsar(h.id,r))escolher(h.id,'segunda')}
+    if(!conta.tem('poder',game.suit.id))game.suit.turn(1);else game.suit.wear(game.suit.id,true)
+    game.suit.dress(game.actor);refresh=true;three.refaz()
+  }
+  const salvo=mundoSalvo({heroes,suits:game.suit.list,still,palavra,porta:chave,quem:()=>game.playing,poder:()=>game.suit.id,troca:become,veste:trocar,arruma,abreNick:()=>chama.open(),diz:text=>game.fight.tell(text,2.8),
+    som:n=>ctx.brawlSound?.(sons[{ok:'pronto',compra:'refaz',nao:'vazio'}[n]]()),
+    roupas:h=>roupasDe(h).map(r=>({id:r.id,name:r.name,aberta:podeUsar(h,r),usando:h===game.playing&&roupaDe(h).id===r.id,premio:aberta(r)?'':PREMIOS[r.premio],falta:aberta(r)&&!comPoder(r)?'Precisa do poder '+nomePoder(r.poder):''}))})
   // A later version is here: said once, and marked on the way to it.
   let avisado=false
   ouveApp(e=>{
@@ -1179,6 +1204,7 @@ async function start(){
     longest:Math.max(innerWidth,innerHeight,window.screen.width,window.screen.height)*devicePixelRatio})
   // Who this browser plays, their outfit and rope color, read before loading:
   // anyone but Rook brings a model of their own.
+  acerta()
   const wardrobe=closet({best:fastest})
   const joining=join(wardrobe.person)
   let downloaded=0,built=0,loadError

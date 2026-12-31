@@ -11,6 +11,7 @@ import {bicho} from './bichario.js'
 import {ESPECIES} from './fauna.js'
 import {guardado,guarda} from './guardado.js'
 import {tropa} from './tropa.js'
+import {conta} from '../mundo/conta.js'
 
 export {guardado,guarda}
 const V=(...a)=>new T.Vector3(...a),{sin,cos,hypot,min,max,floor,abs,PI,exp}=Math
@@ -51,7 +52,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po,brinca=null,libera=()=>
     Object.assign(a,{p,total:0,itens:null,resta:null,grupo:null,fila:null,vivos:[],aneis:null,chefe:null,caiu:0,espera:0});PASSOS[p.tipo]?.(p,a);if(a.n)som('passo')
   }
   function termina(){
-    const a=agora;limpaPasso();agora=null;painel.objetivo('', '');if(a.calado){a.festa?.();return}rebanho.larga();const f=guardado.feitas[a.mundo.id]??={},nova=!f[a.m.id];f[a.m.id]=(f[a.m.id]??0)+1;guardado.estrelas+=nova?3:1;guarda()
+    const a=agora;limpaPasso();agora=null;painel.objetivo('', '');if(a.calado){a.festa?.();return}rebanho.larga();const f=guardado.feitas[a.mundo.id]??={},nova=!f[a.m.id];f[a.m.id]=(f[a.m.id]??0)+1;guardado.estrelas+=nova?3:1;guarda();conta.fez(`cosmos:${a.m.vale??3}:${a.mundo.id}:${a.m.id}`)
     som('venceu');painel.letreiro('Missão cumprida!',(nova?'+3 estrelas':'+1 estrela')+' · total '+guardado.estrelas,4);a.festa?.();if(a.m.fim)setTimeout(()=>fala(a.nome??'Rádio',a.m.fim,{colour:'#2f6fe0'}),1800);if(a.m.libera)libera(a.m.libera)
   }
   function larga(){if(!agora)return;limpaPasso();rebanho.larga();for(const f of agora.vivos??[])f.mode='gone';if(agora.chefe)agora.chefe.mode='gone';agora=null;painel.objetivo('','')}

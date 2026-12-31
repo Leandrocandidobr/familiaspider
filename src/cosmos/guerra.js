@@ -9,6 +9,7 @@ import {geoEncouracado,PARTES} from './encouracado.js'
 import {capsula,PEGA,ENTREGA} from './resgate.js'
 import {guardado,guarda} from './guardado.js'
 import {forma,tora,caixa,bola,argola,em,junta} from './feitio.js'
+import {conta as bolso} from '../mundo/conta.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,min,max,abs,hypot,atan2,exp,random,PI,floor,round,sqrt}=Math,clamp=(x,a,b)=>max(a,min(b,x)),Y=V(0,1,0),ZERO=V()
 // Those who come: their hull (frota.js), how hard they are, how fast they go and turn, how near
@@ -194,8 +195,8 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
     const x=mi;solta();mi=null;if(x.m.libera)eu.libera?.(x.m.libera);painel.objetivo('','');anota('f',x.mundo,x.m.id,x.m.vale??4);ganha(x.mundo,x.m.id,x.m.vale??4);if(x.m.fim)setTimeout(()=>eu.fala?.(x.nome??'Rádio',x.m.fim),2200)
   }
   // What it is worth, to whoever was there: each of a crew keeps their own count (tripulacao.js).
-  function ganha(mundo,id,vale){const f=guardado.feitas[mundo]??={},k=f[id]?1:vale;f[id]=(f[id]??0)+1;guardado.estrelas+=k;guarda();soa('venceu');papel.letreiro('Missão cumprida!','+'+k+(k>1?' estrelas':' estrela')+' · total '+guardado.estrelas,4)}
-  function aguentou(n){guardado.cerco=max(guardado.cerco??0,n-1);guardado.estrelas+=min(10,n);guarda();soa('venceu');papel.letreiro('Fim do cerco!','Vocês chegaram na onda '+n+' · +'+min(10,n)+' estrelas',4.4)}
+  function ganha(mundo,id,vale){const f=guardado.feitas[mundo]??={},k=f[id]?1:vale;f[id]=(f[id]??0)+1;guardado.estrelas+=k;guarda();bolso.fez(`cosmos:${vale}:${mundo}:${id}`);soa('venceu');papel.letreiro('Missão cumprida!','+'+k+(k>1?' estrelas':' estrela')+' · total '+guardado.estrelas,4)}
+  function aguentou(n){guardado.cerco=max(guardado.cerco??0,n-1);guardado.estrelas+=min(10,n);guarda();if(n>1)bolso.fez('onda',n-1);soa('venceu');papel.letreiro('Fim do cerco!','Vocês chegaram na onda '+n+' · +'+min(10,n)+' estrelas',4.4)}
   function solta(){for(const f of [...maus])some(f);if(amigo){if(amigo.passo)eu.cadetes?.desembarca();amigo.s.g.removeFromParent();amigo.s.solta();amigo=null}for(let i=bolas.lista.length-1;i>=0;i--)if(bolas.lista[i].de==='mau')bolas.lista.splice(i,1);const E=estac.acha('porto');if(E)E.alarme=false}
   function larga(){if(!mi)return;solta();mi=null;painel.objetivo('','')}
   function recomeca(){if(!mi)return;if(mi.p?.tipo==='cerco'){const n=mi.onda;solta();mi=null;painel.objetivo('','');anota('c',n);aguentou(n);return}solta();mi.n=-1;segue()}

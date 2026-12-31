@@ -7,6 +7,7 @@ import { framed, fullGame, newTab, plainClick, tabKey, guardLink } from './src/c
 import { count as phrases } from './src/sound/phrases.js'
 import { headersFile, uploadable } from './worker/files.js'
 import { threeLeve } from './scripts/build/three-leve.js'
+import {TABELA} from './src/mundo/tabela.js'
 
 // How links to the game look when shared. Crawlers read only the static
 // HTML and need absolute URLs, so the page head is written for one address:
@@ -128,6 +129,10 @@ function installable(out){
     icons:[192,512].map(n=>({src:`./icon-${n}.png`,sizes:`${n}x${n}`,type:'image/png',purpose:'any'}))},null,2))
   writeFileSync(out+'/.nojekyll','')
   writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /\n')
+  // What the server of the saved world reads (mundo/servidor.js): the prices, and the picture
+  // the family's word opens, which is how it knows the word.
+  const foto=readdirSync(out+'/assets').find(f=>/^abertura-[\w-]+\.bin$/.test(f));if(!foto)throw Error('The opening picture is missing.')
+  writeFileSync(out+'/mundo.json',JSON.stringify({...TABELA,foto:'assets/'+foto}))
   writeFileSync(out+'/sw.js',`const name='familia-${hash(Buffer.from(page)).slice(0,10)}'
 addEventListener('install',()=>skipWaiting())
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())))

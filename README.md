@@ -214,10 +214,24 @@ Entrar na Baixa ou sair dela abre o jogo de novo. Se um celular mais simples nã
 - `src/leve.js` diz quem é o celular fraco e se a página é da Baixa; `src/vista.js`, até onde a cidade é desenhada; `src/game/ui/grafico.js` é a tela da escolha.
 - O que muda no desenho está atrás de `LEVE` em `src/render/` (`wash.frag`, `finish-leve.frag`, `ceu-leve.js`, `ar-leve.js`, `acabamentos-leves.js`, `figuras-leves.js`) e em `src/island/perf/perto.js`, que diz a que distância cada coisa some.
 
+## Conta, grana e clã
+
+Cada jogador tem uma conta, guardada num servidor (`mundo/`), e nada se perde se o celular for limpo ou trocado.
+
+- **Conta:** é um nick e um código, como `capivara-foguete-1234`. Ninguém dá nome, e-mail nem idade. O código abre a conta em outro celular, e dá para mandar para si mesmo pelo WhatsApp. Sem internet o jogo abre e paga igual, e acerta as contas quando ela volta.
+- **Time:** cada conta começa com 2 personagens e 1 poder, à escolha. Os outros personagens se compram com grana; Rafael, Valdeir, Noah e Jeremy continuam entrando pelas missões.
+- **Duas moedas, as duas ganhas jogando:** a **grana** sai de missões, chamados, arena, robôs da rua e President Strike; a **medalha** só sai em missão, e compra poderes e os níveis deles, de 1 a 10. Cada nível bate mais forte, anda mais rápido e recarrega antes. O Capitão Sol só abre para quem já tem os outros quatro.
+- **Roupas:** José, Leandro e Bruna têm todas. Os outros vêm com a padrão, e cada roupa a mais tem o mesmo preço. As de prêmio continuam sendo de prêmio.
+- **Clã:** faz parte da Nação Profética ou da Vida Nova, que decide o tipo da bandeira; o desenho, a figura e as cores são do clã. Entra-se por convite, que também serve de porta para um amigo que não tem a senha da família.
+- **Menu:** três abas. Em Herói ficam o personagem, o nick, o poder com o nível, o clã e o bolso; em Jogar, com quem e para onde; em Ajustes, o som e a imagem. Na tela do jogo não aparece dinheiro nenhum.
+
+Os preços e os prêmios estão em `src/mundo/tabela.js`. Como o servidor funciona e como publicar está em `mundo/LEIA.md`.
+
 ## Pastas
 
 - `site/` é o jogo já montado para a Cloudflare, e `docs/` o mesmo jogo para o GitHub Pages e os aplicativos.
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
+- `mundo/` é o servidor das contas, da grana e dos clãs, e `src/mundo/` o lado do jogo: a conta no celular, a loja, o clã, a bandeira e a tabela de preços.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
 - `src/cosmos/` é o espaço: a nave, os planetas, o porto, o mar e o deserto. Os cadetes estão em `clube.js` (o canto deles, os esconderijos e as regras), `cadetes.js` (os dois de corpo inteiro) e `resgate.js` (a cápsula e o raio que puxa).

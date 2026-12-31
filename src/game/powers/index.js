@@ -11,6 +11,8 @@
 import * as T from 'three'
 import {rachaduras} from './racha.js'
 import {ventania} from './vento.js'
+import {conta as eleTem} from '../../mundo/conta.js'
+import {motorDo} from '../../mundo/poder.js'
 
 export const list=[
   {id:'corda',name:'Original'},
@@ -28,6 +30,8 @@ const up=V(0,1,0)
 export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   let on=list[0]
   try{on=list.find(p=>p.id===storage().getItem(key))??on}catch{/* The rope. */}
+  // Only what the account has (mundo/conta.js).
+  if(!eleTem.tem('poder',on.id))on=list.find(p=>eleTem.tem('poder',p.id))??on
   // The rope has two looks: their own clothes, and the family's suit.
   let dressed=0
   try{dressed=storage().getItem(key+'-traje')==='1'?1:0}catch{/* Their own clothes. */}
@@ -36,9 +40,10 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   // The rope asked for again changes its look.
   function wear(id,quiet=false,as){
     const next=list.find(p=>p.id===id)??list[0]
+    if(!quiet&&!eleTem.tem('poder',next.id)){eleTem.falta('poder',next.id);return on}
     if(!api.vestir&&next.id==='corda'&&(as!=null||on===next&&!quiet)){dressed=as??1-dressed;try{storage().setItem(key+'-traje',dressed)}catch{/* This page only. */}}
     on=next
-    motor.power=next.motor??null
+    motor.power=motorDo(next.motor,eleTem.nivel('poder',next.id))
     dress(actor?.())
     if(!quiet){
       try{storage().setItem(key,next.id)}catch{/* This page only. */}
@@ -53,7 +58,7 @@ export function powers(ctx,motor,{actor,storage=()=>localStorage}={}){
   function dress(who){if(!who)return;if(api.vestir)api.vestir(who,on.id);else who.form?.(on.id==='corda'&&dressed?'traje':on.id)}
   // Round all of them, the rope counting as two.
   function turn(by=1){
-    if(api.vestir)return wear(list[(list.indexOf(on)+by+list.length)%list.length].id)
+    if(api.vestir){let k=list.indexOf(on);for(let i=0;i<list.length;i++){k=(k+by+list.length)%list.length;if(eleTem.tem('poder',list[k].id))break}return list[k]===on?on:wear(list[k].id)}
     const k=list.indexOf(on),at=k?k+1:dressed,n=list.length+1,to=(at+by+n)%n
     return to<2?wear('corda',false,to):wear(list[to-1].id)
   }

@@ -1,6 +1,7 @@
 // The five challenges of the arena, as lists: who comes, when, and what is
 // said. brawl/arena.js plays them; the posters are painel.js. Nothing here
 // touches the picture, so that it can be tried without one.
+import {conta} from '../../mundo/conta.js'
 export const DESAFIOS=[
   {id:'noel',nome:'Papai Noel Covid',texto:'Cinco ondas de Papais Noéis doentes, e o Noelzão no fim.',icon:'virus',fim:'O Natal foi salvo!'},
   {id:'robos',nome:'Invasão dos Robôs',texto:'Cinco ondas de robôs, e o Rei Sucata no fim.',icon:'robo',diz:'Invasão dos robôs!',fim:'O Rei Sucata virou sucata!'},
@@ -57,6 +58,8 @@ export function anota(id,{venceu=false,tempo=0,ondas=0}={}){
   if(id==='vivo'){novo=ondas>antes;if(novo)r.o=ondas;r.v=(r.v??0)+1}
   else if(venceu){r.v=(r.v??0)+1;novo=!antes||tempo<antes;if(novo)r.t=Math.round(tempo*10)/10}
   try{localStorage.setItem(CHAVE,JSON.stringify(tudo))}catch{/* This time only. */}
+  // What it pays (mundo/tabela.js): won, or by the wave.
+  if(id==='vivo'){if(ondas>1)conta.fez('onda',ondas-1)}else if(venceu)conta.fez('arena:'+id)
   return {novo:novo&&antes>0,melhor:id==='vivo'?r.o??0:r.t??0,vezes:r.v??0}
 }
 export const mostraRecorde=(id,r)=>id==='vivo'?(r?.o?'Recorde: onda '+r.o:''):r?.t?'Recorde: '+relogio(r.t):''

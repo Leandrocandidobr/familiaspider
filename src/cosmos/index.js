@@ -23,7 +23,7 @@ import {bordo,DOCA} from './bordo.js'
 import {cadetes as cadetesDe} from './cadetes.js'
 import {CLUBE} from './clube.js'
 import {chegou} from '../game/ui/chegou.js'
-import {CADETES,liberta,livre} from '../game/libertos.js'
+import {CADETES,liberta,solto as livre} from '../game/libertos.js'
 import {person as pessoa} from '../player/people/index.js'
 import {CRUZEIRO} from './capivara.js'
 import {tripulacao} from './tripulacao.js'
@@ -61,6 +61,7 @@ import {traje as trajeDe,ARMAS} from './traje.js'
 import {posto as postoDe} from './posto.js'
 import {telasDe} from './telas.js'
 import {fala} from '../game/ui/fala.js'
+import {conta} from '../mundo/conta.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,exp,min,max,abs,hypot,atan2,PI,floor}=Math,clamp=(x,a,b)=>max(a,min(b,x)),passo=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},Y=V(0,1,0)
 // Where the sheet takes over, and where it lets go: parts of the world's radius.
@@ -375,7 +376,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     if((espia-=dt)>0)return;espia=.4;const m=dono.m,ja=(guardado.bichos??={})[m.id]??=[]
     const q=fauna.perto(p,240,(E,o)=>!ja.includes(E.b)&&(E.modo!=='mar'||o.ato==='salta'));if(!q||q.d>(q.E.vista??(q.E.modo==='cardume'?16:q.E.modo==='ar'?q.E.b==='borboleta'?12:62:q.E.b==='baleia'?210:q.E.b==='pernalta'?80:15)))return
     a.set(q.o.x,q.o.y+1,q.o.z).project(pe.camera);if(abs(a.x)>1.05||abs(a.y)>1.1||a.z>1&&!reverso)return
-    ja.push(q.E.b);guardado.estrelas++;guarda();som('descobre');painel.letreiro(q.E.nome,'Bicho novo no álbum! '+ja.length+' de '+m.fauna.length+' · '+m.nome,3.6)
+    ja.push(q.E.b);guardado.estrelas++;guarda();conta.fez('bicho:'+q.E.b);som('descobre');painel.letreiro(q.E.nome,'Bicho novo no álbum! '+ja.length+' de '+m.fauna.length+' · '+m.nome,3.6)
   }
   const bichosVistos=()=>Object.values(guardado.bichos??{}).reduce((n,l)=>n+l.length,0)
   function album(){

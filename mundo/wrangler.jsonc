@@ -1,0 +1,14 @@
+// The server of the saved world (servidor.js): accounts, money and clans.
+// Published apart from the game: npx wrangler deploy -c mundo/wrangler.jsonc
+// What is secret is not here: the owner's code goes in as a digest, with
+//   npx wrangler secret put DONO -c mundo/wrangler.jsonc
+{
+  "name": "mundo",
+  "main": "servidor.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": true},
+  "durable_objects": {"bindings": [{"name": "MUNDO", "class_name": "Mundo"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Mundo"]}]
+}

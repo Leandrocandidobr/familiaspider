@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {makePlayer} from '../player/index.js'
 import {mandaAntes} from '../render/aosPoucos.js'
-import {livre} from '../game/libertos.js'
+import {solto as livre} from '../game/libertos.js'
 import {CADETES,CANTOS,CLUBE,esconde} from './clube.js'
 import {VAGA,cascoDaCapsula} from './resgate.js'
 import {marca} from './sombra.js'

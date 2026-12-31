@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {expoe} from './lista.js'
 import {parceiro} from './parceiro.js'
-import {livre,liberta} from '../libertos.js'
+import {solto as livre,liberta} from '../libertos.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{random,min,max,hypot,atan2,sin,cos,PI}=Math
 // Open ground by a kerb, wide enough for a fight.
 export function cabeLuta(L,F){

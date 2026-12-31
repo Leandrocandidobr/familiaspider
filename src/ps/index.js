@@ -1,7 +1,8 @@
 // President Strike 1.6: a game of its own, on a page of its own (ps.html),
 // entered from the city's headquarters. No superpowers here: feet, aim and
 // paint. This page opens the door, shows the cover and runs the matches.
-import {chave} from '../senha.js'
+import {chave,sala} from '../senha.js'
+import {conta} from '../mundo/conta.js'
 import * as T from 'three'
 import './ps.css'
 import {nick} from '../nick.js'
@@ -14,6 +15,8 @@ import {jogada} from './jogada.js'
 import {capa} from './capa.js'
 import {rede,eCodigo} from './rede.js'
 const {min,max}=Math,q=new URLSearchParams(location.search),debug=q.has('debug')
+// What a match pays goes to the account of whoever plays (mundo/).
+conta.comeca({porta:chave,nick})
 // The city, as this page was entered: with the same address, but for what is
 // ours. In the app it goes by its name, as there is no host to know which it is.
 const cidade=()=>{const u=new URL(globalThis.Casa?'index.html':'./',location.href);for(const [k,v] of q)if(!['ps','mapa','modo','debug','nivel','time','heroi'].includes(k))u.searchParams.set(k,v);if(debug)u.searchParams.set('debug','');return u.href}
@@ -49,7 +52,7 @@ function quadro(agora){
 function solta(){cancelAnimationFrame(raf);raf=0;jogo?.fim();jogo=null;sons.ambiente(null);document.body.dataset.jogo=''}
 
 // --- The family, on their own phones -----------------------------------------------------------
-const R=rede({palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:local&&q.get('linha')?[q.get('linha')]:undefined,ao:{
+const R=rede({palavra:sala()??'aberta',nome:()=>nick()||'Alguém',casas:local&&q.get('linha')?[q.get('linha')]:undefined,ao:{
   salas(){C.salas([...R.salas.values()])},sala(){C.mudouSala()},
   comeca(e){comeca(e)},volta(){solta();C.mostra('sala')},
   aviso(t){if(jogo)jogo.D.radio(null,t,{sinal:false});else C.recado(t)},
@@ -76,7 +79,7 @@ async function comeca(escolha){
   ultima=escolha;solta();const junto=R.sala?R:null;if(!junto)R.calaSalas();C.carrega(0,escolha.mapa);sons.musica(false);sons.ambiente(null);pinta();razao=min(teto(),leve?1.1:1.6);mede()
   const minha=ultima;try{
     await new Promise(f=>setTimeout(f,30))
-    const j=await jogada({r,palco,op,sons,vozes,escolha:{...escolha,id:R.id,nome:nick()||'Você'},low:leve,rede:junto,progresso:(k,t)=>{if(ultima===minha)C.carrega(k,escolha.mapa,t)},ao:{fim:d=>C.fim(d),pausa:on=>{C.pausa(on);if(on)sons.toca('clique')}}})
+    const j=await jogada({r,palco,op,sons,vozes,escolha:{...escolha,id:R.id,nome:nick()||'Você'},low:leve,rede:junto,progresso:(k,t)=>{if(ultima===minha)C.carrega(k,escolha.mapa,t)},ao:{fim:d=>{conta.fez(d.ganhou?'ps:ganhou':'ps:jogou');C.fim(d)},pausa:on=>{C.pausa(on);if(on)sons.toca('clique')}}})
     if(ultima!==minha||junto&&!R.sala){j.fim();return}jogo=j
   }catch(e){if(ultima!==minha)return;console.error(e);if(junto)R.larga();C.erro(junto?'Não deu pra entrar na partida. Tenta de novo.':'Não deu pra abrir o mapa. Confere a internet e tenta de novo.');R.ouveSalas();return}
   C.esconde();document.body.dataset.jogo='1';sons.ambiente(escolha.mapa);antes=performance.now();ritmo.zera();if(!raf)raf=requestAnimationFrame(quadro)

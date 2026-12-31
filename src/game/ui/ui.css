@@ -81,19 +81,31 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .folha .gente img{width:68px;height:68px;border-radius:50%;object-fit:cover;background:#e8d5b4}
 .folha .gente [aria-pressed=true]{border-color:#ef6161;background:#ffe1c2}
 /* Who plays, and the page of everyone. */
-.folha .quem{display:grid;grid-template-columns:1fr 104px;gap:10px;margin-top:12px}
-.folha .quem button{display:flex;align-items:center;gap:12px;min-height:84px;padding:8px 12px 8px 8px;border:0;border-radius:14px;background:#ffe1c2;text-align:left;line-height:1.15}
-.folha .quem img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e8d5b4;flex:none}
-.folha .quem span{flex:1}
-.folha .quem b{display:block;font-size:20px}
-.folha .quem .ic{width:28px;height:28px;flex:none}
-.folha .quem [data-ui=mascara]{display:grid;justify-items:center;align-content:center;gap:7px;padding:8px 4px;text-align:center;font-size:15px}
-.folha .quem [data-ui=mascara] .ic{width:34px;height:34px}
-.folha .quem [aria-pressed=true]{background:#1d1730;color:#fff3dc}
-.folha .quem button:disabled{opacity:.4;cursor:default}
-.folha .quem .meu-nick{grid-column:1/-1;min-height:52px;padding:6px 14px;font-size:17px}
-.folha .quem .meu-nick .ic{width:24px;height:24px}
-.folha .quem .meu-nick b{display:inline}
+.folha .abas{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.folha .abas button{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;padding:0 6px;border:0;border-radius:24px;background:#f3dfbd;font-size:17px}
+.folha .abas .ic{flex:none;width:22px;height:22px}
+.folha .abas [aria-selected=true]{background:#1d1730;color:#fff3dc}
+.folha section[hidden]{display:none}
+.folha section>.grade:first-child{margin-top:14px}
+/* Who plays, and what is theirs. */
+.folha .ficha{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:14px;margin-top:14px;padding:10px;border-radius:18px;background:#ffe1c2}
+.folha .retrato{position:relative;width:104px;height:104px;padding:0;border:0;border-radius:50%;background:none}
+.folha .retrato img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#e8d5b4}
+.folha .retrato i{position:absolute;right:-4px;bottom:-4px;box-sizing:border-box;width:40px;height:40px;padding:9px;border:3px solid #ffe1c2;border-radius:50%;background:#1d1730;color:#fff3dc}
+.folha .dados{min-width:0}
+.folha .dados>b{display:block;font-size:30px;font-style:italic;font-weight:800;line-height:1;overflow-wrap:anywhere}
+.folha .dados p{display:flex;align-items:center;gap:8px;margin:7px 0 0;font-size:17px;line-height:1.1}
+.folha .dados p .ic{flex:none;width:20px;height:20px}
+.folha .dados p span{min-width:0;overflow-wrap:anywhere}
+.folha .meu-nick{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;margin-top:6px;padding:4px 14px 4px 10px;border:0;border-radius:12px;background:#fff3dc;font-size:19px;text-align:left}
+.folha .meu-nick .ic{flex:none;width:20px;height:20px}
+.folha .meu-nick span{min-width:0;overflow-wrap:anywhere}
+.folha .bolso{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-top:10px;padding:6px 14px 6px 8px;border:0;border-radius:14px;background:#ffe1c2;font-size:18px}
+.folha .bolso .carteira{flex:1;display:flex;flex-wrap:wrap;gap:8px}
+.folha .bolso>span:last-child{flex:none;display:flex;align-items:center;gap:8px}
+.folha .bolso>span:last-child .ic{width:26px;height:26px}
+.folha .grade .tranca{position:relative;opacity:.62}
+.folha .grade .tranca::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#ef6161;box-shadow:0 0 0 2px #fff3dc}
 .nick h2{margin:0;font-size:26px;font-style:italic;font-weight:800;line-height:1}
 .nick input{box-sizing:border-box;display:block;width:100%;height:54px;margin:14px 0 10px;padding:0 14px;border:2px solid #1d1730;border-radius:12px;background:#fffaf0;color:#1d1730;font:800 24px/1 'Barlow Condensed',system-ui,sans-serif;user-select:text;-webkit-user-select:text}
 .nick .corpo .ir{width:100%;justify-content:center}
@@ -158,7 +170,7 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
 .elenco [role=status]{min-height:1.4em;margin-top:12px;font-weight:600}
 .folha .grade{display:grid;gap:10px}
 .folha .quatro{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
-.folha .tres-col{grid-template-columns:repeat(3,1fr);margin-top:20px}
+.folha .tres-col{grid-template-columns:repeat(3,1fr);margin-top:14px}
 .folha .grade button{display:grid;justify-items:center;align-content:center;gap:7px;min-height:82px;padding:9px 4px;border:0;border-radius:14px;background:#f3dfbd;text-align:center;line-height:1.05}
 .folha .quatro button{font-size:clamp(10.5px,3.1vw,14px);letter-spacing:-.01em;padding-inline:1px}
 .folha .grade .ic{width:32px;height:32px}
@@ -220,6 +232,11 @@ body.duo .brawl.touchy:not(.guest) .touch,body.duo .ink-controls.touch .pad{zoom
   .folha .grade button{min-height:68px;padding:6px 4px;gap:5px}
   .folha .grade .ic{width:27px;height:27px}
   .folha .tres-col{grid-template-columns:repeat(4,1fr);margin-top:12px;font-size:14px}
+  .folha .ficha{grid-template-columns:84px 1fr;margin-top:10px;padding:8px}
+  .folha .retrato{width:84px;height:84px}
+  .folha .retrato i{width:34px;height:34px;padding:7px}
+  .folha .dados>b{font-size:26px}
+  .folha .abas button{height:44px}
   .guia header{padding:10px 0}
   .guia .mapas canvas{aspect-ratio:auto;height:92px;object-fit:cover;margin-bottom:8px}
   .guia .mapas p{font-size:15px}

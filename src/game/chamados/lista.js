@@ -1,6 +1,7 @@
 // The calls there are, for the guide; and what has been done so far, kept on
 // this telephone.
 import {presos} from '../libertos.js'
+import {conta} from '../../mundo/conta.js'
 // While some hero has yet to be set free, theirs is another story.
 const NOMES={rafael:'o Rafael',valdeir:'o Valdeir'},faltam=()=>presos().map(id=>NOMES[id]).join(' e ')
 export const LISTA=[
@@ -23,7 +24,7 @@ const grava=o=>{try{localStorage.setItem(CHAVE,JSON.stringify(o))}catch{/* This 
 export const salvas=()=>le().salvas??0
 export function soma(n){const o=le();o.salvas=(o.salvas??0)+n;grava(o);return o.salvas}
 // How many calls of a kind were answered; with `mais`, one more.
-export function atendidos(tipo,mais=0){const o=le();if(mais){o[tipo]=(o[tipo]??0)+mais;grava(o)}return o[tipo]??0}
+export function atendidos(tipo,mais=0){const o=le();if(mais){o[tipo]=(o[tipo]??0)+mais;grava(o);conta.fez('chamado:'+tipo)}return o[tipo]??0}
 // The best time of a kind that is done against the clock, in seconds; with
 // `novo`, that one from now on. 0: none yet.
 export function recorde(tipo,novo=0){const o=le();if(novo){o.tempos={...o.tempos,[tipo]:novo};grava(o)}return o.tempos?.[tipo]??0}

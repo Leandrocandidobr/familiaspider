@@ -10,6 +10,7 @@ import {icone} from '../ui/icones.js'
 import {largavel} from '../ui/larga.js'
 import {premiar} from '../roupas.js'
 import {sounds} from '../brawl/sounds.js'
+import {conta} from '../../mundo/conta.js'
 import './missao.css'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -18,7 +19,7 @@ export const MISSOES=[{id:'presentes',name:'O resgate dos presentes',where:'goia
 const KEY='familia-missoes',GO='familia-missao'
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)??'{}')??{}}catch{return {}}}
 export const feitas=id=>read()[id]??0
-export const anota=id=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),[id]:feitas(id)+1}))}catch{/* This page only. */}}
+export const anota=id=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),[id]:feitas(id)+1}))}catch{/* This page only. */}conta.fez('missao:'+id)}
 // Asked for from another map: it begins on arrival.
 // Whether this one was asked for from elsewhere: told once.
 export const marcada=id=>{try{if(sessionStorage.getItem(GO)!==id)return false;sessionStorage.removeItem(GO);return true}catch{return false}}
