@@ -2,12 +2,19 @@
 .brawl .combo{position:absolute;right:4vw;top:34%;text-align:right;color:#fff3dc;opacity:0;transform:translateX(20px) skewX(-8deg);transition:opacity .18s,transform .18s;text-shadow:3px 3px 0 #1d1730}
 .brawl .combo.on{opacity:1;transform:skewX(-8deg)}
 .brawl .combo b{display:block;font-size:clamp(44px,8vw,84px);line-height:.9;font-weight:900;font-style:italic}
-.brawl .combo i{font-size:clamp(14px,2vw,22px);font-weight:800;letter-spacing:.06em}
+.brawl .combo b{color:var(--c,#fff3dc);-webkit-text-stroke:.06em #1d1730;paint-order:stroke fill;transform-origin:100% 80%}
+.brawl .combo i{display:block;position:relative;font-size:clamp(17px,2.5vw,28px);font-weight:900;letter-spacing:.03em;line-height:1.16;color:#fff3dc;-webkit-text-stroke:.16em #1d1730;paint-order:stroke fill}
+.brawl .combo em{display:inline-block;margin-top:5px;padding:2px 9px 3px;border-radius:5px;background:var(--m,#ff4a3a);color:#1d1730;font:800 clamp(11px,1.3vw,15px)/1.1 inherit;font-family:inherit;font-style:italic;letter-spacing:.05em;text-shadow:none;border:2px solid #1d1730}
+.brawl .combo u{display:block;width:clamp(74px,9vw,112px);height:7px;margin:6px 0 0 auto;border:2px solid #1d1730;border-radius:4px;background:#1d1730a0;overflow:hidden;text-decoration:none}
+.brawl .combo u s{display:block;height:100%;background:var(--c,#fff3dc);transform-origin:100% 50%}
+.brawl .combo.sobe i{animation:brawl-sobe .42s cubic-bezier(.2,1.6,.4,1)}
+@keyframes brawl-sobe{0%{transform:scale(2.1) rotate(-7deg);opacity:0}100%{transform:none;opacity:1}}
 .brawl .combo.bump b{animation:brawl-bump .18s}
 @keyframes brawl-bump{0%{transform:scale(1.45)}100%{transform:none}}
 .brawl .say{position:absolute;left:50%;top:31%;transform:translateX(-50%);padding:.35em 1em;background:#1d1730e0;color:#fff3dc;font-weight:800;font-size:clamp(14px,1.8vw,20px);border-radius:4px;opacity:0;transition:opacity .25s;text-align:center;max-width:86vw}
 .brawl .say.on{opacity:1}
 .brawl .pop{position:absolute;left:0;top:0;font-weight:900;font-style:italic;font-size:clamp(26px,4.2vw,50px);color:#ffe7a3;-webkit-text-stroke:2px #1d1730;paint-order:stroke fill;text-shadow:3px 3px 0 #1d1730;opacity:0;will-change:transform,opacity}
+.brawl .pop.grande{font-size:clamp(34px,6.2vw,76px);letter-spacing:.01em;color:#fff8e6;-webkit-text-stroke:.09em #1d1730;text-shadow:.06em .06em 0 var(--m,#ff4a3a),.10em .11em 0 #1d1730;white-space:nowrap}
 .brawl .touch{display:none}
 .brawl.touchy .touch{display:block}
 .brawl .touch button{position:absolute;pointer-events:auto;touch-action:none;width:74px;height:74px;border-radius:50%;border:3px solid #1d1730;background:#fff3dcb8;color:#1d1730;font:800 13px/1 inherit;right:calc(186px + env(safe-area-inset-right))}
@@ -22,6 +29,8 @@
 .brawl .suits [data-suit=covid][aria-pressed=true]{background:#b6ff4a}
 .brawl .suits button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .brawl.touchy .combo{top:16%;right:calc(20px + env(safe-area-inset-right))}
+/* On a telephone held sideways: beside the buttons, not over them. */
+@media (max-height:480px) and (orientation:landscape){.brawl.touchy .combo{top:50px;right:calc(116px + env(safe-area-inset-right))}.brawl.touchy .combo b{font-size:40px}.brawl.touchy .combo i{font-size:15px}.brawl.touchy .combo em{font-size:10px;margin-top:3px;padding:1px 6px 2px;border-width:1.5px}.brawl.touchy .combo u{width:66px;height:6px;margin-top:4px}}
 .brawl.touchy .suits{top:44%;gap:4px}
 .brawl.touchy .suits button{height:38px;min-width:70px;padding:0 10px;font-size:12px}
 .brawl .boss{position:absolute;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,46vw);text-align:center;color:#fff3dc;font:800 17px/1 inherit;letter-spacing:.06em;text-shadow:0 2px 0 #1d1730}

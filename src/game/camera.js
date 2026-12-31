@@ -68,7 +68,7 @@ export function createLens(camera,motor,ctx={}){
   // In flight: nearer to them, and, flat out, seen from a little higher.
   let sol=0,deitado=0,erguido=0
   // `assist` is the player's choice to have the view follow by itself.
-  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0,sol:0,aberto:0,ergue:null,alto:0}
+  const lens={look,reset,update,get zoom(){return zoom},yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,longe:0,sol:0,aberto:0,ergue:null,alto:0,soco:0}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0
@@ -924,8 +924,9 @@ export function createLens(camera,motor,ctx={}){
     const widen=smoothstep(1-push,.12,.88)*18
     const portraitLens=(1-smoothstep(zoom,1.16,2.97))*(1.-flight)*(1.-portrait)
     const framing=44+15*portrait+flight*7.4+quick*7.2+widen+11.3*rush+1.8*load-7.5*portraitLens+3.3*sprint
-      +4.6*sag+2.6*grab-4.8*calm+lens.aberto
-    const fov=instant?framing:approach(camera.fov,framing,8,dt)
+      +4.6*sag+2.6*grab-4.8*calm+lens.aberto-11*lens.soco
+    // (Closer at once for the great blow of a run, and back at leisure.)
+    const fov=instant?framing:approach(camera.fov,framing,lens.soco>.6?26:8,dt)
     if(abs(camera.fov-fov)>.0001){
       camera.fov=fov
       camera.updateProjectionMatrix()

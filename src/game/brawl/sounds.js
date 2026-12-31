@@ -60,6 +60,9 @@ export const sounds={
   // A line to each side, and the throw of it.
   estilinga:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:420,to:96,gain:.30,time:.20});tone(ac,out,{type:'sawtooth',from:210,to:70,gain:.10,time:.16});burst(ac,out,{time:.46,gain:.34,type:'bandpass',from:420,to:2300,q:.9})},
   ferro:()=>(ac,out)=>{for(const [f,g] of [[392,.13],[1046,.09],[1760,.05]])tone(ac,out,{type:'triangle',from:f,to:f*.99,gain:g,time:.34});burst(ac,out,{time:.07,gain:.22,type:'bandpass',from:1500,to:700,q:1.2})},
+  // Each blow of a run a note higher than the last; and the chord of the one that ends it.
+  nota:(n=1)=>(ac,out)=>{const P=[0,2,4,7,9],k=n<16?n-1:10+(n-1)%5,f=392*2**((P[k%5]+12*Math.floor(k/5))/12);tone(ac,out,{type:'triangle',from:f,to:f*1.004,gain:.075,time:.16});tone(ac,out,{type:'sine',from:2*f,to:2*f,gain:.03,time:.10})},
+  arremate:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:3200,to:90,q:.7,gain:.62,time:.42});tone(ac,out,{type:'sine',from:150,to:34,gain:.62,time:.46});[523,659,784,1047].forEach((f,i)=>tone(ac,out,{at:.03+.035*i,type:'triangle',from:f,to:f*1.003,gain:.10,time:.42}));burst(ac,out,{at:.05,type:'highpass',from:3400,to:6200,q:.6,gain:.10,time:.36})},
   esquiva:()=>(ac,out)=>{burst(ac,out,{time:.24,gain:.20,type:'bandpass',from:600,to:2600,q:1.4});tone(ac,out,{type:'triangle',from:420,to:980,gain:.09,time:.18})},
   sentido:()=>(ac,out)=>{for(const [k,f] of [1320,1760,1320].entries())tone(ac,out,{at:k*.055,type:'sine',from:f,to:f*1.04,gain:.07,time:.07})},
   // Fingers into brick; a street torn up; something heavy let fly.

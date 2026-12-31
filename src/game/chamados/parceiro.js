@@ -4,10 +4,12 @@
 import * as T from 'three'
 import {figura} from '../alianca/gente.js'
 import {vestir} from '../roupas.js'
+import {MODOS,GOLPES_NOVOS} from '../brawl/estilos.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{random,min,max,hypot,atan2,sin,cos,abs}=Math,gira=a=>atan2(sin(a),cos(a))
-// What each of them strikes with, and for how long each takes.
-const JEITO={jose:['jab','direto','giratoria','mortal'],leandro:['jab','direto','gancho','joelho','upper'],bruna:['chute','giratoria','jab','rasteira'],miguel:['direto','joelho','chute','upper'],hicaro:['chute','gancho','giratoria','jab'],rafael:['giratoria','chute','jab','mortal'],valdeir:['direto','gancho','joelho','upper']}
-const TEMPO={jab:.32,direto:.34,gancho:.44,joelho:.42,chute:.46,giratoria:.56,rasteira:.52,mortal:.62,upper:.48,dive:.5}
+// What each of them strikes with: the school they fight in when they are played
+// (brawl/estilos.js), but for what takes hold of the other. And how long each takes.
+const JEITO=Object.fromEntries(Object.entries(MODOS).map(([id,m])=>[id,m.ground.filter(k=>!['ippon','ombrada','metralha','dive'].includes(k))]))
+const TEMPO={jab:.32,direto:.34,gancho:.44,joelho:.42,chute:.46,giratoria:.56,rasteira:.52,mortal:.62,upper:.48,dive:.5,doispes:.6,...Object.fromEntries(Object.entries(GOLPES_NOVOS).map(([k,g])=>[k,g.span]))}
 
 export function parceiro(K,id){
   const {ctx,game,herois}=K,fight=game.fight,motor=game.motor,quem=herois.lista.find(p=>p.id===id),p=V(),v=V(),o={id,nome:quem?.name??id,p,v,yaw:0,modo:'espera',alto:1,pronto:false,falhou:false,fora:false}

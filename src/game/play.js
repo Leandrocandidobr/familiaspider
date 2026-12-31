@@ -186,6 +186,7 @@ export function play(ctx,asset,first){
     // A thrown corner swing asks the view to come round with it.
     if(motor.action.swivel)lens.look({dx:motor.action.swivel,locked:look?.locked})
     fight.step(beat,state.summit&&ctx.summit&&motor.position.y>ctx.summit.position[1]-6?{...input,quiet:true}:input,lens.yaw)
+    lens.soco=fight.soco??0
     lens.longe+=((fight.chefao?.on&&fight.chefao.mode!=='fim'?1:ctx.evento?.longe??ctx.ceu?.longe??0)-lens.longe)*Math.min(1,1.8*beat)
     lens.aberto+=((ctx.evento?.aberto??0)-lens.aberto)*Math.min(1,1.6*beat);lens.ergue=ctx.evento?.ergue??null;lens.alto=ctx.evento?.alto??0
     const round=fight.turn(lens.yaw,beat,!!(look?.dx||look?.dy))

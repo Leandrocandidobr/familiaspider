@@ -51,6 +51,26 @@ Vilão vencido não some para sempre. Depois de alguns minutos de sossego um del
 
 Fica em `src/game/alianca/`: `roteiros.js` diz quais são as missões e quem volta, `apagao.js`, `magnetao.js`, `sementes.js` e `nevasca.js` são as quatro missões, `falantes.js` tem o que cada um fala. Os golpes dos vilões estão em `src/game/brawl/invasores.js` e os corpos em `bichos.js`.
 
+## Luta
+
+Cada um da família luta do seu jeito. Batendo sem parar, a primeira sequência joga o inimigo para cima, continua no alto e desce com ele; a segunda acaba no golpe especial. E dá para chamar o especial na hora: bater duas ou três vezes, esperar um instante e bater de novo.
+
+| Quem | Jeito de lutar | Golpe especial |
+| --- | --- | --- |
+| José | Capoeira | Meia-lua de compasso |
+| Leandro | Boxe | Cruzado de nocaute |
+| Bruna | Chute-boxe | Chute parafuso |
+| J. Miguel | Judô | Ippon: passa o inimigo por cima do ombro |
+| Hicaro | Break | Hélice, girando nas mãos |
+| Rafael | Parkour | Furacão de chutes |
+| Valdeir | Touro | Ombrada, que atravessa quem estiver na frente |
+
+O contador mostra a escola, sobe de nível (Boa, Massa, Brabo, Lendário, Inacreditável) e tem uma barrinha com o tempo que falta para o combo cair. Cada pancada toca uma nota mais aguda que a anterior.
+
+- `src/game/brawl/estilos.js`: as escolas e os poderes, golpe por golpe. Para criar um golpe: o tempo e a força ali, o desenho em `src/heroi/golpes.js`.
+- `src/game/brawl/efeitos.js`: o rastro da mão e do pé, os raios e as estrelinhas.
+- `test/combos.test.mjs` confere que todo golpe citado existe e tem desenho.
+
 ## Arena
 
 Uma praça fechada, com um portal em cada cidade. Quem chega escolhe um cartaz (toque, teclas de 1 a 4 ou controle), e dá para ir direto de um deles pelo guia, na aba Missões.

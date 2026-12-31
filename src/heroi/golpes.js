@@ -52,6 +52,32 @@ const D=Object.fromEntries(Object.entries({
   mascara1:{b:[[.52,-.30,.70],[-.62,.66,-.05]],cabeca:[4,0,0],coluna:[2,0,0],d:'garra'},
   danado:{corpo:[-14,14,0],coluna:[24,-10,0],cabeca:[-24,0,0],b:[[.86,-.10,.46],[.62,.30,.70]],pl:[[.20,-.76,.62],[.08,-.98,-.18]],pr:[[.26,-.92,-.30],[.12,-.74,-.66]],f:[8,0,0],d:'aberta',quadril:[0,-.10,-.10]},
   amarrado:{corpo:[4,0,0],coluna:[6,0,0],cabeca:[-10,0,0],b:[[.20,-.97,.04],[-.62,-.40,.68]],p:[[.07,-1,.03],[.04,-1,-.05]],f:[2,0,0],d:'punho'},
+  // --- What each of the family is known for (game/brawl/estilos.js) ---
+  // Hands on the ground, back to them, and the leg comes round like a compass.
+  compasso:{corpo:[96,0,0],coluna:[20,0,0],cabeca:[-40,0,0],b:[[.26,.44,.86],[.10,.44,.90]],pr:[[.06,-.98,-.20],[.04,-.98,-.20]],pl:[[.12,.46,.87],[.05,-.14,.99]],fr:[-16,0,0],fl:[6,0,0],d:'espalma',quadril:[0,-.10,0]},
+  compasso0:{corpo:[52,0,0],coluna:[34,0,0],cabeca:[-34,0,0],b:[[.34,-.20,.92],[.10,-.30,.95]],pr:[[.16,-.70,.70],[.05,-.96,-.28]],pl:[[.22,-.60,.77],[.06,-.95,-.30]],f:[4,0,0],d:'aberta',quadril:[0,-.20,0]},
+  // Upside down on one hand, and a kick from there.
+  aubatido:{corpo:[0,0,0],coluna:[-10,-10,0],cabeca:[-26,0,0],bl:[[.14,1,.04],[.05,1,.02]],br:[[.62,-.36,.60],[-.30,.55,.78]],pr:[[.10,-.22,1],[.04,-.20,1]],pl:[[.36,-.62,-.70],[.12,-.40,-.90]],fr:[-10,0,0],fl:[36,0,0],dl:'espalma',dr:'punho'},
+  // Round on the hands, legs thrown wide.
+  helice:{corpo:[-64,0,0],coluna:[-6,0,0],cabeca:[36,0,0],b:[[.45,-.30,-.84],[.18,-.36,-.92]],p:[[.78,-.42,.46],[.76,-.44,.48]],f:[34,0,0],d:'espalma',quadril:[0,-.44,0]},
+  // The whole body behind one fist.
+  arma:{corpo:[-8,-34,0],coluna:[-10,-38,0],cabeca:[6,60,0],br:[[.62,-.06,-.78],[.10,.58,.80]],bl:[[.08,.06,1],[-.20,.36,.91]],pl:[[.20,-.62,.76],[.08,-1,-.08]],pr:[[.30,-.86,-.36],[.12,-.72,-.68]],f:[0,0,0],d:'punho',quadril:[0,-.15,-.10]},
+  cruzadao:{corpo:[18,38,0],coluna:[16,44,0],cabeca:[-12,-62,0],br:[[.04,.12,1],[-.10,.10,1]],bl:[[.55,-.75,-.30],[0,.2,.98]],pl:[[.22,-.50,.86],[.08,-1,-.10]],pr:[[.20,-.80,-.56],[.06,-.86,-.50]],fl:[0,0,0],fr:[34,0,0],d:'punho',quadril:[0,-.23,.22]},
+  passou:{corpo:[28,62,0],coluna:[20,56,0],cabeca:[-16,-60,0],br:[[-.50,-.10,.86],[-.90,.0,.42]],bl:[[.60,-.72,-.34],[.10,-.10,.98]],pl:[[.24,-.52,.84],[.08,-1,-.12]],pr:[[.20,-.86,-.48],[.06,-.82,-.56]],fl:[0,0,0],fr:[36,0,0],d:'punho',quadril:[0,-.22,.24]},
+  // Shoulder first.
+  ombrada:{corpo:[44,34,0],coluna:[12,22,0],cabeca:[-32,-46,0],br:[[.36,-.30,.88],[-.80,.25,.54]],bl:[[.50,-.72,-.46],[.10,-.20,.97]],pl:[[.14,-.42,.90],[.05,-.86,-.50]],pr:[[.14,-.92,-.36],[.05,-.52,-.85]],fl:[6,0,0],fr:[36,0,0],d:'punho',quadril:[0,-.14,.10]},
+  // Taken by the arm, over the back and down.
+  carregado:{corpo:[30,0,0],coluna:[22,0,0],cabeca:[-10,0,0],br:[[.22,.62,-.72],[-.10,.92,.30]],bl:[[-.10,.40,.90],[-.55,.70,.35]],p:[[.24,-.56,.79],[.08,-.93,-.36]],f:[2,8,0],d:'segura',quadril:[0,-.18,0]},
+  virado:{corpo:[78,0,0],coluna:[34,0,0],cabeca:[-26,0,0],b:[[.16,-.10,.98],[-.12,-.46,.88]],p:[[.20,.24,.94],[.06,-.38,.92]],f:[0,8,0],d:'segura',quadril:[0,-.16,-.04]},
+  // Heel over the head, and down like an axe.
+  machado0:{corpo:[-14,0,0],coluna:[8,0,0],cabeca:[8,0,0],b:[[.72,-.34,-.40],[.40,.45,.76]],pr:[[.08,.90,.42],[.03,.98,.18]],pl:[[.10,-.96,-.24],[.04,-.98,-.18]],fr:[-6,0,0],fl:[10,0,0],d:'punho'},
+  machado1:{corpo:[14,0,0],coluna:[22,0,0],cabeca:[-10,0,0],b:[[.62,-.60,-.50],[.30,.10,.90]],pr:[[.06,-.24,.97],[.03,-.50,.86]],pl:[[.12,-.98,.06],[.04,-.94,-.34]],fr:[-24,0,0],fl:[6,0,0],d:'punho',quadril:[0,-.10,.06]},
+  // Elbow first, out of a turn.
+  cotovelo:{corpo:[6,58,0],coluna:[4,34,0],cabeca:[0,-76,0],br:[[.98,.10,.10],[-.94,.10,.32]],bl:[[.55,-.60,.58],[-.35,.62,.70]],pl:[[.24,-.66,.71],[.08,-1,-.06]],pr:[[.24,-.86,-.44],[.08,-.86,-.50]],fl:[0,0,0],fr:[26,0,0],d:'punho',quadril:[0,-.14,.10]},
+  // Laid out on the air, a leg to each side of them.
+  parafuso:{corpo:[-8,0,68],coluna:[-6,22,-14],cabeca:[0,-20,0],pr:[[.52,-.82,.24],[.46,-.88,.10]],pl:[[.12,-.92,.36],[.05,-.92,-.38]],bl:[[.85,.10,-.50],[.70,.30,-.64]],br:[[.70,-.30,.60],[-.30,.30,.90]],fr:[16,0,0],fl:[30,0,0],d:'punho'},
+  estocada:{corpo:[-34,-10,0],coluna:[20,-8,0],cabeca:[14,14,0],pr:[[.04,-.40,.91],[.02,-.40,.91]],pl:[[.10,-.83,-.56],[.05,-.82,-.62]],...guarda,fr:[-12,0,0],fl:[4,0,0]},
+  larga_:{...larga,corpo:[2,0,0],coluna:[6,0,0],...guarda,quadril:[0,-.05,0]},
   esquiva:{corpo:[-56,0,0],coluna:[-22,0,0],cabeca:[30,0,0],b:[[.86,-.36,-.40],[.70,-.40,-.60]],p:[[.30,-.36,.88],[.08,-.98,.10]],f:[-2,0,0],d:'aberta',quadril:[0,-.36,-.10]}
 }).map(([k,e])=>[k,desenha({...base,...e})]))
 export {D as DESENHOS}
@@ -77,6 +103,8 @@ const JAB=gravado('Punch_Jab',[[0,.06],[.43,.20],[.62,.27],[1,.56]],L,false),CRU
 // Off the ground for it, and back down.
 const salta=(o,b,k,h=.34)=>{if(!b.ar)o.p[1]+=h*(.45+.55*k.esc)*sin(PI*min(1,b.u/.9))**.8}
 
+// Round on the hands so many times.
+const roda=n=>(o,b,k)=>{const u=b.u;quadros(o,u,[[0,D.enrola],[.14,D.helice,'junta'],[.86,D.helice],[1,D.enrola]],k);gira(o,0,1,0,TAU*n*passo(.04,1.02,u));return {T:.10,livre:true}}
 export const GOLPES={
   jab:(o,b,k)=>b.side>0?JAB(o,b,k):CRUZADO(o,b,k),
   direto:CRUZADO,
@@ -94,6 +122,18 @@ export const GOLPES={
   voadora(o,b,k){const u=b.u;quadros(o,u,[[0,D.recolhe],[.18,D.recolhe],[.40,D.voadora,'ja'],[.70,D.voadora],[1,POSES.solto]],k);salta(o,b,k);return {T:.10,livre:true,alvos:bate(b,R_,true,.75)}},
   doispes(o,b,k){const u=b.u;quadros(o,u,[[0,D.recolhe],[.20,D.recolhe],[.42,D.doispes,'ja'],[.66,D.doispes],[1,POSES.solto]],k);salta(o,b,k,.58);return {T:.10,livre:true}},
   calcanhar(o,b,k){const u=b.u;quadros(o,u,[[0,POSES.encolhe],[.26,POSES.encolhe],[.43,D.calcanhar,'ja'],[.74,D.calcanhar],[1,POSES.solto]],k);gira(o,1,0,0,TAU*passo(0,.42,u)*(u<.42?1:0));return {T:.07,livre:true}},
+  // --- What each is known for (game/brawl/estilos.js) --------------------
+  compasso(o,b,k){const u=b.u;quadros(o,u,[[0,D.compasso0],[.20,D.compasso0],[.34,D.compasso,'junta'],[.72,D.compasso],[1,D.compasso0]],k);gira(o,0,1,0,TAU*passo(.06,.84,u));return {T:.09,livre:u>.2&&u<.9}},
+  aubatido(o,b,k){const u=b.u,s=b.side>0?1:-1;quadros(o,u,[[0,D.recolhe],[.26,D.aubatido,'junta'],[.66,D.aubatido],[1,D.recolhe]],k);if(s<0)k.espelha(o,o);gira(o,0,0,1,-s*(PI*passo(.02,.36,u)+PI*passo(.60,.98,u)));o.p[1]+=.16*k.esc*sino(u,.05,.43,.95);return {T:.09,livre:true}},
+  helice:roda(2),helicona:roda(3),
+  cruzadao(o,b,k){const u=b.u;quadros(o,u,[[0,D.arma],[.32,D.arma],[.44,D.cruzadao,'ja'],[.62,D.passou],[1,D.passou]],k);return {T:.11,alvos:bate(b,R_,false,.7,.44)}},
+  ombrada(o,b,k){const u=b.u;quadros(o,u,[[0,D.agacha],[.18,D.ombrada,'ja'],[.80,D.ombrada],[1,D.agacha]],k);return {T:.08,livre:u>.1&&u<.9}},
+  ippon(o,b,k){const u=b.u;quadros(o,u,[[0,D.laco0],[.16,D.laco0],[.34,D.carregado,'junta'],[.44,D.carregado],[.62,D.virado,'ja'],[.84,D.virado],[1,D.levanta1]],k);gira(o,0,1,0,PI*passo(.12,.34,u));return {T:.09}},
+  furacao(o,b,k){const u=b.u;quadros(o,u,[[0,D.agacha],[.14,D.recolhe],[.24,D.rodada,'ja'],[.84,D.rodada],[1,D.recolhe]],k);o.p[1]+=.72*k.esc*sin(PI*min(1,u*1.02));gira(o,0,1,0,TAU*3*passo(.08,.98,u));return {T:.09,livre:u>.10}},
+  machado(o,b,k){const u=b.u;quadros(o,u,[[0,D.recolhe],[.24,D.machado0,'ja'],[.33,D.machado0],[.44,D.machado1,'junta'],[.78,D.machado1],[1,D.larga_]],k);return {T:.08}},
+  cotovelo(o,b,k){const u=b.u;quadros(o,u,[[0,D.arma],[.20,D.recolhe],[.43,D.cotovelo,'junta'],[.76,D.cotovelo],[1,D.cotovelo]],k);gira(o,0,1,0,TAU*passo(.02,.43,u));return {T:.07}},
+  sacarolha(o,b,k){const u=b.u;quadros(o,u,[[0,D.agacha],[.16,D.recolhe],[.34,D.parafuso,'junta'],[.72,D.parafuso],[1,POSES.solto]],k);o.p[1]+=.66*k.esc*sin(PI*min(1,u*1.05));gira(o,0,1,0,TAU*1.5*passo(.08,.86,u)-PI*.5*(1-passo(0,.1,u)));return {T:.09,livre:true}},
+  rajada(o,b,k){const u=b.u,n=5,c=max(0,min(.999,(u-.10)/.80))*n,f=c%1;k.poe(X,D.recolhe);k.poe(Y,D.estocada);k.mescla(o,X,Y,passo(0,.42,f)*(1-passo(.56,1,f)));return {T:.07,alvos:b.mira?[{k:R_,pe:true,dir:b.mira,r:.98,w:.5*sino(f,.2,.45,.8)}]:null}},
   martelo(o,b,k){const u=b.u,c=!b.ar;quadros(o,u,[[0,c?D.martelo0c:D.martelo0],[.28,c?D.martelo0c:D.martelo0],[.43,c?D.chao2:D.martelo1,'ja'],[.80,c?D.chao2:D.martelo1],[1,c?D.levanta1:POSES.solto]],k);if(c&&u<.46)o.p[1]+=.75*k.esc*sin(PI*min(1,u/.43));return {T:.08,livre:!c||u<.40}},
   upper(o,b,k){const u=b.u;if(u<.46){k.clipe('Melee_Uppercut',marca(u,[[0,.12],[.43,.28],[.46,.30]]),o,false);return {T:.07,alvos:bate(b,L,false,.5)}}k.poe(o,D.sobe);return {T:.10,livre:true,chaveB:1}},
   palmas(o,b,k){quadros(o,b.u,[[0,D.palmas0],[.28,D.palmas0],[.43,D.palmas1,'ja'],[.80,D.palmas1],[1,D.palmas1]],k);return {T:.10}},
