@@ -6,6 +6,10 @@
 //
 // Whatever seat nobody sits in is seen to: a gun shoots by itself, not as
 // well, and with nobody at the wheel it goes round the fight.
+//
+// For the rest it is a ship like the small one, only much bigger: it is flown
+// from its wheel, set down on any world, left by its door and come back to
+// (`estacionada`: it stands somewhere, with nobody in it).
 import * as T from 'three'
 import {vilas} from './vila.js'
 import {MONTA} from './conteudo.js'
@@ -24,14 +28,14 @@ const LAR={id:'capivara',nome:'Capivara',pedra:0xb9c2d4,lugares:[{id:'capivara',
 
 export function bordo({tinta,u,leve,low,nave,painel,som,sente=()=>{},ui,estac,sombra,eu}){
   const cenaB=new T.Scene(),cenaT=new T.Scene(),camB=new T.PerspectiveCamera(60,1,.08,120),camT=new T.PerspectiveCamera(60,1,.05,60),a=V(),b=V(),c=V(),d=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),e1=new T.Euler(0,0,0,'YXZ'),vista={pos:V(),q:new T.Quaternion(),fov:60}
-  let on=false,assento=null,fora=false,casa=null,casco=null,salvo=null,sobra=0,acendeu=0,olharX=0,olharY=0,solto=0,t=0,dePe=[],aviso=0,rede=null,falta=0,tremeu=V(),sentou=0,praCasa=false
+  let on=false,estacionada=false,assento=null,fora=false,casa=null,casco=null,salvo=null,sobra=0,acendeu=0,olharX=0,olharY=0,solto=0,t=0,dePe=[],aviso=0,rede=null,falta=0,tremeu=V(),sentou=0,praCasa=false
   const miras={esquerda:{yaw:0,pitch:0,t:0,n:0},cima:{yaw:0,pitch:.1,t:0,n:0},direita:{yaw:0,pitch:0,t:0,n:0}}
   // The barrels before a gunner's eyes.
   const torreta=new T.Group();{const m=new T.Mesh(junta([...[-1,1].flatMap(s=>[[forma(new T.CylinderGeometry(.075,.10,2.6,12).rotateX(PI/2),0x8791a6,60),em(s*.70,-.62,-2.2)],[forma(new T.CylinderGeometry(.13,.13,.34,12).rotateX(PI/2),0x232b40,60),em(s*.70,-.62,-3.4)],[forma(new T.CylinderGeometry(.13,.15,.62,14).rotateX(PI/2),0xff9a3a,30),em(s*.70,-.62,-1.25)],[argola(.17,.02,0x6ff0ff,255,20),em(s*.70,-.62,-1.65)]]),[caixa(1.7,.22,.5,0x33405e,30),em(0,-.98,-1.15)],[caixa(.42,.05,.26,0x6ff0ff,255),em(0,-.76,-1.15,0,1,.5)]]),tinta.comum({nome:'Torreta'}));m.frustumCulled=false;torreta.add(m);cenaT.add(torreta)}
 
   // --- The hull, when nobody is flying it: tied up at the port -------------------------------------------
   function atraca(){
-    if(on)return;casco??=eu.frota?.faz('capivara',PINTURA);const E=estac.acha('porto');if(!casco||!E?.g||casco.g.parent===E.g)return
+    if(on||estacionada)return;casco??=eu.frota?.faz('capivara',PINTURA);const E=estac.acha('porto');if(!casco||!E?.g||casco.g.parent===E.g)return
     casco.g.position.copy(DOCA.em);casco.g.rotation.set(0,DOCA.yaw,0);casco.fogo.visible=false;casco.casco.layers.enable(0);casco.g.visible=true;E.g.add(casco.g)
   }
   const naDoca=()=>!!casco&&casco.g.parent===estac.acha('porto')?.g
@@ -43,7 +47,11 @@ export function bordo({tinta,u,leve,low,nave,painel,som,sente=()=>{},ui,estac,so
   async function pronta(){prepara();for(let i=0;i<300&&!casa.lista[0].feito;i++){casa.passo(0,CASA,null);await new Promise(r=>setTimeout(r,20))}}
   // `voando`: it is under way already, and stays so (tripulacao.js).
   async function entra({voando=false}={}){
-    if(on)return;atraca();await pronta();const pe=eu.pe;salvo=voando?null:eu.guardaPequena();on=true;painel.el.dataset.bordo='';assento=null;fora=false;mudaCena(true);casco.g.removeFromParent();eu.cena.add(casco.g);eu.trocaCasco(casco)
+    if(on)return;atraca();await pronta();const pe=eu.pe
+    // Come back to where it was left standing: it is theirs already, and stays where it is.
+    if(estacionada){estacionada=false;voando=true;on=true}
+    else{salvo=voando?null:eu.guardaPequena();on=true;casco.g.removeFromParent();eu.cena.add(casco.g);eu.trocaCasco(casco)}
+    painel.el.dataset.bordo='';assento=null;fora=false;mudaCena(true)
     if(!voando){nave.p.copy(DOCA.em);nave.q.setFromEuler(e1.set(0,DOCA.yaw,0));nave.v.set(0,0,0);nave.rapido=0;nave.vira=nave.sobe=nave.rola=0;eu.fase='chao'}
     pe.limpa();pe.jogo.motor.pesa(.9);pe.jogo.motor.g=21;pe.ctx.nivel.agua=-1e6;pe.ctx.gesto=null;eu.veste.noMar=false;eu.veste.ligado=true;eu.veste.armado=false;
     // (Side by side, those who come together, with the whole of it before them.)
@@ -54,7 +62,16 @@ export function bordo({tinta,u,leve,low,nave,painel,som,sente=()=>{},ui,estac,so
   function poePe(x,z,yaw,y=0){const g=eu.pe.jogo;g.reset({position:[AQUI[0]+x,y+.05,AQUI[2]+z],heading:yaw+PI,view:{yaw,pitch:.16,zoom:5}});g.actor.root.visible=true;sobra=0;painel.modo('pe');painel.jato(1)}
   // Off it: whatever was of the game goes back to where it was. Where they are now is for whoever asks.
   function desliga(){
+    if(estacionada&&!on){estacionada=false;casco.g.removeFromParent();eu.devolvePequena(salvo);salvo=null;atraca();return}
     if(!on)return;on=false;assento=null;delete painel.el.dataset.bordo;rede?.larga();turma_?.limpa();mudaCena(false);casa?.limpa();casa=null;eu.pe.jogo.actor.root.visible=false;casco.g.removeFromParent();eu.devolvePequena(salvo);salvo=null;painel.modo('nave');atraca()
+  }
+  // By the door on whatever world it stands on: it waits there like any ship, and is entered again by its side.
+  function saiAqui(){
+    if(rede?.on&&rede.gente>1){painel.diz('Com a tripulação a bordo, a saída é no porto!',2.8);som('alerta');return}
+    eu.escuro(()=>{
+      on=false;estacionada=true;assento=null;delete painel.el.dataset.bordo;rede?.larga();turma_?.limpa();mudaCena(false);casa?.limpa();casa=null;eu.pe.jogo.actor.root.visible=false;casco.fogo.visible=false
+      eu.pesaAqui();som('sai');eu.desce()
+    })
   }
   // By the door, on to the gangway of the port.
   function sai(){
@@ -171,7 +188,11 @@ export function bordo({tinta,u,leve,low,nave,painel,som,sente=()=>{},ui,estac,so
   function olha(l,dt){if(l.dx||l.dy){solto=.9;olharX=clamp(olharX+l.dx,-2.6,2.6);olharY=clamp(olharY-l.dy,-.9,1)}else if((solto-=dt)<0){const k=exp(-dt*3.2);olharX*=k;olharY*=k}}
   // What whoever is at the wheel can do.
   function acoes(){
-    const l=[];if(eu.fase==='chao')l.push({texto:'Soltar as amarras',icone:'voar',vai:()=>rede?.visita?rede.avisa('solta'):eu.solta()});else if(eu.fase==='voo'&&eu.dono?.id==='porto'&&eu.modo==='perto'&&!eu.gue.brigando&&nave.p.distanceTo(DOCA.em)<DOCA.perto)l.push({texto:'Atracar no porto',icone:'mergulho',vai:()=>rede?.visita?rede.avisa('atraca'):eu.atraca()})
+    const l=[],longe=!naDoca()&&eu.dono?.id!=='porto'
+    if(eu.fase==='chao'){l.push({texto:longe?'Decolar':'Soltar as amarras',icone:'voar',vai:()=>rede?.visita?rede.avisa('solta'):eu.solta()});if(longe&&!rede?.visita)l.push({texto:'Sair da nave',icone:'crianca',vai:saiAqui})}
+    // Over a world, it is set down like the small one.
+    else if(eu.fase==='voo'&&!rede?.visita&&eu.podePousar?.())l.push({texto:'Pousar',icone:'mergulho',vai:()=>eu.pousa()})
+    else if(eu.fase==='voo'&&eu.dono?.id==='porto'&&eu.modo==='perto'&&!eu.gue.brigando&&nave.p.distanceTo(DOCA.em)<DOCA.perto)l.push({texto:'Atracar no porto',icone:'mergulho',vai:()=>rede?.visita?rede.avisa('atraca'):eu.atraca()})
     l.push({texto:'Levantar',curto:'Levantar',papel:'sai',icone:'crianca',vai:()=>levanta()});return l
   }
 
@@ -194,7 +215,7 @@ export function bordo({tinta,u,leve,low,nave,painel,som,sente=()=>{},ui,estac,so
     cam.updateProjectionMatrix();cam.updateMatrixWorld(true);renderer.clearDepth();renderer.render(cena,cam);u.sombraS.value=0
     ;[u.sol,u.luzSol,u.luzCeu,u.luzChao].forEach((x,i)=>x.value.copy(antes[i]));u.curva.value=curva;u.nevoa.value.copy(nevoa);u.ar.value.x=ar
   }
-  return {radio,praCasa:casa_,pessoa,entra,desliga,sai,senta,levanta,passo,camera,desenha,atraca,acoes,olha,pronta,poePe,comeca,naDoca,miras,LADOS,cenaB,
+  return {radio,praCasa:casa_,pessoa,entra,desliga,sai,saiAqui,get estacionada(){return estacionada},senta,levanta,passo,camera,desenha,atraca,acoes,olha,pronta,poePe,comeca,naDoca,miras,LADOS,cenaB,
     get on(){return on},get aPe(){return on&&!assento},get assento(){return assento},get fora(){return fora&&assento==='piloto'},set fora(v){fora=v},get olhar(){return [olharX,olharY]},get casa(){return casa},get casco(){return casco},
     set rede(r){rede=r},get rede(){return rede},ondeCanhao,paraOnde,dispara,
     // For the marks: what there is to do within, when on their feet.

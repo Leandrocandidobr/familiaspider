@@ -1482,13 +1482,13 @@ export function createMotor(ctx) {
     motor.runSpeed = 0; apex = p.y
     if (flat(v) > 5) face(v.x,v.z,dt); else face(-Math.sin(viewYaw),-Math.cos(viewYaw),dt)
     lastYaw = viewYaw; lastView = viewYaw; lastJump = !!input.jump
-    if (!segue) { motor.trilho = null; geo.update(t,p,dt); if (power?.fly) asas.entra(); else { mode('air'); apex = p.y; leapTime = 1 } }
+    if (!segue) { motor.trilho = null; geo.update(t,p,dt); if (power?.fly && !ctx.semVoo) asas.entra(); else { mode('air'); apex = p.y; leapTime = 1 } }
   }
 
   function step(t,dt,input={},viewYaw=0,viewPitch=0) {
     if (!(dt > 0)) return
     if (motor.trilho) return noTrilho(t,dt,input,viewYaw,viewPitch)
-    if (power?.fly && voando(t,dt,input,viewYaw,viewPitch)) return
+    if (power?.fly && !ctx.semVoo && voando(t,dt,input,viewYaw,viewPitch)) return
     if (river) {
       action.splashAge += dt
       action.wetTouch = false

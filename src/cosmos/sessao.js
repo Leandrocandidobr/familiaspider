@@ -37,11 +37,14 @@ export function sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca=()=>{},se
     tick(f){tiques.push(f)},untick(f){const i=tiques.indexOf(f);if(i>=0)tiques[i]=null},async step(){},solid(x,y,z,w,h,d,o={}){return S.poe({x,y,z,w,h,d,...o})},lajes:[],laje(){},movers:()=>[],
     box:(x,y,z,w,h,d)=>S.poe({x,y,z,w,h,d,tag:'prop',grip:false,roof:false}),disc:(x,y,z,r,h)=>S.poe({x,y,z,w:r*2,h,d:r*2,r,tag:'prop',grip:false,roof:false}),
     material:tinta.material,mark:m=>m,flourish(){},cut(){},glow(){},send(){},prime(){},finish(){},resize(){},render(){},inteira:m=>m,racha:()=>false,rebake(){},
-    lamp:()=>({p:V(),off(){}}),crossing:true,waterAt:()=>true,nivel:{rua:-1e6,agua:-1e6},gravidade:1,towers:[],course:false,edges:[],clima,crossingLess:true,
+    lamp:()=>({p:V(),off(){}}),crossing:true,waterAt:()=>true,nivel:{rua:-1e6,agua:-1e6},gravidade:1,
+    // Out here it is the suit's pack that lifts, for as long as the jump is held (index.js, voaJato):
+    // the suit that flies by itself does not, or nobody could come down by letting go.
+    semVoo:true,towers:[],course:false,edges:[],clima,crossingLess:true,
     standing:{fixed:[],grid:new Map(),wide:{collect(){}},floors:terra.pisos,add:S.poe},streamed:{query:S.query},teto:p=>terra.chao(p.x,p.z)+420,
     brawlSound:toca,brawlFeel:sente,
     // How they hold themselves, when it is this place that says so (traje.js).
-    casa:{step:(dt,i)=>ctx.veic?.dentro?ctx.veic.passo(dt,ctx.veic.comando?.(i)??i):false,pose:()=>ctx.gesto??null,abrigo:0},gesto:null,
+    casa:{step:(dt,i)=>ctx.veic?ctx.veic.passo(dt,ctx.veic.comando?.(i)??i):false,pose:()=>ctx.gesto??null,abrigo:0},gesto:null,
     // At the wheel of something (veiculos.js): the view is its own.
     veic:null,nave:{get dentro(){return !!ctx.veic?.dentro},olha:l=>ctx.veic.olha(l),quieto:{x:0,y:0,quiet:true},filma(c,dt){if(ctx.veic?.dentro)ctx.veic.filma(c,dt)}},
     turmas:c=>Object.fromEntries(Object.keys(TIPOS).map(k=>[k,()=>bando(c,tinta,k,{most:leve?7:12,po:(p,D)=>po?.roda(p,5,2,.9*D.size,.8,mundo?.poCor??0xd8d8e4),tom:()=>{if(TIPOS[k].de==='robos')return [.95,.45,.16];const l=mundo?.bicho??[[.6,.9,.5]];return l[Math.floor(Math.random()*l.length)]}})]))}

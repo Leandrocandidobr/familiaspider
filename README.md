@@ -150,6 +150,7 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 - **Paisagem:** morros a poucos passos do povoado, montanhas com neve no alto, mesas de pedra e vulcões, floresta até onde a vista alcança e grama que balança com o vento e abre caminho para quem passa. É tudo procedural: cada árvore é pensada pela placa de vídeo a partir do número do quadrado de chão em que está, então não ocupa memória, e está sempre no mesmo lugar para todo mundo. De perto a mesma árvore vira um modelo de verdade, com tronco para escalar; o jipe e os robôs derrubam as que estiverem no caminho.
 - **Bichos:** capivaras que brilham, coelhos na Lua, pinguins, camelos de três corcovas, baleias que saltam do mar e das dunas. Ninguém machuca nenhum: dá para dar petisco, fazer amizade e fazer carinho. Cada um que se vê entra no álbum, no menu.
 - **Veículos:** o botão do carro chama, e ele desce do céu. **Brasa**, o jipe vermelho e azul, vira um robô bombeiro; **Canarinho**, o bugue amarelo e verde, vira um robô passarinho, que plana. No deserto há mais um, o **Calango**, e onde tem mar a lancha **Lambari**. Os robôs dão soco, atiram e fazem as missões também.
+- **Pulo e mochila a jato:** a pé, o pulo é o de sempre. No ar, apertar o pulo de novo e segurar liga a mochila; soltou, ela desliga e a pessoa cai. O tanque enche sozinho assim que se pisa em alguma coisa. O Capitão Sol, que na cidade voa sozinho, aqui usa a mochila como todo mundo.
 - **Trajes:** doze trajes de astronauta de corpo inteiro, com capacete e mochila a jato, e três armas (Laser, Bolhão e Raio de Gelo). São postos por cima do corpo de quem joga, na medida de cada um; as roupas da cidade ficam como estavam.
 - **Teleporte:** em cada povoado há um, que leva de volta para a cidade. A nave também desce em Goiânia, Nova York, Shibuya e no Deserto do Calango.
 - Na **Baixa**, o espaço, o fundo do mar e o deserto são uma página à parte (`nave.html`), aberta dentro das nuvens ou das bolhas, para a cidade não ocupar a memória.
@@ -167,9 +168,11 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 
 ### Capivara, a nave grande da família
 
-Uma nave com coisa dentro, para até quatro jogadores: um pilota e os outros vão nos canhões. Está atracada no Porto Estrela, na rampa com o arco, e abre direto pelos três pontinhos, em **Nave pra 4**.
+Uma nave como a pequena, só que bem maior e com coisa dentro, para até quatro jogadores: um pilota e os outros vão nos canhões. Está atracada no Porto Estrela, na rampa com o arco, e abre direto pelos três pontinhos, em **Nave pra 4**, já com quem chamou sentado no comando.
 
-- **Por dentro** se anda a pé enquanto ela voa: a ponte com as janelas, a mesa das missões, o rádio, a cozinha do pão de queijo, o sofá, os beliches, o aquário, as máquinas, o teleporte e as escadas dos três canhões. A porta só abre atracada.
+- **Voa, pousa e espera como a pequena:** sobre qualquer mundo aparece **Pousar**; pousada, dá para **Sair da nave**, andar por ali e **Entrar na nave** de novo, direto no comando. Com a tripulação a bordo, a saída é só no porto. Quem pega um teleporte deixa a Capivara voltar sozinha para a rampa.
+
+- **Por dentro** se anda a pé enquanto ela voa: a ponte com as janelas, a mesa das missões, o rádio, a cozinha do pão de queijo, o sofá, os beliches, o aquário, as máquinas, o teleporte e as escadas dos três canhões. A porta de dentro só abre atracada; pousada em outro mundo, sai-se pelo botão do comando.
 - **Quem não tem gente tem robô:** canhão vazio atira sozinho, sem tanta pontaria, e sem ninguém no leme ela mesma dá a volta na briga, vai até a Fortaleza e volta para o porto. Dá para jogar sozinho em qualquer lugar da nave.
 - **Missões:** as de nave do porto, com mais piratas, e mais duas: **O cerco dos piratas**, onda atrás de onda até a nave não aguentar, com recorde guardado, e **Assalto à Fortaleza**, só com os canhões.
 - **Chamar a família:** no rádio, **Chamar a família** abre a nave e manda o link (`nave.html?nave=CÓDIGO`) pelo WhatsApp. Quem está no porto vê as naves abertas na rampa e no rádio. No aplicativo, o link abre o jogo direto a bordo.
