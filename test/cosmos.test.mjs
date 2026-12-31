@@ -11,6 +11,8 @@ import {CIDADES} from '../src/cosmos/cidades.js'
 
 const perto=(a,b,e,m)=>assert.ok(Math.abs(a-b)<=e,`${m??''} ${a} ~ ${b}`),mundos=()=>ORDEM.map(id=>MUNDOS[id])
 await import('../src/cosmos/conteudo.js')
+const {recheia}=await import('../src/cosmos/sorteio.js'),{bicho,BICHARIO}=await import('../src/cosmos/bichario.js')
+const sorteados=Array.from({length:40},(_,i)=>recheia(sorteado(i)))
 
 test('what is on the sheet is where it is in space, and back',()=>{
   const c=carta(),meio=new T.Vector3(3e6,-2e6,1e6),R=160e3;c.poe(meio,R,new T.Vector3(.3,.5,-.8),12)
@@ -52,8 +54,8 @@ test('the air shakes who tears through it, and only them',()=>{
 })
 test('every mission can be done: its places, its people and its foes are there',()=>{
   const le=n=>readFileSync(new URL('../src/cosmos/'+n,import.meta.url),'utf8'),TIPOS=Function('return '+le('bando.js').match(/export const TIPOS=(\{[\s\S]*?\n\})/)[1])(),PASSOS=['junta','quebra','limpa','chefe','volta','corre'],bando=le('conteudo.js')+le('povoados.js')
-  for(const m of mundos()){
-    assert.ok(m.lugares?.length>=3,m.id+' places');assert.ok(m.missoes?.length>=3,m.id+' missions');const L=new Map(m.lugares.map(l=>[l.id,l]));assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length)
+  for(const m of [...mundos(),...sorteados]){
+    assert.ok(m.lugares?.length>=(m.n==null?3:2),m.id+' places');assert.ok(m.missoes?.length>=3,m.id+' missions');const L=new Map(m.lugares.map(l=>[l.id,l]));assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length)
     // Places do not stand on one another.
     for(const a of m.lugares)for(const b of m.lugares)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>a.r+b.r,`${m.id}: ${a.id} on ${b.id}`)
     for(const x of m.missoes){
@@ -67,4 +69,28 @@ test('the ship comes down at the cities there are',()=>{
 })
 test('nothing of the ship is loaded before it is called',()=>{
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');for(const m of main.matchAll(/^import .*from '(.*)'/gm))assert.ok(!/cosmos\/(?!cidades)/.test(m[1]),m[1])
+})
+test('a world met by chance is furnished the same way for everyone, and with what there is',()=>{
+  const limpo=m=>JSON.stringify(m);for(const n of [0,5,33])assert.equal(limpo(recheia(sorteado(n))),limpo(recheia(sorteado(n))))
+  const le=n=>readFileSync(new URL('../src/cosmos/'+n,import.meta.url),'utf8'),lista=readFileSync(new URL('../scripts/cosmos/lista.mjs',import.meta.url),'utf8'),feitos=le('feitos.js')
+  for(const m of [...mundos(),...sorteados]){
+    assert.ok(m.mato?.length>=3&&m.frase&&m.poCor!=null,m.id);for(const l of m.mato)for(const n of l.n)assert.ok(new RegExp('\\b'+n+'\\b').test(feitos+lista),m.id+' grows '+n)
+    assert.ok(m.fauna?.length>=(m.id==='lua'?1:2),m.id+' animals');assert.equal(new Set(m.fauna.map(f=>f.b)).size,m.fauna.length,'one herd list to a kind')
+    for(const f of m.fauna){assert.ok(BICHARIO.includes(f.b),f.b);assert.ok(new RegExp('\\n  '+f.b+':\\{nome:').test(le('fauna.js')),f.b+' knows how to behave');if(['baleia','peixe','siri'].includes(f.b)&&!f.areia)assert.ok(m.mar,m.id+' has no sea for '+f.b)}
+    const s=m.lugares.find(l=>l.x===0&&l.z===0);assert.ok(s,'where one lands');assert.ok(!s.mal)
+  }
+})
+test('every animal has a skin that holds together',()=>{
+  for(const n of BICHARIO){
+    const {geo,tam}=bicho(n),a=geo.attributes,k=a.position.count;assert.ok(k>150&&geo.index.count/3<4200,n+' '+geo.index.count/3);for(const o of ['normal','cor','osso'])assert.equal(a[o].count,k,n+' '+o);for(const v of a.position.array)assert.ok(Number.isFinite(v),n)
+    for(let i=0;i<k;i++){const o=a.osso.getX(i);assert.ok(Number.isInteger(o)&&o>=0&&o<=6,n+' hangs from '+o)}assert.ok(tam.y>.1&&tam.y<20,n);if(!['arraia','arara','borboleta','baleia','peixe'].includes(n))assert.ok(Math.abs(geo.boundingBox.min.y)<.12,n+' stands on the ground '+geo.boundingBox.min.y)
+  }
+})
+test('a car that gets up has a place for each piece of it, both ways',async()=>{
+  const {planta,MAQUINAS}=await import('../src/cosmos/maquinas.js');assert.deepEqual(MAQUINAS.sort(),['brasa','canarinho','lambari'])
+  for(const id of MAQUINAS){
+    const D=planta(id),ids=D.partes.map(p=>p.id);assert.equal(new Set(ids).size,ids.length);assert.ok(D.partes.length<256,'a bone to a piece');let n=0;for(const p of D.partes){n+=p.n;assert.ok(p.carro.p.y>-.1&&Math.abs(p.carro.p.x)<1.6&&Math.abs(p.carro.p.z)<3.2,p.id);if(id==='lambari')continue;assert.ok(D.ossos[p.osso],p.id+' on '+p.osso);assert.ok(p.robo&&p.t[0]<p.t[1]&&p.t[1]<=1.001,p.id)}assert.ok(n<36000,id+' '+n)
+    for(const [k,[pai]] of Object.entries(D.ossos))assert.ok(pai===null||D.ossos[pai],k)
+    if(id!=='lambari')assert.equal(D.partes.filter(p=>p.roda).length,id==='brasa'?6:4)
+  }
 })

@@ -83,6 +83,24 @@ uniform vec3 tom;
 #ifdef CRESCE
 uniform vec2 cresce;
 #endif
+#ifdef BICHO
+// An animal (bichario.js): what each corner hangs from, and how it goes just
+// now: the beat of its step, how much of one (0 still, 1 at a run), how low
+// its head is, and a number of its own. jeito: how far a leg goes, how much
+// it bobs, how far a wing goes, how much a tail does.
+attribute vec4 osso,passada;uniform vec4 jeito;
+void gira(inout vec2 p,inout vec2 n,vec2 c,float a){float s=sin(a),k=cos(a);p-=c;p=vec2(p.x*k-p.y*s,p.x*s+p.y*k)+c;n=vec2(n.x*k-n.y*s,n.x*s+n.y*k);}
+void mexe(inout vec3 p,inout vec3 n){
+  float k=osso.x,f=passada.x,q=passada.y,b=0.;
+  if(k>.5&&k<1.5){gira(p.zy,n.zy,osso.zy,sin(f+osso.w)*jeito.x*q);p.y+=max(0.,cos(f+osso.w))*jeito.x*.16*q*osso.y;}
+  else if(k>1.5&&k<2.5){float s=p.x<0.?-1.:1.;vec2 a=vec2(p.x*s,p.y),m=vec2(n.x*s,n.y);gira(a,m,osso.yz,(sin(f-osso.w*1.3)*jeito.z*q+passada.z)*osso.w);p.xy=vec2(a.x*s,a.y);n.xy=vec2(m.x*s,m.y);}
+  else if(k>2.5&&k<3.5)gira(p.xz,n.xz,vec2(0.,osso.y),osso.z*jeito.w*sin(time*2.4+passada.w*6.3+f*.5-osso.z*2.));
+  else if(k>3.5&&k<4.5)gira(p.zy,n.zy,osso.zy,-osso.w*(passada.z+.05*sin(time*1.1+passada.w*6.3)));
+  else if(k>4.5&&k<5.5)gira(p.zy,n.zy,osso.zy,.16*sin(time*2.1+passada.w*6.3+osso.w)*step(.2,sin(time*.7+passada.w*9.)));
+  else if(k>5.5)p.y+=sin(f-osso.w*2.6)*jeito.y*osso.w;
+  if(k<5.5)p.y+=abs(sin(f))*jeito.y*q;
+}
+#endif
 /* bend declarations */
 void main(){
   vec3 transformed=position,objectNormal=normal;mat4 m=modelMatrix;
@@ -90,6 +108,9 @@ void main(){
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <skinning_vertex>
+  #endif
+  #ifdef BICHO
+  mexe(transformed,objectNormal);
   #endif
   #ifdef USE_INSTANCING
   m*=instanceMatrix;

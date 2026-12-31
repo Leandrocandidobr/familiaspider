@@ -3,7 +3,7 @@
 // here is how each is drawn, how each goes about it, and how it ends.
 import * as T from 'three'
 import {abre,vivo} from './coisas.js'
-import {DE_LONGE} from './frota.js'
+import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
 import {em,junta,forma,tora,argola,rgb} from './feitio.js'
 

@@ -14,8 +14,8 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   el.innerHTML=`<svg class="mira" viewBox="0 0 54 54" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="27" cy="27" r="17" stroke-dasharray="19 7.700" stroke-dashoffset="9.500"/><circle cx="27" cy="27" r="1.600" fill="#fff3dc"/></svg>
     <div class="marcas"></div><div class="barras"><span>Escudo</span><u><i class="escudo"></i></u></div>
     <div class="letreiro" role="status"><b></b><br><span></span></div><div class="objetivo" hidden><em></em><span></span><u><i></i></u></div><div class="recado" role="status"></div>
-    <div class="manejo">${b('grip','m-turbo','correr','Turbo')}${b('hit','m-tiro','raio','Atirar')}${b('dive','m-freio','mergulho','Freio')}${b('vista','m-vista','imagem','Câmera')}${b('pulso','m-pulso','planeta','Pulso')}</div>
-    <div class="aPe"><button type="button" class="p-tiro" aria-label="Atirar">${icone('raio')}</button><button type="button" class="p-troca" aria-label="Trocar de arma"><i></i></button><div class="jato"><i></i></div></div>
+    <div class="manejo">${b('grip','m-turbo','correr','Turbo')}${b('hit','m-tiro','raio','Atirar')}${b('dive','m-freio','mergulho','Freio')}${b('vista','m-vista','imagem','Câmera')}${b('pulso','m-pulso','planeta','Pulso')}${b('jump','m-pulo','pulo','Pulo')}${b('buzina','m-buzina','som','Buzina')}${b('vira','m-vira','robo','Robô')}${b('sai','m-sai','crianca','Sair')}</div>
+    <div class="aPe"><button type="button" class="p-tiro" aria-label="Atirar">${icone('raio')}</button><button type="button" class="p-troca" aria-label="Trocar de arma"><i></i></button><button type="button" class="p-carro" aria-label="Chamar um veículo">${icone('carro')}</button><div class="jato"><i></i></div></div>
     <div class="fazer"></div><button type="button" class="pausa" aria-label="Menu">${icone('pontos')}</button><div class="menu" hidden><div></div></div>`
   document.body.append(el)
   const $=q=>el.querySelector(q),letreiro=$('.letreiro'),objetivo=$('.objetivo'),recado=$('.recado'),fazer=$('.fazer'),marcasEl=$('.marcas'),menu=$('.menu')
@@ -23,28 +23,29 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   // --- What is held ------------------------------------------------------------------
   // The finger may be gone already: then there is nothing to hold on to.
   const segura=(t,e)=>{try{t.setPointerCapture(e.pointerId)}catch{/* Gone. */}}
-  const preso={vista:0,pulso:false,tiro:false};let clicou=0,trocou=0
+  const preso={vista:0,pulso:false,tiro:false};let clicou=0,trocou=0,buzinou=0,chamou=0
   for(const t of el.querySelectorAll('.manejo button')){
-    const k=t.dataset.papel,poe=v=>{t.classList.toggle('down',v);if(k==='vista'){if(v)clicou++}else if(k==='pulso')preso.pulso=v;else ui.hold?.(k,v)}
+    const k=t.dataset.papel,poe=v=>{t.classList.toggle('down',v);if(k==='vista'){if(v)clicou++}else if(k==='buzina'){if(v)buzinou++}else if(k==='vira'||k==='sai'){if(v)faz(acoes.findIndex(a=>a.papel===k))}else if(k==='pulso')preso.pulso=v;else ui.hold?.(k,v)}
     t.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();segura(t,e);poe(true);tocar('toque')});for(const x of ['pointerup','pointercancel','lostpointercapture'])t.addEventListener(x,()=>poe(false))
     t.addEventListener('contextmenu',e=>e.preventDefault())
   }
   {const t=$('.p-tiro'),r=$('.p-troca'),poe=v=>{t.classList.toggle('down',v);preso.tiro=v}
     t.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();segura(t,e);poe(true)});for(const x of ['pointerup','pointercancel','lostpointercapture'])t.addEventListener(x,()=>poe(false));t.addEventListener('contextmenu',e=>e.preventDefault())
-    r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trocou++;tocar('toque')})}
+    r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trocou++;tocar('toque')});const c=$('.p-carro');c.addEventListener('pointerdown',e=>e.stopPropagation());c.addEventListener('click',()=>{chamou++;tocar('toque')})}
   // --- What can be done -------------------------------------------------------------------
+  // (`papel`: 'vira' or 'sai', those that have a round button of their own.)
   let acoes=[],chave=''
   function faz(i=0){const a=acoes[i];if(a){tocar('toque');a.vai()}}
-  function podem(l){l=l.filter(Boolean);acoes=l;const k=l.map(a=>a.texto).join('|');if(k===chave)return;chave=k;fazer.replaceChildren(...l.map((a,i)=>{const t=document.createElement('button');t.type='button';t.className=i?'leve':'';t.innerHTML=icone(a.icone??'ir')+'<span></span><kbd>'+(i?'G':'F')+'</kbd>';t.querySelector('span').textContent=a.texto;t.addEventListener('pointerdown',e=>e.stopPropagation());t.addEventListener('click',()=>faz(i));return t}))}
+  function podem(l){l=l.filter(Boolean);acoes=l;const k=l.map(a=>a.texto).join('|');if(k===chave)return;chave=k;for(const p of ['vira','sai']){const a=l.find(a=>a.papel===p),t=$('.m-'+p);t.hidden=!a;if(a&&t.dataset.ic!==a.icone){t.dataset.ic=a.icone;t.querySelector('svg').outerHTML=icone(a.icone);t.querySelector('i').textContent=a.curto??a.texto}}fazer.replaceChildren(...l.map((a,i)=>{const t=document.createElement('button');t.type='button';t.className=i?'leve':'';t.innerHTML=icone(a.icone??'ir')+'<span></span><kbd>'+(i?'G':'F')+'</kbd>';t.querySelector('span').textContent=a.texto;t.addEventListener('pointerdown',e=>e.stopPropagation());t.addEventListener('click',()=>faz(i));return t}))}
   // Keys that the game would take for something else go here first.
   let ligado=false,antesB=[]
   const tecla=e=>{if(!ligado||e.repeat||e.target.matches?.('input,textarea'))return;const c=e.code;if(!menu.hidden){if(c==='Escape'){fechaMenu();e.stopPropagation();e.preventDefault()}return}
-    if(c==='KeyF'||c==='Enter')faz(0);else if(c==='KeyG')faz(1);else if(c==='KeyV'||c==='KeyC'&&el.dataset.modo==='nave')clicou++;else if(c==='KeyX'&&el.dataset.modo==='nave')preso.pulso=true;else if(c==='KeyR'&&el.dataset.modo==='pe')preso.tiro=true;else if(c==='KeyT'&&el.dataset.modo==='pe')trocou++;else return;e.stopPropagation();e.preventDefault()}
+    if(c==='KeyF'||c==='Enter')faz(0);else if(c==='KeyG')faz(1);else if(c==='KeyV'||c==='KeyC'&&el.dataset.modo==='nave')clicou++;else if(c==='KeyX'&&el.dataset.modo==='nave')preso.pulso=true;else if(c==='KeyR'&&el.dataset.modo==='pe')preso.tiro=true;else if(c==='KeyT'&&el.dataset.modo==='pe')trocou++;else if(c==='KeyB'&&el.dataset.modo==='pe')chamou++;else if(c==='KeyH'&&/carro|robo/.test(el.dataset.modo))buzinou++;else if(c==='KeyR'&&el.dataset.modo==='robo')preso.tiro=true;else return;e.stopPropagation();e.preventDefault()}
   const solta=e=>{if(e.code==='KeyX')preso.pulso=false;if(e.code==='KeyR')preso.tiro=false}
   addEventListener('keydown',tecla,{capture:true});addEventListener('keyup',solta,{capture:true})
   function controle(){
     // On a gamepad: Y does it, the left bumper changes the view, B holds back.
-    const g=[...(navigator.getGamepads?.()??[])].find(x=>x?.connected);if(!g){return}const q=[3,4,2,14].map(i=>!!g.buttons[i]?.pressed);if(q[0]&&!antesB[0])faz(0);if(el.dataset.modo==='pe'){if(q[1]!==antesB[1])preso.tiro=q[1];if(q[3]&&!antesB[3])trocou++}else if(q[1]&&!antesB[1])clicou++;if(q[2]!==antesB[2]&&el.dataset.modo==='nave')preso.pulso=q[2];antesB=q
+    const g=[...(navigator.getGamepads?.()??[])].find(x=>x?.connected);if(!g){return}const q=[3,4,2,14].map(i=>!!g.buttons[i]?.pressed);if(q[0]&&!antesB[0])faz(0);if(el.dataset.modo!=='nave'){if(q[1]!==antesB[1])preso.tiro=q[1];if(q[3]&&!antesB[3])el.dataset.modo==='pe'?trocou++:buzinou++}else if(q[1]&&!antesB[1])clicou++;if(q[2]!==antesB[2]&&el.dataset.modo==='nave')preso.pulso=q[2];antesB=q
   }
   // --- Where things are -----------------------------------------------------------------------
   const postas=new Map(),v=new T.Vector3()
@@ -69,11 +70,11 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   menu.addEventListener('click',e=>{if(e.target===menu)fechaMenu()});menu.addEventListener('pointerdown',e=>e.stopPropagation())
   $('.pausa').addEventListener('click',()=>{tocar('toque');pausa?.()});$('.pausa').addEventListener('pointerdown',e=>e.stopPropagation())
   return {el,podem,marcas,faz,
-    get vista(){const c=clicou;clicou=0;return c},get pulso(){return preso.pulso},get tiro(){return preso.tiro},get troca(){const c=trocou;trocou=0;return c},
+    get vista(){const c=clicou;clicou=0;return c},get pulso(){return preso.pulso},get tiro(){return preso.tiro},get troca(){const c=trocou;trocou=0;return c},get buzina(){const c=buzinou;buzinou=0;return c},get chama(){const c=chamou;chamou=0;return c},
     // What is shot with, and how much there is left to fly on.
     arma(a){const r=$('.p-troca');r.style.setProperty('--c','#'+a.cor.toString(16).padStart(6,'0'));r.firstChild.textContent=a.nome},jato(v){const j=$('.jato');j.classList.toggle('on',v<.995);j.firstChild.style.transform=`scaleX(${max(0,v).toFixed(3)})`;j.classList.toggle('pouco',v<.22)},temPulso(v){$('.m-pulso').hidden=!v},
-    liga(v){ligado=v;el.hidden=!v;document.body.classList.toggle('no-cosmos',v);if(v)document.body.classList.toggle('na-nave',el.dataset.modo==='nave');else{document.body.classList.remove('na-nave');marcas([],60,1);podem([]);objetivo.hidden=true}},
-    modo(m){if(el.dataset.modo===m)return;el.dataset.modo=m;document.body.classList.toggle('na-nave',m==='nave'||m==='filme');for(const k of ['grip','hit','dive'])ui.hold?.(k,false)},
+    liga(v){ligado=v;el.hidden=!v;document.body.classList.toggle('no-cosmos',v);if(v)document.body.classList.toggle('na-nave',el.dataset.modo!=='pe');else{document.body.classList.remove('na-nave');marcas([],60,1);podem([]);objetivo.hidden=true}},
+    modo(m){if(el.dataset.modo===m)return;el.dataset.modo=m;document.body.classList.toggle('na-nave',m!=='pe');for(const k of ['grip','hit','dive','jump'])ui.hold?.(k,false);const nomes=m==='robo'?{grip:'Correr',hit:'Soco'}:{grip:'Turbo',hit:'Atirar'},ic=m==='robo'?'soco':'raio';for(const k in nomes)$('.manejo [data-papel='+k+'] i').textContent=nomes[k];const t=$('.m-tiro');if(t.dataset.ic!==ic){t.dataset.ic=ic;t.querySelector('svg').outerHTML=icone(ic)}},
     letreiro(titulo,sub='',s=3){filaL=[[titulo,sub,s]];if(!letreiro.classList.contains('on'))poeL();else ate=min(ate,t+.05)},
     diz(texto,s=2.6){recado.textContent=texto;recado.classList.add('on');ateR=t+s},
     objetivo(titulo,texto,parte=null){objetivo.hidden=!texto;if(!texto)return;const [e,s,u]=objetivo.children;if(e.textContent!==titulo)e.textContent=titulo;if(s.textContent!==texto)s.textContent=texto;u.style.display=parte==null?'none':'block';if(parte!=null)u.firstChild.style.transform=`scaleX(${max(0,min(1,parte)).toFixed(3)})`},

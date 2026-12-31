@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {abre,vivo} from './coisas.js'
 import {em,junta,rgb,argola,tora} from './feitio.js'
-import {DE_LONGE} from './frota.js'
+import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
 import {dado,semente} from './ruido.js'
 

@@ -27,7 +27,21 @@ const SONS={
   alerta:(a,o)=>[0,.22].forEach(e=>nota(a,o,{tipo:'square',de:740,ate:560,v:.06,t:.17,em:e})),
   radio:(a,o)=>{sopro(a,o,{de:2200,q:3,v:.06,t:.10});nota(a,o,{tipo:'square',de:1250,v:.02,t:.05,em:.09})},
   bip:(a,o)=>nota(a,o,{tipo:'triangle',de:1320,v:.05,t:.06}),
-  bolha:(a,o)=>{for(let i=0;i<4;i++)nota(a,o,{de:300+random()*300,ate:900+random()*500,v:.07,t:.09,em:i*.07+random()*.03})}
+  bolha:(a,o)=>{for(let i=0;i<4;i++)nota(a,o,{de:300+random()*300,ate:900+random()*500,v:.07,t:.09,em:i*.07+random()*.03})},
+  transforma:(a,o)=>{for(let i=0;i<9;i++){const e=i*.125+random()*.03;nota(a,o,{tipo:'square',de:180+i*46,ate:320+i*70,v:.035,t:.07,em:e});sopro(a,o,{de:2600-i*150,ate:900,q:3,v:.12,t:.06,em:e+.03})}nota(a,o,{tipo:'sawtooth',de:70,ate:420,v:.07,t:1.1,sobe:.5});nota(a,o,{de:120,ate:44,v:.5,t:.4,em:1.12});sopro(a,o,{tipo:'lowpass',de:900,ate:90,v:.45,t:.4,em:1.12})},
+  fonfon:(a,o)=>{for(const e of [0,.26])for(const f of [392,494])nota(a,o,{tipo:'sawtooth',de:f,v:.055,t:.2,em:e,sobe:.02})},
+  bemtevi:(a,o)=>{nota(a,o,{de:2100,ate:2700,v:.10,t:.10});nota(a,o,{de:2900,ate:2600,v:.09,t:.10,em:.15});nota(a,o,{de:2300,ate:3300,v:.11,t:.20,em:.30})},
+  apito:(a,o)=>{for(const f of [233,311])nota(a,o,{tipo:'sawtooth',de:f,v:.06,t:.7,sobe:.05})},
+  pulo:(a,o)=>{nota(a,o,{de:170,ate:520,v:.16,t:.22});sopro(a,o,{de:900,ate:3200,v:.16,t:.25,sobe:.03})},
+  pisada:(a,o)=>{nota(a,o,{de:88,ate:40,v:.34,t:.16});sopro(a,o,{tipo:'lowpass',de:340,ate:80,v:.22,t:.14});nota(a,o,{tipo:'square',de:520,ate:300,v:.012,t:.05,em:.03})},
+  pisao:(a,o)=>{nota(a,o,{de:110,ate:26,v:.75,t:.55});sopro(a,o,{tipo:'lowpass',de:900,ate:60,v:.6,t:.6})},
+  vupt:(a,o)=>sopro(a,o,{de:500,ate:2600,q:1.6,v:.26,t:.2,sobe:.06}),
+  pancadao:(a,o)=>{nota(a,o,{de:150,ate:36,v:.6,t:.3});sopro(a,o,{de:2200,ate:240,v:.42,t:.2});nota(a,o,{tipo:'square',de:900,ate:260,v:.05,t:.12})},
+  guincho:(a,o)=>{const f=900+random()*700;nota(a,o,{de:f,ate:f*1.7,v:.06,t:.09});nota(a,o,{de:f*1.5,ate:f*.8,v:.05,t:.12,em:.09})},
+  carinho:(a,o)=>{const f=420+random()*160;nota(a,o,{tipo:'triangle',de:f,ate:f*1.35,v:.10,t:.16});nota(a,o,{tipo:'triangle',de:f*1.35,ate:f*1.1,v:.10,t:.22,em:.17});[988,1319].forEach((q,i)=>nota(a,o,{de:q,v:.05,t:.22,em:.34+i*.08}))},
+  descobre:(a,o)=>[659,784,988,1319].forEach((f,i)=>{nota(a,o,{tipo:'triangle',de:f,v:.10,t:.32,em:i*.09});nota(a,o,{de:f*2,v:.03,t:.3,em:i*.09+.03})}),
+  mergulho:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:3000,ate:120,v:.5,t:1.1,sobe:.03});nota(a,o,{de:90,ate:30,v:.4,t:.6});sopro(a,o,{de:2600,ate:900,v:.12,t:.9,em:.2,sobe:.1})},
+  pingo:(a,o)=>{sopro(a,o,{de:2400,ate:900,q:2,v:.05,t:.10});nota(a,o,{de:500,ate:1100,v:.03,t:.07})}
 }
 export function sonoro(toca=()=>{}){
   let g=null,espera=0

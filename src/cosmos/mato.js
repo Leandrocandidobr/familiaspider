@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {abre} from './coisas.js'
 import {dado,sorte,n2} from './ruido.js'
-import {DE_LONGE} from './frota.js'
+import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
 
 const V=(...a)=>new T.Vector3(...a),{floor,hypot,min,max,ceil,PI}=Math

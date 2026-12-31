@@ -41,7 +41,9 @@ export function sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca=()=>{},se
     standing:{fixed:[],grid:new Map(),wide:{collect(){}},floors:terra.pisos,add:S.poe},streamed:{query:S.query},teto:p=>terra.chao(p.x,p.z)+420,
     brawlSound:toca,brawlFeel:sente,
     // How they hold themselves, when it is this place that says so (traje.js).
-    casa:{step:()=>false,pose:()=>ctx.gesto??null,abrigo:0},gesto:null,
+    casa:{step:(dt,i)=>ctx.veic?.dentro?ctx.veic.passo(dt,ctx.veic.comando?.(i)??i):false,pose:()=>ctx.gesto??null,abrigo:0},gesto:null,
+    // At the wheel of something (veiculos.js): the view is its own.
+    veic:null,nave:{get dentro(){return !!ctx.veic?.dentro},olha:l=>ctx.veic.olha(l),quieto:{x:0,y:0,quiet:true},filma(c,dt){if(ctx.veic?.dentro)ctx.veic.filma(c,dt)}},
     turmas:c=>Object.fromEntries(Object.keys(TIPOS).map(k=>[k,()=>bando(c,tinta,k,{most:leve?7:12,po:(p,D)=>po?.roda(p,5,2,.9*D.size,.8,mundo?.poCor??0xd8d8e4),tom:()=>{if(TIPOS[k].de==='robos')return [.95,.45,.16];const l=mundo?.bicho??[[.6,.9,.5]];return l[Math.floor(Math.random()*l.length)]}})]))}
   const jogo=play(ctx,quem.asset,quem)
   // Whoever turns up here is asked for by the place, not by the city's list.

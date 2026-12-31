@@ -88,7 +88,9 @@ Para criar outro: um arquivo em `src/game/chamados/`, uma linha em `TIPOS` (`ind
 Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou espera no ar, na beirada do prédio), e dali se vai voando até o espaço, sem corte: treme ao rasgar o ar, sai fogo no vidro, e o pouso levanta poeira. A vista é de dentro da cabine; o botão **Câmera** mostra a nave por fora, e a escolha fica guardada.
 
 - **Lua:** gravidade baixa, base da família, ninho de Pulões e uma nave caída.
-- **Fuzuê**, a feira colorida; **Mil Ilhas**, quase só mar; **Poeirão**, o deserto; **Picolé**, o gelo. Cada um tem um povoado, gente para conversar e quatro missões. Mais longe há sempre outro planeta, sorteado, o mesmo para todo mundo.
+- **Fuzuê**, a feira colorida; **Mil Ilhas**, quase só mar; **Poeirão**, o deserto; **Picolé**, o gelo. Cada um tem um povoado, gente para conversar e quatro missões. Mais longe há sempre outro planeta, sorteado, o mesmo para todo mundo: tem plantas, bichos, um posto com alguém dentro e missões.
+- **Bichos:** capivaras que brilham, coelhos na Lua, pinguins, camelos de três corcovas, baleias que saltam do mar e das dunas. Ninguém machuca nenhum: dá para dar petisco, fazer amizade e fazer carinho. Cada um que se vê entra no álbum, no menu.
+- **Veículos:** o botão do carro chama, e ele desce do céu. **Brasa**, o jipe vermelho e azul, vira um robô bombeiro; **Canarinho**, o bugue amarelo e verde, vira um robô passarinho, que plana. Onde tem mar há a lancha **Lambari**. Os robôs dão soco, atiram e fazem as missões também.
 - **Trajes:** doze trajes de astronauta de corpo inteiro, com capacete e mochila a jato, e três armas (Laser, Bolhão e Raio de Gelo). São postos por cima do corpo de quem joga, na medida de cada um; as roupas da cidade ficam como estavam.
 - **Teleporte:** em cada povoado há um, que leva de volta para a cidade. A nave também desce em Goiânia, Nova York e Shibuya.
 - Na **Baixa**, o espaço é uma página à parte (`nave.html`), aberta dentro das nuvens, para a cidade não ocupar a memória.
@@ -97,6 +99,7 @@ Tudo está em `src/cosmos/`:
 
 - `cidade.js` é a nave na cidade, e `index.js` o voo e os mundos; `universo.js` é o espaço, `carta.js` a folha plana em que se joga perto do chão, `relevo.js` o chão, `mapa.js` o mapa de cada mundo.
 - `mundos.js` diz que mundos há e `conteudo.js` o que há em cada um: lugares, gente, plantas, inimigos e missões. `povoados.js` monta as vilas.
+- `fauna.js` diz o que os bichos fazem e `bichario.js` desenha cada um; `veiculos.js` é como se dirige e `maquinas.js` as peças dos carros, cada uma com um lugar no carro e outro no robô; `sorteio.js` mobilia os planetas sorteados.
 - `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js` e `armadura.js`, os trajes; `bando.js`, os inimigos.
 - Os modelos ficam em `art/cosmos/`, feitos por `scripts/cosmos/`.
 
@@ -134,7 +137,7 @@ Entrar na Baixa ou sair dela abre o jogo de novo. Se um celular mais simples nã
 - As vozes gravadas, a música e parte dos sons do President Strike foram feitas no [ElevenLabs](https://elevenlabs.io), com vozes prontas de lá.
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os heróis, os robôs, as pessoas da rua e os Papais Noéis infectados partem dos corpos, cabelos e movimentos do [Quaternius](https://quaternius.com) (Universal Base Characters e Universal Animation Library 1 e 2, domínio público, CC0). Rostos, roupas, máscaras, golpes e poses foram feitos para este jogo, em `scripts/herois`.
-- No espaço, as naves, os bichos, os robôs, as plantas e os astronautas partem de modelos do [Quaternius](https://quaternius.com) (Ultimate Space Kit, Ultimate Spaceships, Cyberpunk Game Kit e Animated Mech Pack), e as bases, do [KayKit Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0), de Kay Lousberg: todos de domínio público, CC0. Os planetas, o relevo, os trajes, os povoados e a cabine foram feitos para este jogo.
+- No espaço, as naves, os bichos, os robôs, as plantas e os astronautas partem de modelos do [Quaternius](https://quaternius.com) (Ultimate Space Kit, Ultimate Spaceships, Cyberpunk Game Kit e Animated Mech Pack), e as bases, do [KayKit Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0), de Kay Lousberg: todos de domínio público, CC0. Os planetas, o relevo, os trajes, os povoados, a cabine, os bichos soltos, os carros e os robôs em que eles viram foram feitos para este jogo.
 - Parte dos pedestres usa modelos da Renderpeople, que seguem a licença deles e não estão aqui como arquivos separados.
 - O planeta e as regiões vistas de cima foram pintados a partir dos contornos do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).
 - Goiânia: mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL 1.0). As ruas, as quadras, os parques e os nomes de rua do centro são os de verdade; os prédios comuns, as lojas, os letreiros e os murais são inventados. `art/places/goiania.bin` é uma base derivada, sob ODbL 1.0; como ela é feita está em `scripts/cidades/goiania`.

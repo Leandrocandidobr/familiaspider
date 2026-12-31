@@ -1,6 +1,7 @@
 // The ships, seen from outside. The models come nose to +z; here they all
 // look down -z, as what flies them does (nave.js), and are as long as told.
 import * as T from 'three'
+import {DE_LONGE} from './delonge.js'
 import {abre} from './coisas.js'
 import {marca} from './sombra.js'
 
@@ -41,18 +42,4 @@ export async function frota(tinta,u){
       return {g,casco,fogo,mat,L:o.L,tam:o.tam,qual,forca:uf.forca,corFogo:uf.corA,solta(){g.removeFromParent();fogo.material.dispose();if(propria)mat.dispose()}}
     }}
 }
-// What anything solid casts its shadow with.
-export const DE_LONGE=new T.ShaderMaterial({name:'Sombra',colorWrite:false,side:T.DoubleSide,vertexShader:`
-#ifdef USE_SKINNING
-#include <skinning_pars_vertex>
-#endif
-void main(){vec3 transformed=position;
-#ifdef USE_SKINNING
-#include <skinbase_vertex>
-#include <skinning_vertex>
-#endif
-mat4 m=modelMatrix;
-#ifdef USE_INSTANCING
-m*=instanceMatrix;
-#endif
-gl_Position=projectionMatrix*viewMatrix*m*vec4(transformed,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(1.);}'})
+export {DE_LONGE}

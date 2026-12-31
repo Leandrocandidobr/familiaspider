@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {forma,argola,bola,em,junta} from './feitio.js'
 import {marca} from './sombra.js'
-import {DE_LONGE} from './frota.js'
+import {DE_LONGE} from './delonge.js'
 import {abre} from './coisas.js'
 import {fala} from '../game/ui/fala.js'
 
@@ -27,7 +27,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
   const PASSOS={
     async junta(p,a){
       const v=lugar(p.de),l=v?.l;a.itens=p.itens.map(([x,z,h])=>({x:(v?.x??0)+x,z:(v?.z??0)+z,h}));const M=p.peca?(await abre('base'))[p.peca]:null;if(agora!==a)return
-      for(const i of a.itens){const y=a.chao(i.x,i.z)+i.h,g=new T.Group();g.position.set(i.x,y,i.z);const m=new T.Mesh(M?M.geo:itemGeo(),tinta.comum({nome:'Item'}));m.customDepthMaterial=DE_LONGE;marca(m);if(M)m.scale.setScalar(.7);const b=new T.Mesh(quadro,brilho);b.scale.setScalar(2.2);b.renderOrder=23;g.add(m,b);i.o=poe(g);i.m=m;i.y=y}
+      for(const i of a.itens){const y0=a.chao(i.x,i.z)+i.h,y=a.livre?.(i.x,y0,i.z)??y0,g=new T.Group();g.position.set(i.x,y,i.z);const m=new T.Mesh(M?M.geo:itemGeo(),tinta.comum({nome:'Item'}));m.customDepthMaterial=DE_LONGE;marca(m);if(M)m.scale.setScalar(.7);const b=new T.Mesh(quadro,brilho);b.scale.setScalar(2.2);b.renderOrder=23;g.add(m,b);i.o=poe(g);i.m=m;i.y=y}
       a.total=a.itens.length;a.resta=p.tempo?p.tempo:null
     },
     quebra(p,a){const v=lugar(p.onde),g=v?.guarda.find(q=>q.ninho);if(g){g.vivos.length=0;g.feita=false;g.quebrados=0}a.grupo=g;a.total=v?.l.casulos?.length??4},
@@ -50,14 +50,14 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
   function larga(){if(!agora)return;limpaPasso();for(const f of agora.vivos??[])f.mode='gone';if(agora.chefe)agora.chefe.mode='gone';agora=null;painel.objetivo('','')}
   const some=V()
   // `eu`: whoever is on foot; `nave`: where the ship is, when it is flown; `chama(tipo,x,z,o)`: one of the enemy, there.
-  function passo(dt,{eu,nave,chama,vivo}){
+  function passo(dt,{eu,nave,chama,vivo,alcance=1.9}){
     const a=agora;if(!a)return;const p=a.p,onde=p.onde?lugar(p.onde):null,q=eu??nave;a.t+=dt
     for(const i of a.itens??[]){if(!i.o)continue;i.m.rotation.y+=dt*1.6;i.o.position.y=i.y+.18*sin(a.t*2.2+i.x)}
     if(a.resta!=null){a.resta-=dt;if(a.resta<=0){som('dano');painel.diz('Acabou o tempo! Vamos de novo.',2.6);a.n--;segue();return}}
     const relogio=a.resta!=null?' · '+tempo(a.resta):''
     if(p.tipo==='junta'){
       if(!a.itens)return
-      for(let k=a.itens.length-1;k>=0;k--){const i=a.itens[k];if(!i.o)continue;if(q&&hypot(q.x-i.x,q.z-i.z)<(eu?1.9:9)&&abs(q.y+(eu?1:0)-i.y)<(eu?2.1:9)){i.o.removeFromParent();a.itens.splice(k,1);som('pega');po?.roda(some.set(i.x,i.y,i.z),6,3,.5,.6,0xffe08a)}}
+      for(let k=a.itens.length-1;k>=0;k--){const i=a.itens[k];if(!i.o)continue;if(q&&hypot(q.x-i.x,q.z-i.z)<(eu?alcance:9)&&abs(q.y+(eu?1:0)-i.y)<(eu?alcance+.2+(alcance>3?3.4:0):9)){i.o.removeFromParent();a.itens.splice(k,1);som('pega');po?.roda(some.set(i.x,i.y,i.z),6,3,.5,.6,0xffe08a)}}
       const n=a.total-a.itens.length;painel.objetivo(a.m.nome,p.nome+' '+n+'/'+a.total+relogio,n/max(1,a.total));if(a.total&&!a.itens.length)segue()
     }else if(p.tipo==='quebra'){
       a.grupo??=onde?.guarda.find(g=>g.ninho);const n=min(a.total,a.grupo?.quebrados??0);painel.objetivo(a.m.nome,p.nome+' '+n+'/'+a.total,n/a.total);if(n>=a.total)segue()
@@ -72,7 +72,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
       }
       painel.objetivo(a.m.nome,'Vença '+p.nome,a.chefe?1-max(0,a.chefe.hp/a.chefe.hpMax):0)
     }else if(p.tipo==='volta'){
-      painel.objetivo(a.m.nome,p.texto);const g=pessoa(p.a);if(g&&eu&&hypot(eu.x-g.x,eu.z-g.z)<3.4){a.nome=g.nome;segue()}
+      painel.objetivo(a.m.nome,p.texto);const g=pessoa(p.a);if(g&&eu&&hypot(eu.x-g.x,eu.z-g.z)<(alcance>3?6:3.4)){a.nome=g.nome;segue()}
     }else if(p.tipo==='corre'){
       const r=a.aneis[a.vez];if(nave&&r){a.aneis.forEach((o,i)=>{o.o.visible=i>=a.vez&&i<a.vez+4;o.o.scale.setScalar(15*(i===a.vez?1+.05*sin(a.t*6):.8))});if(hypot(nave.x-r.x,nave.y-r.y,nave.z-r.z)<17){if(!a.vez)a.resta=p.tempo;a.vez++;som('pega');r.o.visible=false}}
       painel.objetivo(a.m.nome,nave?'Argolas '+a.vez+'/'+a.total+relogio:'Entre na nave e decole',a.vez/a.total);if(a.vez>=a.total)segue()

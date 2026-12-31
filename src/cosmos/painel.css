@@ -3,7 +3,23 @@
 #cosmos button{pointer-events:auto;touch-action:none;font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* What is held while flying. */
 #cosmos .manejo{display:none}
-#cosmos[data-modo=nave] .manejo{display:block}
+#cosmos[data-modo=nave] .manejo,#cosmos[data-modo=carro] .manejo,#cosmos[data-modo=robo] .manejo{display:block}
+#cosmos :is(.m-pulo,.m-buzina,.m-vira,.m-sai){display:none!important}
+#cosmos:is([data-modo=carro],[data-modo=robo]) :is(.m-pulo,.m-buzina){display:grid!important}
+#cosmos.touch:is([data-modo=carro],[data-modo=robo]) :is(.m-vira,.m-sai):not([hidden]){display:grid!important}
+#cosmos.touch:is([data-modo=carro],[data-modo=robo]) .fazer{display:none}
+#cosmos:is([data-modo=carro],[data-modo=robo]) .fazer{flex-direction:row}
+#cosmos .m-vira{left:calc(28px + var(--l));bottom:calc(262px + var(--b));width:68px!important;height:68px!important;background:#ffd23fee!important}
+#cosmos .m-sai{left:calc(36px + var(--l));bottom:calc(366px + var(--b));width:52px!important;height:52px!important}
+#cosmos:is([data-modo=carro],[data-modo=robo]) :is(.m-freio,.m-vista,.m-pulso){display:none!important}
+#cosmos[data-modo=robo] .aPe{display:block}
+#cosmos[data-modo=robo] :is(.p-troca,.p-carro,.jato){display:none}
+#cosmos .m-pulo{right:calc(36px + var(--r));bottom:calc(26px + var(--b));width:66px!important;height:66px!important;background:#8fe3ffe6!important}
+#cosmos .m-pulo i{bottom:-16px!important}
+#cosmos .m-buzina{right:calc(40px + var(--r));bottom:calc(226px + var(--b));width:52px!important;height:52px!important}
+#cosmos .p-carro{position:absolute;left:calc(26px + var(--l));bottom:calc(258px + var(--b));display:grid!important;place-items:center;width:58px;height:58px;border-radius:50%;border:3px solid #1d1730!important;background:#ffd23fe6!important;color:#1d1730!important}
+#cosmos .p-carro svg{width:58%;height:58%}
+#cosmos[data-modo=robo] .p-carro{display:none!important}
 #cosmos .manejo button{position:absolute;display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:3px solid #1d1730;background:#fff3dcd9;color:#1d1730;transition:transform .07s,background .1s}
 #cosmos .manejo button svg{width:52%;height:52%}
 #cosmos .manejo button i{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font:800 13px/1 inherit;font-style:normal;color:#fff3dc;text-shadow:0 0 3px #1d1730,0 1px 0 #1d1730,0 0 6px #1d1730;white-space:nowrap}
@@ -16,7 +32,7 @@
 #cosmos .m-pulso{right:calc(118px + var(--r));bottom:calc(160px + var(--b));width:62px!important;height:62px!important;background:#8fe3ffe6!important}
 #cosmos .m-pulso[hidden]{display:none}
 #cosmos:not(.touch) .manejo button{width:46px!important;height:46px!important;opacity:.82}
-#cosmos:not(.touch) .m-turbo{right:20px;bottom:30px}#cosmos:not(.touch) .m-tiro{right:78px;bottom:30px}#cosmos:not(.touch) .m-freio{right:136px;bottom:30px}#cosmos:not(.touch) .m-vista{right:194px;bottom:30px}#cosmos:not(.touch) .m-pulso{right:252px;bottom:30px}
+#cosmos:not(.touch) .m-turbo{right:20px;bottom:30px}#cosmos:not(.touch) .m-tiro{right:78px;bottom:30px}#cosmos:not(.touch) .m-freio{right:136px;bottom:30px}#cosmos:not(.touch) .m-vista,#cosmos:not(.touch) .m-buzina{right:194px;bottom:30px}#cosmos:not(.touch) .m-pulo{right:136px;bottom:30px}#cosmos:not(.touch) .p-carro{left:20px;bottom:30px;width:48px;height:48px}#cosmos:not(.touch) .m-pulso{right:252px;bottom:30px}
 /* On foot: the gun, which of them, and the tank of the pack. */
 #cosmos .aPe{display:none}
 #cosmos[data-modo=pe] .aPe{display:block}
@@ -91,5 +107,7 @@ body.na-nave .ink-controls .pad button,body.na-nave .brawl .touch,body.na-nave .
 #cosmos .menu button small{display:block;font:600 14px/1.15 inherit;font-family:inherit;opacity:.8}
 #cosmos .menu button.claro{background:#1d173018;color:#1d1730}
 #cosmos .menu button:disabled{opacity:.45}
-@media(max-height:520px){#cosmos.touch .p-tiro{right:calc(276px + var(--r));bottom:calc(40px + var(--b))}#cosmos.touch .p-troca{right:calc(268px + var(--r));bottom:calc(116px + var(--b))}#cosmos.touch .jato{bottom:calc(88px + var(--b))}#cosmos.touch .fazer{bottom:calc(24px + var(--b))}#cosmos .m-vista{right:calc(140px + var(--r));bottom:calc(158px + var(--b))}#cosmos .m-pulso{right:calc(214px + var(--r));bottom:calc(96px + var(--b))}#cosmos .letreiro{top:12%}#cosmos .objetivo{top:calc(12px + var(--t))}}
+@media(max-height:520px){#cosmos.touch .p-tiro{right:calc(276px + var(--r));bottom:calc(40px + var(--b))}#cosmos.touch .p-troca{right:calc(268px + var(--r));bottom:calc(116px + var(--b))}#cosmos.touch .jato{bottom:calc(88px + var(--b))}#cosmos.touch .fazer{bottom:calc(24px + var(--b))}#cosmos :is(.m-vista,.m-buzina){right:calc(140px + var(--r));bottom:calc(158px + var(--b))}#cosmos.touch[data-modo=robo] .p-tiro{right:calc(228px + var(--r));bottom:calc(58px + var(--b))}#cosmos .p-carro{left:calc(26px + var(--l));bottom:calc(210px + var(--b))}#cosmos .m-pulso{right:calc(214px + var(--r));bottom:calc(96px + var(--b))}#cosmos .letreiro{top:12%}#cosmos .objetivo{top:calc(12px + var(--t))}}
+@media(max-height:520px){#cosmos .m-vira{bottom:calc(206px + var(--b))}#cosmos .m-sai{left:calc(116px + var(--l));bottom:calc(212px + var(--b))}}
+@media(min-height:521px){#cosmos.touch .p-tiro{right:calc(30px + var(--r));bottom:calc(312px + var(--b))}#cosmos.touch .p-troca{right:calc(24px + var(--r));bottom:calc(390px + var(--b))}}
 @media(prefers-reduced-motion:reduce){#cosmos .fazer button{animation:none}}

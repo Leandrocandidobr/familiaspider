@@ -2,7 +2,8 @@ import { annex, mills } from '../../world/street/map.js'
 
 // Keep directional input intact at the shoreline and district edges.
 // Slow the outward component without turning the player.
-export function winds({expanded,borough,crossing,edges:own}) {
+// `mundo`: out on another world (cosmos/), whose mountains are as high as they please.
+export function winds({expanded,borough,crossing,edges:own,mundo}) {
   const east = crossing || borough ? 953 : expanded ? 380 : 219
   const north = crossing || borough ? 1218 : expanded ? 553 : 260
   // A world can set its own edges: [axis, limit, +1 for a lower bound or -1].
@@ -67,7 +68,7 @@ export function winds({expanded,borough,crossing,edges:own}) {
         v.z *= k
       } else v[axis] = -sign*target
     }
-    if (p.y > 480 && v.y > 0) v.y -= dt*(p.y-480)*3
+    if (!mundo && p.y > 480 && v.y > 0) v.y -= dt*(p.y-480)*3
   }
   return {leaving,wind,boundary}
 }

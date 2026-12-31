@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {em,junta,forma,tora,bola,argola,caixa} from './feitio.js'
 import {armadura,medidas,visor,soCabeca} from './armadura.js'
-import {DE_LONGE} from './frota.js'
+import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
 
 const V=(...a)=>new T.Vector3(...a),um=v=>({value:v}),{sin,cos,PI,max,exp}=Math,CHAVE='familia-traje'

@@ -48,6 +48,7 @@ export const MONTA={
 // --- The moon ---------------------------------------------------------------------------------
 Object.assign(MUNDOS.lua,{
   pedra:0xb4b8cc,centro:[-.822,.067,.566],bicho:[[.80,.74,1],[.62,.86,1],[1,.70,.92]],frase:'Gravidade baixinha e nem um ventinho',poCor:0xc4c8d8,
+  fauna:[{b:'coelho',tom:0xf4f2ff,perto:[66,44],chance:.5}],
   mato:[
     {n:['pedra1','pedra2','pedra3'],cela:8,raio:64,chance:.42,k:[.10,.42],pe:.12,inclina:.9,tons:[0xb4b8cc,0x989db4,0xd2d5e2]},
     {n:['pedra1','pedra2','pedra3','rocha1'],cela:27,raio:230,chance:.38,k:[.5,1.5],pe:.10,inclina:.8,solido:.82,tons:[0xaeb2c8,0x9298b0,0xc6cad9]},
@@ -82,6 +83,7 @@ const pedras=(tons,k=1)=>[
 ]
 Object.assign(MUNDOS.fuzue,{
   pedra:0xd0a8e0,centro:[-.85,.321,.417],bicho:[[1,.55,.85],[.55,.95,.85],[1,.85,.4]],frase:'Tudo é colorido, até a grama',poCor:0xf0b8e0,
+  fauna:[{b:'capivara',tom:0xb48ad6,perto:[80,-26],chance:.6},{b:'borboleta',perto:[-30,48]},{b:'pernalta',tom:0xe8a0d0,perto:[-190,150]},{b:'arraia',tom:0xc88af4,perto:[40,30]}],
   mato:[
     {n:['capim','blocos','flor'],cela:3.6,raio:46,chance:.60,k:[.5,1.2],pe:.02,inclina:.8,faixa:[1.4,300],balanca:true,moita:60,falha:-.25},
     {n:['cogumelo','caracol','gelatina','samambaia'],de:'mato',cela:15,raio:130,chance:.52,k:[.6,1.6],pe:.04,inclina:.7,faixa:[1.6,340],solido:.4,moita:120,falha:-.1,tons:[0xff7ac0,0xffb04a,0x7ad8ff,0xc98aff]},
@@ -92,7 +94,8 @@ Object.assign(MUNDOS.fuzue,{
   ]
 })
 Object.assign(MUNDOS.mil,{
-  pedra:0xc8b898,centro:[-.904,-.36,.229],bicho:[[.45,.85,1],[1,.72,.45],[.6,1,.7]],frase:'Mar pra todo lado e coqueiro na areia',poCor:0xf4e2b0,
+  pedra:0xc8b898,centro:[-.90411,-.360723,.22905],bicho:[[.45,.85,1],[1,.72,.45],[.6,1,.7]],frase:'Mar pra todo lado e coqueiro na areia',poCor:0xf4e2b0,
+  fauna:[{b:'siri',tom:0xff7a4a,perto:[44,92],chance:.7},{b:'arara',perto:[-20,-10]},{b:'peixe',perto:[6,196],chance:.6},{b:'baleia',tom:0x4478b4,chance:.6},{b:'capivara',tom:0xb07a48,nome:'Capivara-de-praia',chance:.3}],
   mato:[
     {n:['capim','samambaia','flor'],cela:3.8,raio:46,chance:.55,k:[.5,1.15],pe:.02,inclina:.8,faixa:[5,400],balanca:true,moita:70,falha:-.2},
     {n:['palmeira','palmeiraB'],de:'feitos',cela:15,raio:330,chance:.46,k:[.9,1.6],pe:.03,inclina:.55,faixa:[1.6,70],solido:.10,moita:150,falha:-.05},
@@ -102,6 +105,7 @@ Object.assign(MUNDOS.mil,{
 })
 Object.assign(MUNDOS.poeirao,{
   pedra:0xe0a070,centro:[-.768,.635,.089],bicho:[[1,.6,.3],[.95,.4,.35],[1,.85,.5]],frase:'Sol forte, duna alta e cânion fundo',poCor:0xf0c088,
+  fauna:[{b:'corcova',tom:0xe0a262,perto:[-24,104],chance:.45},{b:'tatu',tom:0xd09a68,perto:[86,10],chance:.5},{b:'calango',tom:0x6fc08c,chance:.6},{b:'baleia',areia:true,nome:'Baleia-das-dunas',tom:0xd08a52,chance:.7}],
   mato:[
     {n:['espinho','garra'],cela:9,raio:80,chance:.26,k:[.5,1.2],pe:.04,inclina:.8,moita:90,falha:.1},
     {n:['cacto','cactoB'],de:'feitos',cela:24,raio:330,chance:.42,k:[.8,1.7],pe:.03,inclina:.6,solido:.3,moita:260,falha:.05},
@@ -112,6 +116,7 @@ Object.assign(MUNDOS.poeirao,{
 })
 Object.assign(MUNDOS.picole,{
   pedra:0xb8dcf0,centro:[-.952,.298,.065],bicho:[[.7,.92,1],[.85,.8,1],[.6,1,.95]],frase:'Frio de rachar, mas é lindo',poCor:0xf2faff,
+  fauna:[{b:'pinguim',perto:[76,34],chance:.55},{b:'peludo',tom:0xa8d4f0,perto:[-96,66],chance:.45},{b:'arraia',tom:0x8adcff,nome:'Arraia-do-gelo',perto:[-10,-30]}],
   mato:[
     {n:['cristaisB','cristais'],de:'feitos',cela:26,raio:260,chance:.46,k:[.5,1.8],pe:.05,inclina:.8,solido:.45,moita:200,falha:.1,tons:[0x8fe0ff,0xb8f0ff,0x7ab8ff]},
     {n:['cristal'],de:'feitos',cela:120,raio:900,chance:.42,k:[3,9],pe:.10,inclina:.7,solido:.5,moita:520,falha:.05,tons:[0x7ad0ff,0xa8e8ff]},
