@@ -79,6 +79,8 @@
 #cosmos .letreiro span:empty{display:none}
 /* On a phone lying down it leaves room for the mission, that stands above it. */
 @media(max-height:520px){#cosmos .letreiro{top:calc(8% + var(--t))}#cosmos.em-missao .letreiro{top:calc(82px + var(--t))}#cosmos .letreiro b{font-size:min(17vh,8.4vw)}#cosmos .letreiro span{font-size:17px}}
+#cosmos.em-briga .letreiro b{font-size:clamp(34px,8.6vw,64px)}#cosmos.em-briga .letreiro{top:calc(130px + var(--t))}
+@media(max-height:520px){#cosmos.em-briga .letreiro{top:calc(82px + var(--t))}#cosmos.em-briga .letreiro b{font-size:min(10vh,5.4vw);-webkit-text-stroke-width:4px}#cosmos.em-briga .letreiro span{font-size:15px;margin-top:3px;padding:3px 12px}}
 /* What there is to do. */
 #cosmos .objetivo{position:absolute;left:50%;top:calc(64px + var(--t));transform:translateX(-50%);max-width:min(88vw,520px);padding:8px 16px;border-radius:16px;background:#1d1730e6;font:700 17px/1.2 inherit;font-family:inherit;text-align:center}
 #cosmos .objetivo[hidden]{display:none}
@@ -97,9 +99,18 @@
 #cosmos .marca.fora>i{width:26px;height:26px;margin:-13px 0 0}
 #cosmos .marca.alvo>i{box-shadow:0 0 0 4px #ffd23f}
 #cosmos .marca.mal>i{background:#ff5a4a;color:#fff}
+#cosmos .marca>u{display:block;width:52px;height:7px;margin-top:3px;border:2px solid #1d1730;border-radius:4px;background:#1d1730b0;overflow:hidden;text-decoration:none}
+#cosmos .marca>u[hidden],#cosmos .marca.fora>u{display:none}
+#cosmos .marca>u>i{display:block;height:100%;transform-origin:0 50%;background:#ffd23f}
+#cosmos .marca.calada>b,#cosmos .marca.calada>s{display:none}
+#cosmos .marca.calada{opacity:.75}
+/* Over whoever it tells of, so as not to hide them. */
+#cosmos .marca.mal>i{width:28px;height:28px}
+#cosmos .marca.mal>b,#cosmos .marca.mal>s{font-size:13px}
 /* The sights of a ship. */
 #cosmos .mira{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;opacity:0}
-#cosmos[data-modo=nave] .mira{opacity:.85}
+#cosmos[data-modo=nave] .mira{opacity:.85;transition:transform .15s}
+#cosmos .mira.firme{transform:scale(1.28) rotate(45deg);filter:drop-shadow(0 0 5px #ff5a4a)}#cosmos .mira.firme *{stroke:#ff6a5a}
 #cosmos .barras{position:absolute;left:calc(14px + var(--l));top:calc(14px + var(--t));display:none;gap:6px;flex-direction:column;font:800 13px/1 inherit;font-family:inherit}
 #cosmos[data-modo=nave] .barras.on{display:flex}
 #cosmos .barras u{display:block;width:120px;height:10px;border:2px solid #1d1730;border-radius:5px;background:#1d1730b0;overflow:hidden;text-decoration:none}

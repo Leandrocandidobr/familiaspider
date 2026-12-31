@@ -44,7 +44,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
     const quer=async p=>{M[p]??=await abre(p);return M[p]}
     await Promise.all((l.de??['base','mato']).map(quer));if(v.minha!==vez)return
     const acha=n=>{for(const p in M)if(M[p][n])return M[p][n];console.warn('Falta',n);return null}
-    const k={l,v,r,mundo,onde,acha,junta,em,rgb,S,
+    const k={l,v,r,u,mundo,onde,acha,junta,em,rgb,S,
       altura(x,z){const [a,b]=onde(x,z);return terra.altura(a,b)},
       // A model, `g` degrees round, `t` as large, `y` over the ground.
       peca(n,x,z,g=0,t=1,y=0,{solido=true,tom=tomM,tomba=0,vira=0}={}){
@@ -56,7 +56,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
       forma(g,x,z,y=0,o={}){const [a,b]=onde(x,z),h=(o.nivel??terra.altura(a,b))+y;partes.push([g,em(a,h,b,(o.g??0)*G+giro,o.t??1,(o.tomba??0)*G,(o.vira??0)*G),o.tom??tomM]);return h},
       solido(x,z,o){const [a,b]=onde(x,z),h=o.nivel??terra.altura(a,b);const s=S.add({x:a,z:b,tag:'building',grip:true,...o,y:h+(o.y??0),yaw:(o.g??0)*G+giro});v.solidos.push(s);return s},
       gente(n,x,z,g,o={}){const [a,b]=onde(x,z);v.gente.push({k:.60,...o,n,x:a,z:b,y:(o.nivel??terra.altura(a,b))+(o.y??0),yaw:g*G+giro,yaw0:g*G+giro,corpo:null,perto:false})},
-      pouso(x,z,o={}){const [a,b]=onde(x,z);v.pousos.push({x:a,z:b,y:terra.altura(a,b)+(o.y??0),r:o.r??6,meu:!!o.meu,quem:null,yaw:(o.g??0)*G+giro})},
+      pouso(x,z,o={}){const [a,b]=onde(x,z);v.pousos.push({x:a,z:b,y:terra.altura(a,b)+(o.y??0),r:o.r??6,meu:!!o.meu,quem:null,yaw:(o.g??0)*G+giro,sai:o.sai??null})},
       teleporte(x,z,cor=0x6fe3ff,{nivel=null}={}){
         const [a,b]=onde(x,z),h=nivel??terra.altura(a,b);(v.pisos??=[]).push({x:a,z:b,r:2.3});partes.push([tora(2.1,1.9,.28,0x3a4058,70,24),em(a,h,b)],[argola(1.72,.09,cor,255,36),em(a,h+.32,b,0,1,PI/2)])
         const mat=feixe(cor),o=new T.Mesh(new T.CylinderGeometry(1.55,1.7,5.2,28,1,true).translate(0,2.6,0),mat);o.position.set(a,h+.3,b);o.renderOrder=24;esperas.push(o);v.solidos.push(S.add({x:a,z:b,y:h,w:4,d:4,r:2,h:.28,tag:'building',grip:false}));v.tele={x:a,z:b,y:h+.28,mat}
@@ -82,7 +82,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
     const h=leve?halos.filter(o=>o[3]<18):halos;if(h.length)esperas.push(claroes(h));for(const o of esperas)g.add(o);cena.add(g);v.grupo=g;v.feito=true;v.fazendo=false
     if(v.gente.length){const P=await abre('gente');if(v.minha!==vez||!v.feito)return;for(const p of v.gente){const m=P[p.n];if(!m)continue;const c=vivo(m,tinta.comum({nome:'Gente '+p.n,lado:T.DoubleSide}));c.malha.customDepthMaterial=DE_LONGE;marca(c.malha);c.raiz.scale.setScalar(p.k);const h=new T.Group();h.add(c.raiz);h.position.set(p.x,p.y,p.z);h.rotation.y=p.yaw;g.add(h);p.corpo=c;p.g=h;c.faz(p.ato??'parado',{ritmo:.8+.4*Math.random()});c.mix.update(Math.random()*2);if(!p.oco)v.solidos.push(S.add({x:p.x,z:p.z,y:p.y,w:.7,d:.7,r:.35,h:1.6,tag:'prop',grip:false,roof:false,camera:false}))}}
   }
-  function desmonta(v){if(v.grupo){v.grupo.removeFromParent();v.grupo.traverse(o=>{if(o.userData.solto){o.geometry.dispose();if(o.material.name==='Domo')o.material.dispose()}});v.malha?.geometry.dispose();v.mat?.dispose();for(const p of v.gente)p.corpo?.solta()}for(const s of v.solidos)s.away?.();for(const g of v.guarda)for(const f of g.vivos)f.some_?.();Object.assign(v,{feito:false,fazendo:false,grupo:null,malha:null,solidos:[],gente:[],pousos:[],tele:null,guarda:[],vivos:[],luzes:[],secos:null,pontos:null})}
+  function desmonta(v){if(v.grupo){v.grupo.removeFromParent();v.grupo.traverse(o=>{if(o.userData.solto){o.geometry.dispose();if(o.material.name==='Domo'||o.material.name==='Holograma')o.material.dispose()}});v.malha?.geometry.dispose();v.mat?.dispose();for(const p of v.gente)p.corpo?.solta()}for(const s of v.solidos)s.away?.();for(const g of v.guarda)for(const f of g.vivos)f.some_?.();Object.assign(v,{feito:false,fazendo:false,grupo:null,malha:null,solidos:[],gente:[],pousos:[],tele:null,guarda:[],vivos:[],luzes:[],secos:null,pontos:null})}
   const semLuz=new T.Vector4(0,0,0,0)
   let secos=[],quantas=-1
   return {poe,assenta,get lista(){return lista},

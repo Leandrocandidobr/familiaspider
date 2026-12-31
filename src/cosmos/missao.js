@@ -9,10 +9,10 @@ import {abre} from './coisas.js'
 import {fala} from '../game/ui/fala.js'
 import {bicho} from './bichario.js'
 import {ESPECIES} from './fauna.js'
+import {guardado,guarda} from './guardado.js'
 
-const V=(...a)=>new T.Vector3(...a),{sin,cos,hypot,min,max,floor,abs,PI,exp}=Math,CHAVE='familia-cosmos'
-export const guardado=(()=>{let d={feitas:{},visitou:[],estrelas:0};try{d={...d,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* As new. */}return d})()
-export const guarda=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(guardado))}catch{/* Not kept. */}}
+export {guardado,guarda}
+const V=(...a)=>new T.Vector3(...a),{sin,cos,hypot,min,max,floor,abs,PI,exp}=Math
 const tempo=s=>floor(s/60)+':'+String(floor(max(0,s)%60)).padStart(2,'0')
 
 // Somebody caught in an old net (`bicho` of a step): it swims off as soon as it is let go.
@@ -37,7 +37,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
     quebra(p,a){const v=lugar(p.onde),g=v?.guarda.find(q=>q.ninho);if(g){g.vivos.length=0;g.feita=false;g.quebrados=0}a.grupo=g;a.total=v?.l.casulos?.length??4},
     limpa(p,a){a.total=Object.values(p.quem).reduce((x,y)=>x+y,0);a.fila=Object.entries(p.quem).flatMap(([k,n])=>Array(n).fill(k));a.caiu=0;a.vivos=[]},
     chefe(p,a){a.chefe=null;a.total=1;a.caiu=0},
-    volta(){},
+    volta(){},foge(p,a){a.resta=p.tempo},
     corre(p,a){const v=lugar(p.de);a.aneis=p.argolas.map(([x,z,h])=>({x:v.x+x,z:v.z+z,h}));a.vez=0;a.resta=null;const m=tinta.comum({nome:'Argola',lado:T.DoubleSide});for(const [i,r] of a.aneis.entries()){const n=a.aneis[(i+1)%a.aneis.length],q=a.aneis[max(0,i-1)],y=a.chao(r.x,r.z)+r.h,o=new T.Mesh(argolaGeo(),m);o.position.set(r.x,y,r.z);o.scale.setScalar(p.raio??15);o.rotation.y=Math.atan2(n.x-q.x,n.z-q.z);r.y=y;r.o=poe(o)}a.total=a.aneis.length}
   }
   function comeca(m,mundo,x){
@@ -48,7 +48,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
     Object.assign(a,{p,total:0,itens:null,resta:null,grupo:null,fila:null,vivos:[],aneis:null,chefe:null,caiu:0,espera:0});PASSOS[p.tipo]?.(p,a);if(a.n)som('passo')
   }
   function termina(){
-    const a=agora;limpaPasso();agora=null;painel.objetivo('', '');const f=guardado.feitas[a.mundo.id]??={},nova=!f[a.m.id];f[a.m.id]=(f[a.m.id]??0)+1;guardado.estrelas+=nova?3:1;guarda()
+    const a=agora;limpaPasso();agora=null;painel.objetivo('', '');if(a.calado){a.festa?.();return}const f=guardado.feitas[a.mundo.id]??={},nova=!f[a.m.id];f[a.m.id]=(f[a.m.id]??0)+1;guardado.estrelas+=nova?3:1;guarda()
     som('venceu');painel.letreiro('Missão cumprida!',(nova?'+3 estrelas':'+1 estrela')+' · total '+guardado.estrelas,4);a.festa?.();if(a.m.fim)setTimeout(()=>fala(a.nome??'Rádio',a.m.fim,{colour:'#2f6fe0'}),1800)
   }
   function larga(){if(!agora)return;limpaPasso();for(const f of agora.vivos??[])f.mode='gone';if(agora.chefe)agora.chefe.mode='gone';agora=null;painel.objetivo('','')}
@@ -69,14 +69,17 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
       a.grupo??=onde?.guarda.find(g=>g.ninho);const n=min(a.total,a.grupo?.quebrados??0);painel.objetivo(a.m.nome,p.nome+' '+n+'/'+a.total,n/a.total);if(n>=a.total)segue()
     }else if(p.tipo==='limpa'){
       a.vivos=a.vivos.filter(f=>{if(vivo(f)&&f.mode!=='gone')return true;if(f.hp<=0||f.mode==='tied')a.caiu++;else a.fila.push(f.kind);return false})
-      a.espera-=dt;if(eu&&onde&&hypot(eu.x-onde.x,eu.z-onde.z,a.mundo.fundo?(eu.y-onde.y)*.8:0)<60&&a.fila.length&&a.vivos.length<4&&a.espera<=0){a.espera=.5;const w=Math.random()*6.283,r=11+6*Math.random();a.vivos.push(chama(a.fila.shift(),eu.x+sin(w)*r,eu.z+cos(w)*r))}
+      a.espera-=dt;if(eu&&onde&&hypot(eu.x-onde.x,eu.z-onde.z,a.mundo.fundo?(eu.y-onde.y)*.8:0)<(p.longe??60)&&a.fila.length&&a.vivos.length<4&&a.espera<=0){a.espera=.5;const w=Math.random()*6.283,r=11+6*Math.random();a.vivos.push(chama(a.fila.shift(),eu.x+sin(w)*r,eu.z+cos(w)*r))}
       painel.objetivo(a.m.nome,p.nome+' '+a.caiu+'/'+a.total,a.caiu/a.total);if(a.caiu>=a.total)segue()
     }else if(p.tipo==='chefe'){
       if(a.chefe&&(a.chefe.mode==='gone'||a.chefe.hp>0&&!vivo(a.chefe))){if(a.chefe.hp<=0){a.espera=a.espera||1.2;if((a.espera-=dt)<=0)segue();return}a.chefe=null}
-      if(!a.chefe&&eu&&onde&&hypot(eu.x-onde.x,eu.z-onde.z,a.mundo.fundo?(eu.y-onde.y)*.8:0)<52){
+      if(!a.chefe&&eu&&onde&&hypot(eu.x-onde.x,eu.z-onde.z,a.mundo.fundo?(eu.y-onde.y)*.8:0)<(p.longe??52)){
         const w=Math.atan2(onde.x-eu.x,onde.z-eu.z),{quem,k,hp,nome}=p;a.chefe=chama(quem,eu.x+sin(w)*14,eu.z+cos(w)*14,{nome,boss:true,daze:0,...(k&&{size:k*1.75}),...(hp&&{hp}),grande:k,chama:f=>{for(let i=0;i<3;i++){const s=i*2.1;chama(p.ajuda??(quem==='grandao'?'pingo':'lata'),f.p.x+sin(s)*3,f.p.z+cos(s)*3)}}});painel.letreiro(nome,'Olha o chefão!',2.4);som('alerta')
       }
       painel.objetivo(a.m.nome,'Vença '+p.nome,a.chefe?1-max(0,a.chefe.hp/a.chefe.hpMax):0)
+    }else if(p.tipo==='foge'){
+      // Out of there, before it all goes up.
+      painel.objetivo(a.m.nome,p.texto+relogio,a.resta/p.tempo);if(floor(a.resta)!==a.tique){a.tique=floor(a.resta);if(a.tique<11||a.tique%5===0)som('bip')}if(nave&&hypot(nave.x,nave.y,nave.z)>(p.longe??430))segue()
     }else if(p.tipo==='volta'){
       painel.objetivo(a.m.nome,p.texto);const g=pessoa(p.a);if(g&&eu&&hypot(eu.x-g.x,eu.z-g.z)<(alcance>3?6:3.4)){a.nome=g.nome;segue()}
     }else if(p.tipo==='corre'){
@@ -90,6 +93,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
     alvos(eu){
       const a=agora;if(!a)return [];const p=a.p,c='#ffd23f',l=[],ic=a.m.icone
       if(p.tipo==='junta')for(const [i,o] of (a.itens??[]).entries()){if(o.o)l.push({id:'m'+o.x+o.z,nome:p.peca?p.nome:'',icone:ic,cor:c,p:[o.x,o.y,o.z],alvo:!i})}
+      else if(p.tipo==='foge'){}
       else if(p.tipo==='volta'){const g=pessoa(p.a);if(g)l.push({id:'m',nome:g.nome,icone:'estrela',cor:c,p:[g.x,g.y+2.6,g.z],alvo:true})}
       else if(p.tipo==='corre'){const r=a.aneis?.[a.vez];if(r)l.push({id:'m',nome:'Argola '+(a.vez+1),icone:'ir',cor:c,p:[r.x,r.y,r.z],alvo:true})}
       else{const vivos=p.tipo==='quebra'?(a.grupo?.vivos??[]).filter(f=>f.mode!=='gone'):p.tipo==='chefe'?(a.chefe?[a.chefe]:[]):a.vivos,v=lugar(p.onde);if(vivos.length)for(const f of vivos)l.push({id:'m'+(f.marcaId??=Math.random()),nome:'',icone:p.tipo==='chefe'?'chefe':ic,cor:c,p:[f.p.x,f.p.y+2.4*f.size,f.p.z],mal:true,alvo:true});else if(v)l.push({id:'m',nome:v.l.nome,icone:ic,cor:c,p:[v.x,v.y+14,v.z],alvo:true})}

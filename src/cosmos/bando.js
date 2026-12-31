@@ -18,6 +18,7 @@ export const TIPOS={
   lata:{de:'robos',k:1.55,hp:4.5,size:.92},latao:{de:'robos',k:1.6,hp:5,size:1},zangao:{de:'robos',k:1.5,hp:3.8,size:1,voa:1},tonel:{de:'robos',k:2.3,hp:14,size:1.7,big:true},
   torre:{de:'robos',k:2.2,hp:9,size:1.2,parado:true},canhao:{de:'robos',k:2.6,hp:12,size:1.4,parado:true},
   parafuso:{de:'robos',k:.92,hp:70,size:2.6,chefe:'Parafuso'},rebite:{de:'robos',k:1.0,hp:95,size:3,chefe:'Rebite'},
+  sucatao:{de:'robos',modelo:'rebite',k:1.5,hp:170,size:4.2,chefe:'Sucatão',tom:[1.25,.82,.40]},
   casulo:{hp:9,size:1.7,parado:true,k:1},
   piranha:{bicho:'piranha',k:1.35,hp:3,size:.85,voa:1,agua:1,jeito:[0,0,.6,0],bate:13},baiacu:{bicho:'baiacu',k:1.7,hp:5.5,size:1.05,voa:1,agua:1,jeito:[0,0,.9,0],bate:8},choque:{bicho:'aguaviva',k:1.9,hp:4.5,size:1.15,voa:1,agua:1,jeito:[0,0,0,0],bate:2.6},
   tubalata:{bicho:'tubalata',k:1.15,hp:150,size:2.4,voa:1,agua:1,lata:true,chefe:'Tuba-Lata',jeito:[0,0,.2,0],bate:6},polvao:{bicho:'polvao',k:1.35,hp:250,size:3.2,voa:1,agua:1,chefe:'Polvão',jeito:[0,0,0,0],bate:2,baixo:.55}
@@ -39,8 +40,8 @@ function casulo(){
 // The crew of one kind, as the fight asks for it: begin, set, end.
 export function bando(ctx,tinta,tipo,{most=10,tom=()=>[1,1,1],po=null}={}){
   const D=TIPOS[tipo],grupo=new T.Group(),livres=[],usados=new Map(),vivos=new Set(),mortos=[],olho=V(),pt=V(),q=new T.Quaternion();grupo.name='Bando • '+tipo;ctx.scene.add(grupo)
-  let M=null,dt=1/60,feitos=0;if(D.bicho)M={geo:bicho(D.bicho).geo};else if(D.de)abre(D.de).then(m=>{M=m[tipo]}).catch(e=>console.warn('Bando',e));else M={geo:casulo()}
-  const matiz=()=>{const l=TONS[tipo];return l?rgb(l[floor(random()*l.length)]):tom()}
+  let M=null,dt=1/60,feitos=0;if(D.bicho)M={geo:bicho(D.bicho).geo};else if(D.de)abre(D.de).then(m=>{M=m[D.modelo??tipo]}).catch(e=>console.warn('Bando',e));else M={geo:casulo()}
+  const matiz=()=>{const l=TONS[tipo];return D.tom?D.tom:l?rgb(l[floor(random()*l.length)]):tom()}
   function novo(){
     feitos++;const m=tinta.comum({nome:tipo,foto:M.foto??null,lado:T.DoubleSide,def:M.foto?{LISA:1}:D.bicho?{BICHO:1,SOLO:1}:{},extra:D.bicho?{jeito:{value:new T.Vector4(...D.jeito)},passada:{value:new T.Vector4(0,.5,0,random())}}:{}}),g=new T.Group();m.uniforms.tom.value.set(...matiz());let v=null,malha
     if(M.ossos){v=vivo(M,m);malha=v.malha;v.raiz.scale.setScalar(D.k);g.add(v.raiz)}else{malha=new T.Mesh(M.geo,m);malha.frustumCulled=false;malha.scale.setScalar(D.k);if(D.bicho){malha.position.y=(D.baixo??.95)*D.size;malha.rotation.order='YXZ'}g.add(malha)}
@@ -215,6 +216,6 @@ export function regras({F,luta,motor,chao,som=()=>{},po=null,anel=()=>{},topo=()
       f.roda=true;f.yaw+=dt*13*(1-f.age/1.15);f.boca=.35;vai(f,q.x,q.y+.2,q.z,3.4,dt,2);if(f.n<3&&f.age>f.n*.3){f.n++;F.middle(f,a);a.y-=1.2;anel(a.clone(),7.4,.34,[2.2,.9,2.2]);som('vupt');bolhas(f.p,8,4)}for(const o of luta.ganchos.heroes()){const g=o.motor.position.distanceTo(f.p);if(!f.bateu&&g<6.3){f.bateu=true;o.harm(9.5,d.subVectors(o.motor.position,f.p).setY(0).normalize().clone());som('tranco')}}if(f.age>1.15){f.roda=false;f.mode='stand';f.wait=(brabo?1:1.7)+random()}
     }else{const N=brabo?15:10;while(f.n<N&&f.age>f.n*.055){F.middle(f,a);a.y-=.6;const w=atan2(q.x-f.p.x,q.z-f.p.z)+(f.n/(N-1)-.5)*1.7,s=(q.y+.8-a.y)/max(4,far);b.set(sin(w),clamp(s,-.8,.8)+(f.n%3-1)*.10,cos(w)).normalize();sparks.push({p:a.clone().addScaledVector(b,2),v:b.clone().multiplyScalar(10.5),age:0,r:1.8,cor:true});f.n++;if(f.n%3===1)som('tinta')}f.v.multiplyScalar(exp(-2*dt));anda(f,dt);if(f.age>1.1){f.mode='stand';f.wait=(brabo?.7:1.3)+random()}}
   }
-  R.canhao=R.torre;R.parafuso=R.rebite=R.chefe
+  R.canhao=R.torre;R.parafuso=R.rebite=R.sucatao=R.chefe
   return R
 }

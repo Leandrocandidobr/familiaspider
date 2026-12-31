@@ -23,7 +23,8 @@ export function pilotagem(){
       frente.set(0,0,-1).applyQuaternion(q);direita.set(1,0,0).applyQuaternion(q);cima.set(0,1,0).applyQuaternion(q)
       const reto=1-abs(frente.dot(acima));if(liga>0&&reto>.02){w.crossVectors(frente,acima).normalize();const erro=Math.atan2(direita.dot(acima),cima.dot(acima));dq.setFromAxisAngle(Z,-(-erro)*-1*(1-exp(-dt*1.9*liga*min(1,reto*4))));q.multiply(dq)}
       q.normalize();frente.set(0,0,-1).applyQuaternion(q)
-      const livre=max(0,alt),antes=e.rapido;e.embalo=i.pulso?min(14,e.embalo+dt):max(0,e.embalo-dt*4)
+      // (Out where there is nothing for ever, it does not go faster for ever.)
+      const livre=min(4e7,max(0,alt)),antes=e.rapido;e.embalo=i.pulso?min(14,e.embalo+dt):max(0,e.embalo-dt*4)
       // Flat out among the worlds: a dozen breaths to the moon, and to the far ones not many more.
       const quer=min(teto,max((minimo+livre*.34)*(1+1.7*e.turbo),e.pulso*(2.6e5+7.5e4*e.embalo**1.35))*(1-.93*e.freio)*e.gas);e.rapido+=(quer-e.rapido)*(1-exp(-dt*(quer>e.rapido?1.15:2.1)))
       // Never so fast at a world as not to have it grow before one's eyes.

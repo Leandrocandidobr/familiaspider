@@ -19,6 +19,8 @@ export function po(cena,u,{leve}={}){
   m.frustumCulled=false;m.renderOrder=26;m.name='Poeira';cena.add(m)
   const lista=[]
   return {malha:m,fundo:false,
+    // (As with the bolts: tiros.js.)
+    origem:null,
     // `p` where, `v` how it goes, `r` how wide at the end, `t` seconds, `cor`
     // a number, `brasa` for a spark, `bolha` for a bubble; `peso`, how it falls.
     solta(p,v,r,t,cor,{brasa=false,bolha=false,peso=0,segura=2.2,de=.25}={}){if(lista.length>=N)lista.shift();const c=new T.Color().setHex(cor,T.LinearSRGBColorSpace);lista.push({p:p.clone(),v:v.clone(),r,t,i:0,c,brasa,bolha,peso,segura,de,w:Math.random()*6.28,g:(Math.random()-.5)*1.4})},
@@ -27,7 +29,7 @@ export function po(cena,u,{leve}={}){
     passo(dt){
       let n=0;for(let k=lista.length-1;k>=0;k--){const o=lista[k];o.i+=dt;if(o.i>=o.t){lista.splice(k,1);continue}o.v.multiplyScalar(Math.exp(-dt*o.segura));o.v.y-=o.peso*dt;o.p.addScaledVector(o.v,dt);o.w+=o.g*dt;if(o.bolha){o.p.x+=Math.sin(o.i*7+o.w)*.35*dt;o.p.z+=Math.cos(o.i*6+o.w)*.35*dt}}
       // Seen from under the water, what is in the air is not there.
-      for(const o of lista){if(this.fundo&&!o.bolha&&o.p.y>0)continue;const q=o.i/o.t;A.setXYZW(n,o.p.x,o.p.y,o.p.z,o.r*(o.brasa?1-q*.6:o.de+(1-o.de)*(1-(1-q)**2.4)));B.setXYZW(n,0,0,0,o.bolha?0:o.w);C.setXYZW(n,o.c.r,o.c.g,o.c.b,o.bolha?3+q*.95:o.brasa?1.51+.48*q:Math.max(0,q*1.35-.33));n++}
+      const O=this.origem,ox=O?.x??0,oy=O?.y??0,oz=O?.z??0;for(const o of lista){if(this.fundo&&!o.bolha&&o.p.y>0)continue;const q=o.i/o.t;A.setXYZW(n,o.p.x-ox,o.p.y-oy,o.p.z-oz,o.r*(o.brasa?1-q*.6:o.de+(1-o.de)*(1-(1-q)**2.4)));B.setXYZW(n,0,0,0,o.bolha?0:o.w);C.setXYZW(n,o.c.r,o.c.g,o.c.b,o.bolha?3+q*.95:o.brasa?1.51+.48*q:Math.max(0,q*1.35-.33));n++}
       g.instanceCount=n;m.visible=n>0;if(n)for(const x of [A,B,C]){x.clearUpdateRanges();x.addUpdateRange(0,4*n);x.needsUpdate=true}
     },limpa(){lista.length=0;g.instanceCount=0}}
 }

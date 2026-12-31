@@ -123,3 +123,46 @@ test('a wood is the same for the game and for the card, and is made of trees the
   }
   assert.ok(com>=4+sorteados.length*.7,'most worlds have woods: '+com)
 })
+// --- What hangs between the worlds, and the war round it -------------------------------------------
+await import('../src/cosmos/porto.js');await import('../src/cosmos/forte.js')
+const {estacoes}=await import('../src/cosmos/estacao.js'),{guerra,MAUS}=await import('../src/cosmos/guerra.js'),{tiros}=await import('../src/cosmos/tiros.js')
+const ESTACOES=[MUNDOS.porto,MUNDOS.forte],V=(...a)=>new T.Vector3(...a)
+test('what was built hangs clear of the worlds, with the sun on its deck, and a rail round it',()=>{
+  const sol=V(-.45,.35,.82).normalize()
+  for(const m of ESTACOES){
+    const p=V(...m.onde),cima=V(...m.centro);assert.ok(p.length()>RT*1.3,m.id+' over the Earth');for(const o of [...mundos(),...Array.from({length:12},(_,i)=>sorteado(i))])assert.ok(p.distanceTo(V(...o.pos))>o.R*(o.anel?o.anel.ate:1.3)+2e4,m.id+' and '+o.id)
+    assert.ok(cima.dot(sol)>.3,m.id+' has the sun over it');assert.ok(V(...m.pos).addScaledVector(cima,m.R).distanceTo(p)<1,'its sheet starts at its deck');assert.equal(m.molda(0,0),0);assert.equal(m.molda(m.raio-3,0),0);assert.ok(m.molda(m.raio+40,0)<-1000)
+    const g=m.casco();assert.ok(g.index.count/3<30000&&g.attributes.position.count<65536*4);g.computeBoundingBox();assert.ok(g.boundingBox.max.y>40&&g.boundingBox.min.y<-60)
+  }
+  assert.ok(V(...MUNDOS.porto.onde).distanceTo(V(...MUNDOS.forte.onde))>1e6)
+})
+test('nobody flies through its walls, and everybody can come down on it',()=>{
+  const e=estacoes({cena:{add(){}},tinta:{comum:()=>({})}}),n=V()
+  for(const m of ESTACOES){
+    // Whoever is put anywhere about it, and pushed out as often as need be, is out of it.
+    const r=dado(7);for(let i=0;i<400;i++){const p=V((r()-.5)*460,-1.5-r()*170,(r()-.5)*460);for(let k=0;k<40&&e.barra(m,p,5,n);k++);assert.equal(e.barra(m,p.clone(),4.9,n),0,m.id+' '+p.toArray().map(Math.round))}
+    for(let i=0;i<60;i++){const w=i/60*6.283;assert.equal(e.barra(m,V(Math.sin(w)*60,14,Math.cos(w)*60),5,n)>0&&m.id==='porto',false,'the air over the deck is free')}
+    assert.equal(e.raio(m,V(0,300,300),V(40,2,40)),1);assert.ok(e.raio(m,V(0,-300,0),V(0,40,0))<1)
+  }
+})
+test('every mission of the port can be done, and every fight can be won',()=>{
+  const m=MUNDOS.porto,PASSOS=['voa','vai','ondas','escolta','geradores','pousa','explode','chefao','corre','junta','volta'],texto=readFileSync(new URL('../src/cosmos/porto.js',import.meta.url),'utf8')
+  assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length);for(const x of m.missoes){assert.ok(x.nome&&x.conta&&x.falas?.length&&x.fim?.length,x.id);assert.ok(texto.includes(`quem:'${x.com}'`),x.com);assert.equal(!!x.espaco,x.passos.some(p=>p.tipo==='voa'));for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);for(const o of p.ondas??[])for(const k of Object.keys(Array.isArray(o)?o[1]:o))assert.ok(k in MAUS,k)}}
+  // Played by a pilot that is not much good at it, with nothing drawn.
+  const fake=()=>new Proxy(()=>{},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?1:fake(),apply:()=>fake(),set:()=>true});globalThis.document??={createElement:()=>({getContext:()=>fake(),style:{}})}
+  const jogo=(missao,{onde='porto',seg=420}={})=>{
+    const cena=new T.Scene(),nave=pilotagem(),som=[],material=()=>({uniforms:{claro:{value:0},tom:{value:V()}},dispose(){}}),frota={faz:(casco,cores)=>({g:new T.Group(),mat:material(),forca:{value:0},corFogo:{value:V()},L:12,solta(){}})}
+    const bolas=tiros(cena),po={solta(){},roda(){},origem:null},est=estacoes({cena,tinta:{comum:material}}),eu={modo:'perto',fase:'voo',dono:{id:onde,m:MUNDOS[onde],estacao:true},minha:{L:10.5},acima:V(0,1,0),calado:false,abala(){},reboca(){reboques++;g.conserta();g.recomeca();nave.p.set(0,60,300)},aPe(x,fim){fim()},clarao(){},sumiu(id){est.acha(id).sumiu=true}};let reboques=0,titulo=''
+    const painel={letreiro(){},diz(){},objetivo(a,b){titulo=b}},g=guerra({cena,tinta:{comum:material},u:{time:{value:0}},nave,painel,som:n=>som.push(n),po,bolas,leve:false,low:true,sente(){},estac:est,eu});g.pronta(frota)
+    nave.p.set(0,60,300);g.comeca(MUNDOS.porto.missoes.find(x=>x.id===missao),{mundo:'teste',pula:onde==='forte'?2:0});let t=0;const r=dado(5),i={x:0,y:0},n=V();const era=Math.random;Math.random=r
+    try{for(;t<seg&&g.atual;t+=1/30){
+      const A=g.mira??[...g.maus.flatMap(f=>f.partes?f.partes.filter(o=>o.hp>0&&!o.presa&&o.tipo!=='canhao'):[f]),...g.coisas.filter(o=>o.hp>0&&o.tipo==='gerador')].sort((a,b)=>a.p.distanceTo(nave.p)-b.p.distanceTo(nave.p))[0];eu.modo=g.atual?.p.tipo==='pousa'?'pe':'perto'
+      if(A){const d=A.p.clone().sub(nave.p).normalize().applyQuaternion(nave.q.clone().invert()),y=Math.atan2(d.x,-d.z),q=Math.asin(Math.max(-1,Math.min(1,d.y)));i.x+=(Math.max(-1,Math.min(1,y*1.3))-i.x)*.08+(r()-.5)*.1;i.y+=(Math.max(-1,Math.min(1,q*1.3))-i.y)*.08+(r()-.5)*.1;if(Math.abs(y)+Math.abs(q)<.5&&Math.round(t*30)%4===0)g.atira(nave.p.clone(),nave.frente.clone())}
+      nave.passo(1/30,i,{liga:1,alt:0,minimo:78,manobra:1.25});est.barra(MUNDOS[onde],nave.p,4,n);if(nave.p.y>-5&&nave.p.y<5&&Math.hypot(nave.p.x,nave.p.z)<130)nave.p.y=5;g.passo(1/30);bolas.passo(1/30,(o,a,b)=>g.acerta(o,a,b))
+      assert.ok(Number.isFinite(nave.p.x+nave.p.y+nave.p.z)&&g.maus.every(f=>Number.isFinite(f.p.x+f.p.y+f.p.z)))
+    }}finally{Math.random=era}
+    return {t,fim:!g.atual,reboques,titulo,som,sobra:g.maus.length+g.coisas.length*0}
+  }
+  for(const [x,o] of [['defesa'],['escolta'],['encouracado'],['forte',{onde:'forte'}]]){const j=jogo(x,o);assert.ok(j.fim,`${x}: ${j.t.toFixed(0)} s, ${j.titulo}`);assert.ok(j.t>14,x+' is a fight: '+j.t);assert.ok(j.reboques<4,x+' is not too hard: '+j.reboques);assert.ok(j.som.includes('venceu'));assert.equal(j.sobra,0)}
+})
+test('a ship that goes on for ever does not go faster for ever',()=>{const n=pilotagem();n.p.set(0,3e6,0);for(let i=0;i<60*600;i++)n.passo(1/60,{x:0,y:0,turbo:true,pulso:true},{alt:n.p.length()-RT,liga:0});assert.ok(n.p.length()<1e11&&Number.isFinite(n.p.y),n.p.length())})

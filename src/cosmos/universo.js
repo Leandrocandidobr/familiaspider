@@ -37,7 +37,10 @@ export function universo(renderer,{low,leve}){
   // --- The other worlds -------------------------------------------------------------
   // Each has its map made when somebody first comes to look: small, and then
   // in full for the one they go to.
+  const postos=new Map()
   function junta(m){
+    // (What was built, and hangs by itself, has no ball to be drawn: estacao.js.)
+    if(m.estacao){let c=postos.get(m.id);if(!c)postos.set(m.id,c={id:m.id,nome:m.nome,m,R:m.R,centro:V(...m.pos),estacao:true,ar:null,W:1e9,tex:nada,altura:()=>0});return c}
     let c=corpos.find(o=>o.id===m.id);if(c)return c
     const e=esfera(m,{u,nada});c={id:m.id,nome:m.nome,m,R:m.R,centro:V(...m.pos),e,malha:e.malha,uni:e.uni,ar:m.ar,mapa:null,altura:null,W:0,espera:null};cena.add(e.malha)
     if(m.anel){c.anel=anel(m,{u});c.inclina=new T.Quaternion().setFromEuler(new T.Euler(.42,0,.28));cena.add(c.anel.malha)}
@@ -53,7 +56,7 @@ export function universo(renderer,{low,leve}){
   for(const id of ORDEM)junta(MUNDOS[id])
   const mT=new T.Matrix3(),m3=new T.Matrix3(),m3i=new T.Matrix3(),L=new T.Matrix3(),m4=new T.Matrix4(),rel=V(),x=V(),y=V(),z=V(),s=V(),qi=new T.Quaternion()
   const giraTerra=(la,lo,q)=>q.setFromAxisAngle(V(1,0,0),la*rad).multiply(new T.Quaternion().setFromAxisAngle(Y,-lo*rad))
-  return {corpos,junta,assa,pronto,naCidade,cidadeEm,P,u,ceu,cena,camera,terra:terraCorpo,SOL,gira,ZENITE,giroT,giroTi,get cidade(){return cidade},corpo:id=>corpos.find(c=>c.id===id)??(mundo(id)?junta(mundo(id)):null),
+  return {corpos,junta,assa,pronto,naCidade,cidadeEm,P,u,ceu,cena,camera,terra:terraCorpo,SOL,gira,ZENITE,giroT,giroTi,get cidade(){return cidade},corpo:id=>corpos.find(c=>c.id===id)??postos.get(id)??(mundo(id)?junta(mundo(id)):null),
     // `eye`: where, in space; `q`: how it is turned; `fov`, `asp`; `dono`: the
     // world whose air they are in, which fills the picture.
     desenha(eye,q,fov,asp,alturaTela,dt,{dono=null,quantoFundo=1,rumo=null,risco=0}={}){

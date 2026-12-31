@@ -53,14 +53,16 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   function marcas(l,fov,asp,dentro=false){
     const W=innerWidth,H=innerHeight,k=1/Math.tan(fov*Math.PI/360),vistas=new Set()
     for(const m of l){
-      let o=postas.get(m.id);if(!o){const e=document.createElement('div');e.className='marca';e.innerHTML='<i></i><b></b><s></s>';marcasEl.append(e);postas.set(m.id,o={e,i:e.children[0],b:e.children[1],s:e.children[2],ic:'',t:'',d:''})}
+      let o=postas.get(m.id);if(!o){const e=document.createElement('div');e.className='marca';e.innerHTML='<i></i><b></b><s></s><u hidden><i></i></u>';marcasEl.append(e);postas.set(m.id,o={e,i:e.children[0],b:e.children[1],s:e.children[2],u:e.children[3],ic:'',t:'',d:''})}
       vistas.add(m.id);if(o.ic!==m.icone){o.ic=m.icone;o.i.innerHTML=icone(m.icone)}if(o.t!==m.nome){o.t=m.nome;o.b.textContent=m.nome}
       const d=m.d==null?'':longe(m.d);if(o.d!==d){o.d=d;o.s.textContent=d}
       const z=-m.z,atras=z<=1e-6;let x=m.x*k/asp/(abs(z)||1e-6),y=m.y*k/(abs(z)||1e-6);const mx=1-46/W,my=1-90/H,my0=dentro?W<H?.20:.10:1-(el.dataset.modo==='nave'?210:150)/H
       let fora=atras||abs(x)>mx||y>my||y<-my0;if(fora){if(atras){x=-x*0+m.x;y=m.y}const e=max(abs(x)/mx,y>0?y/my:-y/my0,1e-6);x/=e;y/=e}
-      o.e.classList.toggle('fora',fora);o.e.classList.toggle('mal',!!m.mal);o.e.classList.toggle('alvo',!!m.alvo);o.e.style.setProperty('--c',m.cor??'#fff3dc');o.e.style.transform=`translate(${((x*.5+.5)*W).toFixed(1)}px,${((.5-y*.5)*H).toFixed(1)}px) translateX(-50%)`
+      o.x=(x*.5+.5)*W;o.y=(.5-y*.5)*H;o.longe=fora;o.vale=m.vida!=null?-1:m.alvo?(m.d??0)*.5:m.d??1e12;if(o.u.hidden!==(m.vida==null))o.u.hidden=m.vida==null;if(m.vida!=null)o.u.firstChild.style.transform=`scaleX(${max(0,min(1,m.vida)).toFixed(3)})`;o.e.classList.toggle('fora',fora);o.e.classList.toggle('mal',!!m.mal);o.e.classList.toggle('alvo',!!m.alvo);o.e.style.setProperty('--c',m.cor??'#fff3dc');o.e.style.transform=`translate(${((x*.5+.5)*W).toFixed(1)}px,${((.5-y*.5)*H).toFixed(1)}px) translate(-50%,${m.sobre&&!fora?'-100%':'0'})`
     }
     for(const [id,o] of postas)if(!vistas.has(id)){o.e.remove();postas.delete(id)}
+    // Two that would be written one over the other: the farther of them says nothing.
+    const q=[...postas.values()].filter(o=>!o.longe).sort((a,b)=>a.vale-b.vale);for(const [i,o] of q.entries()){let cala=false;for(let j=0;j<i&&!cala;j++){const p=q[j];cala=!p.cala&&abs(p.x-o.x)<(p.t.length>9?88:66)&&abs(p.y-o.y)<58}if(o.cala!==cala){o.cala=cala;o.e.classList.toggle('calada',cala)}}
   }
   // --- Words ---------------------------------------------------------------------------------
   let ate=0,ateR=0,t=0,filaL=[]
@@ -80,6 +82,10 @@ export function painel({ui,tocar=()=>{},pausa=null}){
     objetivo(titulo,texto,parte=null){objetivo.hidden=!texto;el.classList.toggle('em-missao',!!texto);if(!texto)return;const [e,s,u]=objetivo.children;if(e.textContent!==titulo)e.textContent=titulo;if(s.textContent!==texto)s.textContent=texto;u.style.display=parte==null?'none':'block';if(parte!=null)u.firstChild.style.transform=`scaleX(${max(0,min(1,parte)).toFixed(3)})`},
     // How deep they are, in metres; or nothing.
     fundo(v){const e=$('.prof');if(e.hidden!==(v==null))e.hidden=v==null;if(v!=null){const t=round(v)+' m';if(e.textContent!==t)e.textContent=t}},
+    // In a fight what is said is said smaller: there is something to be seen behind it.
+    briga(v){if(el.classList.contains('em-briga')!==v)el.classList.toggle('em-briga',v)},
+    // Somebody is in the sights.
+    naMira(v){const e=$('.mira');if(e.classList.contains('firme')!==v)e.classList.toggle('firme',v)},
     escudo(v){const e=$('.barras');e.classList.toggle('on',v!=null);if(v!=null)e.querySelector('.escudo').style.transform=`scaleX(${max(0,v).toFixed(3)})`},
     // A card to choose from: [{texto, sub, icone, vai, claro, apagado}].
     menu(titulo,texto,itens,fechou=null){const d=menu.firstChild;d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=titulo;if(texto)d.children[1].textContent=texto;else d.children[1].remove();for(const o of itens){const t=document.createElement('button');t.type='button';t.disabled=!!o.apagado;t.className=o.claro?'claro':'';t.innerHTML=(o.icone?icone(o.icone):'')+'<span></span>';const s=t.querySelector('span');s.textContent=o.texto;if(o.sub){const m=document.createElement('small');m.textContent=o.sub;s.append(m)}t.addEventListener('click',()=>{tocar('toque');aoFechar=null;menu.hidden=true;fechou?.();o.vai?.()});d.append(t)}aoFechar=fechou;menu.hidden=false;d.scrollTop=0},

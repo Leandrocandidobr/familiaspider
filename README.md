@@ -96,6 +96,13 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 - **Teleporte:** em cada povoado há um, que leva de volta para a cidade. A nave também desce em Goiânia, Nova York e Shibuya.
 - Na **Baixa**, o espaço e o fundo do mar são uma página à parte (`nave.html`), aberta dentro das nuvens ou das bolhas, para a cidade não ocupar a memória.
 
+### Porto Estrela e a guerra das naves
+
+- **Porto Estrela**, uma cidade pequena pendurada entre a Terra e a Lua: cantina, oficina, comando, oito pistas e nave de gente chegando, pousando e indo embora o tempo todo. Tem teleporte, seis missões e um raio que puxa de volta quem cai da beirada.
+- **Guerra de naves:** defender o porto dos piratas do Doutor Sucata, escoltar um cargueiro, enfrentar o **Encouraçado Sucata** (170 metros: quebram-se os motores e depois atira-se dentro da boca) e derrubar a **Fortaleza**, perto da Lua: primeiro os quatro geradores do escudo, depois o pouso, os robôs, o Sucatão, o núcleo e a corrida até a nave antes de tudo explodir.
+- A mira ajuda quem está perto do centro. A nave tem escudo que volta sozinho; se acabar, o guincho leva ao porto e a missão recomeça.
+- Longe de tudo, às vezes aparece uma emboscada. Dá para aceitar ou recusar, e sem resposta ela vai embora.
+
 ### Fundo do mar
 
 Quem nada no rio de Nova York, no mar ou nos lagos de Goiânia tem o botão **Mergulhar** (segurar **Descer** faz o mesmo). Chega-se no recife, a poucos metros da luz, e dali o fundo vai descendo até **Atlântida**, a 118 m, e a fossa, mais funda ainda. Subir até a superfície leva de volta ao mesmo lugar da cidade.
@@ -112,6 +119,7 @@ Tudo está em `src/cosmos/`:
 - `mundos.js` diz que mundos há e `conteudo.js` o que há em cada um: lugares, gente, plantas, inimigos e missões. `povoados.js` monta as vilas.
 - `floresta.js` são as matas (de longe, cartões com o retrato de cada árvore; de perto, os modelos de `arvores.js`), `relva.js` a grama e `mato.js` as pedras e as plantas miúdas. As contas da mata são as mesmas aqui e na placa (`ruido.js`, `SORTE`).
 - `fauna.js` diz o que os bichos fazem e `bichario.js` desenha cada um; `veiculos.js` é como se dirige e `maquinas.js` as peças dos carros, cada uma com um lugar no carro e outro no robô; `sorteio.js` mobilia os planetas sorteados.
+- `estacao.js` desenha o que foi construído no espaço e diz onde a nave bate; `porto.js` e `forte.js` são o porto e a fortaleza (cada um é um mundo com folha própria, mas sem bola), `guerra.js` são os piratas, os tiros e as missões de nave, e `encouracado.js` o navio grande.
 - `oceano.js` é o fundo do mar da Terra: o relevo, os lugares e as missões. `mar.js` é como ele se vê, `nado.js` como se nada, `bichos-do-mar.js` e `marinhos.js` os bichos e os corais, e `mergulho.js` a entrada pela cidade.
 - `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js` e `armadura.js`, os trajes; `bando.js`, os inimigos.
 - Os modelos ficam em `art/cosmos/`, feitos por `scripts/cosmos/`.

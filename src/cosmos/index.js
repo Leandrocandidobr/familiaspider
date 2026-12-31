@@ -14,8 +14,11 @@ import './arvores.js'
 import {abre} from './coisas.js'
 import './conteudo.js'
 import './povoados.js'
+import './porto.js'
+import './forte.js'
 import {RECIFE} from './oceano.js'
 import {universo} from './universo.js'
+import {estacoes,PERTO,SAIU} from './estacao.js'
 import {CIDADES} from './cidades.js'
 import {rasgo} from './nave.js'
 import {carta} from './carta.js'
@@ -38,6 +41,7 @@ import {MONTA} from './conteudo.js'
 import {missoes,guardado,guarda} from './missao.js'
 import {trafego} from './trafego.js'
 import {tiros} from './tiros.js'
+import {guerra} from './guerra.js'
 import {veiculos,VEICULOS} from './veiculos.js'
 import {nado as nadoDe} from './nado.js'
 import {mar as marDe} from './mar.js'
@@ -57,11 +61,11 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   const u=luzes(),sombra=leve?null:sombras(renderer,u,{lado:low?1024:1536}),uni=universo(renderer,{low,leve}),{cab,nave,painel,snd}=posto,C=carta(),casaC=carta(),tinta=tintas(u,{sombra:!leve}),terra=relevo(renderer,u,{low,leve,sombra:!leve}),som=(n,...x)=>snd.toca(n,...x)
   // What stands near: the land and all that is on it.
   const cena=new T.Scene(),camera=new T.PerspectiveCamera(60,1,reverso?.1:.4,reverso?4e5:1.2e5);cena.add(terra.grupo)
-  const relva=relvaDe({cena,u,terra,low,leve}),po=poDe(cena,u,{leve}),bolas=tiros(cena),veste=trajeDe({tinta,u,leve}),mar=marDe({cena,u,leve})
+  const relva=relvaDe({cena,u,terra,low,leve}),po=poDe(cena,u,{leve}),bolas=tiros(cena,{most:leve?64:120}),veste=trajeDe({tinta,u,leve}),mar=marDe({cena,u,leve}),estac=estacoes({cena,tinta,leve})
   // --- The last sheet: what is too bright is brought in, and the edges fall away --------------
-  const plana=new T.OrthographicCamera(-1,1,1,-1,0,1),folha=new T.Scene(),uf={cor:{value:alvo.texture},tempo:{value:0},branco:{value:0},preto:{value:0}}
+  const plana=new T.OrthographicCamera(-1,1,1,-1,0,1),folha=new T.Scene(),uf={cor:{value:alvo.texture},tempo:{value:0},branco:{value:0},preto:{value:0},dor:{value:0}}
   {const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({name:'Revelar o cosmos',depthTest:false,depthWrite:false,uniforms:uf,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:'uniform sampler2D cor;uniform float branco,preto;varying vec2 q;void main(){vec3 c=max(texture2D(cor,q).rgb,0.);vec2 v=q*(1.-q)*4.;c*=1.-.26*(1.-pow(max(0.,v.x*v.y),.32));vec2 p=mat2(.765,.644,-.644,.765)*gl_FragCoord.xy;float g=dot(c,vec3(.3,.55,.15)),t=1.-smoothstep(.16,.34,length(fract(p*.16)-.5));c+=(t-.22)*.026*smoothstep(.10,.30,g)*(1.-smoothstep(.5,.85,g));vec3 x=max(vec3(0.),c-.729);c=min(c,vec3(.729))+x/(1.+x*2.2);c=mix(c,vec3(1.),branco);c*=1.-preto;gl_FragColor=vec4(c,1.);}'}));m.frustumCulled=false;folha.add(m)}
+    fragmentShader:'uniform sampler2D cor;uniform float branco,preto,dor;varying vec2 q;void main(){vec3 c=max(texture2D(cor,q).rgb,0.);vec2 v=q*(1.-q)*4.;c*=1.-.26*(1.-pow(max(0.,v.x*v.y),.32));vec2 p=mat2(.765,.644,-.644,.765)*gl_FragCoord.xy;float g=dot(c,vec3(.3,.55,.15)),t=1.-smoothstep(.16,.34,length(fract(p*.16)-.5));c+=(t-.22)*.026*smoothstep(.10,.30,g)*(1.-smoothstep(.5,.85,g));vec3 x=max(vec3(0.),c-.729);c=min(c,vec3(.729))+x/(1.+x*2.2);c=mix(c,vec3(1.,.16,.12),dor*.42*smoothstep(.30,.0,v.x*v.y));c=mix(c,vec3(1.),branco);c*=1.-preto;gl_FragColor=vec4(c,1.);}'}));m.frustumCulled=false;folha.add(m)}
 
 
   let on=false,t=0,W=1,H=1,modo='espaco',fase='voo',fora=false,tremor=0,abalo=0,calor=0,dono=null,altChao=1e9,altura=1e9,vista='dentro',preto=0,escurece=null,parado=false,mudo=false
@@ -72,15 +76,15 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   let vila=null,mato=null,mata=null,fauna=null,mis=null,veic=null,nado=null
   // The pack on the back, how much is left in it; and the gun.
   let tanque=1,noAr=0,jato=0,saque=0,gatilho=0;const mira=V(),gesto={kind:'cast',u:.45,side:-1,aim:V(),w:1}
-  let preparo=null,pronto=false,rumoT=null
-  const eu={get on(){return on},pausa:()=>pausa(),get pe(){return pe},desce:desembarca,embarca,pousa,decola,get modo(){return modo},get fase(){return fase},nave,uni,cab,terra,C,u,cena,camera,painel,po,snd,bolas,get mis(){return mis},get vila(){return vila},get mato(){return mato},get mata(){return mata},relva,get fauna(){return fauna},get veic(){return veic},get nado(){return nado},get minha(){return minha},veste,get dono(){return dono},get alt(){return altChao},get vista(){return vista},set vista(v){vista=v},
+  let preparo=null,pronto=false,rumoT=null,gue=null,sofreu=0
+  const eu={get on(){return on},pausa:()=>pausa(),get pe(){return pe},desce:desembarca,embarca,pousa,decola,get modo(){return modo},get fase(){return fase},nave,uni,cab,terra,C,u,cena,camera,painel,po,snd,bolas,get mis(){return mis},get vila(){return vila},get mato(){return mato},get mata(){return mata},relva,get fauna(){return fauna},get veic(){return veic},get gue(){return gue},estac,get nado(){return nado},get minha(){return minha},veste,get dono(){return dono},get alt(){return altChao},get vista(){return vista},set vista(v){vista=v},
     // All of it made and at hand, before anybody leaves.
     prepara(){
       return preparo??=(async()=>{
-        const [f]=await Promise.all([frotaDe(tinta,u),uni.pronto]);frota=f;if(!minha){minha=frota.faz('jabuticaba',quem?.id??'outra');cena.add(minha.g)}
+        const [f]=await Promise.all([frotaDe(tinta,u),uni.pronto]);frota=f;estac.pronta(f);if(!minha){minha=frota.faz('jabuticaba',quem?.id??'outra');cena.add(minha.g)}
         if(!pe){pe=sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca,sente,som,po});quem?.vestir?.(pe.jogo);pe.jogo.actor.root.visible=false;vila=vilas({cena,tinta,u,terra,S:pe.S,low,leve,monta:MONTA,som});pe.secos=()=>vila.secos;mato=matoDe({cena,tinta,u,terra,S:pe.S,low,leve});mata=florestaDe({renderer,cena,tinta,u,terra,S:pe.S,low,leve,caiu});fauna=faunaDe({cena,tinta,u,terra,low,leve,po,som});veic=veiculos({cena,tinta,terra,S:pe.S,po,som,sente,leve,jogo:pe.jogo,luta:pe.luta,fere,dispara,aspecto:()=>W/H,secos:()=>vila.secos,topo:aoTopo,tomba:(o,x,z)=>mata.tomba(o,x,z)});nado=nadoDe({jogo:pe.jogo,luta:pe.luta,terra,S:pe.S,po,som,sente,leve,fere,aspecto:()=>W/H,secos:()=>vila.secos,nivel:pe.ctx.nivel,topo:aoTopo});veic.comando=i=>({...i,laser:painel.tiro});
           // Whichever has them in hand: something they drive, or the water.
-          pe.ctx.veic={get dentro(){return veic.dentro||nado.on},passo:(dt,i)=>nado.on?nado.passo(dt,i):veic.passo(dt,veic.comando(i)),olha:l=>nado.on?nado.olha(l):veic.olha(l),filma:(c,dt)=>nado.on?nado.filma(c,dt):veic.filma(c,dt)};mis=missoes({cena,tinta,u,painel,som,vila,po});voltas=trafego({cena,frota,po,som,leve})}
+          pe.ctx.veic={get dentro(){return veic.dentro||nado.on},passo:(dt,i)=>nado.on?nado.passo(dt,i):veic.passo(dt,veic.comando(i)),olha:l=>nado.on?nado.olha(l):veic.olha(l),filma:(c,dt)=>nado.on?nado.filma(c,dt):veic.filma(c,dt)};mis=missoes({cena,tinta,u,painel,som,vila,po});gue=guerra({cena,tinta,u,nave,painel,som,po,bolas,leve,low,sente,estac,eu:guerreiro});gue.pronta(f);voltas=trafego({cena,frota,po,som,leve})}
         terra.grao(uni.u.grao.value);pronto=true
       })().catch(e=>{preparo=null;throw e})
     },get pronto(){return pronto},
@@ -109,7 +113,16 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     passa(n,q=1/60){mudo=true;try{for(let i=0;i<n;i++)frame(q)}finally{mudo=false}},
     // For the tests, and for whoever comes back: straight to a place of a world.
     aoLugar}
-  function sai(){if(!on)return;on=false;nado?.larga();mar.desliga();painel.liga(false);snd.cala();mis?.larga();pe?.limpa();if(pe)pe.jogo.actor.root.visible=false;terra.some();vila?.limpa();mato?.limpa();fauna?.limpa();veic?.limpa();voltas?.limpa();po.limpa();bolas.limpa();chaoNave.away?.();chaoNave.away=null;ultimo=''}
+  // What the war (guerra.js) has to know of all this, and what it may do to it.
+  let clarao=0
+  const guerreiro={get modo(){return modo},get fase(){return fase},get dono(){return dono},get minha(){return minha},get acima(){return acima},get calado(){return parado||!!escurece||modo==='pe'},
+    fala:(q,l)=>fala(q,l,{colour:'#2f6fe0'}),abala(v){abalo=max(abalo,v)},machuca(){sofreu=1},clarao(v){clarao=max(clarao,v)},podeAcaso:()=>altura>2.6e5&&!painel.aberto&&!(rumoT?.preso)&&nave.pulso<.6,
+    aPe(m,fim){comeca(m,null,{festa:fim,calado:true})},get missaoAPe(){return !!mis.atual},
+    // It is no more, for a while; and whoever was on its sheet is out in the open.
+    sumiu(id){const E=estac.acha(id);E.sumiu=true;E.volta=420;if(modo!=='espaco'&&dono.id===id)paraEspaco()},
+    // Their ship can take no more of it: it is brought to the port, and mended.
+    reboca(){if(!on)return;escuro_(async()=>{const m=gue.atual;await aoLugar('porto');gue.conserta();if(m)gue.recomeca();painel.diz('Nave novinha em folha! O Zé Parafuso caprichou.',3.2)})}}
+  function sai(){if(!on)return;on=false;gue?.limpa();nado?.larga();mar.desliga();painel.liga(false);snd.cala();mis?.larga();pe?.limpa();if(pe)pe.jogo.actor.root.visible=false;terra.some();vila?.limpa();mato?.limpa();fauna?.limpa();veic?.limpa();voltas?.limpa();po.limpa();bolas.limpa();chaoNave.away?.();chaoNave.away=null;ultimo=''}
   function tamanho(){const g=renderer.getDrawingBufferSize(new T.Vector2());W=g.x;H=g.y;alvo.setSize(W,H);cab.tamanho(W,H)}
   // Into the dark and out of it again, with `faz` in between.
   function escuro_(faz){if(escurece)return;escurece={faz,t:0,indo:true}}
@@ -139,28 +152,29 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   }
   function paraCarta(c){
     const m=c.m;if(m.n!=null&&!m.centro)m.centro=achaCentro(c);ancoraDe(m,a.copy(nave.p).sub(c.centro).normalize(),a);C.poe(c.centro,c.R,a,0);const h=c.altura(a.x,a.y,a.z);C.agua=0
-    casaC.poe(V(),c.R,centroDe(m),0);for(const x of voltas?.naves??[])x;voltas?.limpa();po.limpa();bolas.limpa();mis?.atual?.mundo!==m&&mis?.larga()
-    const planos=vila.poe(m,C,l=>casaC.dir(l.x,l.z));terra.poe(c,C,{nivel:m.mar??h,lugares:planos,molda:m.molda??null});vila.assenta();if(pe)pe.mundo=m;pe?.jogo.motor.pesa(m.g);if(pe){pe.jogo.motor.g=23.5*(m.gBichos??m.g);pe.ctx.nivel.agua=-1e6}
+    casaC.poe(V(),c.R,centroDe(m),0);for(const x of voltas?.naves??[])x;voltas?.limpa();po.limpa();bolas.limpa();mis?.atual?.mundo!==m&&mis?.larga();if(gue?.perigo){const q=new T.Quaternion();C.entra(nave.p,b);C.giroEntra(b.x,b.z,q);gue.converte(p=>{C.entra(p,b);p.copy(b)},q)}
+    const planos=vila.poe(m,C,l=>casaC.dir(l.x,l.z));terra.poe(c,C,{nivel:m.mar??h,lugares:planos,molda:m.molda??null});if(m.estacao){terra.grupo.visible=false;if(m.mal&&!gue.atual&&!mis?.atual)gue.comeca(MUNDOS.porto.missoes.find(x=>x.id==='forte'),{pula:2})}vila.assenta();if(pe)pe.mundo=m;pe?.jogo.motor.pesa(m.g);if(pe){pe.jogo.motor.g=23.5*(m.gBichos??m.g);pe.ctx.nivel.agua=-1e6}
     mato.poe(m,m.mato,{pula:(x,z,l)=>{for(const v of vila.lista)if(hypot(x-v.x,z-v.z)<v.r*(l.cela>60?1.25:.98))return true;return false}})
     // (Some worlds have their people high above the sea: what grows where is told from there.)
     const alem=m.mar?max(0,terra.altura(0,0)-40):0;mata.poe(m,m.floresta,vila.lista.map(v=>[v.x,v.z,v.r*(v.l.mal?.92:1)]),alem);relva.poe(m,m.relva,alem);terra.comum.neve.value.set((m.neve?.[0]??0)+(m.neve?alem:0),(m.neve?.[1]??0)+(m.neve?alem:0));if(m.neve)terra.comum.neveC.value.copy(cor(m.neve[2]??0xffffff))
-    veic.poe(m);estacionou=false;fauna.poe(m,m.fauna,{ar:()=>vila.secos,fora:(x,z)=>vila.lista.some(v=>hypot(x-v.x,z-v.z)<v.r*(v.l.mal?1.2:.85))})
+    veic.poe(m);estacionou=!!m.estacao;fauna.poe(m,m.fauna,{ar:()=>vila.secos,fora:(x,z)=>vila.lista.some(v=>hypot(x-v.x,z-v.z)<v.r*(v.l.mal?1.2:.85))})
     C.entra(nave.p,b);C.giroEntra(b.x,b.z,q1);nave.v.applyQuaternion(q1);nave.q.premultiply(q1);qCam.premultiply(q1);nave.p.copy(b);modo='perto';fase='voo';dono=c;ambiente();terra.segue(nave.p,nave.p.y,true)
     if(ultimo!==c.id){ultimo=c.id;const novo=m.n!=null&&!guardado.mundos?.includes(c.id);painel.letreiro(m.nome,novo?'Planeta descoberto por você! +2 estrelas':m.frase??'',novo?4.4:3.6);if(novo){(guardado.mundos??=[]).push(c.id);guardado.estrelas+=2;guarda();som('descobre')}}
   }
-  function paraEspaco(){nado.larga();mar.desliga();C.giroSai(nave.p.x,nave.p.z,q1);C.sai(nave.p,b);nave.v.applyQuaternion(q1);nave.q.premultiply(q1);qCam.premultiply(q1);nave.p.copy(b);modo='espaco';ultimo='';terra.some();vila.limpa();mato.limpa();mata.limpa();relva.limpa();fauna.limpa();veic.limpa();voltas.limpa();po.limpa();mis.larga()}
+  function paraEspaco(){nado.larga();mar.desliga();C.giroSai(nave.p.x,nave.p.z,q1);C.sai(nave.p,b);if(gue.perigo){const p=V();gue.converte(q=>{C.sai(q,p);q.copy(p)},q1.clone())}gue.desmonta();nave.v.applyQuaternion(q1);nave.q.premultiply(q1);qCam.premultiply(q1);nave.p.copy(b);modo='espaco';ultimo='';terra.some();vila.limpa();mato.limpa();mata.limpa();relva.limpa();fauna.limpa();veic.limpa();voltas.limpa();po.limpa();mis.larga()}
+
 
   // --- Down on the ground, and up again ---------------------------------------------------------
-  const pisoEm=(x,z)=>max(terra.chao(x,z),dono.m.mar?0:-1e9),meio=()=>minha.tam.y*.5+.55
+  const pisoEm=(x,z)=>max(terra.chao(x,z),dono.m.mar?0:-1e9),altDe=p=>dono.m.estacao?p.y<-5||hypot(p.x,p.z)>dono.m.raio+60?1e3:p.y:p.y-pisoEm(p.x,p.z),meio=()=>minha.tam.y*.5+.55
   // The nearest pad that is free, or some flat bit of ground ahead.
   function ondePousar(){
-    let m=170,p=null;for(const v of vila.lista)for(const q of v.pousos){if(q.quem)continue;const d=hypot(q.x-nave.p.x,q.z-nave.p.z)-(q.meu?40:0);if(d<m){m=d;p=q}}
-    if(p)return {x:p.x,z:p.z,y:p.y,yaw:null,pad:p}
+    let m=dono.m.estacao?900:170,p=null;for(const v of vila.lista)for(const q of v.pousos){if(q.quem)continue;const d=hypot(q.x-nave.p.x,q.z-nave.p.z)-(q.meu?40:0);if(d<m){m=d;p=q}}
+    if(p)return {x:p.x,z:p.z,y:p.y,yaw:null,pad:p};if(dono.m.estacao)return null
     a.copy(nave.frente).setY(0).normalize();let best=null,least=1e9
     for(let i=0;i<46;i++){const r=6+i*2.6,w=i*2.4,x=nave.p.x+a.x*22+cos(w)*r,z=nave.p.z+a.z*22+sin(w)*r,y=terra.chao(x,z);if(dono.m.mar&&y<.8)continue;let d=0;for(const [i,j] of [[5,0],[-5,0],[0,5],[0,-5]])d=max(d,abs(terra.chao(x+i,z+j)-y));if(vila.topo(x,z)>y+1.5)continue;const c=d*4+r*.12;if(c<least){least=c;best={x,z,y:max(y,terra.chao(x+2,z),terra.chao(x-2,z)),yaw:null}}}
     return least<34?best:null
   }
-  function pousa(){if(modo!=='perto'||fase!=='voo')return;const p=ondePousar();if(!p){painel.diz(dono.m.mar?'Aqui é só água. Procure uma ilha!':'Muito torto aqui. Procure um lugar plano!');som('alerta');return}
+  function pousa(){if(modo!=='perto'||fase!=='voo')return;const p=ondePousar();if(!p){painel.diz(dono.m.estacao?'Tá tudo ocupado! Espera uma nave sair.':dono.m.mar?'Aqui é só água. Procure uma ilha!':'Muito torto aqui. Procure um lugar plano!');som('alerta');return}
     alvoP=p;if(p.pad)p.pad.quem=minha;fase='desce';tf=0;p.yaw=atan2(-nave.frente.x,-nave.frente.z);som('bip');painel.diz('Pousando... segura firme!',2)}
   function decola(){if(fase!=='chao')return;fase='sobe';tf=0;abalo=max(abalo,.5);som('liga');if(alvoP?.pad)alvoP.pad.quem=null;guardaNave(false);sente(true)}
   const chaoNave={away:null}
@@ -190,6 +204,8 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     pe.ctx.nivel.agua=-1e6;const de=x==null?nave.p.y-meio()+1.4:terra.chao(px,pz)+3,rumo=yaw??(px===x?w:lado+.55);g.motor.geo.update(0,{x:px,y:de,z:pz});const y=g.motor.below(px,de,pz,9)?.y??terra.chao(px,pz)
     g.reset({position:[px,y+.05,pz],heading:rumo+PI,view:{yaw:rumo,pitch:.14,zoom:6}});g.actor.root.visible=true;modo='pe';sobra=0;painel.modo('pe');painel.arma(veste.arma);cab.chama.value=0;veste.noMar=m.fundo;veste.ligado=true;tanque=1;saque=0
   }
+  // Over the edge of what hangs in space: a beam has them, and puts them back.
+  function caiuFora(){som('teleporte');escuro_(()=>{const v=vila.lista[0],q=v?.tele??v?.pousos[0]??{x:0,z:30};pe.jogo.motor.velocity.set(0,0,0);desembarca({x:q.x+2.6,z:q.z+2.2,yaw:PI*.75});painel.diz('O raio do porto te puxou de volta. Ufa!',2.6)})}
   function embarca(){nado.larga();pe.limpa();pe.jogo.actor.root.visible=false;modo='perto';fase='chao';painel.modo('nave');qCam.copy(nave.q);som('entra')}
   // Still about: the fight lets go of those who are left too far behind.
   const presente=f=>pe.luta.alive(f)&&pe.luta.foes.includes(f)
@@ -225,7 +241,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     const g=pe.jogo,b60=1/60;sobra=min(sobra+dt,.12);let n=floor(sobra/b60+1e-6);sobra-=n*b60;const quantos=n
     for(;n>0;n--){const i=ui.read?.()??{x:0,y:0},l=ui.look?.(b60)??{dx:0,dy:0};l.span=n;if(!parado){molha(i);g.step(i,l);if(nado.on)atiraPe(b60);else if(veic.dentro){pe.ctx.gesto=veic.pose;veic.pose.t+=b60;veic.pose.aim.set(sin(g.motor.yaw),0,cos(g.motor.yaw))}else{voaJato(b60,i);atiraPe(b60)}}}
     if(quantos){for(const f of pe.tiques)f?.(g.t,quantos*b60,pe.camera,g.motor.position);g.render(quantos*b60,!!ui.hide);veste.passo(quantos*b60,g.actor,jato)}
-    const p=g.motor.position,noMar=dono.m.fundo;altura=pe.camera.position.y;altChao=altura-terra.chao(pe.camera.position.x,pe.camera.position.z);ambiente(p);if((acendeu-=dt)<0){acendeu=.2;vila.acende(p)}ilumina(p);chega(p);if(noMar)painel.fundo(nado.on||veic.dentro?-p.y:null);if(leve)u.pe.value.set(p.x,p.y,p.z,.5)
+    const p=g.motor.position,noMar=dono.m.fundo;altura=pe.camera.position.y;altChao=dono.m.estacao?max(0,altura):altura-terra.chao(pe.camera.position.x,pe.camera.position.z);if(dono.m.estacao&&p.y<-36&&!escurece)caiuFora();ambiente(p);if((acendeu-=dt)<0){acendeu=.2;vila.acende(p)}ilumina(p);chega(p);if(noMar)painel.fundo(nado.on||veic.dentro?-p.y:null);if(leve)u.pe.value.set(p.x,p.y,p.z,.5)
     // Those who lie in wait.
     for(const v of vila.lista)for(const q of v.guarda){
       const d=hypot(p.x-q.x,p.z-q.z,noMar?(p.y-q.y)*.8:0);q.vivos=q.vivos.filter(f=>{if(f.mode!=='gone'&&pe.luta.foes.includes(f))return true;if(f.hp<=0&&q.ninho)q.quebrados=(q.quebrados??0)+1;return false});if(q.feita&&!q.vivos.length){q.espera-=dt;if(d>150||q.espera<=0&&d>q.perto*1.4){q.feita=false;if(q.ninho)q.quebrados=0}}
@@ -276,7 +292,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   }
   // Called from wherever they are: down it comes, by them.
   function garagem(){
-    const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw;parado=true;painel.menu('Garagem','Qual você quer aqui?',[...Object.entries(VEICULOS).filter(([,d])=>d.sub?dono.m.mar:!dono.m.fundo&&(!d.mar||dono.m.mar)).map(([id,d])=>({texto:d.nome,sub:d.frase,icone:d.icone,vai(){
+    if(dono.m.estacao){painel.diz('Aqui em cima é só a pé!',1.8);som('alerta');return}const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw;parado=true;painel.menu('Garagem','Qual você quer aqui?',[...Object.entries(VEICULOS).filter(([,d])=>d.sub?dono.m.mar:!dono.m.fundo&&(!d.mar||dono.m.mar)).map(([id,d])=>({texto:d.nome,sub:d.frase,icone:d.icone,vai(){
       if(d.sub){const c=veic.vagaNoMar(p,w+PI);if(!c||nado.seco(p.x,p.y+1,p.z)){painel.diz(c?'Saia da bolha pra chamar o Boto!':'Aqui é raso. Vá mais pro fundo!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Lá vem o Boto!',2);return}
       const c=veic.vaga(p.x,p.z,{de:d.mar?5:8,ate:d.mar?90:30,mar:!!d.mar,yaw:w+PI,folga:3});if(!c){painel.diz(d.mar?'Chega mais perto da água!':'Aqui não cabe. Vá pra um lugar aberto!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Olha pra cima: lá vem '+d.nome+'!',2)}})),{texto:'Agora não',claro:true,icone:'voltar'}],()=>{parado=false})
   }
@@ -299,19 +315,19 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   // --- Talk, ways home, and the pause ---------------------------------------------------------------
   function conversa(q){
     const m=dono.m,lista=(m.missoes??[]).filter(x=>x.com===q.quem);som('radio')
-    if(!lista.length||mis.atual)return void fala(q.nome,mis.atual&&lista.length?['Você já tá numa missão: '+mis.atual.m.nome+'!']:q.falas,{colour:'#2f6fe0'})
+    const ja_=mis.atual??gue.atual;if(!lista.length||ja_)return void fala(q.nome,ja_&&lista.length?['Você já tá numa missão: '+ja_.m.nome+'!']:q.falas,{colour:'#2f6fe0'})
     const feitas=guardado.feitas[m.id]??{};painel.menu(q.nome,q.falas[floor(Math.random()*q.falas.length)],[...lista.map(x=>({texto:x.nome,sub:x.conta+(feitas[x.id]?' (já fez, pode repetir)':''),icone:feitas[x.id]?'certo':x.icone,vai:()=>fala(q.nome,x.falas,{colour:'#2f6fe0',then:Object.assign([{label:'Bora!',act:()=>comeca(x,q)},{label:'Agora não'}],{text:x.conta})})})),{texto:'Tchau!',claro:true,icone:'voltar'}])
   }
-  function comeca(x,q){mis.comeca(x,dono.m,{chao:(a,b)=>max(terra.chao(a,b),dono.m.mar&&!dono.m.fundo?0:-1e9),nome:q?.nome,
+  function comeca(x,q,o={}){if(x.espaco){mis.larga();return gue.comeca(x,{nome:q?.nome,mundo:dono.id})}gue.atual&&!o.calado&&gue.larga();mis.comeca(x,dono.m,{...o,chao:dono.m.estacao?()=>0:(a,b)=>max(terra.chao(a,b),dono.m.mar&&!dono.m.fundo?0:-1e9),nome:q?.nome,
     // Nothing to be gathered is left inside of a wall: it goes up over it.
     livre(x,y,z){let topo=y;pe.S.query(x-.9,z-.9,x+.9,z+.9,c=>{for(const s of c)if(s.maxX>x-.9&&s.minX<x+.9&&s.maxZ>z-.9&&s.minZ<z+.9&&s.maxY>topo-1.4)topo=max(topo,s.maxY+1.5)});return topo}})}
   function teleporta(){
-    const ids=['atlantida','lua','fuzue','mil','poeirao','picole',...guardado.visitou.filter(i=>/^n/.test(i))].filter((x,i,l)=>l.indexOf(x)===i);som('toque')
-    painel.menu('Teleporte','Pra onde a gente vai?',[...(casa?[{texto:casa.nome,sub:'De volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(()=>casa.volta())}}]:[]),...ids.filter(i=>i!==dono.id&&corpo(i)?.m.lugares?.some(l=>l.casa||l.x===0&&l.z===0)).map(i=>{const m=corpo(i).m,ok=guardado.visitou.includes(i);return {texto:m.nome,sub:ok?m.frase??'':m.fundo?'Mergulhe no mar da cidade na primeira vez':'Vá de nave na primeira vez',icone:ok?m.fundo?'mergulho':'planeta':'cadeado',apagado:!ok,vai:()=>{som('teleporte');escuro_(()=>aoLugar(i,null,{pe:true}))}}}),{texto:'Ficar aqui',claro:true,icone:'voltar'}])
+    const ids=['porto','atlantida','lua','fuzue','mil','poeirao','picole',...guardado.visitou.filter(i=>/^n/.test(i))].filter((x,i,l)=>l.indexOf(x)===i);som('toque')
+    painel.menu('Teleporte','Pra onde a gente vai?',[...(casa?[{texto:casa.nome,sub:'De volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(()=>casa.volta())}}]:[]),...ids.filter(i=>i!==dono.id&&corpo(i)?.m.lugares?.some(l=>l.casa||l.x===0&&l.z===0)).map(i=>{const m=corpo(i).m,ok=guardado.visitou.includes(i);return {texto:m.nome,sub:ok?m.frase??'':m.estacao?'Vá de nave na primeira vez: fica pertinho da Terra':m.fundo?'Mergulhe no mar da cidade na primeira vez':'Vá de nave na primeira vez',icone:ok?m.fundo?'mergulho':'planeta':'cadeado',apagado:!ok,vai:()=>{som('teleporte');escuro_(()=>aoLugar(i,null,{pe:true}))}}}),{texto:'Ficar aqui',claro:true,icone:'voltar'}])
   }
   function pausa(){
     if(painel.aberto)return painel.fechaMenu();parado=true;const v=()=>{parado=false}
-    painel.menu('Pausa','',[{texto:'Continuar',icone:'ir'},...(modo!=='pe'?[{texto:vista==='dentro'?'Ver a nave por fora':'Ver de dentro da nave',icone:'imagem',vai:trocaVista}]:[]),{texto:'Traje e armas',sub:veste.estilo.nome+' · '+veste.arma.nome,icone:'roupa',vai:()=>armario()},{texto:'Álbum de bichos',sub:bichosVistos()+' encontrados · '+guardado.estrelas+' estrelas',icone:'gato',vai:()=>album()},...(mis.atual?[{texto:'Largar a missão',sub:mis.atual.m.nome,icone:'fechar',vai:()=>mis.larga()}]:[]),...(casa?[{texto:casa.nome,sub:'Teleporte de volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(()=>casa.volta())}}]:[])],v)
+    painel.menu('Pausa','',[{texto:'Continuar',icone:'ir'},...(modo!=='pe'?[{texto:vista==='dentro'?'Ver a nave por fora':'Ver de dentro da nave',icone:'imagem',vai:trocaVista}]:[]),{texto:'Traje e armas',sub:veste.estilo.nome+' · '+veste.arma.nome,icone:'roupa',vai:()=>armario()},{texto:'Álbum de bichos',sub:bichosVistos()+' encontrados · '+guardado.estrelas+' estrelas',icone:'gato',vai:()=>album()},...(mis.atual||gue.atual?[{texto:'Largar a missão',sub:(gue.atual??mis.atual).m.nome,icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[]),...(casa?[{texto:casa.nome,sub:'Teleporte de volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(()=>casa.volta())}}]:[])],v)
   }
   // The wardrobe of out here: which suit, whether with its helmet, and which gun.
   function armario(){
@@ -337,12 +353,14 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
       u.arCor.value.copy(cor(ar.cor));u.arAlto.value.copy(cor(ar.alto));u.ar.value.set(ar.forca,ar.espessura,.34,0);const L=ar.espessura*c.R;u.nevoa.value.set(.80*ar.forca/L,2.6/L,0,0)
       u.luzSol.value.set(1.10,1.03,.93).lerp(a.set(1.16,.72,.50),baixo).multiplyScalar(dia);u.luzCeu.value.copy(u.arAlto.value).lerp(u.arCor.value,.55).multiplyScalar(.80).addScalar(.10).lerp(noite,1-dia)
       u.luzChao.value.copy(terra.comum.pal.value[1]).multiplyScalar(.55).addScalar(.10).lerp(noite,1-dia)
-    }else{u.ar.value.set(0,.05,.34,0);u.arAlto.value.set(.16,.20,.38);u.arCor.value.set(.3,.32,.44);u.nevoa.value.set(0,0,0,0);u.luzSol.value.set(1.13,1.12,1.12).multiplyScalar(dia);u.luzCeu.value.set(.30,.32,.52);u.luzChao.value.set(.38,.40,.56).multiplyScalar(.4+.6*dia)}
+    }else{u.ar.value.set(0,.05,.34,0);u.arAlto.value.set(.16,.20,.38);u.arCor.value.set(.3,.32,.44);u.nevoa.value.set(0,0,0,0);u.luzSol.value.set(1.13,1.12,1.12).multiplyScalar(dia);u.luzCeu.value.set(.30,.32,.52);u.luzChao.value.set(.38,.40,.56).multiplyScalar(.4+.6*dia);if(c.m.estacao){const k=passo(700,4400,at.length?.()??0);u.luzCeu.value.lerp(a.set(.22,.22,.40),k);u.luzChao.value.lerp(a.set(.16,.18,.34),k)}}
   }
   function luzEspaco(){u.sol.value.copy(uni.SOL);u.curva.value=0;u.nevoa.value.set(0,0,0,0);u.ar.value.set(0,.05,.34,0);u.luzSol.value.set(1.16,1.12,1.04);u.luzCeu.value.set(.22,.22,.40);u.luzChao.value.set(.16,.18,.34)}
-  const telas=telasDe(()=>({espaco:modo==='espaco',nome:dono?.terra?'Terra':dono?.m?.nome??'',v:nave.v.length(),h:modo==='espaco'?altura:max(0,fase==='chao'?0:altChao-meio()),yaw:yawNave(),x:nave.p.x,z:nave.p.z,pontos:modo==='espaco'?[]:vila.lista.map(v=>({x:v.x,z:v.z,cor:v.l.cor}))}))
+  const telas=telasDe(()=>gue?.perigo?{espaco:true,nome:'COMBATE',v:nave.v.length(),h:modo==='espaco'?altura:nave.p.length(),yaw:0,x:0,z:0,alcance:900,pontos:[...gue.maus,...gue.amigo?[gue.amigo]:[]].map(f=>{const p=b.subVectors(f.p,nave.p).applyQuaternion(q1.copy(nave.q).invert());return {x:p.x,z:p.z,cor:f===gue.amigo?'#7dffb0':'#ff5a4a'}})}:({espaco:modo==='espaco'||!!dono?.m?.estacao,nome:dono?.terra?'Terra':dono?.m?.nome??'',v:nave.v.length(),h:modo==='espaco'?altura:dono.m.estacao?nave.p.length():max(0,fase==='chao'?0:altChao-meio()),yaw:yawNave(),x:nave.p.x,z:nave.p.z,pontos:modo==='espaco'?[]:vila.lista.map(v=>({x:v.x,z:v.z,cor:v.l.cor}))}))
+  let volteou=0;const est_=()=>modo!=='espaco'&&dono?.m?.estacao
   function atira(dt,i){
-    cadencia-=dt;if(!i.hit||cadencia>0||fase==='desce'||fase==='sobe')return;cadencia=.13;ladoTiro*=-1;a.set(ladoTiro*minha.tam.x*.30,-.35,-minha.L*.42).applyQuaternion(nave.q).add(modo==='espaco'?b.set(0,0,0):nave.p);const f=nave.frente;bolas.solta(a,b.copy(f).multiplyScalar(420+nave.v.length()*(modo==='espaco'?0:1)),{t:1.5,cor:0x7fe8ff,larg:.16,longo:5,dano:3,de:'nave',raio:1.6});som('laser');abalo=max(abalo,.10)
+    cadencia-=dt;if(gue.caiu)return;if(i.hit&&cadencia<=0&&fase==='voo'&&(modo==='espaco'||dono.m.estacao)){cadencia=.13;ladoTiro*=-1;a.set(ladoTiro*minha.tam.x*.30,-.35,-minha.L*.42).applyQuaternion(nave.q).add(nave.p);gue.atira(a.clone(),nave.frente.clone());som('laser');abalo=max(abalo,.08);return}
+    if(!i.hit||cadencia>0||fase==='desce'||fase==='sobe')return;cadencia=.13;ladoTiro*=-1;a.set(ladoTiro*minha.tam.x*.30,-.35,-minha.L*.42).applyQuaternion(nave.q).add(nave.p);const f=nave.frente;bolas.solta(a,b.copy(f).multiplyScalar(420+nave.v.length()),{t:1.5,cor:0x7fe8ff,larg:.16,longo:5,dano:3,de:'nave',raio:1.6});som('laser');abalo=max(abalo,.10)
   }
   // Coming home. Whichever city they point the ship at, or are nearest to, is
   // brought under them as they fall, behind the fire; just over its clouds the
@@ -370,36 +388,48 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     }
   }
   function anda(dt){
-    const i=parado?{x:0,y:0}:ui.read?.()??{},l=ui.look?.(dt)??{dx:0,dy:0},gas={x:i.x,y:i.y,turbo:i.grip,freio:i.dive};let alto,R,esp
+    const i=parado?{x:0,y:0}:ui.read?.()??{},l=ui.look?.(dt)??{dx:0,dy:0},gas=gue.caiu?{x:.7*sin(t*1.3),y:-.12,turbo:false,freio:true}:{x:i.x,y:i.y,turbo:i.grip,freio:i.dive};let alto,R,esp
     // A look round the cockpit, that comes back by itself.
     if(l.dx||l.dy){solto=.9;olharX=clamp(olharX+l.dx,-2.3,2.3);olharY=clamp(olharY-l.dy,-.9,1)}else if((solto-=dt)<0){const k=exp(-dt*3.2);olharX*=k;olharY*=k}
     cab.estado.olharX=olharX;cab.estado.olharY=olharY;for(let n=painel.vista;n>0;n--)trocaVista()
-    if(modo==='espaco'){
+    if(modo==='espaco'&&gue.brigando&&dono){
+      // In a fight nobody runs off among the worlds.
+      nave.passo(dt,gas,{acima,liga:.6,alt:0,minimo:78,manobra:1.25});a.copy(nave.p).sub(dono.estacao?estac.acha(dono.id).onde:dono.centro);alto=altura=altChao=max(10,a.length()-(dono.estacao?0:dono.R));R=dono.R;esp=0;luzEspaco()
+    }else if(modo==='espaco'){
       // The nearest of the worlds has the say: which way is up, how fast.
       let c=null,m=1e18;for(const o of uni.corpos){const d=nave.p.distanceTo(o.centro)-o.R;if(d<m){m=d;c=o}}
+      const E=estac.perto(nave.p);if(E&&E.d<m&&E.d<4e5){
+        // Up to what was built: it is slowed down for from afar, and its own up is up.
+        dono=uni.corpo(E.id);altChao=altura=alto=E.d;R=dono.R;esp=0;a.copy(nave.p).sub(E.onde).divideScalar(E.d||1);const perto=1-passo(1.4e4,1.6e5,E.d);acima.copy(Y).lerp(E.cima,perto).normalize();gas.pulso=i.grip&&E.d>7e4
+        nave.passo(dt,gas,{acima,liga:.35+.65*perto,alt:2500+max(0,E.d-PERTO)*.9,fora:a,minimo:55,chega:.42});luzEspaco();if(E.d<PERTO)paraCarta(dono)
+      }else{
       dono=c;a.copy(nave.p).sub(c.centro).normalize();const perto=1-passo(.10,.9,m/c.R);acima.copy(Y).lerp(a,perto).normalize();gas.pulso=i.grip&&m>c.R*.4
       // (Its land is still being made: it is waited for, high up.)
       maisMundos(dt);if(!c.terra&&c.m.n!=null&&c.W>=512&&!c.m.centro){c.m.centro=achaCentro(c);a.copy(nave.p).sub(c.centro).normalize()}const cedo=!c.terra&&c.W<512?max(0,m-c.R*.17):m,grosso=c.ar||c.terra?1-passo(.5,1.4,m/(c.R*(c.ar?.espessura??.03))):0;nave.passo(dt,gas,{acima,liga:.35+.65*perto,alt:cedo,fora:a,minimo:cedo<m?0:70,chega:.42+.40*passo(.3,1.6,m/c.R)-.11*grosso,arrasta:grosso});if(c.terra&&m<1500)nave.p.copy(c.centro).addScaledVector(a,c.R+1500)
       if(c.terra){terraFirme(dt,m);if(!on)return}
       // The same land on every phone, so that a village is where it was built.
       if(!c.terra&&m<c.R*.9)uni.assa(c,512,4);alto=m;R=c.R;esp=c.ar?.espessura??0;altChao=altura=m;luzEspaco()
-      if(!c.terra&&m<c.R*ENTRA&&c.W>=512)paraCarta(c)
+      if(!c.terra&&m<c.R*ENTRA&&c.W>=512)paraCarta(c)}
     }else{
-      const c=dono,topo=(x,z)=>max(pisoEm(x,z),altura-1500<9000&&altChao<90?vila.topo(x,z):-1e9)
+      const c=dono,est=c.m.estacao,sob=est&&nave.p.y<-5,topo=(x,z)=>max(pisoEm(x,z),altura-1500<9000&&altChao<90?vila.topo(x,z):-1e9)
       if(fase!=='voo')manobra(dt)
       else{
-        altura=nave.p.y;altChao=nave.p.y-pisoEm(nave.p.x,nave.p.z);nave.passo(dt,gas,{acima:Y,liga:1,alt:max(0,min(altChao-12,altura>4000?altura:altChao)),fora:Y,minimo:55})
-        const f=nave.frente,d=min(60,nave.rapido*.35),piso=max(topo(nave.p.x,nave.p.z),pisoEm(nave.p.x+f.x*d,nave.p.z+f.z*d)-d*.2)+4.6;if(nave.p.y<piso){const k=piso-nave.p.y;if(k>.4&&nave.v.y<-9){abalo=max(abalo,.9);som('tranco');sente(true)}nave.p.y+=k*(1-exp(-dt*9));if(nave.v.y<0)nave.v.y*=.3;dq(dt*1.4)}
+        altura=nave.p.y;altChao=altDe(nave.p);const D=est?nave.p.length():0;nave.passo(dt,gas,est&&gue.brigando&&D<5000?{acima:Y,liga:1,alt:0,minimo:78,manobra:1.25}:est?{acima:Y,liga:1,alt:max(0,D-150)*.5,fora:a.copy(nave.p).divideScalar(D||1),minimo:55,chega:.42}:{acima:Y,liga:1,alt:max(0,min(altChao-12,altura>4000?altura:altChao)),fora:Y,minimo:55})
+        // The walls of what was built.
+        if(est&&estac.barra(c.m,nave.p,minha.L*.42,b)){const k=nave.v.dot(b);if(k<0){if(k<-22){abalo=max(abalo,.9);som('tranco');sente(true)}nave.v.addScaledVector(b,-1.35*k);nave.rapido=min(nave.rapido,40)}}
+        const f=nave.frente,d=min(60,nave.rapido*.35),piso=max(topo(nave.p.x,nave.p.z),pisoEm(nave.p.x+f.x*d,nave.p.z+f.z*d)-d*.2)+4.6;if(!sob&&nave.p.y<piso){const k=piso-nave.p.y;if(k>.4&&nave.v.y<-9){abalo=max(abalo,.9);som('tranco');sente(true)}nave.p.y+=k*(1-exp(-dt*9));if(nave.v.y<0)nave.v.y*=.3;dq(dt*1.4)}
       }
-      altura=nave.p.y;altChao=nave.p.y-pisoEm(nave.p.x,nave.p.z);alto=max(0,altura);R=c.R;esp=c.ar?.espessura??0;ambiente();if(altura>c.R*LARGA||altura>c.R*.02&&hypot(nave.p.x,nave.p.z)>c.R*.85)paraEspaco()
+      altura=nave.p.y;altChao=altDe(nave.p);alto=max(0,altura);R=c.R;esp=c.ar?.espessura??0;ambiente();if(est?nave.p.length()>SAIU:altura>c.R*LARGA||altura>c.R*.02&&hypot(nave.p.x,nave.p.z)>c.R*.85)paraEspaco()
     }
+    if(est_()&&gue.brigando&&nave.p.length()>4200&&(volteou-=dt)<0){volteou=5;painel.diz('Volta! A briga é lá no '+dono.m.nome+'.',2.4)}
     atira(dt,i);calor=rasgo(alto/R,esp||.03,nave.v.length(),esp?1:0);abalo*=exp(-dt*3.4)
     tremor+=(clamp(calor*1.25+nave.turbo*.10+nave.pulso*.30+abalo,0,1.6)-tremor)*(1-exp(-dt*9))
     if(modo==='espaco')solL.copy(uni.SOL);else solL.copy(solC);solL.applyQuaternion(q1.copy(nave.q).invert())
     cab.chama.value=calor;cab.passo(dt,{tremor,vira:nave.vira,sobe:nave.sobe,empurra:nave.empurra,calor,solL},telas)
     const v=nave.v.length(),ar=dono?.ar&&modo!=='espaco'?exp(-altura/(dono.R*.02)):0
-    snd.passo(dt,{gas:fase==='chao'?0:clamp(.35+.65*nave.turbo+(fase==='voo'?0:.5)-.25*nave.freio,0,1.2),v:clamp(Math.log10(1+v)/6,0,1),calor,tremor,vento:ar*clamp(v/500,0,1),vazio:modo==='espaco'?1:0,vivo:fase==='chao'?.45:1})
-    painel.podem(painel.aberto||modo==='espaco'?[]:fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>{som('sai');escuro_(()=>desembarca())}},{texto:'Decolar',icone:'voar',vai:decola}]:fase==='voo'&&altChao<260?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[])
+    snd.passo(dt,{gas:fase==='chao'?0:clamp(.35+.65*nave.turbo+(fase==='voo'?0:.5)-.25*nave.freio,0,1.2),v:clamp(Math.log10(1+v)/6,0,1),calor,tremor,vento:ar*clamp(v/500,0,1),vazio:modo==='espaco'||dono.m?.estacao&&fase!=='chao'?1:0,vivo:fase==='chao'?.45:1})
+    painel.escudo(gue.brigando||gue.escudo<100?gue.escudo/100:null);painel.naMira(!!gue.mira);painel.briga(gue.brigando);const of=gue.oferta;if(of&&!gue.atual)painel.objetivo(of.titulo,of.texto,of.t/10);else if(!gue.atual&&!mis.atual)painel.objetivo('','')
+    painel.podem(painel.aberto?[]:of?[{texto:'Encarar!',icone:'raio',vai:of.vai},{texto:'Deixa pra lá',icone:'fechar',vai:of.nao}]:modo==='espaco'||fase==='voo'&&!gue.podePousar?[]:fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>{som('sai');escuro_(()=>desembarca())}},{texto:'Decolar',icone:'voar',vai:decola}]:fase==='voo'&&(dono.m.estacao?nave.p.length()<700&&nave.p.y>-20:altChao<260)?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[])
   }
   // Nose up, away from the ground it nearly met.
   const dq=k=>{q1.setFromAxisAngle(a.set(1,0,0),k*passo(.1,-.6,nave.frente.y));nave.q.multiply(q1)}
@@ -411,10 +441,12 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     if(!painel.aberto&&!escurece){
       if(modo==='espaco'){qi.copy(qS).invert();for(const c of uni.corpos){a.subVectors(c.centro,olhoS);const d=a.length()-c.R;if(d>(c.m?.n!=null?9e6:3e7)||c===dono&&d<c.R*.6)continue;
           // Not those behind the world they are at, nor any on the way down to it.
-          if(dono&&c!==dono){b.subVectors(dono.centro,olhoS);const k=a.dot(b)/a.length();if(k>0&&b.lengthSq()-k*k<dono.R*dono.R||rumoT?.preso&&!rumoT.saiu)continue}
+          const D=dono?.estacao?uni.terra:dono;if(D&&c!==D){b.subVectors(D.centro,olhoS);const L=a.length(),k=a.dot(b)/L;if(k>0&&k<L&&b.lengthSq()-k*k<D.R*D.R||rumoT?.preso&&!rumoT.saiu)continue}
           poe('c'+c.id,c.m?.n!=null&&!guardado.mundos?.includes(c.id)&&d>c.R*3?'???':c.nome,c.id==='lua'?'lua':'planeta',c.terra?'#7fd0ff':c.m.n!=null?'#d8b0ff':'#ffd9a0',a,d,qi)}
         if(dono?.terra&&altura<dono.R*3&&altura>6000&&!(rumoT?.saiu&&altura<4e5))for(const c of CIDADES){const k=uni.cidadeEm(c.id).dir;if(rumoT?.preso?rumoT.c!==c:k.dot(b.copy(nave.p).normalize())<dono.R/(dono.R+altura)*.97)continue;a.copy(k).multiplyScalar(dono.R).sub(olhoS);poe('t'+c.id,c.nome,'casa','#ffd23f',a.clone(),a.length(),qi,{alvo:rumoT?.c===c})}
         if(dono&&!dono.terra&&altura<dono.R*2.2){const l=dono.m.lugares?.find(l=>l.x===0&&l.z===0);if(l){casaC.poe(V(),dono.R,centroDe(dono.m),0);casaC.dir(0,0,a).multiplyScalar(dono.R).add(dono.centro).sub(olhoS);const longe=a.length();if(a.length()<dono.R*3)poe('lugar',l.nome,l.icone,l.cor,a,longe,qi,{alvo:true})}}
+        // What hangs between them, when nothing stands before it.
+        for(const E of estac.lista){if(E.sumiu||E.id===dono?.id&&E.d<400)continue;a.subVectors(E.onde,olhoS);const d=a.length();const vai=gue.atual?.p?.onde===E.id;if(d>(E.m.vista??3e7)&&!vai||rumoT?.preso&&!rumoT.saiu)continue;const g=dono?.estacao?uni.terra:dono;if(g){b.subVectors(g.centro,olhoS);const k=a.dot(b)/d;if(k>0&&k<d&&b.lengthSq()-k*k<g.R*g.R)continue}poe('e'+E.id,E.m.nome,E.m.lugares[0].icone,E.m.lugares[0].cor,a,d,qi,{mal:!!E.m.mal,alvo:vai||dono?.id===E.id})}
       }else{
         qi.copy(qo).invert();const alvos=mis.alvos(),L=alvos.map(m=>[a.set(...m.p).distanceTo(olho),m]);if(L.length>3)L.sort((x,y)=>x[0]-y[0]).length=3;for(const [d,m] of L){a.set(...m.p).sub(olho);poe(m.id,m.nome,m.icone,m.cor,a,d,qi,m)}
         // Only the three nearest of them, and on foot of the places too, so as not to fill the picture.
@@ -422,6 +454,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
         if(modo==='pe'){a.copy(nave.p);a.y+=3.4;a.sub(olho);const d=a.length();if(d>16&&!dono.m.fundo)poe('nave','Nave','nave','#7fe8ff',a,d,qi);if(!mis.atual)for(const v of vila.lista)if(hypot(v.x-olho.x,v.z-olho.z)<v.r*1.6)for(const g of v.gente)if(g.missoes||dono.m.missoes?.some(x=>x.com===g.quem)){a.set(g.x,g.y+2.5,g.z).sub(olho);if(a.length()<90)poe('g'+g.quem,'','missao','#ffd23f',a,null,qi)}}
       }
     }
+    if(!painel.aberto&&!escurece&&modo!=='pe'){qi.copy(qo).invert();gue?.marcas((id,nome,ic,cor,v,d,o)=>poe(id,nome,ic,cor,a.copy(v).sub(olho),d,qi,o))}
     painel.marcas(marcas,fov,W/H,modo!=='pe'&&vista==='dentro')
   }
   // A tree goes over: leaves, of its own colour.
@@ -441,7 +474,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     else if(deFora){
       // Behind it, a little late on the turns; the look goes round it.
       if(dt)qCam.slerp(nave.q,1-exp(-dt*(fase==='voo'?5:2.4)));qo.copy(qCam).multiply(q1.setFromEuler(e1.set(clamp(olharY,-1,.7)-.10,olharX,0)));const L=minha.L*(W<H?2.15:1.6)*(1+.16*nave.turbo+.5*nave.pulso);olho.copy(modo==='espaco'?a.set(0,0,0):nave.p).add(b.set(0,minha.tam.y*.75+.6,L).applyQuaternion(qo));olho.x+=sin(t*47)*.05*tremor;olho.y+=sin(t*61+2)*.06*tremor
-      if(modo!=='espaco')olho.y=max(olho.y,terra.chao(olho.x,olho.z)+1.2);fov=(W<H?66:52)+10*nave.turbo+14*nave.pulso
+      if(modo!=='espaco'&&!(dono.m.estacao&&nave.p.y<-5))olho.y=max(olho.y,terra.chao(olho.x,olho.z)+1.2);fov=(W<H?66:52)+10*nave.turbo+14*nave.pulso
     }else{cab.camera.updateMatrixWorld(true);qo.copy(nave.q).multiply(q1.setFromEuler(e1.set(0,0,nave.rola*.35))).multiply(cab.camera.quaternion);olho.copy(modo==='espaco'?a.set(0,0,0):nave.p);if(modo!=='espaco')olho.y+=1.1;fov=cab.fov+10*nave.turbo+14*nave.pulso}
     if(modo!=='espaco'){C.sai(olho,olhoS);qS.copy(C.giroSai(olho.x,olho.z,q2)).multiply(qo)}else{olhoS.copy(olho).add(nave.p);qS.copy(qo)}
     // The ship itself: where it is, or, seen from within it, its shadow alone.
@@ -454,8 +487,8 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // By day the air hides the stars; where there is none they are always there.
     if(dentro_)uni.u.time.value+=dt;else uni.desenha(olhoS,qS,fov,W/H,H,dt,{dono,rumo:modo==='espaco'?a.copy(nave.v).normalize():null,risco:.42*nave.pulso});u.time.value=uni.u.time.value
     if(camera.fov!==fov||camera.aspect!==W/H){camera.fov=fov;camera.aspect=W/H;camera.updateProjectionMatrix()}
-    camera.position.copy(olho);camera.quaternion.copy(qo);camera.updateMatrixWorld(true);if(modo!=='espaco'){terra.segue(olho,altChao);verde(dt)}renderer.clearDepth();renderer.render(cena,camera)
-    uf.preto.value=preto;renderer.setRenderTarget(null);renderer.render(folha,plana);if(!fora&&!dePe&&!deFora)cab.desenha(null,1-preto)
+    camera.position.copy(olho);camera.quaternion.copy(qo);camera.updateMatrixWorld(true);estac.segue(dt,modo!=='espaco'?dono.m:null,nave.p);if(modo!=='espaco'&&!dono.m.estacao){terra.segue(olho,altChao);verde(dt)}renderer.clearDepth();renderer.render(cena,camera)
+    uf.preto.value=preto;uf.branco.value=min(.9,clarao);uf.dor.value=sofreu;renderer.setRenderTarget(null);renderer.render(folha,plana);if(!fora&&!dePe&&!deFora)cab.desenha(null,1-preto)
     renderer.setRenderTarget(era);renderer.autoClear=au;mostra(fov)
   }
   // A shot tells on whoever it meets: by its weight, and frozen where they stand if it is that kind.
@@ -466,7 +499,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   }
   function estoura(at,o){const p=at.clone();po.roda(p,leve?5:11,6,1.5,.7,o.cor,.8);po.solta(p,V(0,0,0),3,.22,o.cor,{brasa:true});som('estouro');for(const f of [...pe.luta.foes]){if(!pe.luta.alive(f))continue;a.copy(f.p);a.y+=.9*f.size;const d=a.distanceTo(p);if(d<o.de.estoura+.5*f.size)fere(f,{...o,dano:o.dano*(1-.5*d/o.de.estoura)},a.sub(p).setY(0).normalize().clone())}}
   function acerta(o,p,q){
-    if(modo==='espaco')return false
+    if((o.de==='nave'||o.de==='mau')&&gue.acerta(o,p,q))return true;if(modo==='espaco')return false
     // Whoever is in its way comes before what they stand on.
     if(pe)for(const f of pe.luta.foes){if(!pe.luta.alive(f))continue;a.copy(f.p);a.y+=.95*f.size;const d=b.copy(q).sub(p),l=d.length(),k=clamp(a.clone().sub(p).dot(d)/(l*l||1),0,1);if(d.multiplyScalar(k).add(p).distanceTo(a)<.75*f.size+o.raio){fere(f,o,V(q.x-p.x,0,q.z-p.z).normalize());if(o.de.estoura)estoura(a,o);else{po.solta(a,V(0,1,0),1,.2,o.cor,{brasa:true});som('acerto')}return true}}
     const y=terra.chao(q.x,q.z);if(q.y<y){const s=terra.raio(p,q,.05);a.copy(p).lerp(q,s);po.solta(a,V(0,2,0),1.1,.5,dono.m.poCor??0xd0d0d8);po.solta(a,V(0,.5,0),.7,.16,o.cor,{brasa:true});if(o.de.estoura)estoura(a,o);return true}
@@ -479,11 +512,11 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     if(!on)return
     if(modo==='pe')andaPe(dt);else if(d)anda(d)
     if(modo!=='espaco'){
-      const p=modo==='pe'?pe.jogo.motor.position:null;vila.passo(d,p??nave.p,p);mato.segue(olho.lengthSq()?olho:nave.p,altChao,p);fauna.passo(d,p??(olho.lengthSq()?olho:nave.p),altChao,p);const pousos=[];for(const v of vila.lista)if(v.feito&&hypot(v.x-nave.p.x,v.z-nave.p.z)<5200)pousos.push(...v.pousos);if(!dono.m.fundo)voltas.passo(d,pousos,p??nave.p,dono.m.poCor)
+      const p=modo==='pe'?pe.jogo.motor.position:null;vila.passo(d,p??nave.p,p);mato.segue(olho.lengthSq()?olho:nave.p,altChao,p);fauna.passo(d,p??(olho.lengthSq()?olho:nave.p),altChao,p);const pousos=[];for(const v of vila.lista)if(v.feito&&hypot(v.x-nave.p.x,v.z-nave.p.z)<5200)pousos.push(...v.pousos);if(!dono.m.fundo)voltas.passo(d,pousos,p??nave.p,dono.m.poCor,dono.m.estacao?{most:leve?2:6,cheio:leve?1:3,pare:!!dono.m.mal||gue.brigando}:undefined)
       if(d)mis.passo(d,{eu:p,alcance:veic?.dentro?veic.atual.robo?4.8:3.6:nado?.on?2.6:1.9,nave:modo==='perto'&&fase==='voo'?nave.p:p&&dono.m.fundo&&(nado.on||veic.dentro)?p:null,chama:dono.m.fundo?chamaMar:pe.chama,vivo:presente})
       if(modo==='pe'){const o=veic.atual,r=o?.leitura;snd.passo(d,o&&!o.robo?{gas:.10+.55*(r?.gas>0?r.gas:0)+(r?.turbo?.35:0),v:clamp((r?.v??0)/60,0,1),vivo:.55,vento:clamp((r?.v??0)/50,0,1)*.5}:{gas:0,v:0,vivo:0,vento:dono.ar?.25:0})}
     }
-    bolas.passo(d,acerta);po.passo(d);painel.passo(dt);if(on&&!mudo)desenha(d)
+    gue?.passo(d);sofreu*=exp(-dt*4.5);clarao*=exp(-dt*2.2);bolas.passo(d,acerta);po.passo(d);painel.passo(dt);if(on&&!mudo)desenha(d)
   }
   return eu
 }
