@@ -7,6 +7,7 @@
 import * as T from 'three'
 import {OSSOS} from '../heroi/ossos.js'
 import {forma} from './feitio.js'
+import {chapeia,CHAPEUS} from './chapeus.js'
 
 const {sin,cos,abs,min,max,sqrt,pow,hypot,PI,floor,sign}=Math,TAU=PI*2,G=PI/180,ID=Object.fromEntries(OSSOS.map((n,i)=>[n,i])),lerp=(a,b,t)=>a+(b-a)*t,suave=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 const cache=new WeakMap()
@@ -160,7 +161,7 @@ export function armadura(M,E,{capacete=true,leve=false,so=false}={}){
   // --- The neck: the ring the helmet locks on --------------------------------------------------------------
   const pz=T1=>S.T1(T1),an=(v,r,k,c)=>{const [y,rx,z,rz]=pz(v);O.tubo(Array.from({length:28},(_,i)=>{const a=i/28*TAU;return [sin(a)*rx*k,y,z+cos(a)*rz*k]}),r,c,'spine_03',{fecha:true,lados:10})}
   an(.905,.022*e,1.10,casco);an(.945,.016*e,1.18,vivo);an(.985,.012*e,1.16,aco)
-  if(capacete)elmo(O,S,M,E,{casco,seg,vivo,luz,escuro,aco,N})
+  if(capacete)E.chapeu?chapeia(O,M,CHAPEUS[E.chapeu]):elmo(O,S,M,E,{casco,seg,vivo,luz,escuro,aco,N})
   return {geo:O.pronta(),S,jatos:[-1,1].map(s=>[s*S.MW*.62,S.my-S.MH*1.10,S.costa-S.MD*.95]),k:S.k}
 }
 
@@ -230,12 +231,12 @@ export function visor(M,E,n=26){
 }
 // What is left to be seen of whoever is inside: `so`, the head alone; `elmo`,
 // with a helmet on, whose glass shows them, and hair too long for it is inside
-// it; `nada`, nothing.
+// it; `nada`, nothing; `chapeu`, how high a hat sits, with the hair over that inside of it.
 const cabecas=new WeakMap()
-export function soCabeca(M,{so=true,elmo=false,nada=false}={}){
-  const de=M.c.d.geometria,cache_=cabecas.get(de)??new Map(),nome=nada?'nada':(so?'cabeca':'tudo')+(elmo?'+elmo':'');cabecas.set(de,cache_);const ja=cache_.get(nome);if(ja)return ja
+export function soCabeca(M,{so=true,elmo=false,nada=false,chapeu=null}={}){
+  const de=M.c.d.geometria,cache_=cabecas.get(de)??new Map(),nome=nada?'nada':(so?'cabeca':'tudo')+(elmo?'+elmo':'')+(chapeu!=null?'+chapeu':'');cabecas.set(de,cache_);const ja=cache_.get(nome);if(ja)return ja
   const g=new T.BufferGeometry(),K=de.attributes.tipo,I=de.index.array,l=[],{P}=M,[hx,hy,hz]=M.cab,r=M.r*.95
-  const ok=v=>(!so||(M.dono[v]===ID.Head||M.dono[v]===ID.neck_01)&&K.getX(v)!==5)&&(!elmo||K.getX(v)!==2||hypot(P.getX(v)-hx,P.getY(v)-hy,P.getZ(v)-hz)<r)
+  const ok=v=>(!so||(M.dono[v]===ID.Head||M.dono[v]===ID.neck_01)&&K.getX(v)!==5)&&(!elmo||K.getX(v)!==2||hypot(P.getX(v)-hx,P.getY(v)-hy,P.getZ(v)-hz)<r)&&(chapeu==null||K.getX(v)!==2||P.getY(v)<chapeu)
   for(const k in de.attributes)g.setAttribute(k,de.attributes[k]);if(!nada)for(let i=0;i<I.length;i+=3)if(ok(I[i])&&ok(I[i+1])&&ok(I[i+2]))l.push(I[i],I[i+1],I[i+2])
   g.setIndex(new T.BufferAttribute(new I.constructor(l.length?l:[0,0,0]),1));g.boundingSphere=de.boundingSphere;if(nada)g.setDrawRange(0,0);cache_.set(nome,g);return g
 }

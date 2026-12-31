@@ -48,7 +48,9 @@ export function sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca=()=>{},se
   const jogo=play(ctx,quem.asset,quem)
   // Whoever turns up here is asked for by the place, not by the city's list.
   jogo.fight.state.enabled=false
-  const luta=jogo.fight,F=luta.mundo,R=regras({F,luta,motor:jogo.motor,chao:(x,z)=>terra.chao(x,z),som,po,anel:(p,r,t,c)=>jogo.suit.ring(p,r,t,c,false,V(0,1,0)),topo:()=>mundo?.mar?0:1e9,secos:()=>secos()}),p=V()
+  const luta=jogo.fight,F=luta.mundo,R=regras({F,luta,motor:jogo.motor,chao:(x,z)=>terra.chao(x,z),som,po,anel:(p,r,t,c)=>jogo.suit.ring(p,r,t,c,false,V(0,1,0)),topo:()=>mundo?.mar?0:1e9,secos:()=>secos(),cena,tinta,leve}),p=V()
+  // What the great ones of the desert set rolling (bando-do-sertao.js).
+  ctx.tick((t,dt)=>R.sertao.passo(Math.min(.05,dt??0)))
   // One of them, there. What is said in `o` goes over what it is by nature.
   function chama(tipo,x,z,o={}){
     const D=TIPOS[tipo],y=o.y??(jogo.motor.below(x,terra.chao(x,z)+9,z,30)?.y??terra.chao(x,z)),f=luta.recruit(p.set(x,y+(D.voa?1.6:0),z),null,!!D.big,tipo)
@@ -60,10 +62,10 @@ export function sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca=()=>{},se
       if(f.nome)F.barra(false);if(tipo==='trio')for(let i=0;i<3;i++){const w=i*2.1;chama('pingo',f.p.x+Math.sin(w),f.p.z+Math.cos(w),{y:f.p.y+1,tom:f.tom,grupo:f.grupo})}
       antes?.(f)
     }
-    if(tipo==='casulo')f.solta??=f=>{const w=Math.random()*6.283,g=chama(Math.random()<.72?'pingo':'bicudo',f.p.x+Math.sin(w)*1.6,f.p.z+Math.cos(w)*1.6,{y:f.p.y+1.6});g.v.set(Math.sin(w)*4,5,Math.cos(w)*4);som('bolha')}
+    if(tipo==='casulo')f.solta??=f=>{const w=Math.random()*6.283,g=chama(mundo?.ninhada?mundo.ninhada[Math.floor(Math.random()*mundo.ninhada.length)]:Math.random()<.72?'pingo':'bicudo',f.p.x+Math.sin(w)*1.6,f.p.z+Math.cos(w)*1.6,{y:f.p.y+1.6});g.v.set(Math.sin(w)*4,5,Math.cos(w)*4);som('bolha')}
     return f
   }
   return {ctx,jogo,camera,S,uh,clima,tiques,chama,luta,set mundo(m){mundo=m},set secos(f){secos=f},get mundo(){return mundo},
     // All of them gone at once: somewhere else now.
-    limpa(){for(const f of luta.foes)f.mode='gone';luta.foes.length=0;F.barra(false)}}
+    limpa(){for(const f of luta.foes)f.mode='gone';luta.foes.length=0;R.sertao.limpa();F.barra(false)}}
 }

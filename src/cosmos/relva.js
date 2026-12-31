@@ -14,7 +14,7 @@ const V=(...a)=>new T.Vector3(...a),{ceil,floor,min,max,cos,PI,atan,tan}=Math,um
 export function relva({cena,u,terra,low,leve}){
   const K=terra.comum,ANEIS=leve?[{folhas:3,fino:false,passo:.70,de:0,ate:13}]:low?[{folhas:5,fino:true,passo:.62,de:0,ate:10},{folhas:3,fino:false,passo:.86,de:9,ate:25}]:[{folhas:7,fino:true,passo:.58,de:0,ate:13},{folhas:3,fino:false,passo:.80,de:12,ate:35}],RAIO=ANEIS.at(-1).ate
   const uni={...u,alturas:K.alturas,folhas:K.folhas,limpos:um(Array.from({length:LIMPOS},()=>V(0,0,-1))),foto:K.foto,grao:K.grao,pal:K.pal,lim:K.lim,escalaH:K.escalaH,tom:K.tom,ancoraP:K.ancoraP,lesteP:K.lesteP,sulP:K.sulP,raio:K.raio,temMar:K.temMar,neve:K.neve,neveC:K.neveC,
-    semente:um(0),frente:um(V(0,0,1)),abre:um(-1),regra:um(new T.Vector4(.9,3,300,.8)),alto:um(new T.Vector2(.3,.62)),ponta:um(new T.Vector4(1,1,1,0)),flor:um([V(1,1,1),V(1,1,1),V(1,1,1)]),flores:um(0),quem:um(Array.from({length:QUEM},()=>new T.Vector4(0,-1e5,0,1)))}
+    semente:um(0),frente:um(V(0,0,1)),abre:um(-1),regra:um(new T.Vector4(.9,3,300,.8)),semRelva:um(V(0,0,0)),alto:um(new T.Vector2(.3,.62)),ponta:um(new T.Vector4(1,1,1,0)),flor:um([V(1,1,1),V(1,1,1),V(1,1,1)]),flores:um(0),quem:um(Array.from({length:QUEM},()=>new T.Vector4(0,-1e5,0,1)))}
   const aneis=ANEIS.map(({folhas,fino,passo,de,ate})=>{
     const L=2*ceil(ate/passo)+1,g=new T.InstancedBufferGeometry(),P=[],I=[],canto=um([0,0]),mio=(x,k=2)=>x.toFixed(k)
     // Each blade: x which side, y how far up, z which blade.
@@ -23,7 +23,7 @@ export function relva({cena,u,terra,low,leve}){
     const m=new T.Mesh(g,new T.ShaderMaterial({name:'Relva',uniforms:{...uni,canto},side:T.DoubleSide,defines:{...(leve?{LEVE:1}:{SOMBRA:1}),...(fino&&{FINA:1})},
     vertexShader:/* glsl */`precision highp int;
       ${CURVA}${SORTE}${terra.CHAO}${LUZ}${PALETA}
-      uniform ivec2 canto;uniform int semente;uniform vec3 frente,limpos[${LIMPOS}],ancoraP,lesteP,sulP,neveC,flor[3];uniform float abre,raio,temMar,tom,flores;uniform vec4 regra,ponta,quem[${QUEM}];uniform vec2 alto,escalaH,neve;uniform sampler2D foto,grao;
+      uniform ivec2 canto;uniform int semente;uniform vec3 semRelva,frente,limpos[${LIMPOS}],ancoraP,lesteP,sulP,neveC,flor[3];uniform float abre,raio,temMar,tom,flores;uniform vec4 regra,ponta,quem[${QUEM}];uniform vec2 alto,escalaH,neve;uniform sampler2D foto,grao;
       varying vec3 vC,vP;
       void main(){
         gl_Position=vec4(2.,2.,2.,1.);vC=vP=vec3(0.);
@@ -34,6 +34,7 @@ export function relva({cena,u,terra,low,leve}){
         // Where it is thick, and where there is none: by patches, less of it on slopes, by the water and high up.
         float ing=length(gr),qt=regra.x*smoothstep(-.16,.02,n+regra.x-.72)*(1.-smoothstep(regra.w*.62,regra.w,ing))*smoothstep(regra.y,regra.y+2.6,y+n*5.)*(1.-smoothstep(regra.z-70.,regra.z,y));if(neve.y>0.)qt*=1.-smoothstep(neve.x,neve.y,y+n*150.);
         for(int i=0;i<${LIMPOS};i++){vec3 k=limpos[i];if(k.z>0.)qt*=smoothstep(k.z-.6,k.z+1.2,distance(w,k.xy)+n*2.);}
+        if(semRelva.z>0.)qt*=smoothstep(semRelva.z-50.,semRelva.z+10.,distance(w,semRelva.xy)+n*70.);
         if(s0>qt)return;
         // --- What colour the ground is there (relevo.js) ---
         vec3 N=normalize(vec3(-gr.x,1.,-gr.y));float D=length(w),a0=D/raio;vec3 G=D<1.?ancoraP:ancoraP*cos(a0)+(lesteP*w.x+sulP*w.y)/D*sin(a0);
@@ -76,7 +77,7 @@ export function relva({cena,u,terra,low,leve}){
     // `r`: what a world has of it (conteudo.js, relva).
     poe(mundo,r,alem=0){
       on=!!r;some();if(!r)return
-      uni.semente.value=((mundo.sem??1)*17+900)|0;uni.regra.value.set(r.cobre??.95,r.de??3,(r.ate??320)+alem,r.inclina??.9);uni.alto.value.set(...(r.alto??[.30,.66]));const c=r.ponta!=null?cor(r.ponta):V(1,1,1);uni.ponta.value.set(c.x,c.y,c.z,r.ponta!=null?r.mistura??.45:0);uni.flores.value=r.flores?.17:0;for(let i=0;i<3;i++)uni.flor.value[i].copy(cor(r.flores?.[i%r.flores.length]??0xffffff))
+      uni.semente.value=((mundo.sem??1)*17+900)|0;uni.regra.value.set(r.cobre??.95,r.de??3,(r.ate??320)+alem,r.inclina??.9);uni.alto.value.set(...(r.alto??[.30,.66]));uni.semRelva.value.set(...(r.menos??[0,0,0]));const c=r.ponta!=null?cor(r.ponta):V(1,1,1);uni.ponta.value.set(c.x,c.y,c.z,r.ponta!=null?r.mistura??.45:0);uni.flores.value=r.flores?.17:0;for(let i=0;i<3;i++)uni.flor.value[i].copy(cor(r.flores?.[i%r.flores.length]??0xffffff))
     },
     limpa(){on=false;some()},
     // `quem`: [x,y,z,r] of those it is to make way for; `limpos`: [x,z,r] where none grows.

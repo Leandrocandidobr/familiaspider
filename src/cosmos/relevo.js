@@ -13,7 +13,7 @@ const V=(...a)=>new T.Vector3(...a),{floor,round,max,min,abs,hypot,sqrt,sin,cos,
 // Ranges of mountains with valleys between, `e` metres from one to the next and
 // `a` high, in some parts and not in others (`q`: how much of it, -1 to 1); none
 // where the sheet begins, which is where people live (index.js, ancoraDe).
-function serra(x,z,s,e,a,q=0,perto=420,longe=1900){
+export function serra(x,z,s,e,a,q=0,perto=420,longe=1900){
   const d=hypot(x,z);if(d<perto)return 0;const w=e*3.1,m=passo(-.16,.26,n2(x/w,z/w,s+60)*.7+n2(x/(w*.41),z/(w*.41),s+61)*.3+q)*passo(perto,longe,d);if(m<=0)return 0
   // (Turned and bent, that nothing of the grid it is made on is to be seen.)
   const k=n2(z/(e*.8),x/(e*.8),s+62)*.30,u=x/e+k,v=z/e-k,c=crista2(u*.86-v*.51,u*.51+v*.86,s+70,5);return m*c**1.45*a
@@ -28,7 +28,7 @@ function morros(x,z,s,e,a,q=0,perto=84,longe=330){
   const h=n2(X,Z,s+86)*.64+n2(X*2.1+5,Z*2.1,s+87)*.27+n2(x/(e*2.7),z/(e*2.7),s+85)*.38+q+.08;return h<=0?0:a*h*h/(h+.20)*passo(perto,longe,d)
 }
 // Tables of rock with steep sides, in two steps, one at most to a square of `e` metres.
-function mesas(x,z,s,e,a,quantas=.55,perto=150){
+export function mesas(x,z,s,e,a,quantas=.55,perto=150){
   let y=0;const i0=floor(x/e-.5),j0=floor(z/e-.5);for(let j=j0;j<j0+2;j++)for(let i=i0;i<i0+2;i++){
     if(sorte(i,j,s+90)>quantas)continue;const X=(i+.28+.44*sorte(i,j,s+91))*e,Z=(j+.28+.44*sorte(i,j,s+92))*e,R=e*(.12+.17*sorte(i,j,s+93));if(hypot(X,Z)<R+perto)continue
     const w=atan2(z-Z,x-X),r=hypot(x-X,z-Z)/(R*(1+.16*sin(w*3+i)+.09*sin(w*7+j*2)+.10*n2(x/70,z/70,s+94)));if(r>1.5)continue
@@ -142,15 +142,40 @@ export function relevo(renderer,u,{low,leve,sombra}){
         float m=vM*smoothstep(mataY.x,mataY.x+5.,vP.y)*(1.-smoothstep(mataY.y-70.,mataY.y,vP.y+n*50.))*(1.-smoothstep(mataY.z*.24,mataY.z*.38,e)),la=smoothstep(mataY.w*.55,mataY.w*.95,D);
         c=mix(c,mix(mix(c,mataC,.35)*.80,mataC*(.62+.55*smoothstep(.36,.62,g2)),la),m*mix(.60,.94,la));c0=mix(c0,c,.7);
       }
+      #ifdef DUNAS
+      {
+        // Sand: gold, white in the north where the pools are, red about the tableland (areias.js). Lines that the wind
+        // draws across it, near by. And where it is steep there is rock, in the layers it was laid down in.
+        float cl=smoothstep(-172.,-262.,vP.z+n*70.)*smoothstep(500.,400.,abs(vP.x+20.))*smoothstep(-810.,-700.,vP.z),ve=smoothstep(120.,330.,vP.x+n*90.)*(1.-cl)*smoothstep(900.,760.,vP.x)*smoothstep(470.,300.,abs(vP.z)),al=smoothstep(12.,52.,vP.y);
+        c=mix(pal[0],pal[1],smoothstep(.22,.74,g1*.8+g2*.2+al*.22));c=mix(c,pal[3],ve*.86);c=mix(c,pal[2],cl);c*=.955+.07*smoothstep(.25,.75,g2)+.03*(g4-.5)*p2;
+        #ifndef LEVE
+        float pw=1.-smoothstep(16.,58.,D);if(pw>.01){vec2 w=vec2(dot(vP.xz,vec2(.868,.497)),dot(vP.xz,vec2(-.497,.868)));float s=sin(w.x*4.6+g2*13.+sin(w.y*.55+g1*9.)*1.3);c*=1.+.075*s*pw*(1.-smoothstep(.20,.36,e));N=normalize(N+vec3(.868,0.,.497)*cos(w.x*4.6+g2*13.+sin(w.y*.55+g1*9.)*1.3)*.13*pw*(1.-smoothstep(.20,.36,e)));}
+        #endif
+        // (The side that falls away from the wind is smooth, and a little paler.)
+        c=mix(c,c*vec3(1.05,1.02,.97)+.02,smoothstep(.07,.13,e));
+        // (Far away the layers are broad ones, or they would swim.)
+        float pe=smoothstep(.265,.40,e+n*.07)*(1.-cl*.8),f=vP.y*.60+n*3.4+g4*.3,lo=smoothstep(300.,950.,D),k1=.5+.5*mix(sin(f),sin(f*.19+.8),lo),k2=.5+.5*sin(f*2.7+1.3);
+        vec3 r_=mix(pal[4],pal[5],smoothstep(.34,.60,k1));r_=mix(r_,pal[7],mix(smoothstep(.86,.95,k2)*.62,.10,lo));r_=mix(r_,pal[6],smoothstep(.20,.06,k1)*.70);r_*=.90+.12*smoothstep(.47,.55,g2+n*.25)+.10*smoothstep(.55,.62,g4)*p2;
+        // The top of the table, and of the rocks that stand alone, is bare too, with sand blown over it.
+        float to=smoothstep(26.,52.,vP.y)*ve*smoothstep(.50,.60,g2*.6+g1*.4+.06);c=mix(c,mix(pal[4],pal[5],.62+.3*n)*1.02,to*.60);
+        c=mix(c,r_,pe);c0=mix(c,c0,0.);
+        // Wet, by the water, and paler under it.
+        float m=vP.y+n*1.1;c*=mix(vec3(.70,.66,.64),vec3(1.),smoothstep(.12,.95,m));c=mix(c,pal[2]*.98,smoothstep(.0,-.7,m)*.80);
+      }
+      #endif
       c*=tom;
       // Strokes of the brush: tones of the same colour, with an edge between.
+      #ifndef DUNAS
       c*=.90+.12*smoothstep(.49,.53,g2+n*.25)+.08*smoothstep(.60,.64,g1+n*.2);c*=1.-.20*p2*smoothstep(.56,.62,g4);
+      #endif
+      #ifndef DUNAS
       if(temMar>1.5){
         // The bed of the sea: bright sand by the reef, with a crust of what lives on it; paler
         // and bluer the deeper it is; and bare rock where it is steep.
         float m=vP.y+n*16.;vec3 a=mix(pal[0],pal[1],smoothstep(-24.,-66.,m));a=mix(a,pal[2],smoothstep(-82.,-122.,m));a=mix(a,pal[3],smoothstep(.07,.13,n)*smoothstep(-74.,-22.,m)*.72);
         vec3 b=pal[6]*(.80+.34*g1);b=mix(b,pal[4],smoothstep(.56,.62,g2)*smoothstep(-80.,-20.,m)*.6);c=mix(a,b,smoothstep(.15,.30,e+n*.10));c*=.92+.12*smoothstep(.49,.53,g2+n*.25)+.07*smoothstep(.60,.64,g1+n*.2);c*=1.-.14*p2*smoothstep(.56,.62,g4);
       }else if(temMar>.5){float m=vP.y-nivelMar;c=mix(pal[0]*mix(.80,1.05,g2),c,smoothstep(2.2,9.,m+n*9.));c*=mix(nevoa.w>.5?.90:.62,1.,smoothstep(-.2,1.5,m+n*1.4));}
+      #endif
       #ifdef ACESO
       float fogo=smoothstep(.40,.10,tipo);c=mix(c,c*.35,fogo);
       #endif
@@ -264,7 +289,7 @@ export function relevo(renderer,u,{low,leve,sombra}){
       for(const l of lugares)planos.push({...l,y:l.y??altura(l.x,l.z)+(l.sobe??0)})
       const m=c.m;comum.foto.value=c.tex;comum.pal.value=m.pal.map(cor);comum.lim.value.set(...m.lim);comum.agua.value=(m.agua??[0x3fd0e0,0x0d57b8]).map(cor);comum.raio.value=C.R;comum.escalaH.value.set(A_,base);comum.tom.value=tomM=m.tom??.92;comum.ancoraP.value.copy(C.ancora);comum.temMar.value=m.fundo?2:m.mar?1:0;comum.nivelMar.value=m.mar?C.agua??0:-1e6
       C.dir(1,0,vista).sub(C.ancora).normalize();comum.lesteP.value.copy(vista);C.dir(0,1,vista).sub(C.ancora).normalize();comum.sulP.value.copy(vista)
-      for(const n of niveis){n.pronto=false;for(const o of [n.terra]){const aceso=m.cara==='fogo';if(!!o.material.defines.ACESO!==aceso){if(aceso)o.material.defines.ACESO=1;else delete o.material.defines.ACESO;o.material.needsUpdate=true}}}
+      for(const n of niveis){n.pronto=false;const D=n.terra.material.defines;for(const [k,quer] of [['ACESO',m.cara==='fogo'],['DUNAS',!!m.dunas]])if(!!D[k]!==quer){if(quer)D[k]=1;else delete D[k];n.terra.material.needsUpdate=true}}
       grupo.visible=true
     },
     grao(t){comum.grao.value=t},

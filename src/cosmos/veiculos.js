@@ -1,4 +1,4 @@
-// What there is to drive out there: the two that get up as robots, and a boat.
+// What there is to drive out there: the two that get up as robots, one for sand, and a boat.
 // They stand about where people live, or come down out of the sky when they
 // are called. Whoever drives sits in it; the steps of the game do not move
 // them meanwhile (sessao.js, casa.step), and the view is from behind (filma).
@@ -13,6 +13,8 @@ const V=(...a)=>new T.Vector3(...a),{sin,cos,abs,min,max,hypot,atan2,exp,PI,rand
 export const VEICULOS={
   brasa:{nome:'Brasa',frase:'Jipe de resgate que vira robô bombeiro',icone:'carro',top:27,turbo:43,pega:15,robo:true,fechado:true},
   canarinho:{nome:'Canarinho',frase:'Bugue ligeiro que vira robô passarinho',icone:'carro',top:31,turbo:50,pega:19,robo:true},
+  // (`sobe`: how much a hill holds it back.)
+  calango:{nome:'Calango',frase:'Bugue de duna, com rabo e prancha',icone:'carro',top:34,turbo:54,pega:21,sobe:.35},
   lambari:{nome:'Lambari',frase:'Lancha pra voar por cima da onda',icone:'mergulho',top:30,turbo:48,pega:15,mar:true},
   // Under water: it goes any way its driver looks.
   boto:{nome:'Boto',frase:'Submarino cor-de-rosa que solta torpedo',icone:'mergulho',top:14,turbo:27,pega:9,sub:true}
@@ -47,18 +49,20 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     const x=clamp(i?.x||0,-1,1),y=clamp(i?.y||0,-1,1),turbo=!!i?.grip,gas=i?(y<-.45?y:clamp(hypot(x,y)*(y>-.2?1:.4),0,1)):0
     const mar=!!mundo.mar,chao=terra.chao(o.p.x,o.p.z),nada=mar&&chao<-.5&&o.p.y<.4,liso=mundo.id==='picole'||mundo.cara==='gelo'?1.7:nada&&!D.mar?1.6:D.mar?2.1:turbo?3.4:5.2
     const top=(turbo?D.turbo:D.top)*(nada&&!D.mar?.42:1);if(o.noChao){
-      const quer=gas*top*(gas<0?.36:1),k=gas===0?6:(gas>0)===(fr>=-.5)?D.pega*(turbo?1.55:1):30;fr+=clamp(quer-fr,-k*dt*(abs(quer)<abs(fr)?1.1:1),k*dt);la*=exp(-dt*liso);fr-=g()*.55*sin(o.pitch)*dt*(abs(fr)<.6&&!gas?0:1)
+      const quer=gas*top*(gas<0?.36:1),k=gas===0?6:(gas>0)===(fr>=-.5)?D.pega*(turbo?1.55:1):30;fr+=clamp(quer-fr,-k*dt*(abs(quer)<abs(fr)?1.1:1),k*dt);la*=exp(-dt*liso);fr-=g()*.55*(D.sobe??1)*sin(o.pitch)*dt*(abs(fr)<.6&&!gas?0:1)
     }
     o.vira+=(x-o.vira)*(1-exp(-dt*7));const w=-o.vira*2.05*clamp(abs(fr)/8,0,1)*(1-.50*clamp(abs(fr)/D.turbo,0,1))*(fr<-.5?-1:1)*(o.noChao?1:.35);o.yaw+=w*dt
     // It goes the way it went, and is brought round to where it looks.
     const F2=sin(o.yaw),C2=cos(o.yaw);if(o.noChao){o.vel.x=F*fr+C*la;o.vel.z=C*fr-F*la}
     if(i?.jump&&!jumpAntes&&o.noChao&&o.hop<=0){o.vy=6.2+.10*abs(fr);o.noChao=false;o.hop=.5;som('pulo');for(let k=0;k<(leve?2:6);k++)po.solta(a.set(o.p.x+(random()-.5)*2,o.p.y+.2,o.p.z+(random()-.5)*3),b.set((random()-.5)*4,-2,(random()-.5)*4),1.1,.45,0x9fe8ff,{brasa:true})}o.hop-=dt
+    // A cliff is a cliff: it takes what one came with, and then gives one back.
+    let ing=0;if(mundo.paredao&&o.noChao){terra.chao(o.p.x+o.vel.x*.06,o.p.z+o.vel.z*.06);const {x:gx,z:gz}=terra.g,m=hypot(gx,gz),k=ing=clamp((m-1.05)/.9,0,1);if(k>0){const u=(o.vel.x*gx+o.vel.z*gz)/m,s=(u>0?u*(1-exp(-dt*10*k)):0)+26*k*dt;o.vel.x-=gx/m*s;o.vel.z-=gz/m*s}}
     o.p.x+=o.vel.x*dt;o.p.z+=o.vel.z*dt
     if(D.mar&&terra.chao(o.p.x+F2*2.4*Math.sign(fr||1),o.p.z+C2*2.4*Math.sign(fr||1))>-.35){o.p.x-=o.vel.x*dt;o.p.z-=o.vel.z*dt;if(hypot(o.vel.x,o.vel.z)>6)pancada(o,9);o.vel.multiplyScalar(-.25)}
     const bate=encosta(o,D.fechado?1.55:1.35,2.1,.75);if(bate)pancada(o,bate)
     // The four corners of it.
     const L=M.D.eixo[0]*.95,W=M.D.vao+.45,cx=F2,cz=C2,rx=C2,rz=-F2,onda=D.mar||nada?(X,Z)=>.10*sin(t*1.5+X*.21)+.08*sin(t*1.1+Z*.27):null,H=(f,s)=>{const X=o.p.x+cx*f+rx*s,Z=o.p.z+cz*f+rz*s;return D.mar?onda(X,Z)-.05:piso(X,Z,o.p.y)+(onda&&terra.chao(X,Z)<-.4?onda(X,Z):0)},fe=H(L,-W),fd=H(L,W),te=H(-L,-W),td=H(-L,W),hf=(fe+fd)/2,ht=(te+td)/2,h=max((hf+ht)/2,H(0,0)-.12)
-    const sobeV=clamp((h-o.base)/dt,-22,22);o.base=h
+    const sobeV=clamp((h-o.base)/dt,-22,22-19*ing);o.base=h
     if(o.noChao&&o.p.y-h<.55&&o.vy-sobeV<4.2){o.vy=sobeV;o.p.y=h}else{
       o.vy-=g()*(1+.35*clamp(mundo.g??1,.3,1))*dt;o.p.y+=o.vy*dt;if(o.p.y<=h){const k=sobeV-o.vy;o.p.y=h;if(k>6.5){pancada(o,k*.9);if(!mar)po.roda(a.copy(o.p),leve?4:9,6,1.6,.8,mundo.poCor??0xd8d0c4,.5)}o.vy=max(0,sobeV);o.noChao=true}else o.noChao=false
     }

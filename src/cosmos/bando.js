@@ -8,6 +8,8 @@ import {marca} from './sombra.js'
 import {em,junta,forma,tora,argola,rgb} from './feitio.js'
 import {bicho} from './bichario.js'
 import './bichos-do-mar.js'
+import './bichos-do-sertao.js'
+import {TIPOS_DO_SERTAO,TONS_DO_SERTAO,regrasDoSertao} from './bando-do-sertao.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,min,max,abs,hypot,atan2,exp,random,PI,floor}=Math,clamp=(x,a,b)=>max(a,min(b,x)),up=V(0,1,0)
 // de: which parcel; k: how big it is drawn; hp; size, as the fight counts it
@@ -23,8 +25,9 @@ export const TIPOS={
   piranha:{bicho:'piranha',k:1.35,hp:3,size:.85,voa:1,agua:1,jeito:[0,0,.6,0],bate:13},baiacu:{bicho:'baiacu',k:1.7,hp:5.5,size:1.05,voa:1,agua:1,jeito:[0,0,.9,0],bate:8},choque:{bicho:'aguaviva',k:1.9,hp:4.5,size:1.15,voa:1,agua:1,jeito:[0,0,0,0],bate:2.6},
   tubalata:{bicho:'tubalata',k:1.15,hp:150,size:2.4,voa:1,agua:1,lata:true,chefe:'Tuba-Lata',jeito:[0,0,.2,0],bate:6},polvao:{bicho:'polvao',k:1.35,hp:250,size:3.2,voa:1,agua:1,chefe:'Polvão',jeito:[0,0,0,0],bate:2,baixo:.55}
 }
-// What colours those of the sea come in.
-const TONS={piranha:[0x9a90b8,0x7a94b0,0xa88a9a],baiacu:[0xe0a848,0xd0c060,0xe08a5a],choque:[0x8ad8ff,0xffe066,0xff9ad0],polvao:[0xb04a8a]}
+Object.assign(TIPOS,TIPOS_DO_SERTAO)
+// What colours those of the sea come in, and of the desert.
+const TONS={...TONS_DO_SERTAO,piranha:[0x9a90b8,0x7a94b0,0xa88a9a],baiacu:[0xe0a848,0xd0c060,0xe08a5a],choque:[0x8ad8ff,0xffe066,0xff9ad0],polvao:[0xb04a8a]}
 
 // The pod they come out of.
 let ovo=null
@@ -44,7 +47,7 @@ export function bando(ctx,tinta,tipo,{most=10,tom=()=>[1,1,1],po=null}={}){
   const matiz=()=>{const l=TONS[tipo];return D.tom?D.tom:l?rgb(l[floor(random()*l.length)]):tom()}
   function novo(){
     feitos++;const m=tinta.comum({nome:tipo,foto:M.foto??null,lado:T.DoubleSide,def:M.foto?{LISA:1}:D.bicho?{BICHO:1,SOLO:1}:{},extra:D.bicho?{jeito:{value:new T.Vector4(...D.jeito)},passada:{value:new T.Vector4(0,.5,0,random())}}:{}}),g=new T.Group();m.uniforms.tom.value.set(...matiz());let v=null,malha
-    if(M.ossos){v=vivo(M,m);malha=v.malha;v.raiz.scale.setScalar(D.k);g.add(v.raiz)}else{malha=new T.Mesh(M.geo,m);malha.frustumCulled=false;malha.scale.setScalar(D.k);if(D.bicho){malha.position.y=(D.baixo??.95)*D.size;malha.rotation.order='YXZ'}g.add(malha)}
+    if(M.ossos){v=vivo(M,m);malha=v.malha;v.raiz.scale.setScalar(D.k);g.add(v.raiz)}else{malha=new T.Mesh(M.geo,m);malha.frustumCulled=false;malha.scale.setScalar(D.k);if(D.bicho&&!D.pe){malha.position.y=(D.baixo??.95)*D.size;malha.rotation.order='YXZ'}g.add(malha)}
     malha.customDepthMaterial=DE_LONGE;marca(malha);malha.userData.dynamic=true;grupo.add(g);return {g,v,m,malha,t:random()*5,chave:'',hp:0,claro:0,n:0}
   }
   function pega(f){
@@ -70,6 +73,10 @@ export function bando(ctx,tinta,tipo,{most=10,tom=()=>[1,1,1],po=null}={}){
       // Turned about its middle; and it breathes, floats or trembles.
       const vivoQ=f.mode!=='tied'&&f.mode!=='bound';o.g.quaternion.copy(f.turn);pt.set(0,-h,0).applyQuaternion(f.turn);o.g.position.copy(f.p).add(pt);o.g.position.y+=h+(D.voa&&vivoQ&&f.mode!=='reel'?.10*sin(o.t*3.1+f.phase*9):0)
       const s=D.parado&&!D.de?1+.03*sin(o.t*2.6)+(f.pulsa??0)*.12*abs(sin(o.t*14)):1;o.g.scale.set(k*(2-s),k*s,k*(2-s))
+      if(D.pe){
+        // On its feet: the beat of them by how far it goes; and it may be down in the ground, all of it or half.
+        const p=o.m.uniforms.passada.value,v=hypot(f.v.x,f.v.z),solto=f.mode==='tied'||f.mode==='bound'||f.mode==='held';p.x+=dt*(solto?(f.gelado?0:9):v/D.passo*2.2);p.y+=((solto?.8:min(1,v/2.4))-p.y)*min(1,dt*9);p.z+=((solto?.3*sin(o.t*17):f.boca??0)-p.z)*min(1,dt*24);o.g.visible=!f.sumido;if(f.funda)o.g.position.y-=f.funda*1.9*f.size*(D.k/2.7+.1);return
+      }
       if(D.bicho){
         // By its fins: quicker the faster it goes; its mouth, or all of it, as the rules say (f.boca); its nose along the way.
         const p=o.m.uniforms.passada.value,v=f.v.length(),solto=f.mode==='tied'||f.mode==='bound';p.x+=dt*D.bate*(solto?.1:.45+min(1.6,v*.14));p.y+=((solto?.15:min(1,.45+v*.09))-p.y)*min(1,dt*6);p.z+=((f.boca??0)-p.z)*min(1,dt*(f.boca>p.z?12:7));if(D.bicho!=='aguaviva'&&D.bicho!=='polvao')malha_(o,f,v)
@@ -89,7 +96,7 @@ export function bando(ctx,tinta,tipo,{most=10,tom=()=>[1,1,1],po=null}={}){
 // --- How each goes about it ------------------------------------------------------------
 // `F`: the fight's own ways (brawl, mundo); `chao(x,z)`: the ground.
 // `topo()`: how high those of the sea may come, `secos()`: the domes they are kept out of.
-export function regras({F,luta,motor,chao,som=()=>{},po=null,anel=()=>{},topo=()=>1e9,secos=()=>[]}){
+export function regras({F,luta,motor,chao,som=()=>{},po=null,anel=()=>{},topo=()=>1e9,secos=()=>[],cena=null,tinta=null,leve=false}){
   const a=V(),b=V(),d=V(),{sparks,foes}=luta
   const olha=(f,q,dt,k=8)=>{const w=atan2(q.x-f.p.x,q.z-f.p.z);f.yaw+=atan2(sin(w-f.yaw),cos(w-f.yaw))*min(1,k*dt)}
   // Through the air towards a spot, round what is in the way.
@@ -217,5 +224,6 @@ export function regras({F,luta,motor,chao,som=()=>{},po=null,anel=()=>{},topo=()
     }else{const N=brabo?15:10;while(f.n<N&&f.age>f.n*.055){F.middle(f,a);a.y-=.6;const w=atan2(q.x-f.p.x,q.z-f.p.z)+(f.n/(N-1)-.5)*1.7,s=(q.y+.8-a.y)/max(4,far);b.set(sin(w),clamp(s,-.8,.8)+(f.n%3-1)*.10,cos(w)).normalize();sparks.push({p:a.clone().addScaledVector(b,2),v:b.clone().multiplyScalar(10.5),age:0,r:1.8,cor:true});f.n++;if(f.n%3===1)som('tinta')}f.v.multiplyScalar(exp(-2*dt));anda(f,dt);if(f.age>1.1){f.mode='stand';f.wait=(brabo?.7:1.3)+random()}}
   }
   R.canhao=R.torre;R.parafuso=R.rebite=R.sucatao=R.chefe
+  const sertao=regrasDoSertao({F,luta,motor,chao,som,po,anel,olha,pes,salta,baque,tiro,atacando},{cena,tinta,leve});Object.assign(R,sertao.R);Object.defineProperty(R,'sertao',{value:sertao,enumerable:false})
   return R
 }

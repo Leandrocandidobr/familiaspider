@@ -137,10 +137,10 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 - **Fuzuê**, a feira colorida; **Mil Ilhas**, quase só mar; **Poeirão**, o deserto; **Picolé**, o gelo. Cada um tem um povoado, gente para conversar e quatro missões. Mais longe há sempre outro planeta, sorteado, o mesmo para todo mundo: tem plantas, bichos, um posto com alguém dentro e missões.
 - **Paisagem:** morros a poucos passos do povoado, montanhas com neve no alto, mesas de pedra e vulcões, floresta até onde a vista alcança e grama que balança com o vento e abre caminho para quem passa. É tudo procedural: cada árvore é pensada pela placa de vídeo a partir do número do quadrado de chão em que está, então não ocupa memória, e está sempre no mesmo lugar para todo mundo. De perto a mesma árvore vira um modelo de verdade, com tronco para escalar; o jipe e os robôs derrubam as que estiverem no caminho.
 - **Bichos:** capivaras que brilham, coelhos na Lua, pinguins, camelos de três corcovas, baleias que saltam do mar e das dunas. Ninguém machuca nenhum: dá para dar petisco, fazer amizade e fazer carinho. Cada um que se vê entra no álbum, no menu.
-- **Veículos:** o botão do carro chama, e ele desce do céu. **Brasa**, o jipe vermelho e azul, vira um robô bombeiro; **Canarinho**, o bugue amarelo e verde, vira um robô passarinho, que plana. Onde tem mar há a lancha **Lambari**. Os robôs dão soco, atiram e fazem as missões também.
+- **Veículos:** o botão do carro chama, e ele desce do céu. **Brasa**, o jipe vermelho e azul, vira um robô bombeiro; **Canarinho**, o bugue amarelo e verde, vira um robô passarinho, que plana. No deserto há mais um, o **Calango**, e onde tem mar a lancha **Lambari**. Os robôs dão soco, atiram e fazem as missões também.
 - **Trajes:** doze trajes de astronauta de corpo inteiro, com capacete e mochila a jato, e três armas (Laser, Bolhão e Raio de Gelo). São postos por cima do corpo de quem joga, na medida de cada um; as roupas da cidade ficam como estavam.
-- **Teleporte:** em cada povoado há um, que leva de volta para a cidade. A nave também desce em Goiânia, Nova York e Shibuya.
-- Na **Baixa**, o espaço e o fundo do mar são uma página à parte (`nave.html`), aberta dentro das nuvens ou das bolhas, para a cidade não ocupar a memória.
+- **Teleporte:** em cada povoado há um, que leva de volta para a cidade. A nave também desce em Goiânia, Nova York, Shibuya e no Deserto do Calango.
+- Na **Baixa**, o espaço, o fundo do mar e o deserto são uma página à parte (`nave.html`), aberta dentro das nuvens ou das bolhas, para a cidade não ocupar a memória.
 
 ### Porto Estrela e a guerra das naves
 
@@ -170,6 +170,18 @@ Quem nada no rio de Nova York, no mar ou nos lagos de Goiânia tem o botão **Me
 - **Trajes de mergulho:** Mergulhador, Coralino, Escafandro, Abissal e o Guardião de Atlântida, que se ganha vencendo o Polvão. O traje do espaço e o do mar são guardados separados.
 - **Boto**, o submarino, com torpedo e buzina de golfinho, vem pelo botão do carro.
 
+### Deserto do Calango
+
+Nos três pontinhos, **Deserto**. Chega-se a pé na vila, e **Voltar**, no menu ou no teleporte, devolve ao mesmo lugar da cidade. A nave também desce lá: ele fica no meio do Saara, e entre o espaço e o chão se passa por dentro de uma nuvem de areia.
+
+- **Vila Rapadura**, com casa de fachada enfeitada, bandeirinha, feira, cata-vento, curral e um píer na lagoa. O prefeito é um calango de chapéu.
+- **Em volta:** as dunas brancas com lagoas azuis e a Barraca do Coco, ao norte; a chapada vermelha com o **Cânion do Eco**, uma ponte de corda de lado a lado e pinturas na pedra, a leste; as dunas grandes, ao sul; e o **Templo da Capivara**, com pirâmide de subir, a oeste.
+- **Sete missões:** levar os jegues fujões para o curral (eles seguem quem encosta, e às vezes param para pensar), o rali de bugue pelo cânion, o garimpo dos robôs, o ninho dos escorpiões, o **Faraó Folha-Dupla** e suas múmias de papel higiênico, a **Rainha Escaravelho** e a corrida de nave.
+- **Calango**, o bugue de duna que é um lagarto, com rabo e prancha, fica parado na vila e vem pelo botão do carro em qualquer mundo.
+- **O vento:** passa moita rolando, redemoinho que joga para cima quem entra nele (dizem que o Saci mora lá) e, de vez em quando, uma **tempestade de areia** de meio minuto. No planeta Poeirão também. Nunca começa no meio de uma briga.
+- **Miragem:** aquela sorveteria no meio das dunas.
+- **Para vestir:** chapéu de couro, de palha, de explorador e turbante, por cima da própria roupa; o traje Nômade; e o Guardião do Deserto, de quem vencer a Rainha.
+
 Tudo está em `src/cosmos/`:
 
 - `cidade.js` é a nave na cidade, e `index.js` o voo e os mundos; `universo.js` é o espaço, `carta.js` a folha plana em que se joga perto do chão, `relevo.js` o chão, `mapa.js` o mapa de cada mundo.
@@ -179,7 +191,8 @@ Tudo está em `src/cosmos/`:
 - `estacao.js` desenha o que foi construído no espaço e diz onde a nave bate; `porto.js` e `forte.js` são o porto e a fortaleza (cada um é um mundo com folha própria, mas sem bola), `guerra.js` são os piratas, os tiros e as missões de nave, e `encouracado.js` o navio grande.
 - `capivara.js` é a nave grande por dentro, com as missões só dela, e `bordo.js` o que se faz a bordo: andar, sentar, os canhões, os robôs e o piloto automático. O que está dentro é uma cena parada; o que está fora é que gira em volta. `tripulacao.js` é a mesma nave em vários celulares, `colegas.js` como os outros são vistos e `chamada.js` o convite. A sala em si, que serve para qualquer jogo, é `src/game/junto/sala.js`, sobre os relês cifrados (`linha.js`) e a ligação direta entre os aparelhos (`cano.js`).
 - `oceano.js` é o fundo do mar da Terra: o relevo, os lugares e as missões. `mar.js` é como ele se vê, `nado.js` como se nada, `bichos-do-mar.js` e `marinhos.js` os bichos e os corais, e `mergulho.js` a entrada pela cidade.
-- `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js` e `armadura.js`, os trajes; `bando.js`, os inimigos.
+- `deserto.js` é o deserto da Terra: lugares, casas e missões. `areias.js` é o relevo dele, `sertao.js` as plantas, `bichos-do-sertao.js` os bichos, `bando-do-sertao.js` como os inimigos de lá brigam, `tropa.js` os jegues e `tempestade.js` o vento.
+- `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js`, `armadura.js` e `chapeus.js`, os trajes; `bando.js`, os inimigos.
 - Os modelos ficam em `art/cosmos/`, feitos por `scripts/cosmos/`.
 
 ## Imagem: Baixa, Média e Alta

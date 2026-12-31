@@ -7,13 +7,15 @@ import {em,junta,rgb,argola,tora} from './feitio.js'
 import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
 import {dado,semente} from './ruido.js'
+import {bicho} from './bichario.js'
+import {CHAPEUS} from './chapeus.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,hypot,atan2,PI,min,max,exp,abs}=Math,G=PI/180
 // What of each model stops a body: r round, else how much of its width; h of its height.
 const DURO={modulo:[.92,1],moduloB:[.9,1],moduloC:[.86,1],estufa:[.88,.62],garagem:[.9,1],deposito:[.0,0],depositoB:[.86,.9],broca:[.7,1],modulolunar:[.72,.9],pouso:[.94,1],poste:[.12,1],telhado:[.8,.9],paineis:[.9,.4],painel:[.8,.7],jipe:[.8,.86],caminhao:[.8,.9],torreBaixa:[.66,1],torreAlta:[.66,1],turbina:[.14,1],tunel:[.8,1]}
 const REDONDO=new Set(['modulo','moduloB','moduloC','estufa','garagem','pouso','modulolunar','poste','turbina','broca','torreBaixa','torreAlta'])
 
-export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=()=>{}}){
+export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{},po=null}){
   let lista=[],mundo=null,vez=0
   const luzV='varying vec2 q;varying float h;void main(){q=uv;h=position.y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}'
   // The light that stands in a way back home.
@@ -29,6 +31,17 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
     fragmentShader:'varying vec2 q;varying vec3 c;void main(){float k=max(0.,1.-length(q));gl_FragColor=vec4(c*k*k*(.42+.9*k*k*k),1.);}'})
   function claroes(l){const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('lugar',new T.InstancedBufferAttribute(Float32Array.from(l.flatMap(o=>o.slice(0,4))),4));g.setAttribute('tinta',new T.InstancedBufferAttribute(Float32Array.from(l.flatMap(o=>o.slice(4))),3));g.instanceCount=l.length;const m=new T.Mesh(g,brilho);m.frustumCulled=false;m.renderOrder=25;m.name='Claroes';m.userData.solto=true;return m}
   const matSolto=tinta.comum({nome:'Solto',lado:T.DoubleSide})
+  // An animal that talks, in the words of those who are made of bones (coisas.js, vivo). `usa`: what it has on.
+  function falante(p){
+    const mat=tinta.comum({nome:'Fala '+p.n,lado:T.DoubleSide,def:{BICHO:1,SOLO:1},extra:{jeito:{value:new T.Vector4(.3,.02,0,.6)},passada:{value:new T.Vector4(0,0,0,.37)}}}),malha=new T.Mesh(bicho(p.n).geo,mat),raiz=new T.Group();mat.uniforms.tom.value.set(...rgb(p.tom??0xffffff));malha.frustumCulled=false;raiz.add(malha);if(p.usa){const u=new T.Mesh(p.usa,matSolto);u.userData.solto=true;u.customDepthMaterial=DE_LONGE;marca(u);raiz.add(u)}let t=0,a=0
+    return {raiz,malha,mix:{update(){}},faz(n){a=n==='acena'?1:0},passo(dt){t+=dt;const q=mat.uniforms.passada.value;q.z+=(a*(.35+.35*sin(t*9))-q.z)*min(1,dt*8)},solta(){mat.dispose()}}
+  }
+  // A hat (chapeus.js) on one of those who are made of bones: [which, how wide, how much lower].
+  function cobre(c,m,[qual,larg=1,desce=0]){
+    const i=m.ossos.findIndex(o=>o.n==='Head'),P=m.geo.attributes.position,S_=m.geo.attributes.skinIndex,W_=m.geo.attributes.skinWeight,B=new T.Box3(),a=V();if(i<0)return
+    for(let v=0;v<P.count;v++)for(let k=0;k<4;k++)if(W_.getComponent(v,k)>.5&&S_.getComponent(v,k)===i)B.expandByPoint(a.fromBufferAttribute(P,v));if(B.isEmpty())return
+    const t=B.getSize(V()),r=t.x*.5*larg,base=new T.Matrix4().makeTranslation((B.min.x+B.max.x)/2,B.max.y-t.y*desce,(B.min.z+B.max.z)/2).multiply(new T.Matrix4().makeScale(r,r,r)).premultiply(m.inv[i]),l=[];CHAPEUS[qual]((g,x=0,y=0,z=0,giro=0,k=1,rx=0,rz=0)=>l.push([g,base.clone().multiply(em(x,y,z,giro,k,rx,rz))]));const o=new T.Mesh(junta(l),matSolto);o.userData.solto=true;o.frustumCulled=false;o.customDepthMaterial=DE_LONGE;marca(o);c.ossos[i].add(o)
+  }
   function poe(m,C,centro){
     for(const v of lista)desmonta(v);lista=[];mundo=m;const minha=++vez
     for(const l of m.lugares??[]){
@@ -44,7 +57,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
     const quer=async p=>{M[p]??=await abre(p);return M[p]}
     await Promise.all((l.de??['base','mato']).map(quer));if(v.minha!==vez)return
     const acha=n=>{for(const p in M)if(M[p][n])return M[p][n];console.warn('Falta',n);return null}
-    const k={l,v,r,u,tinta,mundo,onde,acha,junta,em,rgb,S,
+    const k={l,v,r,u,tinta,mundo,onde,acha,junta,em,rgb,S,som,diz,po,leve,
       altura(x,z){const [a,b]=onde(x,z);return terra.altura(a,b)},
       // A model, `g` degrees round, `t` as large, `y` over the ground.
       peca(n,x,z,g=0,t=1,y=0,{solido=true,tom=tomM,tomba=0,vira=0}={}){
@@ -55,6 +68,8 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
       // A shape of our own (feitio.js), likewise.
       forma(g,x,z,y=0,o={}){const [a,b]=onde(x,z),h=(o.nivel??terra.altura(a,b))+y;partes.push([g,em(a,h,b,(o.g??0)*G+giro,o.t??1,(o.tomba??0)*G,(o.vira??0)*G),o.tom??tomM]);return h},
       solido(x,z,o){const [a,b]=onde(x,z),h=o.nivel??terra.altura(a,b);const s=S.add({x:a,z:b,tag:'building',grip:true,...o,y:h+(o.y??0),yaw:(o.g??0)*G+giro});v.solidos.push(s);return s},
+      // A floor that goes up, from (x0,z0) at y0 to (x1,z1) at y1, w wide: what stairs are to whoever walks.
+      rampa(x0,z0,y0,x1,z1,y1,w,{nivel=0}={}){const [a,b]=onde(x0,z0),[c,d]=onde(x1,z1),L=hypot(c-a,d-b),h=.4,s=S.add({x:(a+c)/2,z:(b+d)/2,y:nivel+(y0+y1)/2-h,w,d:L,h,yaw:atan2(c-a,d-b),slope:(y1-y0)/L,tag:'building',grip:false});v.solidos.push(s);return s},
       gente(n,x,z,g,o={}){const [a,b]=onde(x,z);v.gente.push({k:.60,...o,n,x:a,z:b,y:(o.nivel??terra.altura(a,b))+(o.y??0),yaw:g*G+giro,yaw0:g*G+giro,corpo:null,perto:false})},
       pouso(x,z,o={}){const [a,b]=onde(x,z);v.pousos.push({x:a,z:b,y:terra.altura(a,b)+(o.y??0),r:o.r??6,meu:!!o.meu,quem:null,yaw:(o.g??0)*G+giro,sai:o.sai??null})},
       teleporte(x,z,cor=0x6fe3ff,{nivel=null}={}){
@@ -80,7 +95,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
     if(partes.length){const geo=junta(partes),m=new T.Mesh(geo,v.mat=tinta.comum({nome:'Lugar '+l.tipo,lado:T.DoubleSide}));m.customDepthMaterial=DE_LONGE;marca(m);g.add(m);v.malha=m}
     // (On a weak phone the widest are left out: they cover the whole picture.)
     const h=leve?halos.filter(o=>o[3]<18):halos;if(h.length)esperas.push(claroes(h));for(const o of esperas)g.add(o);cena.add(g);v.grupo=g;v.feito=true;v.fazendo=false
-    if(v.gente.length){const P=await abre('gente');if(v.minha!==vez||!v.feito)return;for(const p of v.gente){const m=P[p.n];if(!m)continue;const c=vivo(m,tinta.comum({nome:'Gente '+p.n,lado:T.DoubleSide}));c.malha.customDepthMaterial=DE_LONGE;marca(c.malha);c.raiz.scale.setScalar(p.k);const h=new T.Group();h.add(c.raiz);h.position.set(p.x,p.y,p.z);h.rotation.y=p.yaw;g.add(h);p.corpo=c;p.g=h;c.faz(p.ato??'parado',{ritmo:.8+.4*Math.random()});c.mix.update(Math.random()*2);if(!p.oco)v.solidos.push(S.add({x:p.x,z:p.z,y:p.y,w:.7,d:.7,r:.35,h:1.6,tag:'prop',grip:false,roof:false,camera:false}))}}
+    if(v.gente.length){const P=await abre('gente');if(v.minha!==vez||!v.feito)return;for(const p of v.gente){const m=p.bicho?{}:P[p.n];if(!m)continue;const c=p.bicho?falante(p):vivo(m,tinta.comum({nome:'Gente '+p.n,lado:T.DoubleSide}));c.malha.customDepthMaterial=DE_LONGE;marca(c.malha);c.raiz.scale.setScalar(p.k);if(p.chapeu)cobre(c,m,p.chapeu);const h=new T.Group();h.add(c.raiz);h.position.set(p.x,p.y,p.z);h.rotation.y=p.yaw;g.add(h);p.corpo=c;p.g=h;c.faz(p.ato??'parado',{ritmo:.8+.4*Math.random()});c.mix.update(Math.random()*2);if(!p.oco)v.solidos.push(S.add({x:p.x,z:p.z,y:p.y,w:.7,d:.7,r:.35,h:1.6,tag:'prop',grip:false,roof:false,camera:false}))}}
   }
   function desmonta(v){if(v.grupo){v.grupo.removeFromParent();v.grupo.traverse(o=>{if(o.userData.solto){o.geometry.dispose();if(o.material.name==='Domo'||o.material.name==='Holograma')o.material.dispose()}});v.malha?.geometry.dispose();v.mat?.dispose();for(const p of v.gente)p.corpo?.solta()}for(const s of v.solidos)s.away?.();for(const g of v.guarda)for(const f of g.vivos)f.some_?.();Object.assign(v,{feito:false,fazendo:false,grupo:null,malha:null,solidos:[],gente:[],pousos:[],tele:null,guarda:[],vivos:[],luzes:[],secos:null,pontos:null})}
   const semLuz=new T.Vector4(0,0,0,0)
@@ -101,7 +116,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
         const d=hypot(olho.x-v.x,olho.z-v.z);if(!v.feito){if(!v.fazendo&&d<5200&&olho.y-v.y<7000)constroi(v).catch(e=>{v.fazendo=false;console.warn('Lugar',v.l.id,e)});continue}
         if(d>7500){desmonta(v);continue}
         // Through so much water nothing is seen of it but its lights.
-        if(mundo.fundo&&v.malha)v.malha.visible=d<v.r+270;if(d>900)continue
+        if(mundo.fundo&&v.malha)v.malha.visible=d<v.r+270;if(leve&&v.l.perto&&v.grupo)v.grupo.visible=hypot(d,olho.y-v.y)<v.l.perto;if(d>900)continue
         for(const f of v.vivos)f(dt,u.time.value,olho,eu)
         for(const p of v.gente){
           if(!p.corpo)continue;const q=eu?hypot(eu.x-p.x,eu.z-p.z):1e9,perto=q<7;if(perto&&!p.perto){p.corpo.faz('acena',{uma:true,passa:.2,deNovo:true});p.volta=1.7}p.perto=perto

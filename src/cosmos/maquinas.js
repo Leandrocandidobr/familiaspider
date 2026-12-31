@@ -10,6 +10,7 @@ import {forma} from './feitio.js'
 import {obra,solta} from './bichario.js'
 import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
+import {leve} from '../leve.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,abs,min,max,PI,round}=Math,clamp=(x,a,b)=>max(a,min(b,x)),suave=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
 // A box with its edges cut.
@@ -21,7 +22,8 @@ export function bisel(w,h,d,c=.06){
   for(const s of S)for(const t of S){face(p(s,t,-1,0),p(s,t,1,0),p(s,t,1,1),p(s,t,-1,1));face(p(s,-1,t,0),p(s,1,t,0),p(s,1,t,2),p(s,-1,t,2));face(p(-1,s,t,1),p(1,s,t,1),p(1,s,t,2),p(-1,s,t,2));for(const r of S)face(p(s,t,r,0),p(s,t,r,1),p(s,t,r,2))}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return g
 }
-const cil=(r0,r1,h,l=16)=>new T.CylinderGeometry(r1,r0,h,l,1),bola=(r,l=14)=>new T.SphereGeometry(r,l,round(l*.7)),aro=(r,f,l=22)=>new T.TorusGeometry(r,f,8,l)
+// (With fewer sides on a weak phone.)
+const q_=l=>leve?max(6,round(l*.6)):l,cil=(r0,r1,h,l=16)=>new T.CylinderGeometry(r1,r0,h,q_(l),1),bola=(r,l=14)=>new T.SphereGeometry(r,q_(l),round(q_(l)*.7)),aro=(r,f,l=22)=>new T.TorusGeometry(r,f,leve?5:8,q_(l)),bloco=(w,h,d,c)=>leve?new T.BoxGeometry(w,h,d):bisel(w,h,d,c)
 const G=PI/180
 // `[shape, colour, shine, x, y, z, turns in degrees (x, y, z), size]`.
 function junta(lista){
@@ -35,7 +37,7 @@ const lug=(x=0,y=0,z=0,rx=0,ry=0,rz=0,k=1)=>({p:V(x,y,z),q:new T.Quaternion().se
 // --- What they are made of ----------------------------------------------------------------------
 const ESCURO=0x20243a,ACO=0x8b93a8,VIDRO=0x9fe0ff,BORRACHA=0x23212c,LUZ=0xffe9a0
 function roda(R,W,cor,aro_){
-  const l=[[cil(R,R,W,20),BORRACHA,0,0,0,0,0,0,90],[cil(R*.62,R*.62,W*1.04,16),cor,34,0,0,0,0,0,90],[cil(R*.24,R*.20,W*1.22,10),aro_,85,0,0,0,0,0,90]];const n=11;for(let i=0;i<n;i++){const a=i/n*PI*2;l.push([bisel(W*1.08,R*.20,R*.24,.02),0x2f2d3a,0,0,cos(a)*R*.97,sin(a)*R*.97,a/G,0,0])}for(let i=0;i<5;i++){const a=i/5*PI*2;l.push([bisel(W*1.10,R*.46,R*.13,.02),ESCURO,20,0,cos(a)*R*.34,sin(a)*R*.34,a/G,0,0])}return l
+  const l=[[cil(R,R,W,20),BORRACHA,0,0,0,0,0,0,90],[cil(R*.62,R*.62,W*1.04,16),cor,34,0,0,0,0,0,90],[cil(R*.24,R*.20,W*1.22,10),aro_,85,0,0,0,0,0,90]];const n=11;for(let i=0;i<n;i++){const a=i/n*PI*2;l.push([bloco(W*1.08,R*.20,R*.24,.02),0x2f2d3a,0,0,cos(a)*R*.97,sin(a)*R*.97,a/G,0,0])}for(let i=0;i<5;i++){const a=i/5*PI*2;l.push([bloco(W*1.10,R*.46,R*.13,.02),ESCURO,20,0,cos(a)*R*.34,sin(a)*R*.34,a/G,0,0])}return l
 }
 const pelosDois=f=>[-1,1].flatMap(f)
 
@@ -125,7 +127,28 @@ function boto(){
   poe('helice',[[cil(.11,.07,.26,14),0xffd23f,60,0,0,0,90],...[0,120,240].map(a=>[bisel(.17,.40,.045,.02),0xffd23f,60,sin(a*G)*.25,cos(a*G)*.25,0,0,28,-a])],lug(0,.12,-3.0),{helice:1})
   return {id:'boto',nome:'Boto',alt:2,partes,ossos:{},boca:{carro:V(0,-.30,2.9)},passada:1,largo:1.2,longo:2.9,eixo:[1.6,-1.6],vao:.62,assento:V(0,.56,-.02),buzina:'golfinho',cor:0xff9ac8,domo:[0,.66,.28,.70,1.02,.84]}
 }
-const FAZ={brasa,canarinho,lambari,boto},feitas=new Map()
+// And for sand there is a buggy that is a lizard: big soft tyres, a tail to steer by, and a board on the roof to come
+// down the dunes on. The mayor of the village says that it was named after him.
+function calango(){
+  const VD=0x4fc24a,VE=0x2c8a3c,VM=0x1f6a34,AM=0xffd23f,CR=0xfff0cc,LA=0xff7a2e,BR=0xfff8ea,partes=[],poe=(id,l,carro,o={})=>partes.push({id,...junta(l),carro,osso:null,robo:null,t:[0,1],...o})
+  const casco=obra().pele([[-1.98,.90,.30,.24],[-1.70,.88,.66,.38],[-.80,.84,.90,.44],[.45,.86,.90,.46],[1.15,.96,.86,.46],[1.70,1.02,.78,.43],[2.15,1.00,.64,.36],[2.50,.95,.43,.25],[2.68,.93,.20,.12],[2.73,.93,.03,.03]],{nu:18,nv:30,p:.86,cor:(u,v)=>{const b=abs(u-.5);return b<.155?[CR,20]:b<.195?[AM,34]:b>.33&&(v*17|0)%3===0&&v<.74?[VM,34]:b>.27&&b<.31?[VE,34]:[VD,34]}}).pronta()
+  poe('casco',[[solta(casco),0],[bisel(1.32,.20,1.72,.08),ESCURO,20,0,1.20,-.34],
+    // Its face: eyes on top of its head, that see where one is going, and a very long smile.
+    ...pelosDois(s=>[[bola(.29,12),VD,34,s*.47,1.40,1.56,0,0,0,[1,1.05,1.05]],[bola(.225,12),BR,60,s*.50,1.44,1.70],[bola(.125,12),0x17131f,60,s*.515,1.455,1.855,0,0,0,[.8,1.15,.8]],[bola(.045,8),0xffffff,255,s*.545,1.52,1.94],[cil(.035,.035,.05,8),0x1a3a20,0,s*.13,1.13,2.62,60],[cil(.19,.19,.14,18),ESCURO,40,s*.66,.80,2.10,90],[cil(.155,.14,.16,18),LUZ,255,s*.66,.80,2.13,90]]),
+    [aro(.50,.035,20),VM,20,0,.93,2.26,-84,0,0,[1.06,.92,1]],[bisel(1.46,.16,.24,.05),ACO,85,0,.60,2.04],...[-2,-1,0,1,2].map(i=>[new T.ConeGeometry(.11,.36-.04*abs(i),5),i%2?AM:LA,34,0,1.50-.03*i*i,1.02-.30*i,-16])],lug(0,0,0))
+  poe('gaiola',[...pelosDois(s=>[[cil(.055,.055,1.22,8),LA,60,s*.70,.44,.56,-30],[cil(.055,.055,1.16,8),LA,60,s*.70,.46,-.66,26],[cil(.055,.055,.92,8),LA,60,s*.70,.98,-.08,90],[cil(.045,.045,1.05,8),LA,60,s*.70,.02,.02,90]]),[cil(.055,.055,1.42,8),LA,60,0,.98,.36,0,0,90],[cil(.055,.055,1.42,8),LA,60,0,.98,-.52,0,0,90],...[-.48,-.16,.16,.48].map(x=>[cil(.115,.10,.12,10),BR,60,x,1.10,.42,90]),...[-.48,-.16,.16,.48].map(x=>[cil(.095,.095,.13,10),LUZ,255,x,1.10,.43,90])],lug(0,1.16,-.22))
+  poe('bancos',[...pelosDois(s=>[[bisel(.54,.68,.18,.07),AM,0,s*.35,.36,-.62,-12],[bisel(.54,.16,.56,.06),AM,0,s*.35,.08,-.28]]),[aro(.17,.03,16),0x17131f,20,-.35,.40,.30,-58],[bisel(1.30,.28,.30,.06),VE,34,0,.14,.48]],lug(0,1.12,-.20))
+  // On its roof, the board; behind, all that one could be glad of out there.
+  poe('prancha',[[new T.SphereGeometry(1,18,10).scale(.27,.035,1.12),0xff5a9a,34],[bisel(.05,.075,2.0,.02),BR,34],[bisel(.40,.08,.16,.03),AM,34,0,0,.52],[bisel(.40,.08,.16,.03),AM,34,0,0,-.52]],lug(.34,2.23,-.12,0,4,0))
+  poe('tralha',[[bisel(1.36,.10,.70,.04),ACO,85,0,0,0],[cil(.17,.17,1.10,14),0x3f8af0,0,0,.24,-.16,0,0,90],...[-.40,.40].map(x=>[aro(.175,.025,14),BR,20,x,.24,-.16,0,90]),[bisel(.36,.46,.24,.05),0xe0453a,34,-.44,.28,.18],[bisel(.14,.10,.14,.03),ESCURO,20,-.44,.54,.18],[bisel(.50,.34,.34,.05),0xc89a62,0,.32,.22,.18],[bisel(.52,.06,.36,.02),0x8a5c3c,0,.32,.24,.18]],lug(0,1.28,-1.42))
+  poe('motor',[[bisel(.96,.46,.66,.08),ESCURO,40],...pelosDois(s=>[[cil(.10,.10,.74,12),ACO,85,s*.36,.26,-.22,64],[cil(.075,.10,.10,12),0xff8a3a,255,s*.36,.42,-.56,64]]),...[-.3,0,.3].map(x=>[bisel(.10,.12,.60,.03),ACO,85,x,.26,0])],lug(0,.74,-1.86))
+  const R=[];for(let i=0,y=0,z=0,w=-.10;i<13;i++){const r=.29-.0195*i;R.push([bola(r,9),i%3===2?AM:i%3?VE:VD,34,0,y,z,-w/G,0,0,[1,1,1.18]]);w+=.19;const l=r*.98;y+=sin(w)*l;z-=cos(w)*l}poe('rabo',R,lug(0,1.02,-1.96),{leme:1})
+  for(const s of [-1,1]){const e=s<0?'E':'D'
+    for(const [i,z] of [[0,1.30],[1,-1.28]]){poe('roda'+i+e,roda(.64,.54,i?AM:LA,BR),lug(s*1.12,.64,z),{roda:1,frente:i===0});poe('guarda'+i+e,[[bisel(.62,.12,1.12,.05),VE,34,0,.18,0],[bisel(.60,.12,.42,.05),VE,34,0,.08,.66,34],[bisel(.60,.12,.42,.05),VE,34,0,.08,-.66,-34],[cil(.05,.05,.80,8),ACO,85,-s*.36,-.42,.10,0,0,90],[cil(.05,.05,.80,8),ACO,85,-s*.36,-.30,-.14,0,0,90]],lug(s*1.10,1.22,z))}
+  }
+  return {id:'calango',nome:'Calango',alt:2.4,partes,ossos:{},boca:{carro:V(0,1.0,2.8)},passada:1,largo:1.6,longo:2.3,eixo:[1.32,-1.30],vao:.64,assento:V(-.35,1.12,-.42),buzina:'buzinha',cor:0xc8ff7a}
+}
+const FAZ={brasa,canarinho,calango,lambari,boto},feitas=new Map()
 export const MAQUINAS=Object.keys(FAZ),planta=id=>{let p=feitas.get(id);if(!p)feitas.set(id,p=FAZ[id]());return p}
 
 // One of them, to be drawn: `poe(...)` says how it stands.

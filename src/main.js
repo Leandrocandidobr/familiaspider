@@ -656,9 +656,9 @@ function realtime(ctx,game,wardrobe){
   ctx.vaiCapivara=()=>{const u=new URL('nave.html'+location.search,location.href);u.searchParams.set('bordo','1');location.href=u.href}
   if(temNave()&&mapName!=='bistro'&&!params.has('debug'))import('./cosmos/convite.js').then(m=>m.convite({ctx,game})).catch(()=>{})
   // And down, wherever they swim (cosmos/mergulho.js).
-  ctx.mergulha=async()=>(await daNave()).mergulha()
+  ctx.mergulha=async ir=>(await daNave()).mergulha(ir)
   if(temNave())import('./cosmos/mergulho.js').then(m=>{ctx.mar=m.mergulho({ctx,game,vai:ctx.mergulha})
-    const o=veioDoFundo();if(o?.id===mapName){ctx.aguas.ja();game.leva({position:o.p,heading:o.heading,view:{yaw:o.yaw,pitch:.12,zoom:6}});ctx.aguas.desce()}}).catch(e=>console.warn('Mar',e))
+    const o=veioDoFundo();if(o?.id===mapName){ctx.aguas.ja('',o.ir==='deserto'?'areia':'');game.leva({position:o.p,heading:o.heading,view:{yaw:o.yaw,pitch:.12,zoom:6}});ctx.aguas.desce()}}).catch(e=>console.warn('Mar',e))
   if(params.has('debug'))globalThis.MAOS=ui
   // Come here by ship, they are in the clouds until it is there to be flown.
   if(temNave()&&chegaDescendo()===mapName){
@@ -705,8 +705,8 @@ function realtime(ctx,game,wardrobe){
     if(u.href===antes)location.reload();else location.replace(u.href)
   }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
+    state:()=>({...vestido(),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',deserto:temNave()&&!!ctx.mar&&'Deserto',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),deserto:()=>ctx.mar?.deserto(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()

@@ -44,7 +44,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   }
   // The other half of it is got ready while they are still on their way; on a
   // weak phone it is a page of its own (nave.html), with the city put away.
-  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:()=>volta({mar:true}),desce:o=>desce(o)}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
+  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o)}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
   function nova(){if(minha)scene.remove(minha.g);minha=frota.faz('jabuticaba',quemE.id in CORES?quemE.id:'outra');minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g)}
   const som=(n,...x)=>P?.snd.toca(n,...x),meio=()=>minha.tam.y*.5+.55,diz=(s,q=2.6)=>dentro?P.painel.diz(s,q):game.fight.tell(s,q)
 
@@ -162,20 +162,21 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
     if(o.id!==mapa){deixaDescer(o.id);viaja(o.id);return false}
     volta({voando:o});return true
   }
-  // Under the water of this city there is the sea (oceano.js): down, and up again where they went in.
+  // Under the water of this city there is the sea (oceano.js): down, and up again where they went in. And to
+  // the desert (`ir`: deserto.js) straight from where they stand, and back to it.
   let deOnde=null
-  async function mergulha(){
+  async function mergulha(ir=''){
     if(dentro||la||indo)return;indo=true;const p=motor().position;deOnde={p:p.toArray(),yaw:game.lens.yaw,heading:motor().yaw}
     try{
-      await carrega();const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}som('mergulha')
-      if(leve){deixaMar({id:mapa,quem:quemE.id,...deOnde});await new Promise(r=>setTimeout(r,250));location.href=new URL('nave.html'+location.search,location.href).href;await new Promise(()=>{})}
+      await carrega();const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}som(ir?'teleporte':'mergulha')
+      if(leve){deixaMar({id:mapa,quem:quemE.id,ir,...deOnde});await new Promise(r=>setTimeout(r,250));location.href=new URL('nave.html'+location.search,location.href).href;await new Promise(()=>{})}
       await abre();if(!alem?.pronto)throw Error('Sem mar')
-      if(minha)minha.g.visible=false;la=true;await alem.aoMar()
+      if(minha)minha.g.visible=false;la=true;await (ir==='deserto'?alem.aoDeserto():alem.aoMar())
     }catch(e){if(la){la=false;alem?.sai()}throw e}finally{indo=false}
   }
-  function volta({voando=null,mar=false}={}){
+  function volta({voando=null,mar=false,de=''}={}){
     la=false;alem.sai()
-    if(mar){ctx.aguas?.ja();if(minha)minha.g.visible=ato==='chao';game.leva({position:deOnde.p,heading:deOnde.heading,view:{yaw:deOnde.yaw,pitch:.12,zoom:6}});game.actor.root.visible=true;som('emerge');ctx.aguas?.desce();return}
+    if(mar&&deOnde){ctx.aguas?.ja('',de==='deserto'?'areia':'');if(minha)minha.g.visible=ato==='chao';game.leva({position:deOnde.p,heading:deOnde.heading,view:{yaw:deOnde.yaw,pitch:.12,zoom:6}});game.actor.root.visible=true;som(de==='deserto'?'teleporte':'emerge');ctx.aguas?.desce();deOnde=null;return}
     if(!voando){motor().trilho=null;dentro=false;game.actor.root.visible=true;minha.g.visible=false;ato='';vaga=null;const p=motor().position,y=piso(0,SOLO+200,0,60,400);if(p.y>SOLO+400||p.y<SOLO-5)game.summit?.();else game.leva({position:p.toArray(),view:{yaw:game.lens.yaw,pitch:.1,zoom:6}});void y;return}
     chegaVoando(voando)
   }

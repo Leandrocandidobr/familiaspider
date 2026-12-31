@@ -1,6 +1,7 @@
 // Making one solid thing out of many: the models of the parcels and plain
 // shapes, each put in its place, in one geometry (one drawing for a whole base).
 import * as T from 'three'
+import {leve} from '../leve.js'
 const {round,min,max,PI}=Math,V=(...a)=>new T.Vector3(...a),v=V(),n3=new T.Matrix3()
 
 export const em=(x=0,y=0,z=0,giro=0,k=1,rx=0,rz=0)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,giro,rz,'YXZ')),typeof k==='number'?V(k,k,k):V(...k))
@@ -11,11 +12,13 @@ export function forma(g,cor=0xffffff,brilho=0){
   for(let i=0;i<c;i++){k.setHex(typeof cor==='function'?cor(p.getX(i),p.getY(i),p.getZ(i)):cor,T.LinearSRGBColorSpace);cores.set([round(k.r*255),round(k.g*255),round(k.b*255),brilho],4*i);nor.set([round(127*q.getX(i)),round(127*q.getY(i)),round(127*q.getZ(i)),0],4*i)}
   const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(p.array instanceof Float32Array?p.array:Float32Array.from(p.array),3));o.setAttribute('normal',new T.BufferAttribute(nor,4,true));o.setAttribute('cor',new T.BufferAttribute(cores,4,true));if(g.index)o.setIndex(g.index);return o
 }
+// (On a weak phone what is round has fewer sides, unless it is large.)
+const lados=(l,r)=>leve&&r<1.6?max(5,round(l*.62)):l
 // Shapes, standing on nought.
 export const caixa=(w,h,d,cor,b)=>forma(new T.BoxGeometry(w,h,d).translate(0,h/2,0),cor,b)
-export const tora=(r0,r1,h,cor,b,l=12,aberta=false)=>forma(new T.CylinderGeometry(r1,r0,h,l,1,aberta).translate(0,h/2,0),cor,b)
-export const bola=(r,cor,b,l=16)=>forma(new T.SphereGeometry(r,l,round(l*.7)),cor,b)
-export const argola=(r,f,cor,b,l=32)=>forma(new T.TorusGeometry(r,f,8,l),cor,b)
+export const tora=(r0,r1,h,cor,b,l=12,aberta=false)=>forma(new T.CylinderGeometry(r1,r0,h,lados(l,max(r0,r1)),1,aberta).translate(0,h/2,0),cor,b)
+export const bola=(r,cor,b,l=16)=>{l=lados(l,r);return forma(new T.SphereGeometry(r,l,round(l*.7)),cor,b)}
+export const argola=(r,f,cor,b,l=32)=>forma(new T.TorusGeometry(r,f,lados(8,r),lados(l,r)),cor,b)
 export const cristal=(r,h,cor,b=60)=>{const g=new T.CylinderGeometry(r*.55,r,h*.72,6,1).toNonIndexed(),p=new T.ConeGeometry(r*.55,h*.28,6,1).toNonIndexed();g.translate(0,h*.36,0);p.translate(0,h*.86,0);const a=junta([[forma(g,cor,b),new T.Matrix4()],[forma(p,cor,b),new T.Matrix4()]]);g.dispose();p.dispose();return a}
 // `lista`: [geometry, matrix, tom]: what takes the colour of its world is painted `tom`.
 export function junta(lista){

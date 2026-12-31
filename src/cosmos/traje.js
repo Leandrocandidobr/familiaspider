@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {em,junta,forma,tora,bola,argola,caixa} from './feitio.js'
 import {armadura,medidas,visor,soCabeca} from './armadura.js'
+import {base} from './chapeus.js'
 import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
 
@@ -28,6 +29,14 @@ export const TRAJES=[
   {id:'tubarao',nome:'Tubarão',frase:'Bom de espaço, melhor de mar',t:0x2f3f54,a:0x5f86a8,d:0xf6f8fa,b:0xf6f8fa,c:0x7ff0ff,visor:'bolha',vidro:[0xbfeaff,0x5fa0c0,.20],emblema:'barra',
     mais({O,M,r,o,casco}){const [x,y,z]=M.cab,f=new T.ConeGeometry(r*.42,r*.95,4);f.scale(.22,1,1);O.peca(forma(f,casco[0],20),em(x,y+r*1.22,z-r*.28,0,1,-.42),o);for(let i=0;i<9;i++){const w=-1.05+i*.2625;O.peca(forma(new T.ConeGeometry(r*.07,r*.17,4),0xffffff,20),em(x+sin(w)*r*.86,y+r*.44+cos(w)*r*.34,z+r*.80*cos(w*.8),0,1,PI),o)}}},
   {id:'nada',nome:'Minha roupa',frase:'Só o capacete e a mochila, por cima da sua',t:0x2b3350,a:0xf4efe4,d:0xff8a2a,b:0xff8a2a,c:0x62e8ff,visor:'bolha',vidro:[0xbfe6ff,0x9fd0f0,.12],crista:'antena',emblema:'',so:true},
+  // For the sand of the desert of the Earth: a hat over one's own clothes (chapeus.js), or a whole suit.
+  {id:'couro',areia:true,so:true,chapeu:'couro',nome:'Chapéu de couro',frase:'Do sertão, com três estrelas na testa',t:0x5a3a22,a:0xa8642f,d:0x74401e,b:0xf2c24a,c:0xffd98a,vidro:[0,0,0],emblema:''},
+  {id:'palha',areia:true,so:true,chapeu:'palha',nome:'Chapéu de palha',frase:'Sombra portátil, com flor',t:0x6a5a3a,a:0xf2d283,d:0xe8483a,b:0xffd23f,c:0xfff0a0,vidro:[0,0,0],emblema:''},
+  {id:'safari',areia:true,so:true,chapeu:'safari',nome:'Explorador',frase:'Com óculos contra areia no olho',t:0x5a4632,a:0xe6d3a4,d:0x8a6238,b:0x5fe0f0,c:0x8ff4ff,vidro:[0,0,0],emblema:''},
+  {id:'turbante',areia:true,so:true,chapeu:'turbante',baixo:.20,nome:'Turbante azul',frase:'Dez metros de pano e muito estilo',t:0x1c2c60,a:0x2f55c8,d:0x2442a0,b:0xf2c24a,c:0x5ff0c8,vidro:[0,0,0],emblema:''},
+  {id:'nomade',areia:true,nome:'Nômade',frase:'Feito pra areia que não acaba',t:0x5a4634,a:0xead2a4,d:0xb8683a,b:0x2f8ab0,c:0x8ff0ff,visor:'panorama',vidro:[0xffc46a,0x7a3a1a,.96],fio:true,crista:'barbatana',emblema:'barra'},
+  {id:'escaravelho',areia:true,nome:'Guardião do Deserto',frase:'Presente do Prefeito Calango',t:0x33244a,a:0xf0bc3a,d:0x2a9a9c,b:0x2a9a9c,c:0xc8a0ff,brilho:70,visor:'asa',vidro:[0xb07aff,0x2a1040,.95],emblema:'triplo',trava:['deserto','rainha','Vença a Rainha Escaravelho pra ganhar'],
+    mais({O,M,r,o,casco,seg}){const [x,y,z]=M.cab;O.peca(bola(r*.20,seg[0],85,14),em(x,y+r*.98,z+r*.56,0,[1,1.35,.62],-.55),o);O.peca(bola(r*.13,0x6a3ac0,85,12),em(x,y+r*.70,z+r*.80,0,[1,.9,.8],-.55),o);for(const s of [-1,1]){for(let i=0;i<4;i++){const w=.34+i*.30;O.peca(forma(new T.SphereGeometry(1,12,8).scale(r*.40,r*(.085-.008*i),r*.05),i%2?seg[0]:casco[0],85),em(x+s*r*(.34+.40*cos(w*.8)),y+r*(.86+.30*i*.62+.10),z+r*(.60-.17*i),0,1,-.5,s*(.28+w*.42)),o)}O.peca(forma(new T.ConeGeometry(r*.055,r*.34,6),casco[0],85),em(x+s*r*.12,y+r*.58,z+r*.98,0,1,2.2,s*.5),o)}O.peca(forma(new T.ConeGeometry(r*.10,r*.66,8),casco[0],85),em(x,y+r*1.36,z+r*.40,0,1,.30),o)}},
   // For the bottom of the sea, with fins.
   {id:'mergulhador',mar:true,nome:'Mergulhador',frase:'Preto e amarelo, clássico do fundo',t:0x191c27,a:0xffc52e,d:0x2a3040,b:0xffc52e,c:0x7ff0ff,visor:'bolha',vidro:[0xc8f0ff,0x7fb8d8,.12],emblema:'barra',pe:'nadadeira',
     mais({O,M,r,o,vivo}){const [x,y,z]=M.cab;for(const s of [-1,1])O.peca(argola(r*.30,r*.075,vivo[0],40,22),em(x+s*r*1.04,y-r*.05,z,PI/2),o)}},
@@ -70,22 +79,23 @@ function arma(id,k){
 }
 
 // Until they choose one, each has one of their own: aboard a ship together (bordo.js) nobody is taken for another.
+const DE_AREIA={jose:'couro',bruna:'palha',leandro:'safari',miguel:'turbante',hicaro:'palha',rafael:'turbante',valdeir:'couro'}
 const DE_CADA={jose:'cometa',bruna:'nebulosa',leandro:'titanio',miguel:'cerrado',hicaro:'neon',rafael:'solar',valdeir:'viajante'}
 // `fixo`: what somebody else has on, that is not for this phone to keep; `de`: who it is that wears it.
 export function traje({tinta,u,leve=false,fixo=null,de=null}){
-  // One suit for up there and one for the sea; `noMar`: which of them it is now.
-  let salvo={traje:'viajante',mar:'mergulhador',arma:'laser',capacete:true},noMar=false;if(fixo)salvo={...salvo,...fixo};else try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
-  if(!fixo){salvo.quis??=salvo.traje!=='viajante';if(!salvo.quis)salvo.traje=DE_CADA[de]??'viajante'}
+  // One suit for up there, one for the sea, one for the sand; `onde` ('', 'mar', 'areia'): which of them it is now.
+  let salvo={traje:'viajante',mar:'mergulhador',arma:'laser',capacete:true},onde='';if(fixo)salvo={...salvo,...fixo};else try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
+  salvo.areia??=DE_AREIA[de]??'couro';if(!fixo){salvo.quis??=salvo.traje!=='viajante';if(!salvo.quis)salvo.traje=DE_CADA[de]??'viajante'}
   const guarda=()=>{if(!fixo)try{localStorage.setItem(CHAVE,JSON.stringify(salvo))}catch{/* Not kept. */}}
   let corpo=null,posto=[],id='',M=null,jatos=null,mao=null,naMao='',ligado=false,armado=false,k=1,coberto=null;const mat=tinta.comum({nome:'Traje',lado:T.DoubleSide}),forca=um(0),boca=V()
   // What is on now can be put away, and what was under it is seen again.
   function tira(){for(const m of posto){m.removeFromParent();m.geometry.dispose()}posto=[];jatos=null;mao=null;naMao='';if(coberto){coberto.m.geometry=coberto.g;coberto=null}}
-  const qual=()=>noMar?salvo.mar:salvo.traje,estilo=()=>TRAJES.find(t=>t.id===qual())??TRAJES[0],marcaDe=()=>qual()+(salvo.capacete?'':'-')
+  const qual=()=>onde==='mar'?salvo.mar:onde==='areia'?salvo.areia:salvo.traje,estilo=()=>TRAJES.find(t=>t.id===qual())??TRAJES[0],marcaDe=()=>qual()+(salvo.capacete?'':'-')
   function veste(c){
     tira();corpo=c;id=marcaDe();if(!c)return;const E=estilo(),osso=n=>c.b.ossos.find(o=>o.name===n);M=medidas(c);const A=armadura(M,E,{capacete:salvo.capacete,leve,so:E.so}),pai=c.b.malha.parent;k=M.box('spine_03').w/.12
     const s=new T.SkinnedMesh(A.geo,mat);s.name='Traje';s.bind(c.b.malha.skeleton,new T.Matrix4());s.customDepthMaterial=DE_LONGE;s.frustumCulled=false;s.userData.dynamic=true;marca(s);pai.add(s);posto.push(s)
-    const m=c.b.malha,elmo=salvo.capacete;if(!E.so||elmo){coberto={m,g:m.geometry};m.geometry=soCabeca(M,{so:!E.so,elmo,nada:!E.so&&elmo&&E.vidro[2]>=.9})}
-    if(salvo.capacete){const v=new T.Mesh(visor(M,E),vidroMat(u,E.vidro));v.frustumCulled=false;v.renderOrder=22;osso('head')?.add(v);posto.push(v)}
+    const m=c.b.malha,elmo=salvo.capacete&&!E.chapeu,chapeu=salvo.capacete&&E.chapeu?base(M).y-(.05+(E.baixo??0))*base(M).r:null;if(!E.so||salvo.capacete){coberto={m,g:m.geometry};m.geometry=soCabeca(M,{so:!E.so,elmo,chapeu,nada:!E.so&&elmo&&E.vidro[2]>=.9})}
+    if(elmo){const v=new T.Mesh(visor(M,E),vidroMat(u,E.vidro));v.frustumCulled=false;v.renderOrder=22;osso('head')?.add(v);posto.push(v)}
     const e=M.j('spine_03'),r=.030*M.E;jatos=new T.Group();for(const [x,y,z] of A.jatos){const g=new T.ConeGeometry(r,1,12,1,true).translate(0,-.5,0).scale(1,-1,1).rotateX(PI).toNonIndexed(),m=new T.Mesh(g,jatoMat(u.time,forca));m.position.set(x-e[0],y-e[1],z-e[2]);m.scale.y=.36*M.E;m.frustumCulled=false;m.renderOrder=25;jatos.add(m);posto.push(m)}jatos.visible=false;osso('spine_03')?.add(jatos)
     mao=osso('hand_r')
   }
@@ -93,9 +103,9 @@ export function traje({tinta,u,leve=false,fixo=null,de=null}){
     if(naMao===salvo.arma)return;const velha=posto.findIndex(m=>m.name==='Arma');if(velha>=0){posto[velha].removeFromParent();posto[velha].geometry.dispose();posto.splice(velha,1)}naMao=salvo.arma;const m=new T.Mesh(arma(salvo.arma,k*1.12),mat);m.name='Arma';m.customDepthMaterial=DE_LONGE;m.frustumCulled=false;marca(m);m.position.set(-.028*k,-.012*k,0);mao?.add(m);posto.push(m)
   }
   return {get salvo(){return salvo},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
-    escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return estilo()},get noMar(){return noMar},set noMar(v){noMar=!!v},
+    escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return estilo()},get noMar(){return onde==='mar'},set noMar(v){onde=v?'mar':''},get onde(){return onde},set onde(v){onde=v||''},
     // Those there are to choose from here.
-    get lista(){return TRAJES.filter(t=>t.so||!!t.mar===noMar)},veste(id){Object.assign(salvo,noMar?{mar:id}:{traje:id,quis:true});guarda();corpo=null},
+    get lista(){const l=TRAJES.filter(t=>t.id==='nada'||(onde==='mar'?t.mar:!t.mar&&(onde==='areia'||!t.areia)));return onde==='areia'?l.sort((a,b)=>!!b.areia-!!a.areia):l},veste(id){Object.assign(salvo,onde?{[onde]:id}:{traje:id,quis:true});guarda();corpo=null},
     // `jato`: how hard the pack pushes, 0 to 1.
     passo(dt,actor,jato=0){
       if(!ligado)return;const c=actor?.corpo;if(c&&(c!==corpo||id!==marcaDe()))veste(c);if(!corpo)return

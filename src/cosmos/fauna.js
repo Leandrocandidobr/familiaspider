@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {bicho} from './bichario.js'
 import './bichos-do-mar.js'
+import './bichos-do-sertao.js'
 import {dado,sorte} from './ruido.js'
 import {DE_LONGE} from './delonge.js'
 import {marca} from './sombra.js'
@@ -36,6 +37,15 @@ export const ESPECIES={
   baiacu:{nome:'Baiacu',jeito:[0,0,.9,0],modo:'cardume',anda:1,h:[2,5],roda:[4,8],larg:2,n:[1,2],k:[1,1.4],bate:8,tom:0xd8a24a},
   tubalata:{nome:'Tuba-Lata',jeito:[0,0,.2,0],modo:'cardume',anda:6,h:[5,9],roda:[30,40],larg:2,n:[1,1],k:[1,1],bate:5},
   polvao:{nome:'Polvão',jeito:[0,0,0,0],modo:'cardume',anda:.2,h:[4,5],roda:[3,4],larg:1,n:[1,1],k:[1,1],bate:2,tom:0xb04a8a},
+  jegue:{nome:'Jegue',jeito:[.50,.03,0,.7],passo:.86,anda:.8,corre:6,medo:0,n:[3,4],k:[.95,1.12],filhote:.30,raio:17,larg:.6,tons:[0x9a8a80,0xb89878,0x8a7264]},
+  ema:{nome:'Ema',jeito:[.72,.07,.25,0],passo:1.25,anda:1.5,corre:13,medo:13,n:[3,5],k:[.95,1.15],filhote:.40,raio:24,tons:[0xb8a898,0x9a8c80]},
+  urubu:{nome:'Urubu-rei',jeito:[0,0,.10,0],passo:3,modo:'ar',anda:8,h:[30,56],roda:[26,44],n:[3,5],k:[1.5,1.9],longe:420,bate:1.1,tons:[0x3a3236,0x4a3f40]},
+  guara:{nome:'Guará',jeito:[.62,.02,.12,0],passo:.42,anda:.7,corre:4.6,medo:6,n:[5,9],k:[1.25,1.6],filhote:.2,raio:13,praia:true,longe:200,tons:[0xff4a34,0xff6a4a,0xf23a3a]},
+  escorpiao:{nome:'Escorpião',jeito:[.5,.02,0,0],passo:.4,anda:1,corre:4,medo:-1,n:[1,2],k:[1,1.2],tom:0xc8703a},
+  besouro:{nome:'Besouro',jeito:[.5,.02,.1,0],passo:.6,anda:1,corre:4,medo:-1,n:[1,2],k:[1,1.2],tom:0x2f8a8a},
+  mumia:{nome:'Múmia',jeito:[.5,.02,0,0],passo:.6,anda:1,corre:3,medo:-1,n:[1,2],k:[1,1.2]},
+  farao:{nome:'Faraó',jeito:[.5,.02,0,0],passo:.6,anda:1,corre:3,medo:-1,n:[1,1],k:[1,1]},
+  rainha:{nome:'Rainha',jeito:[.5,.02,.1,0],passo:.6,anda:1,corre:3,medo:-1,n:[1,1],k:[1,1],tom:0x7a3ac0},
   peixe:{nome:'Peixe-pipoca',jeito:[0,.05,.5,0],modo:'mar',anda:6,n:[5,8],k:[1.2,2.0],longe:200,tons:[0xff8a4a,0x4fd0ff,0xff6fb0]}
 }
 const NADA=new T.Matrix4().makeScale(0,0,0)

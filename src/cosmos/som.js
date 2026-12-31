@@ -50,7 +50,12 @@ const SONS={
   emerge:(a,o)=>{sopro(a,o,{de:500,ate:3600,v:.24,t:.45,sobe:.08});sopro(a,o,{de:3800,ate:1500,v:.10,t:.6,em:.25})},
   torpedo:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:300,ate:2200,v:.36,t:.4,sobe:.05});nota(a,o,{de:120,ate:420,v:.14,t:.35});for(let i=0;i<4;i++)nota(a,o,{de:400+random()*300,ate:1000,v:.04,t:.08,em:.1+i*.06})},
   mergulho:(a,o)=>{sopro(a,o,{tipo:'lowpass',de:3000,ate:120,v:.5,t:1.1,sobe:.03});nota(a,o,{de:90,ate:30,v:.4,t:.6});sopro(a,o,{de:2600,ate:900,v:.12,t:.9,em:.2,sobe:.1})},
-  pingo:(a,o)=>{sopro(a,o,{de:2400,ate:900,q:2,v:.05,t:.10});nota(a,o,{de:500,ate:1100,v:.03,t:.07})}
+  pingo:(a,o)=>{sopro(a,o,{de:2400,ate:900,q:2,v:.05,t:.10});nota(a,o,{de:500,ate:1100,v:.03,t:.07})},
+  // Of the desert: paper torn off a roll, a donkey with something to say, wind with sand in it.
+  papel:(a,o)=>{for(let i=0;i<5;i++)sopro(a,o,{tipo:'highpass',de:2600+random()*1800,ate:1600,v:.13,t:.05,em:i*.042});sopro(a,o,{de:1900,ate:3400,q:1.4,v:.14,t:.24,sobe:.05})},
+  zurro:(a,o)=>{const f=.92+random()*.16;for(let i=0;i<3;i++){const e=i*.52;nota(a,o,{tipo:'sawtooth',de:560*f,ate:720*f,v:.075,t:.22,em:e,sobe:.05});sopro(a,o,{de:1200,ate:1700,q:2,v:.06,t:.2,em:e});nota(a,o,{tipo:'sawtooth',de:250*f,ate:190*f,v:.10,t:.26,em:e+.24,sobe:.03})}},
+  ventania:(a,o)=>{sopro(a,o,{de:300,ate:900,q:.8,v:.34,t:3.2,sobe:1.4});sopro(a,o,{tipo:'highpass',de:2400,ate:4200,v:.09,t:3,em:.4,sobe:1.2});nota(a,o,{de:180,ate:330,v:.03,t:2.6,em:.3,sobe:1})},
+  buzinha:(a,o)=>{for(const e of [0,.16])for(const f of [622,784])nota(a,o,{tipo:'square',de:f,v:.035,t:.12,em:e,sobe:.01})}
 }
 export function sonoro(toca=()=>{}){
   let g=null,espera=0

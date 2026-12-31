@@ -28,7 +28,7 @@ export function mato({cena,tinta,u,terra,S,low,leve,sente}){
   function cela(c,i,j){
     const {l}=c,r=dado((sorte(i,j,(mundo.sem??1)*31+c.i*7)*4294967296)>>>0),out=[];if(r()>(l.chance??.5))return out
     const x=(i+.1+.8*r())*c.cela,z=(j+.1+.8*r())*c.cela;if(l.moita&&n2(x/l.moita,z/l.moita,(mundo.sem??1)+c.i)<(l.falha??.05))return out
-    if(c.pula(x,z,l))return out
+    if(c.pula(x,z,l)||l.onde&&!l.onde(x,z))return out
     const y=terra.altura(x,z);if(l.faixa&&(y<l.faixa[0]||y>l.faixa[1]))return out
     const d=2,gx=(terra.altura(x+d,z)-y)/d,gz=(terra.altura(x,z+d)-y)/d,g=hypot(gx,gz);if(g>(l.inclina??.8))return out
     const w=r(),k=l.k[0]+(l.k[1]-l.k[0])*w*w,qual=floor(r()*c.pecas.length),tam=c.pecas[qual].tam,tom=l.tons?.[floor(r()*l.tons.length)]??null

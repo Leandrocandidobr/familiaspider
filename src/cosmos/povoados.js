@@ -9,12 +9,12 @@ import {caixa,tora,bola,argola,cristal,forma,em,junta} from './feitio.js'
 const {sin,cos,PI,abs,hypot,atan2}=Math,G=180/PI
 const meia=(r,cor,b=0,l=22)=>forma(new T.SphereGeometry(r,l,10,0,PI*2,0,PI/2),cor,b)
 // A roof of cloth, its strips of two colours, sagging a little; and what stands under it.
-const tolda=(L,P,h,a,b)=>{const l=[],n=8;for(let i=0;i<n;i++){const g=new T.BoxGeometry(L/n,.06,P,1,1,4),p=g.attributes.position;for(let k=0;k<p.count;k++){const z=p.getZ(k)/P;p.setY(k,p.getY(k)-z*.55-.16*(1-4*z*z))}g.computeVertexNormals();l.push([forma(g,i%2?a:b),em((i+.5)/n*L-L/2,h,0)]);l.push([forma(new T.CylinderGeometry(L/n/2,L/n/2,.05,10,1,false,0,PI).rotateX(PI/2),i%2?a:b),em((i+.5)/n*L-L/2,h-.30,P/2,0,[1,1,1],0,PI/2+PI/2)])}return junta(l)}
-const barraca=(a,b,bens)=>{const l=[[tolda(4.4,3.2,2.9,a,b),em()]];for(const x of [-2,2])for(const z of [-1.4,1.4])l.push([tora(.07,.07,z>0?2.55:3.1,0x6d4a34,0,8),em(x,0,z)]);l.push([caixa(4.2,.95,1,0x8a5c3c),em(0,0,.8)],[caixa(4.5,.12,1.2,0xc08a58),em(0,.95,.8)]);let i=0;for(const c of bens)for(let k=0;k<4;k++){const x=-1.75+i*.24,s=.13+.05*((i*7)%3);l.push([i%5===4?caixa(.26,.3,.26,c):bola(s,c,i%7===3?170:0,8),em(x,1.07+(i%5===4?0:s),.62+.32*((i*5)%2))]);i++}return junta(l)}
+export const tolda=(L,P,h,a,b)=>{const l=[],n=8;for(let i=0;i<n;i++){const g=new T.BoxGeometry(L/n,.06,P,1,1,4),p=g.attributes.position;for(let k=0;k<p.count;k++){const z=p.getZ(k)/P;p.setY(k,p.getY(k)-z*.55-.16*(1-4*z*z))}g.computeVertexNormals();l.push([forma(g,i%2?a:b),em((i+.5)/n*L-L/2,h,0)]);l.push([forma(new T.CylinderGeometry(L/n/2,L/n/2,.05,10,1,false,0,PI).rotateX(PI/2),i%2?a:b),em((i+.5)/n*L-L/2,h-.30,P/2,0,[1,1,1],0,PI/2+PI/2)])}return junta(l)}
+export const barraca=(a,b,bens)=>{const l=[[tolda(4.4,3.2,2.9,a,b),em()]];for(const x of [-2,2])for(const z of [-1.4,1.4])l.push([tora(.07,.07,z>0?2.55:3.1,0x6d4a34,0,8),em(x,0,z)]);l.push([caixa(4.2,.95,1,0x8a5c3c),em(0,0,.8)],[caixa(4.5,.12,1.2,0xc08a58),em(0,.95,.8)]);let i=0;for(const c of bens)for(let k=0;k<4;k++){const x=-1.75+i*.24,s=.13+.05*((i*7)%3);l.push([i%5===4?caixa(.26,.3,.26,c):bola(s,c,i%7===3?170:0,8),em(x,1.07+(i%5===4?0:s),.62+.32*((i*5)%2))]);i++}return junta(l)}
 const lanternas=(L,n,cai,cores)=>{const l=[];for(let i=0;i<=n;i++){const t=i/n,y=-cai*(1-(2*t-1)**2);l.push([bola(.15,cores[i%cores.length],255,8),em((t-.5)*L,y-.16,0)]);if(i<n){const u=(i+1)/n,y2=-cai*(1-(2*u-1)**2),d=hypot(L/n,y2-y);l.push([forma(new T.CylinderGeometry(.018,.018,d,4),0x3a2a4a),em(((t+u)/2-.5)*L,(y+y2)/2,0,0,1,0,PI/2+atan2(y2-y,L/n))])}}return junta(l)}
 const mastro=(h,cor)=>junta([[tora(.13,.09,h,cor,0,10),em()],[bola(.22,0xffd23f,255,12),em(0,h+.1,0)],[tora(.34,.30,.35,0x5a4a6a,0,12),em()]])
 // Pads for whoever comes and goes, and the way home: as at every place.
-function porto(k,lista){lista.forEach(([x,z,t=1.6],i)=>{k.peca('pouso',x,z,0,t,-1.55*t);k.pouso(x,z,{r:5*t,y:t*.53,meu:!i})})}
+export function porto(k,lista){lista.forEach(([x,z,t=1.6],i)=>{k.peca('pouso',x,z,0,t,-1.55*t);k.pouso(x,z,{r:5*t,y:t*.53,meu:!i})})}
 
 Object.assign(MONTA,{
   feira(k){

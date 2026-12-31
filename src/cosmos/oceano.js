@@ -94,7 +94,7 @@ const costelas=(R,n,cor,luz)=>{const l=[];for(let i=0;i<n;i++)l.push([forma(new 
 const poste=(h,luz)=>junta([[tora(.16,.10,h,0x39405a,60,8),em()],[tora(.34,.30,.25,0x2a3048,60,10),em()],[argola(.26,.05,0xffb52e,85,16),em(0,h,0,0,1,PI/2)],[bola(.24,luz,255,10),em(0,h+.12,0)]])
 const placa=(txt,c)=>junta([[caixa(3.4,1.1,.18,0xfff3dc),em(0,0,0)],[caixa(3.1,.82,.05,c),em(0,.14,.10)],...txt.map(([x,w])=>[caixa(w,.30,.05,0xfff3dc,255),em(x,.40,.13)])])
 // Somebody everybody looks up to here: a capybara, in gold.
-const estatua=(n,cor,b,t)=>{const g=bicho(n).geo,o=new T.BufferGeometry(),q=g.attributes.cor,c=new Uint8Array(4*q.count),k=[cor>>16&255,cor>>8&255,cor&255];for(let i=0;i<q.count;i++)c.set([...k,b],4*i);o.setAttribute('position',g.attributes.position);o.setAttribute('normal',g.attributes.normal);o.setAttribute('cor',new T.BufferAttribute(c,4,true));o.setIndex(g.index);return junta([[o,em(0,0,0,0,t)]])}
+export const estatua=(n,cor,b,t)=>{const g=bicho(n).geo,o=new T.BufferGeometry(),q=g.attributes.cor,c=new Uint8Array(4*q.count),k=[cor>>16&255,cor>>8&255,cor&255];for(let i=0;i<q.count;i++)c.set([...k,b],4*i);o.setAttribute('position',g.attributes.position);o.setAttribute('normal',g.attributes.normal);o.setAttribute('cor',new T.BufferAttribute(c,4,true));o.setIndex(g.index);return junta([[o,em(0,0,0,0,t)]])}
 
 Object.assign(MONTA,{
   // Where one comes down: the float overhead, its chain, and a sign that says the rest.

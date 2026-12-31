@@ -10,7 +10,7 @@ import {dado,semente,sorte} from '../src/cosmos/ruido.js'
 import {CIDADES} from '../src/cosmos/cidades.js'
 
 const perto=(a,b,e,m)=>assert.ok(Math.abs(a-b)<=e,`${m??''} ${a} ~ ${b}`),mundos=()=>ORDEM.map(id=>MUNDOS[id])
-await import('../src/cosmos/conteudo.js');await import('../src/cosmos/bichos-do-mar.js');const {fundo,RECIFE,FOSSA}=await import('../src/cosmos/oceano.js')
+await import('../src/cosmos/conteudo.js');await import('../src/cosmos/bichos-do-mar.js');const {fundo,RECIFE,FOSSA}=await import('../src/cosmos/oceano.js'),{chaoDoDeserto}=await import('../src/cosmos/deserto.js'),{TIPOS_DO_SERTAO}=await import('../src/cosmos/bando-do-sertao.js')
 const {recheia}=await import('../src/cosmos/sorteio.js'),{bicho,BICHARIO}=await import('../src/cosmos/bichario.js')
 const sorteados=Array.from({length:40},(_,i)=>recheia(sorteado(i)))
 
@@ -53,27 +53,29 @@ test('the air shakes who tears through it, and only them',()=>{
   assert.equal(rasgo(.01,.03,9000,0),0,'no air');assert.equal(rasgo(.01,.03,300),0,'slow');assert.equal(rasgo(0,.03,9000),0,'on the ground');assert.ok(rasgo(.01,.03,9000)>.6);assert.ok(rasgo(.2,.03,9000)<.01,'out of it')
 })
 test('every mission can be done: its places, its people and its foes are there',()=>{
-  const le=n=>readFileSync(new URL('../src/cosmos/'+n,import.meta.url),'utf8'),TIPOS=Function('return '+le('bando.js').match(/export const TIPOS=(\{[\s\S]*?\n\})/)[1])(),PASSOS=['junta','quebra','limpa','chefe','volta','corre'],bando=le('conteudo.js')+le('povoados.js')+le('oceano.js')
-  for(const m of [...mundos(),MUNDOS.atlantida,...sorteados]){
+  const le=n=>readFileSync(new URL('../src/cosmos/'+n,import.meta.url),'utf8'),TIPOS={...Function('return '+le('bando.js').match(/export const TIPOS=(\{[\s\S]*?\n\})/)[1])(),...TIPOS_DO_SERTAO},PASSOS=['junta','quebra','limpa','chefe','volta','corre','leva'],bando=le('conteudo.js')+le('povoados.js')+le('oceano.js')+le('deserto.js')
+  for(const m of [...mundos(),MUNDOS.atlantida,MUNDOS.deserto,...sorteados]){
     assert.ok(m.lugares?.length>=(m.n==null?3:2),m.id+' places');assert.ok(m.missoes?.length>=3,m.id+' missions');const L=new Map(m.lugares.map(l=>[l.id,l]));assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length)
     // Places do not stand on one another.
     for(const a of m.lugares)for(const b of m.lugares)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>a.r+b.r,`${m.id}: ${a.id} on ${b.id}`)
     for(const x of m.missoes){
       assert.ok(x.nome&&x.conta&&x.falas?.length&&x.fim?.length,m.id+' '+x.id);assert.ok(bando.includes(`'${x.com}'`),'somebody asks for it: '+x.com)
-      for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);if(p.de)assert.ok(L.has(p.de),p.de);if(p.onde)assert.ok(L.has(p.onde),p.onde);if(p.tipo==='quebra')assert.ok(['ninho','fossa'].includes(L.get(p.onde).tipo));for(const k of p.tipo==='limpa'?Object.keys(p.quem):p.tipo==='chefe'?[p.quem]:[])assert.ok(k in TIPOS,'foe '+k);if(p.tipo==='corre')assert.ok(p.argolas.length>=8&&p.tempo>=60);if(p.tipo==='junta')assert.ok(p.itens.length>=1)}
+      for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);if(p.de)assert.ok(L.has(p.de),p.de);if(p.onde)assert.ok(L.has(p.onde),p.onde);if(p.tipo==='quebra')assert.ok(['ninho','fossa','ninhoAreia'].includes(L.get(p.onde).tipo));for(const k of p.tipo==='limpa'?Object.keys(p.quem):p.tipo==='chefe'?[p.quem]:[])assert.ok(k in TIPOS,'foe '+k);if(p.tipo==='corre')assert.ok(p.argolas.length>=8&&p.tempo>=60);if(p.tipo==='junta')assert.ok(p.itens.length>=1);if(p.ajuda)assert.ok(p.ajuda in TIPOS,p.ajuda);if(p.tipo==='leva'){assert.ok(p.itens.length>=2&&BICHARIO.includes(p.bicho));assert.ok(bando.includes(`ponto('${p.ate}'`),'where they are taken')}}
     }
   }
 })
 test('the ship comes down at the cities there are',()=>{
-  assert.deepEqual(CIDADES.map(c=>c.id).sort(),['goiania','manhattan','shibuya']);for(const c of CIDADES)assert.ok(Math.abs(c.lat)<90&&Math.abs(c.lon)<=180&&c.nome)
+  assert.deepEqual(CIDADES.filter(c=>!c.mundo).map(c=>c.id).sort(),['goiania','manhattan','shibuya']);for(const c of CIDADES)assert.ok(Math.abs(c.lat)<90&&Math.abs(c.lon)<=180&&c.nome)
+  // And at a place that is no city, but has a sheet of its own.
+  for(const c of CIDADES.filter(c=>c.mundo))assert.ok(MUNDOS[c.mundo].naTerra&&!ORDEM.includes(c.mundo),c.id);assert.ok(CIDADES.some(c=>c.mundo==='deserto'))
 })
 test('nothing of the ship is loaded before it is called',()=>{
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');for(const m of main.matchAll(/^import .*from '(.*)'/gm))assert.ok(!/cosmos\/(?!cidades)/.test(m[1]),m[1])
 })
 test('a world met by chance is furnished the same way for everyone, and with what there is',()=>{
   const limpo=m=>JSON.stringify(m);for(const n of [0,5,33])assert.equal(limpo(recheia(sorteado(n))),limpo(recheia(sorteado(n))))
-  const le=n=>readFileSync(new URL('../src/cosmos/'+n,import.meta.url),'utf8'),lista=readFileSync(new URL('../scripts/cosmos/lista.mjs',import.meta.url),'utf8'),feitos=le('feitos.js')+le('marinhos.js')
-  for(const m of [...mundos(),MUNDOS.atlantida,...sorteados]){
+  const le=n=>readFileSync(new URL('../src/cosmos/'+n,import.meta.url),'utf8'),lista=readFileSync(new URL('../scripts/cosmos/lista.mjs',import.meta.url),'utf8'),feitos=le('feitos.js')+le('marinhos.js')+le('sertao.js')
+  for(const m of [...mundos(),MUNDOS.atlantida,MUNDOS.deserto,...sorteados]){
     assert.ok(m.mato?.length>=3&&m.frase&&m.poCor!=null,m.id);for(const l of m.mato)for(const n of l.n)assert.ok(new RegExp('\\b'+n+'\\b').test(feitos+lista),m.id+' grows '+n)
     assert.ok(m.fauna?.length>=(m.id==='lua'?1:2),m.id+' animals');assert.equal(new Set(m.fauna.map(f=>f.b)).size,m.fauna.length,'one herd list to a kind')
     for(const f of m.fauna){assert.ok(BICHARIO.includes(f.b),f.b);assert.ok(new RegExp('\\n  '+f.b+':\\{nome:').test(le('fauna.js')),f.b+' knows how to behave');if(['baleia','peixe','siri','peixinho','tartaruga','golfinho','aguaviva','cavalinho','bandeira'].includes(f.b)&&!f.areia)assert.ok(m.mar,m.id+' has no sea for '+f.b)}
@@ -83,12 +85,12 @@ test('a world met by chance is furnished the same way for everyone, and with wha
 const NADAM=['peixinho','bandeira','tartaruga','golfinho','aguaviva','cavalinho','piranha','baiacu','tubalata','polvao']
 test('every animal has a skin that holds together',()=>{
   for(const n of BICHARIO){
-    const {geo,tam}=bicho(n),a=geo.attributes,k=a.position.count;assert.ok(k>150&&geo.index.count/3<({tubalata:5400,polvao:7400}[n]??4200),n+' '+geo.index.count/3);for(const o of ['normal','cor','osso'])assert.equal(a[o].count,k,n+' '+o);for(const v of a.position.array)assert.ok(Number.isFinite(v),n)
-    for(let i=0;i<k;i++){const o=a.osso.getX(i);assert.ok(Number.isInteger(o)&&o>=0&&o<=10,n+' hangs from '+o)}assert.ok(tam.y>.1&&tam.y<20,n);if(!['arraia','arara','borboleta','baleia','peixe',...NADAM].includes(n))assert.ok(Math.abs(geo.boundingBox.min.y)<.12,n+' stands on the ground '+geo.boundingBox.min.y)
+    const {geo,tam}=bicho(n),a=geo.attributes,k=a.position.count;assert.ok(k>150&&geo.index.count/3<({tubalata:5400,polvao:7400,farao:6000}[n]??4200),n+' '+geo.index.count/3);for(const o of ['normal','cor','osso'])assert.equal(a[o].count,k,n+' '+o);for(const v of a.position.array)assert.ok(Number.isFinite(v),n)
+    for(let i=0;i<k;i++){const o=a.osso.getX(i);assert.ok(Number.isInteger(o)&&o>=0&&o<=10,n+' hangs from '+o)}assert.ok(tam.y>.1&&tam.y<20,n);if(!['arraia','arara','urubu','borboleta','baleia','peixe',...NADAM].includes(n))assert.ok(Math.abs(geo.boundingBox.min.y)<.12,n+' stands on the ground '+geo.boundingBox.min.y)
   }
 })
 test('a car that gets up has a place for each piece of it, both ways',async()=>{
-  const {planta,MAQUINAS}=await import('../src/cosmos/maquinas.js');assert.deepEqual(MAQUINAS.sort(),['boto','brasa','canarinho','lambari']);const SO=['lambari','boto']
+  const {planta,MAQUINAS}=await import('../src/cosmos/maquinas.js');assert.deepEqual(MAQUINAS.sort(),['boto','brasa','calango','canarinho','lambari']);const SO=['lambari','boto','calango']
   for(const id of MAQUINAS){
     const D=planta(id),ids=D.partes.map(p=>p.id);assert.equal(new Set(ids).size,ids.length);assert.ok(D.partes.length<256,'a bone to a piece');let n=0;for(const p of D.partes){n+=p.n;assert.ok(p.carro.p.y>-.1&&Math.abs(p.carro.p.x)<1.6&&Math.abs(p.carro.p.z)<3.2,p.id);if(SO.includes(id))continue;assert.ok(D.ossos[p.osso],p.id+' on '+p.osso);assert.ok(p.robo&&p.t[0]<p.t[1]&&p.t[1]<=1.001,p.id)}assert.ok(n<36000,id+' '+n)
     for(const [k,[pai]] of Object.entries(D.ossos))assert.ok(pai===null||D.ossos[pai],k)
@@ -176,4 +178,34 @@ test('aboard the great ship there is a way to every seat and to all there is to 
   for(const [i,j] of fila)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=[i+a,j+b],q=k(...n);if(!vi.has(q)&&Math.abs(n[0]*Q)<9&&n[1]*Q>-27&&n[1]*Q<23&&livre(n[0]*Q,n[1]*Q)){vi.add(q);fila.push(n)}}
   const chega=(x,z,r)=>fila.some(([i,j])=>Math.hypot(i*Q-x,j*Q-z)<r-.1);for(const [id,L] of [...Object.entries(LUGARES),...Object.entries(PONTOS)])assert.ok(chega(L.em[0],L.em[2],L.r),id);for(const [q,x,z,o] of gente){assert.ok(chega(x,z,2.1),q);assert.ok(o.falas?.length>=2,q)}
   assert.deepEqual(Object.keys(CANHOES),Object.keys(LUGARES).filter(x=>x!=='piloto'));for(const m of CRUZEIRO){assert.ok(m.nome&&m.conta&&m.fim?.length&&m.icone,m.id);assert.equal(m.passos[0].tipo,'voa');for(const p of m.passos)assert.ok(['voa','vai','cerco','geradores','torres','explode'].includes(p.tipo),p.tipo)}
+})
+test('in the desert there are white dunes with pools, a gorge one drives into, and a way to every place',async()=>{
+  const {areias,veia,LAGOA,TOCA,ALTO,FUNDO}=await import('../src/cosmos/areias.js'),m=MUNDOS.deserto,h=(x,z)=>areias(x,z,null);assert.ok(m.molda===chaoDoDeserto&&m.naTerra&&!m.fundo&&!ORDEM.includes('deserto'),'it is of the Earth')
+  let agua=0,seco=0;for(let x=-320;x<=280;x+=12)for(let z=-660;z<=-300;z+=12)h(x,z)<0?agua++:seco++;assert.ok(agua/(agua+seco)>.12&&agua/(agua+seco)<.6,'pools '+agua/(agua+seco));assert.ok(h(LAGOA.x,LAGOA.z)<-2,'and one by the village')
+  // From the sand into the gorge, and along it to the hall at its end: no step in it; and walls on both sides.
+  let y=h(110,-34);for(let i=0;i<=560;i++){const x=110+i,z=x<150?-34+(veia(150)+34)*(x-110)/40:veia(x),q=h(x,z);assert.ok(Math.abs(q-y)<2.2,`a step of ${(q-y).toFixed(1)} at ${x}`);assert.ok(q<9,'the bottom of it, at '+x);y=q;if(x>=FUNDO.x)break}
+  for(const x of [280,360,440,520])for(const s of [-1,1])assert.ok(h(x,veia(x)+s*62)>ALTO*.7,'the wall at '+x);assert.ok(h(TOCA.x,TOCA.z)<h(TOCA.x+70,TOCA.z)-6,'she lives in a hollow')
+  // The rally: on ground that a car can take, all the way.
+  const p=m.missoes.find(x=>x.id==='rali').passos[0];assert.ok(p.carro&&p.argolas.length===16);for(let i=1;i<p.argolas.length;i++){const [a,b]=p.argolas[i-1],[c,d]=p.argolas[i],l=Math.hypot(c-a,d-b),n=Math.ceil(l/2);let q=h(a,b);for(let k=1;k<=n;k++){const r=h(a+(c-a)*k/n,b+(d-b)*k/n);assert.ok(Math.abs(r-q)/(l/n)<1.4,`ring ${i}: ${(Math.abs(r-q)/(l/n)).toFixed(2)}`);q=r}}
+})
+test('donkeys come along with whoever goes and gets them, and go into the pen by its gate',async()=>{
+  const {tropa}=await import('../src/cosmos/tropa.js'),p=MUNDOS.deserto.missoes.find(x=>x.id==='jegues').passos[0],diz=[],cena=new T.Scene(),v={x:0,z:0,pontos:{curral:{x:35,z:24}}},tinta={comum:o=>Object.assign(new T.Material(),{uniforms:{tom:{value:new T.Vector3()},...o.extra}})}
+  const r=tropa({cena,tinta,som(){},painel:{diz:t=>diz.push(t)},po:null});assert.equal(r.passo(1/60,null),0);r.comeca(p,v,()=>0);assert.equal(r.lista.length,4);assert.ok(v.fugidos)
+  // Fetched one after another at a run, and home.
+  const eu={x:0,y:0,z:0};let casa=0,t=0;const vai=(x,z,pare)=>{for(let i=0;i<60*90&&!pare();i++){const dx=x()-eu.x,dz=z()-eu.z,l=Math.hypot(dx,dz)||1,k=Math.min(l,8/60);eu.x+=dx/l*k;eu.z+=dz/l*k;casa=r.passo(1/60,eu,2);t+=1/60}}
+  for(const b of r.lista)vai(()=>b.x,()=>b.z,()=>b.modo!=='solto');assert.ok(r.lista.every(b=>b.modo!=='solto'),'all of them follow');vai(()=>25,()=>24,()=>Math.hypot(eu.x-25,eu.z-24)<.3);const porta=new Set();for(let i=0;i<60*30&&casa<4;i++){casa=r.passo(1/60,eu,2);for(const b of r.lista)if(Math.hypot(b.x-35,b.z-24)<8.2&&Math.hypot(b.x-35,b.z-24)>7.4)porta.add(b.x<35)}
+  assert.equal(casa,4,'all home');assert.deepEqual([...porta],[true],'by the gate');assert.ok(t<220,'in good time '+t);r.larga();assert.ok(!v.fugidos&&!cena.children.length)
+  // Left far behind, one stays where it is and says so.
+  r.comeca(p,v,()=>0);const b=r.lista[0];eu.x=b.x;eu.z=b.z;r.passo(1/60,eu,2);assert.equal(b.modo,'vem');eu.x+=200;r.passo(1/60,eu,2);assert.equal(b.modo,'solto');assert.ok(diz.at(-1).includes('pra trás'))
+})
+test('for the desert there are hats to put on over one\'s clothes, and a suit to be won',async()=>{
+  const {TRAJES}=await import('../src/cosmos/traje.js'),{CHAPEUS}=await import('../src/cosmos/chapeus.js'),l=TRAJES.filter(t=>t.areia);assert.ok(l.filter(t=>t.chapeu).length>=4&&l.some(t=>t.trava?.[0]==='deserto'));for(const t of l){assert.ok(!t.mar);if(t.chapeu)assert.ok(t.so&&CHAPEUS[t.chapeu],t.id);if(t.trava)assert.ok(MUNDOS[t.trava[0]].missoes.some(x=>x.id===t.trava[1]),t.id)}
+  for(const k in CHAPEUS){let n=0;CHAPEUS[k]((g,...m)=>{n+=(g.index?.count??g.attributes.position.count)/3;for(const x of g.attributes.position.array)assert.ok(Number.isFinite(x),k);assert.ok(m.every(x=>Array.isArray(x)||Number.isFinite(x)),k)});assert.ok(n>200&&n<6500,k+' '+n)}
+})
+test('the wind gets up, blows itself out, and lets nobody be surprised by it in a fight',async()=>{
+  const {ventos}=await import('../src/cosmos/tempestade.js'),cena=new T.Scene(),letras=[],u={time:{value:0},luzSol:{value:new T.Vector3()},luzCeu:{value:new T.Vector3()},olho:{value:new T.Vector3()}},w=ventos({cena,tinta:{comum:()=>new T.Material()},u,po:{solta(){}},som(){},painel:{letreiro:t=>letras.push(t),diz(){}},leve:false}),olho=new T.Vector3(0,3,0)
+  const anda=(s,o={})=>{let m=0;for(let i=0;i<s*30;i++){w.passo(1/30,{olho,eu:null,alt:2,...o});m=Math.max(m,w.forca)}return m}
+  w.poe({},()=>5);assert.equal(anda(500),0,'not on every world');w.poe(MUNDOS.deserto,()=>5);assert.equal(anda(60),0,'nor at once');assert.equal(anda(900,{calmo:false}),0,'nor in the middle of a fight');assert.ok(anda(210)>.9,'but it comes');assert.ok(letras.some(t=>/areia/i.test(t)));anda(45);assert.ok(w.forca<.02,'and goes')
+  // Whoever walks into a column of dust is thrown up, once.
+  let voou=0;const c=w.colunas[0];Object.assign(c,{x:0,z:0,y:5,t:9,T:10,cala:0});for(let i=0;i<20;i++)w.passo(1/60,{olho,eu:{x:c.x,y:5.2,z:c.z},alt:2,joga(){voou++}});assert.equal(voou,1);w.limpa();assert.equal(w.forca,0)
 })
