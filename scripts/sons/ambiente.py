@@ -49,3 +49,11 @@ salva('espaco',le('oga-10/sci-fi-background-noise/scifi background noise_0.ogg',
 o=nivel(base(le('oga-10/30-cc0-sfx-loops/sfx_loops/ambient_01.ogg',0,None,'lowpass=f=1500'),26),-30);T=[le(rel(f),0,None,'lowpass=f=3500') for f in g('oga-10/50-cc0-sci-fi-sfx/sci-fi-sfx/terminal_0*.ogg')]
 for i in range(5):poe(o,random.choice(T)[:2*R],2+i*4.8+random.random(),-41)
 salva('base',o)
+# Por cima, em cada lugar, a gravacao feita no ElevenLabs (ELEVEN=PASTA, uma por lugar): sem o fundo de chiado,
+# sem o agudo demais, e com a de cima ainda por baixo, mais longe.
+E=os.environ.get('ELEVEN')
+if E:
+  B='';AGUDO=dict(cidade=4200,agua=3200,praia=3000,fundo=1800,mata=4600,deserto=1500,gelo=4200,porto=4000,espaco=1800,base=3400)
+  for n,hz in AGUDO.items():
+    a=le(os.path.join(D,n+'.mp3'));e=le(os.path.join(E,n+'.mp3'),0,None,f'volume=12dB,afftdn=nr=22:nf=-38:tn=1,highpass=f=70,lowpass=f={hz},lowpass=f={hz}');e=np.tile(e,int(np.ceil(len(a)/len(e))))[:len(a)]
+    salva(n,nivel(e,-28)+nivel(a,-35),-28)
