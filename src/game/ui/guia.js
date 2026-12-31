@@ -61,7 +61,7 @@ const LIDERAM={nacao:'TherezinhaX e Bruna',vida:'Higinex e Rafael'}
 // The arena's four, by their posters, with the best of each.
 const cartazes=new URL('../../../art/arena/cartazes.webp',import.meta.url).href
 function daArena(){
-  const r=recordes();return `<section class="da-arena"><h3>Arena</h3><p>Uma praça fechada e quatro desafios. Toque em um para ir direto. Dá pra jogar em dois, no mesmo aparelho ou cada um no seu.</p><ul>${DESAFIOS.map((d,i)=>`<li><button type="button" data-desafio="${d.id}"><i style="background-image:url(${cartazes});background-position:${(100*i/(DESAFIOS.length-1)).toFixed(2)}% 0"></i><b>${d.nome}</b><small>${mostraRecorde(d.id,r[d.id])||(r[d.id]?.v?'Já venceu!':d.texto)}</small></button></li>`).join('')}</ul></section>`
+  const r=recordes();return `<section class="da-arena"><h3>Arena</h3><p>Uma praça fechada e cinco desafios. Toque em um para ir direto. Dá pra jogar em dois, no mesmo aparelho ou cada um no seu.</p><ul>${DESAFIOS.map((d,i)=>`<li><button type="button" data-desafio="${d.id}"><i style="background-image:url(${cartazes});background-position:${(100*i/(DESAFIOS.length-1)).toFixed(2)}% 0"></i><b>${d.nome}</b><small>${mostraRecorde(d.id,r[d.id])||(r[d.id]?.v?'Já venceu!':d.texto)}</small></button></li>`).join('')}</ul></section>`
 }
 function asAliancas(a,here){
   const missao=(A,m,i)=>{

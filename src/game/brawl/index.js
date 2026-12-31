@@ -14,7 +14,7 @@ import {wreckage} from './cars.js'
 import {bed} from './bed.js'
 import {arena as arenaOf} from './arena.js'
 import {chefao} from './chefoes.js'
-import {invasores} from './invasores.js'
+import {invasores,RUA} from './invasores.js'
 import {povo as multidao} from '../../povo/index.js'
 import {walkers} from './walkers.js'
 import {sounds} from './sounds.js'
@@ -74,7 +74,8 @@ export function brawl(ctx,motor,options={}){
   // stand ready; in the arena each is got ready by the challenge it is in.
   const TURMAS={sucata:()=>turma(ctx,'robo',MOST,'robo',()=>puppets(ctx,'robot',MOST)),voador:()=>puppets(ctx,'drone',6),blindado:()=>turma(ctx,'tanque',4,'robo',()=>puppets(ctx,'tank',4)),noel:()=>turma(ctx,'noel',12,'noel',()=>puppets(ctx,'noel',16)),
     salta:()=>puppets(ctx,'mola',6),bomba:()=>puppets(ctx,'bomba',8),ima:()=>puppets(ctx,'ima',4),verde:()=>puppets(ctx,'verde',8),polvo:()=>puppets(ctx,'polvo',6),bruto:()=>puppets(ctx,'bruto',3),
-    apagao:()=>puppets(ctx,'apagao',1),vespa:()=>puppets(ctx,'vespa',1),fantasma:()=>puppets(ctx,'fantasma',4),magnetao:()=>puppets(ctx,'magnetao',1),nevasca:()=>puppets(ctx,'nevasca',1),rei:()=>puppets(ctx,'rei',1)}
+    apagao:()=>puppets(ctx,'apagao',1),vespa:()=>puppets(ctx,'vespa',1),fantasma:()=>puppets(ctx,'fantasma',4),magnetao:()=>puppets(ctx,'magnetao',1),nevasca:()=>puppets(ctx,'nevasca',1),rei:()=>puppets(ctx,'rei',1),
+    rojao:()=>puppets(ctx,'rojao',1),enchente:()=>puppets(ctx,'enchente',1),tatu:()=>puppets(ctx,'tatu',1),carrapicho:()=>puppets(ctx,'carrapicho',1)}
   // Those of another world bring their own (cosmos/), made as they turn up.
   if(ctx.turmas)Object.assign(TURMAS,ctx.turmas(ctx))
   const crews={},equipe=k=>crews[k]??=TURMAS[k]()
@@ -219,7 +220,7 @@ export function brawl(ctx,motor,options={}){
   }
   // What turns up, one after another: those from the saucer first.
   const CARTAZ=['aliens','robos','vilao','robos','aliens','robos','vilao'],BANDOS=[['verde','verde','polvo'],['verde','polvo','bruto'],['polvo','verde','bruto','verde'],['bruto','polvo','verde','polvo','verde']]
-  let quadro=0,qual=Math.floor(Math.random()*5)
+  let quadro=0,qual=Math.floor(Math.random()*RUA.length)
   function gather(){
     if(inva&&!motor.action.wall&&!motor.action.runWall){
       const k=CARTAZ[quadro%CARTAZ.length],q=motor.position
@@ -227,7 +228,7 @@ export function brawl(ctx,motor,options={}){
       if(k==='vilao')for(let i=0;i<40;i++){
         const w=Math.atan2(-Math.sin(view),-Math.cos(view))+(i%2?1:-1)*.09*i,r=8.5+(i%3)*1.3,x=q.x+r*Math.sin(w),z=q.z+r*Math.cos(w),u=motor.below(x,q.y+1.3,z,2.6)
         if(!u||u.s?.dynamic||!motor.clear(x,u.y+.02,z)||motor.geo.occluded(a.set(q.x,q.y+1.2,q.z),b.set(x,u.y+1.2,z)))continue
-        inva.vilao(['apagao','vespa','fantasma','magnetao','nevasca'][qual++%5],V(x,u.y,z));quadro++;wave++;return 1
+        inva.vilao(RUA[qual++%RUA.length],V(x,u.y,z));quadro++;wave++;return 1
       }
     }
     const q=motor.position,want=Math.min(5,3+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall
@@ -353,10 +354,11 @@ export function brawl(ctx,motor,options={}){
       f.hp-=k.hurt*(1+Math.min(.6,state.combo*.02));middle(f,a);a.addScaledVector(c.subVectors(motor.position,f.p).setY(0).normalize(),.55*f.size);a.y=Math.min(a.y,motor.position.y+1.6)
       flash(a,heavy?.95:.6);if(!calado&&fx){const M=escola();fx.solta(a,dir,M.luz,heavy?8:3,1);if(heavy)fx.raia(a,M.cor,1.5)}if(heavy||Math.random()<.4)pop(a,words[Math.floor(Math.random()*words.length)])
       play(heavy?'heavy':'hit',1);play('clang');options.feel?.(heavy);stop=heavy?.085:.045;score(1)
-      f.daze+=k.hurt*(f.vilao&&f.ato==='copias'?2.6:1);if(f.vilao)inva.apanhou(f)
+      // (Dizzy once, they take more to be so again: it would be no fight.)
+      if(f.mode!=='reel')f.daze+=k.hurt*(f.vilao&&f.ato==='copias'?2.6:1);if(f.vilao)inva.apanhou(f)
       if(f.remote)f.hp=Math.max(.3,f.hp)
       if(f.hp<=0)return finish(f)
-      if(f.daze>9&&!f.remote){f.daze=0;f.mode='reel';f.age=0;f.wait=1.7;pop(a,'TONTO!');play('scrap')}
+      if(f.daze>(f.vilao?12:9)+6*Math.min(4,f.tontos??0)&&!f.remote){f.daze=0;f.tontos=(f.tontos??0)+1;f.mode='reel';f.age=0;f.wait=1.7;pop(a,'TONTO!');play('scrap')}
       return
     }
     // The shield takes light blows until it is knocked out of its hands.
@@ -1128,6 +1130,8 @@ export function brawl(ctx,motor,options={}){
     }else{
       const flat=Math.hypot(d.x,d.z)
       f.v.x=f.v.z=0
+      // On to the next of its blows, a step nearer.
+      if(f.mode==='wind'&&f.avanca&&flat>1.45*f.size&&!f.air){f.v.set(d.x/flat*4.6,0,d.z/flat*4.6);a.copy(f.p).addScaledVector(f.v,.2);if(!motor.below(a.x,f.p.y+.6,a.z,1.4))f.v.x=f.v.z=0}
       if(f.mode==='stand'&&flat<34&&Math.abs(d.y)<6){
         const keep=f===striker?1.35*f.size:2.9+.5*f.size
         c.set(d.x/flat||0,0,d.z/flat||0)
@@ -1145,12 +1149,20 @@ export function brawl(ctx,motor,options={}){
       const facing=Math.atan2(d.x,d.z),e=Math.atan2(Math.sin(facing-f.yaw),Math.cos(facing-f.yaw))
       f.yaw+=e*Math.min(1,9*dt)
     }
-    if(f===striker&&f.wait<=0&&far<2.5*f.size&&(f.mode==='stand'||f.mode==='cling')){f.mode='wind';f.age=0;play('alert');if(hunted===self){aviso=.72;play('sentido')}}
+    if(f===striker&&f.wait<=0&&far<2.5*f.size&&(f.mode==='stand'||f.mode==='cling')){f.mode='wind';f.age=0;f.avanca=false;f.seq=f.wall||f.kind==='blindado'?1:f.big?2:Math.random()<.42?Math.random()<.3?3:2:1;play('alert');if(hunted===self){aviso=.72;play('sentido')}}
     else if(f.mode==='wind'&&f.age>.72){
-      f.mode='punch';f.age=0
+      f.mode='punch';f.age=0;f.mao=-(f.mao??1)
       play('swish',.6)
-      if(far<2.2*f.size)hunted.struck(f,d.setY(0).normalize().clone())
-    }else if(f.mode==='punch'&&f.age>.5){f.mode=f.wall?'cling':'stand';f.wait=1.3+1.4*Math.random()}
+      // The arm is seen to go by; the big ones bring both down on the ground.
+      middle(f,a);a.y+=.12*f.size;const baque_=f.big&&f.seq===1&&!f.wall
+      fx?.arco(a,f.yaw,(baque_?1.55:1.22)*f.size,{lado:f.mao,tomba:baque_?1.5:.28,cor:f.kind==='noel'?0x8dff5a:0xff5a3a})
+      if(baque_){b.copy(f.p).addScaledVector(c.set(Math.sin(f.yaw),0,Math.cos(f.yaw)),1.15*f.size);suit.ring(b.clone().setY(f.p.y+.08),2.2,.32,[1.8,.8,.4]);suit.racha?.(b,1.1,up,5);play('quake',.35)}
+      if(far<(baque_?2.5:2.2)*f.size)hunted.struck(f,d.setY(0).normalize().clone())
+    }else if(f.mode==='punch'&&f.age>(f.seq>1?.34:.5)){
+      // Not one alone: another after it, and quicker to come, while there is somebody there.
+      if(--f.seq>0&&far<3.3*f.size&&f===striker){f.mode='wind';f.age=.30;f.avanca=true;if(hunted===self){aviso=.42;play('sentido')}}
+      else{f.mode=f.wall?'cling':'stand';f.wait=1.3+1.4*Math.random()}
+    }
   }
   // The odd ones: a spring that comes down on you, a bomb in a hurry, and a
   // magnet that has you by the line.
@@ -1293,7 +1305,7 @@ export function brawl(ctx,motor,options={}){
   // Those who are not robots (invasores.js).
   const ESPACO=new Set(['verde','polvo','bruto'])
   // The second player strikes at the same ones, by the first one's rules.
-  const inva=host?host.inva:invasores(ctx,{motor,suit,foes,sparks,play:(...x)=>play(...x),flash,pop,tell,feel:h=>options.feel?.(h),recruit,middle,alive,prey,herois:()=>[self,...guests.map(g=>g.self),...rede.amigos],slide,scatter,barra:mostraBarra,vista:()=>Math.atan2(-Math.sin(view),-Math.cos(view))})
+  const inva=host?host.inva:invasores(ctx,{motor,suit,foes,sparks,play:(...x)=>play(...x),flash,pop,tell,feel:h=>options.feel?.(h),recruit,middle,alive,prey,herois:()=>[self,...guests.map(g=>g.self),...rede.amigos],slide,scatter,barra:mostraBarra,fx,vista:()=>Math.atan2(-Math.sin(view),-Math.cos(view))})
 
   // --- Out of the way ---------------------------------------------------------
   // On their feet with foes about, the dive button is a dodge: a leap back, a

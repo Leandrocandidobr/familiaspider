@@ -3,27 +3,8 @@
 // same dozen parts as every small figure here (puppets.js), so that a street
 // of them costs no more than a street of robots.
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-
-const tint=(g,hex,glow=0,kind=0)=>{
-  g=g.index?g.toNonIndexed():g
-  const c=new T.Color(hex),n=g.attributes.position.count,color=new Float32Array(n*3),surface=new Float32Array(n*3)
-  for(let i=0;i<n;i++){color.set([c.r,c.g,c.b],3*i);surface.set([kind,glow,1],3*i)}
-  g.setAttribute('color',new T.BufferAttribute(color,3));g.setAttribute('surface',new T.BufferAttribute(surface,3))
-  for(const k of Object.keys(g.attributes))if(!['position','normal','uv','color','surface'].includes(k))g.deleteAttribute(k)
-  return g
-}
-const all=l=>mergeGeometries(l.flat(3))
-const ball=(rx,ry,rz,x=0,y=0,z=0,n=14)=>new T.SphereGeometry(1,n,Math.round(n*.7)).scale(rx,ry,rz).translate(x,y,z)
-const block=(w,h,d,x=0,y=0,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y,z)
-const rod=(r0,r1,l,n=10)=>new T.CylinderGeometry(r0,r1,l,n)
-const ring=(r,t,n=20,k=8)=>new T.TorusGeometry(r,t,k,n)
-const limb=(r0,r1,l,n=10)=>mergeGeometries([new T.CylinderGeometry(r0,r1,l,n,1,true).translate(0,-l/2,0).toNonIndexed(),ball(r0,r0*.9,r0,0,0,0,n).toNonIndexed(),ball(r1,r1*.9,r1,0,-l,0,n).toNonIndexed()])
-const none=()=>tint(new T.BoxGeometry(.001,.001,.001),0x2a2d31)
-const both=f=>[-1,1].map(f)
-const U=.27,F=.25,TH=.43,SH=.42
-// Round the edge of a shape: a flat piece with some body to it.
-const chapa=(pts,d)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));s.closePath();return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:1}).translate(0,0,-d/2)}
+import {tint,all,ball,block,rod,ring,limb,none,both,chapa,U,F,TH,SH} from './moldes.js'
+import {novatos} from './novatos.js'
 
 // `verde`: Verdinho. All head and eyes, in a silver suit a size too large.
 const verde=()=>({
@@ -233,7 +214,7 @@ const rei=()=>{
 export const cubo=()=>all([tint(block(1.25,1.15,1.25,0,.575,0),0x9aa3ad),[[0xd8322a,.16],[0xf2c21f,.44],[0x2f7fd8,.72],[0x2f8f55,.98]].map(([c,y],i)=>[tint(block(1.31,.17,1.31,.02*(i%2?1:-1),y,.02*(i%3-1)),c),tint(block(.34,.12,.06,.30*(i%2?1:-1),y+.02,.67),0x23262d),tint(block(.06,.12,.40,.67,y-.02,.22*(i%2?-1:1)),0x23262d)]),
   tint(rod(.17,.17,.12,14).rotateX(Math.PI/2).translate(.34,.80,.66),0x17171a),tint(rod(.08,.08,.14,12).rotateX(Math.PI/2).translate(.34,.80,.66),0xc4ccd6),tint(ball(.10,.10,.05,-.38,.30,.66,10),0xfff1c8,.9)])
 export const ponta=()=>all([[0,0,.34,1.9,0,0],[.30,.10,.20,1.15,.18,-.30],[-.28,.14,.18,1.0,-.10,.34],[.05,-.30,.17,.85,-.30,-.05]].map(([x,z,r,h,a,b],i)=>tint(new T.ConeGeometry(r,h,5).rotateY(i*1.3).translate(0,h/2-.08,0).rotateX(a).rotateZ(b).translate(x,0,z),i%2?0xbfe6ff:0x8fd0f8,.34)))
-export const bichos={verde,polvo,bruto,apagao,vespa,fantasma,magnetao,nevasca,rei}
+export const bichos={verde,polvo,bruto,apagao,vespa,fantasma,magnetao,nevasca,rei,...novatos}
 
 // The saucer: a hull turned on a lathe, a dome with somebody in it, lamps
 // round the rim, and the lens the beam comes out of. About ten metres across.

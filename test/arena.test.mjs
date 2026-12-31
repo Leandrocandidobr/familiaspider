@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {DESAFIOS,desafio,NOEIS,DIZ_NOEL,ROBOS,DIZ_ROBOS,CHEFES,CORACOES,PRECO,cofre,onda,anota,recordes,relogio,mostraRecorde,embrulha,abre} from '../src/game/arena/desafios.js'
+import {DESAFIOS,desafio,NOEIS,DIZ_NOEL,ROBOS,DIZ_ROBOS,CHEFES,NOVATOS,RODA,CORACOES,PRECO,cofre,onda,anota,recordes,relogio,mostraRecorde,embrulha,abre} from '../src/game/arena/desafios.js'
 
 const raiz=new URL('../',import.meta.url),texto=f=>readFileSync(new URL(f,raiz),'utf8')
 const falas=JSON.parse(texto('art/vozes/indice.json')),dita=(q,t)=>falas.some(([de,,x,mostra])=>de===q&&(x===t||mostra===t))
@@ -11,7 +11,7 @@ const guarda=()=>{const m=new Map();globalThis.localStorage={getItem:k=>m.get(k)
 const sorte=(x=7)=>()=>(x=(x*16807)%2147483647)/2147483647
 
 test('the four challenges: each with its poster, its words and, but for the first, a voice',()=>{
-  assert.deepEqual(DESAFIOS.map(d=>d.id),['noel','robos','chefes','vivo'])
+  assert.deepEqual(DESAFIOS.map(d=>d.id),['noel','robos','chefes','vivo','novos'])
   for(const d of DESAFIOS){assert.ok(d.nome&&d.texto&&d.icon&&d.fim,d.id);if(d.diz)assert.ok(dita('arena',d.diz),d.diz)}
   assert.equal(NOEIS.length,DIZ_NOEL.length);assert.equal(ROBOS.length,DIZ_ROBOS.length)
   const icones=texto('src/game/ui/icones.js');for(const d of DESAFIOS)assert.match(icones,new RegExp('\\n  '+d.icon+':'))
@@ -21,10 +21,15 @@ test('what is said in the arena was recorded, and so were the king\'s own words'
   for(const t of ['A arena é de vocês!','Último chefe!','Chefe derrotado! O próximo já vem!','Fim de jogo! Vocês foram gigantes!','Cuidado! Último coração!','NOVO RECORDE!']){assert.ok(arena.includes(t),t);assert.ok(dita('arena',t),t)}
   for(const t of ['Eu sou o REI SUCATA! Quem ousa entrar na minha arena?','Robôs! Defendam o rei!','Minha coroa! Amassaram a minha coroa!']){assert.ok(vilao.includes(t),t);assert.ok(dita('rei',t),t)}
 })
+test('the four who came last say what they say in a voice of their own',()=>{
+  const src=texto('src/game/brawl/invasores.js')
+  for(const k of NOVATOS){const m=new RegExp("\\n  "+k+":\\{nome:'[^']+',.*?diz:'([^']+)',cai:'([^']+)'").exec(src);assert.ok(m,k);for(const t of m.slice(1))assert.ok(dita(k,t),k+': '+t)}
+})
 test('everyone who may come to the arena has a body, and each villain its rules and its poses',()=>{
-  const corpos=texto('src/game/brawl/index.js'),regras=texto('src/game/brawl/invasores.js')
-  for(const k of new Set([...NOEIS.flat(),...ROBOS.flat(),...CHEFES,...Object.keys(PRECO)]))assert.match(corpos,new RegExp('[,{ ]'+k+':\\(\\)=>'),k)
-  for(const k of CHEFES){assert.match(regras,new RegExp('\\n  '+k+':\\{nome:'),k);assert.equal(regras.match(new RegExp('\\n    '+k+'\\(f,dt,','g'))?.length,2,k)}
+  const corpos=texto('src/game/brawl/index.js'),regras=texto('src/game/brawl/invasores.js')+texto('src/game/brawl/novatos-luta.js')
+  for(const k of new Set([...NOEIS.flat(),...ROBOS.flat(),...RODA,...NOVATOS,...Object.keys(PRECO)]))assert.match(corpos,new RegExp('[,{ ]'+k+':\\(\\)=>'),k)
+  assert.deepEqual([...new Set([...CHEFES,...NOVATOS])].sort(),[...RODA].sort());assert.equal(CHEFES.at(-1),'rei');assert.equal(RODA.at(-1),'rei')
+  for(const k of RODA){assert.match(regras.slice(0,regras.indexOf('// How they are heard')),new RegExp('\\n  '+k+':\\{nome:'),k);assert.equal(regras.match(new RegExp('\\n    '+k+'\\(f,dt,','g'))?.length,2,k)}
 })
 test('waves without end: they grow, keep to what each number may bring, and never flood the square',()=>{
   let antes=0
@@ -33,7 +38,7 @@ test('waves without end: they grow, keep to what each number may bring, and neve
     assert.ok(o.quem.length>=2&&o.quem.length<=18,n+': '+o.quem.length)
     for(const k of o.quem)assert.ok(PRECO[k][1]<=n,n+': '+k+' antes da hora')
     assert.equal(!!o.chefe,n%5===0,n);assert.equal(!!o.diz,n%5!==0,n)
-    if(o.chefe){assert.equal(o.chefe,CHEFES[(n/5-1)%CHEFES.length]);assert.ok(o.quem.length<=5)}
+    if(o.chefe){assert.equal(o.chefe,RODA[(n/5-1)%RODA.length]);assert.ok(o.quem.length<=5)}
     else{assert.ok(custo<=cofre(n)+1e-9);assert.ok(cofre(n)>=antes);antes=cofre(n)}
     assert.ok(o.forca>=1&&o.forca<6);assert.ok(o.forcaChefe>.5)
   }

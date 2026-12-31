@@ -1,11 +1,13 @@
-// The four challenges of the arena, as lists: who comes, when, and what is
+// The five challenges of the arena, as lists: who comes, when, and what is
 // said. brawl/arena.js plays them; the posters are painel.js. Nothing here
 // touches the picture, so that it can be tried without one.
 export const DESAFIOS=[
   {id:'noel',nome:'Papai Noel Covid',texto:'Cinco ondas de Papais Noéis doentes, e o Noelzão no fim.',icon:'virus',fim:'O Natal foi salvo!'},
   {id:'robos',nome:'Invasão dos Robôs',texto:'Cinco ondas de robôs, e o Rei Sucata no fim.',icon:'robo',diz:'Invasão dos robôs!',fim:'O Rei Sucata virou sucata!'},
   {id:'chefes',nome:'Arena dos Chefes',texto:'Seis vilões, um de cada vez. Em quanto tempo?',icon:'chefe',diz:'Arena dos chefes! Um de cada vez!',fim:'Nenhum vilão aguentou!'},
-  {id:'vivo',nome:'Sobrevivência',texto:'Ondas sem fim e cinco corações. Quantas você aguenta?',icon:'coracao',diz:'Sobrevivência! Quantas ondas vocês aguentam?',fim:'Que luta!'}
+  {id:'vivo',nome:'Sobrevivência',texto:'Ondas sem fim e cinco corações. Quantas você aguenta?',icon:'coracao',diz:'Sobrevivência! Quantas ondas vocês aguentam?',fim:'Que luta!'},
+  // (Last in the list, whatever comes: phones tell each other of them by their number.)
+  {id:'novos',nome:'Turma da Bagunça',texto:'Os quatro vilões novos, um depois do outro.',icon:'mascara',diz:'Turma da Bagunça! Acabem com essa festa!',fim:'Acabou a bagunça!'}
 ]
 export const desafio=id=>DESAFIOS.find(d=>d.id===id)
 const vezes=(...l)=>l.flatMap(([k,n])=>Array(n).fill(k))
@@ -22,6 +24,9 @@ export const ROBOS=[
 export const DIZ_ROBOS=['Eles invadiram a praça!','Olha pra cima!','Cuidado com as bombas!','Eles têm escudo! Bate forte!','Última onda!']
 // From the one who only frightens to the one with the crown.
 export const CHEFES=['fantasma','apagao','vespa','nevasca','magnetao','rei']
+// Those who came to town last (brawl/novatos.js); and everybody, for the waves without end.
+export const NOVATOS=['carrapicho','enchente','rojao','tatu']
+export const RODA=['fantasma','rojao','apagao','tatu','vespa','enchente','nevasca','carrapicho','magnetao','rei']
 export const CORACOES=5
 
 // --- Waves without end --------------------------------------------------------
@@ -33,7 +38,7 @@ export const cofre=n=>Math.min(24,3.6+1.55*n)
 // Every fifth is a villain, with a few along; the crown comes last, and then
 // they start again, each time tougher.
 export function onda(n,sorte=Math.random){
-  const chefe=n%5===0?CHEFES[(n/5-1)%CHEFES.length]:null,tema=(n-1)%5%TEMAS.length
+  const chefe=n%5===0?RODA[(n/5-1)%RODA.length]:null,tema=(n-1)%5%TEMAS.length
   const pode=(chefe?['sucata','voador']:TEMAS[tema]).filter(k=>PRECO[k][1]<=n||k==='sucata')
   let resta=chefe?Math.min(5,1+n/5):cofre(n);const quem=[]
   // One of each first, so that every wave shows what it is made of.

@@ -1,6 +1,6 @@
-// The posters of the arena: which of the four challenges to play, how it
+// The posters of the arena: which of the five challenges to play, how it
 // went, and the strip at the top while one is on. It is played by touch, by
-// keyboard (1 to 4, or the arrows) and by gamepad.
+// keyboard (1 to 5, or the arrows) and by gamepad.
 import './arena.css'
 import {icone} from '../ui/icones.js'
 import {controle} from '../alianca/controle.js'
@@ -23,7 +23,7 @@ export function painelDaArena({hold=()=>{},escolhe:pede=()=>{},som=()=>{}}={}){
       const setas=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown']
       no.addEventListener('keydown',e=>{
         e.stopPropagation();const l=[...no.querySelectorAll('button')],k=+e.key
-        if(k>=1&&k<=4&&classe==='cartazes'){responde(l[k-1].dataset.r);return}
+        if(k>=1&&k<=DESAFIOS.length&&classe==='cartazes'){responde(l[k-1].dataset.r);return}
         const i=setas.indexOf(e.key);if(i<0)return
         e.preventDefault();const a=l.indexOf(document.activeElement);l[(a+(i<2?-1:1)+l.length)%l.length].focus()
       })
@@ -32,7 +32,7 @@ export function painelDaArena({hold=()=>{},escolhe:pede=()=>{},som=()=>{}}={}){
       const pad=controle(),olha=()=>{if(aberto!==no)return;pad(no);requestAnimationFrame(olha)};olha()
     })
   }
-  // The four of them: answers with one's id, or null for none.
+  // All of them: answers with one's id, or null for none.
   function escolhe({recordes={},so=true}={}){
     som('gongo')
     return janela('cartazes',`<h2>Escolha o desafio</h2><div class="botoes">${DESAFIOS.map((d,i)=>{const r=mostraRecorde(d.id,recordes[d.id]);return `<button type="button" class="cartaz" data-r="${d.id}"><span class="foto" ${cartaz(i)}></span><b>${d.nome}</b><span class="texto">${d.texto}</span>${r?`<em>${r}</em>`:recordes[d.id]?.v?'<em>Já venceu!</em>':''}</button>`}).join('')}<button type="button" class="fraco" data-r="">Agora não</button></div>`,so,null)

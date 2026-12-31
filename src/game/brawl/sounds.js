@@ -60,6 +60,18 @@ export const sounds={
   // A line to each side, and the throw of it.
   estilinga:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:420,to:96,gain:.30,time:.20});tone(ac,out,{type:'sawtooth',from:210,to:70,gain:.10,time:.16});burst(ac,out,{time:.46,gain:.34,type:'bandpass',from:420,to:2300,q:.9})},
   ferro:()=>(ac,out)=>{for(const [f,g] of [[392,.13],[1046,.09],[1760,.05]])tone(ac,out,{type:'triangle',from:f,to:f*.99,gain:g,time:.34});burst(ac,out,{time:.07,gain:.22,type:'bandpass',from:1500,to:700,q:1.2})},
+  // Those of the four who came last (novatos-luta.js): a rocket going up; one that goes off; a
+  // cracker let loose, and as it runs; water thrown; bubbles; something digging; a gun; thorns; a whistle.
+  rojao:()=>(ac,out)=>{tone(ac,out,{type:'triangle',from:900,to:3400,gain:.16,time:.46});burst(ac,out,{type:'highpass',from:2600,to:5200,q:.7,gain:.20,time:.44})},
+  estouro:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:4200,to:150,q:.8,gain:.60,time:.24});tone(ac,out,{type:'sine',from:210,to:52,gain:.40,time:.22});for(let i=0;i<6;i++)burst(ac,out,{at:.10+.05*i+.03*Math.random(),type:'highpass',from:3000+900*Math.random(),to:2600,q:1.2,gain:.11,time:.05})},
+  buscape:()=>(ac,out)=>{burst(ac,out,{type:'bandpass',from:1500,to:4600,q:1.1,gain:.30,time:.55});tone(ac,out,{type:'sawtooth',from:330,to:1250,gain:.06,time:.5})},
+  chispa:()=>(ac,out)=>{burst(ac,out,{type:'highpass',from:4200,to:6800,q:.9,gain:.10,time:.20})},
+  agua:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:2600,to:340,q:.6,gain:.42,time:.55});burst(ac,out,{at:.05,type:'bandpass',from:900,to:2400,q:.8,gain:.16,time:.40})},
+  bolhas:()=>(ac,out)=>{for(let i=0;i<4;i++)tone(ac,out,{at:.055*i,type:'sine',from:260+110*i,to:640+170*i,gain:.12,time:.07})},
+  cava:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:520,to:120,q:1.1,gain:.42,time:.36});for(let i=0;i<3;i++)burst(ac,out,{at:.08*i,type:'bandpass',from:700,to:420,q:2,gain:.14,time:.06})},
+  canhao:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:1500,to:70,q:.8,gain:.62,time:.34});tone(ac,out,{type:'sine',from:128,to:38,gain:.62,time:.38})},
+  espeta:()=>(ac,out)=>{for(let i=0;i<3;i++)tone(ac,out,{at:.028*i,type:'square',from:1900-320*i,to:640,gain:.055,time:.07});burst(ac,out,{type:'highpass',from:3600,to:5200,q:1,gain:.14,time:.09})},
+  assobio:()=>(ac,out)=>{tone(ac,out,{type:'sine',from:1050,to:2150,gain:.16,time:.20});tone(ac,out,{at:.24,type:'sine',from:2150,to:1180,gain:.16,time:.36})},
   // Each blow of a run a note higher than the last; and the chord of the one that ends it.
   nota:(n=1)=>(ac,out)=>{const P=[0,2,4,7,9],k=n<16?n-1:10+(n-1)%5,f=392*2**((P[k%5]+12*Math.floor(k/5))/12);tone(ac,out,{type:'triangle',from:f,to:f*1.004,gain:.075,time:.16});tone(ac,out,{type:'sine',from:2*f,to:2*f,gain:.03,time:.10})},
   arremate:()=>(ac,out)=>{burst(ac,out,{type:'lowpass',from:3200,to:90,q:.7,gain:.62,time:.42});tone(ac,out,{type:'sine',from:150,to:34,gain:.62,time:.46});[523,659,784,1047].forEach((f,i)=>tone(ac,out,{at:.03+.035*i,type:'triangle',from:f,to:f*1.003,gain:.10,time:.42}));burst(ac,out,{at:.05,type:'highpass',from:3400,to:6200,q:.6,gain:.10,time:.36})},

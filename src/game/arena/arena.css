@@ -23,10 +23,10 @@ dialog.arena:focus{outline:none}
 dialog.arena::backdrop{background:#140b16d9}
 dialog.arena h2{margin:0;font:italic 900 44px/.95 "Barlow Condensed","Barlow",system-ui,sans-serif;text-wrap:balance}
 dialog.arena button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
-dialog.arena .foto{display:block;background-size:400% 100%;background-color:#2a1a2c}
-.arena.cartazes{width:min(1072px,calc(100vw - 16px));padding:6px 10px 10px}
+dialog.arena .foto{display:block;background-size:500% 100%;background-color:#2a1a2c}
+.arena.cartazes{width:min(1240px,calc(100vw - 16px));padding:6px 10px 10px}
 .arena.cartazes h2{padding:4px 4px 14px;text-align:center;color:#ffcf4a;text-shadow:0 3px 0 #1d1730}
-.arena.cartazes .botoes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.arena.cartazes .botoes{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .arena .cartaz{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;padding:8px 8px 12px;border-radius:6px;background:#fff3dc;color:#1d1730;text-align:left;box-shadow:0 8px 0 #0006;transition:transform .12s}
 .arena .cartaz .foto{width:100%;aspect-ratio:4/3;border-radius:3px}
 .arena .cartaz b{padding:2px 4px 0;font:900 26px/.95 "Barlow Condensed","Barlow",system-ui,sans-serif}
@@ -71,8 +71,11 @@ dialog.arena .foto{display:block;background-size:400% 100%;background-color:#2a1
 }
 @media(max-width:640px){
   .arena.cartazes .botoes{grid-template-columns:1fr 1fr}
+  /* The odd one out lies down across the two columns. */
+  .arena .cartaz:nth-of-type(odd):nth-last-of-type(2){grid-column:1/-1;grid-template:auto 1fr auto/calc(50% - 8px) 1fr;column-gap:10px;padding-bottom:8px}
+  .arena .cartaz:nth-of-type(odd):nth-last-of-type(2) .foto{grid-row:1/-1}
   .arena.resultado[open]{grid-template-columns:1fr}
-  .arena.resultado .foto{min-height:0;height:auto;aspect-ratio:16/9;background-size:400% auto}
+  .arena.resultado .foto{min-height:0;height:auto;aspect-ratio:16/9;background-size:500% auto}
 }
 @media(prefers-reduced-motion:reduce){.arena .cartaz{transition:none}.arena-faixa b.ultimo i:first-child,.brawl.ai::after{animation:none}}
 /* The strip has a line to itself where the screen is narrow. */

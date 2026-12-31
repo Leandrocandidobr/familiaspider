@@ -6,32 +6,42 @@
 // coming, and leaves a moment after it to strike back.
 import * as T from 'three'
 import {nave as pecas,vaca as rez,cubo,ponta} from './bichos.js'
+import {luta} from './novatos-luta.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),up=V(0,1,0),G=23.5
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+(b-a)*Math.random()
 export const ALIENS=['verde','polvo','bruto']
 export const VILOES={
-  apagao:{nome:'Apagão',hp:62,size:1.24,cor:0x59d6ff,diz:'Vou apagar a cidade toda!'},
-  vespa:{nome:'Rainha Vespa',hp:54,size:1.2,cor:0xffc21f,diz:'Bzzz! A cidade agora é minha!'},
-  fantasma:{nome:'Fantasma',hp:54,size:1.2,cor:0x9a5ae8,diz:'Buuu! Adivinha qual sou eu?'},
-  magnetao:{nome:'Magnetão',hp:70,size:1.30,cor:0xd8322a,diz:'Tudo que é de ferro agora é meu!'},
-  nevasca:{nome:'Dona Nevasca',hp:60,size:1.2,cor:0x7fc8f4,diz:'Acabou o calor! Vou congelar tudo!'},
+  apagao:{nome:'Apagão',hp:92,size:1.24,cor:0x59d6ff,diz:'Vou apagar a cidade toda!'},
+  vespa:{nome:'Rainha Vespa',hp:80,size:1.2,cor:0xffc21f,diz:'Bzzz! A cidade agora é minha!'},
+  fantasma:{nome:'Fantasma',hp:80,size:1.2,cor:0x9a5ae8,diz:'Buuu! Adivinha qual sou eu?'},
+  magnetao:{nome:'Magnetão',hp:104,size:1.30,cor:0xd8322a,diz:'Tudo que é de ferro agora é meu!'},
+  nevasca:{nome:'Dona Nevasca',hp:90,size:1.2,cor:0x7fc8f4,diz:'Acabou o calor! Vou congelar tudo!'},
   // Of the arena only.
-  rei:{nome:'Rei Sucata',hp:130,size:2.15,cor:0xff8a2a,diz:'Eu sou o REI SUCATA! Quem ousa entrar na minha arena?',cai:'Minha coroa! Amassaram a minha coroa!'}
+  rei:{nome:'Rei Sucata',hp:185,size:2.15,cor:0xff8a2a,diz:'Eu sou o REI SUCATA! Quem ousa entrar na minha arena?',cai:'Minha coroa! Amassaram a minha coroa!'},
+  // The four who came last (novatos.js, novatos-luta.js).
+  rojao:{nome:'Capitão Rojão',hp:90,size:1.26,cor:0xffb030,diz:'Hoje é São João! O ano INTEIRO!',cai:'Fui! Virei foguete!'},
+  enchente:{nome:'Dona Enchente',hp:86,size:1.18,cor:0x58c4ee,diz:'Choveu, alagou! Cadê o seu guarda-chuva?',cai:'Abriu o sol! Que seca!'},
+  tatu:{nome:'Tatu-Tanque',hp:106,size:1.36,cor:0xa3b063,diz:'Sai da frente que o tanque sou eu!',cai:'Vou voltar pro meu buraco!'},
+  carrapicho:{nome:'Zé Carrapicho',hp:94,size:1.30,cor:0x86c662,diz:'Grudou em mim, não solta mais!',cai:'Arrancaram meus espinhos!'}
 }
+// In the order they turn up in the street.
+export const RUA=['rojao','apagao','enchente','vespa','tatu','fantasma','carrapicho','magnetao','nevasca']
 // How they are heard when they come, and where they go to when they have had
 // enough blows on end.
-const VEM={apagao:'thunder',vespa:'zumbido',magnetao:'ima',nevasca:'neve',rei:'roar'},SAI={apagao:['some',.2,'psi'],magnetao:['repele',0,'ima'],nevasca:['repele',0,'cristal'],rei:['repele',0,'roar']}
+const VEM={apagao:'thunder',vespa:'zumbido',magnetao:'ima',nevasca:'neve',rei:'roar',rojao:'rojao',enchente:'ondona',tatu:'cava',carrapicho:'assobio'},SAI={apagao:['some',.2,'psi'],magnetao:['repele',0,'ima'],nevasca:['repele',0,'cristal'],rei:['repele',0,'roar'],rojao:['repele',0,'estouro'],enchente:['repele',0,'agua'],tatu:['cava',0,'cava'],carrapicho:['repele',0,'espeta']}
 const HP={verde:3.4,polvo:4,bruto:11},TAM={verde:.98,polvo:1.05,bruto:1.42},COR={verde:0x7bd84f,polvo:0xb25be6,bruto:0xe8733a}
 
 export function invasores(ctx,o){
-  const {motor,suit,foes,sparks,play,flash,pop,tell,feel,recruit,middle,alive,prey,herois,slide,scatter,barra}=o
+  const {motor,suit,foes,sparks,play,flash,pop,tell,feel,recruit,middle,alive,prey,herois,slide,scatter,barra,fx}=o
   const a=V(),b=V(),c=V(),d=V(),e=V()
   let t=0
   const olha=(f,q,dt,k=9)=>{const w=Math.atan2(q.x-f.p.x,q.z-f.p.z);f.yaw+=Math.atan2(Math.sin(w-f.yaw),Math.cos(w-f.yaw))*Math.min(1,k*dt)}
   const chao=(x,y,z,l=4)=>motor.below(x,y,z,l)
   // Whether it came to `x` seconds of what it is doing on this tick, once.
   const cruza=(f,x,dt)=>f.age>x-1e-6&&f.age-dt<=x-1e-6
+  // The sweep of an arm, about the height of the chest.
+  const arco=(f,{tam=1.25,...x}={})=>{middle(f,a);a.y+=.12*f.size;fx?.arco(a,f.yaw,tam*f.size,{tomba:.28,...x})}
   const nuvem=(p,k=1)=>ctx.quebra?.nuvem?.(p.clone(),k,.8,V(0,1,0),.5)
   // Nearer or farther to keep between `perto` and `longe`, round to one side.
   function passeia(f,dt,q,perto,longe,v,lado=.9){
@@ -98,8 +108,8 @@ export function invasores(ctx,o){
         const some=clamp(1-f.age/.22,0,1),vem=clamp((f.age-.42)/.18,0,1);f.some=f.age<.42?some:vem
         if(cruza(f,.22,dt))pluf(f)
         if(cruza(f,.42,dt)){const p=atras(q,hunted.motor.yaw??0,2.3,c);if(p){f.p.copy(p);f.yaw=Math.atan2(q.x-p.x,q.z-p.z)}f.air=false;f.v.set(0,0,0);pluf(f);play('pluf')}
-        if(f.age>1.05){f.some=1;f.vai=false;f.mode='punch';f.age=0;f.pulo=rnd(2.6,4.4);play('swish',.7);if(f.p.distanceTo(q)<2.7)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}
-      }else if(f.mode==='wind'){if(f.age>.6){f.mode='punch';f.age=0;play('swish',.7);if(far<2.4*f.size)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}}
+        if(f.age>1.05){f.some=1;f.vai=false;f.mode='punch';f.age=0;f.pulo=rnd(2.6,4.4);play('swish',.7);arco(f,{cor:0xb25be6});arco(f,{cor:0xf2a9ff,lado:-1,tomba:-.5,espera:.08});if(f.p.distanceTo(q)<2.7)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}
+      }else if(f.mode==='wind'){if(f.age>.6){f.mode='punch';f.age=0;play('swish',.7);arco(f,{cor:0xb25be6,lado:Math.random()<.5?1:-1});if(far<2.4*f.size)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}}
       else if(f.age>.55){f.mode='stand';f.wait=rnd(1.2,2.4)}
       slide(f,dt)
     },
@@ -115,7 +125,7 @@ export function invasores(ctx,o){
         // Pawing the ground.
         if(f.corre&&Math.floor(f.age*3.4)!==Math.floor((f.age-dt)*3.4)){a.set(f.p.x-Math.sin(f.yaw)*.7,f.p.y,f.p.z-Math.cos(f.yaw)*.7);suit.shatter(a,4,2.6,f.p.y);nuvem(a,.6);play('hit',.35)}
         if(f.age>(f.corre?.95:.62)){
-          f.mode='punch';f.age=0;f.bateu=false
+          f.mode='punch';f.age=0;f.bateu=false;if(!f.corre)arco(f,{cor:0x3fb7a8,tam:1.3,tomba:1.45})
           if(!f.corre){b.copy(f.p).addScaledVector(c.set(Math.sin(f.yaw),0,Math.cos(f.yaw)),1.3*f.size);suit.ring(b.clone().setY(f.p.y+.08),3.1,.4,[1.8,1,.4]);suit.racha?.(b,1.6,up,6);suit.shatter(b,8,4,f.p.y);play('quake',.7);feel?.(true);for(const h of herois())if(h.motor.position.distanceTo(b)<2.9){d.subVectors(h.motor.position,f.p).setY(0).normalize();h.harm(7,d.clone())}}
           else play('swish',.4)
         }
@@ -152,7 +162,7 @@ export function invasores(ctx,o){
         if(f.age<.34){f.mode='wind';olha(f,q,dt,10)}
         if(cruza(f,.34,dt)){middle(f,a);const de=a.clone(),p=atras(q,hunted.motor.yaw??0,2.5,c);if(p){f.p.copy(p);f.air=false}middle(f,a);relampago(de,a.clone(),.12,.28);relampago(de,a.clone(),.06,.34);suit.ring(de,2,.3,[.6,1.6,2.4],false,V(0,0,1));suit.ring(a.clone(),2.2,.3,[.6,1.6,2.4],false,V(0,0,1));play('zap');play('thunder')}
         if(f.age>=.34){olha(f,q,dt,14);f.mode=f.age<.95?'wind':'punch'}
-        if(cruza(f,.98,dt)){play('swish',.5);if(f.p.distanceTo(q)<3){hunted.harm(8,d.subVectors(q,f.p).setY(0).normalize().clone());middle(f,a);b.copy(q).y+=1;relampago(a.clone(),b.clone(),.08,.2);play('heavy')}}
+        if(cruza(f,.98,dt)){play('swish',.5);arco(f,{cor:0x59d6ff});arco(f,{cor:0xeafcff,lado:-1,espera:.10,tomba:.5});if(f.p.distanceTo(q)<3){hunted.harm(8,d.subVectors(q,f.p).setY(0).normalize().clone());middle(f,a);b.copy(q).y+=1;relampago(a.clone(),b.clone(),.08,.2);play('heavy')}}
         if(f.age>2)fecha(f,1.2)
       }else{
         // Three marks on the street; it is best not to stand on them.
@@ -206,14 +216,14 @@ export function invasores(ctx,o){
         olha(f,q,dt,10)
         // All of them come on at once.
         if(f.age<1.6)f.mode='wind';else{f.mode='punch';const v=f.age<2.2?9.5:0;d.subVectors(q,f.p).setY(0);const l=d.length()||1;if(l>1.2){f.v.x=d.x/l*v;f.v.z=d.z/l*v}
-          if(l<1.7&&!f.bateu&&f.age<2.2){f.bateu=true;if(f.copia){pluf(f);fumaca(f);return}hunted.struck(f,d.normalize().clone());play('swish',.6)}}
+          if(l<1.7&&!f.bateu&&f.age<2.2){f.bateu=true;if(f.copia){pluf(f);fumaca(f);return}hunted.struck(f,d.normalize().clone());play('swish',.6);arco(f,{cor:0x9a5ae8})}}
         if(f.age>2.9){f.bateu=false;if(f.copia){fumaca(f);return}fecha(f,1.6)}
       }else if(f.ato==='buu'){
         if(f.age<.9)f.some=Math.max(0,1-f.age*5)
         if(cruza(f,.2,dt))pluf(f)
         if(cruza(f,.9,dt)){const p=atras(q,hunted.motor.yaw??0,2.1,c);if(p){f.p.copy(p);f.air=false}f.yaw=Math.atan2(q.x-f.p.x,q.z-f.p.z);pluf(f);play('buu')}
         if(f.age>=.9){f.some=Math.min(1,(f.some??0)+7*dt);olha(f,q,dt,12);f.mode=f.age<1.5?'wind':'punch'}else f.mode='wind'
-        if(cruza(f,1.5,dt)){middle(f,a);pop(a,'BUUU!');if(f.p.distanceTo(q)<2.8)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}
+        if(cruza(f,1.5,dt)){arco(f,{cor:0x9a5ae8,tam:1.5});arco(f,{cor:0xc9ff5a,lado:-1,tam:1.3,tomba:-.4,espera:.06});middle(f,a);pop(a,'BUUU!');if(f.p.distanceTo(q)<2.8)hunted.struck(f,d.subVectors(q,f.p).setY(0).normalize().clone())}
         if(f.age>2.6)fecha(f,1.2)
       }else{
         // A hand of cards.
@@ -232,7 +242,7 @@ export function invasores(ctx,o){
         olha(f,q,dt,10);f.mode=f.age<2.05?'wind':'punch'
         if(f.age<2.05&&Math.floor(f.age*8)!==Math.floor((f.age-dt)*8)){middle(f,a);a.y+=.7*f.size;b.copy(q).y+=1;c.subVectors(b,a).normalize();suit.ring(a.clone().addScaledVector(c,.8+far*(1-(f.age*1.6)%1)),1.25,.28,[2,.7,.5],false,c.clone())}
         const n=Math.floor((f.age-.55)/.45);if(n>=0&&n<3&&n!==f.n){f.n=n;play('ima');for(const h of herois()){d.subVectors(f.p,h.motor.position);const l=d.length();if(l>2.2&&l<18&&h.puxa&&!motor.geo.occluded(middle(f,a),b.copy(h.motor.position).setY(h.motor.position.y+1))){d.normalize();const k=Math.min(11,4+l*.62);h.puxa(d.x*k,3.2+Math.max(0,d.y*6),d.z*k)}}}
-        if(cruza(f,2.1,dt)){middle(f,a);a.addScaledVector(c.set(Math.sin(f.yaw),0,Math.cos(f.yaw)),1.1);play('clang');play('quake',.5);flash(a,.8);pop(a,'CLANG!');suit.ring(a.clone(),2.6,.3,[2,1.6,.6],false,c.clone());feel?.(true);for(const h of herois())if(h.motor.position.distanceTo(f.p)<3.1)h.harm(9,d.subVectors(h.motor.position,f.p).setY(0).normalize().clone())}
+        if(cruza(f,2.1,dt)){middle(f,a);a.addScaledVector(c.set(Math.sin(f.yaw),0,Math.cos(f.yaw)),1.1);arco(f,{cor:0xff5a3a,tam:1.5});arco(f,{cor:0xc4ccd6,tam:1.5,lado:-1});play('clang');play('quake',.5);flash(a,.8);pop(a,'CLANG!');suit.ring(a.clone(),2.6,.3,[2,1.6,.6],false,c.clone());feel?.(true);for(const h of herois())if(h.motor.position.distanceTo(f.p)<3.1)h.harm(9,d.subVectors(h.motor.position,f.p).setY(0).normalize().clone())}
         if(f.age>3.1)fecha(f,1.4)
       }else if(f.ato==='sucata'){
         // Scrap, called down on marks. (Of a mission it may be cars: `joga`.)
@@ -291,7 +301,7 @@ export function invasores(ctx,o){
       }else if(f.ato==='martelo'){
         f.mode=f.age<.95?'wind':'punch';if(f.age<.68)olha(f,q,dt,6)
         if(f.age<.95&&Math.floor(f.age*9)!==Math.floor((f.age-dt)*9)){middle(f,a);a.y+=1.15*f.size;suit.ring(a.clone(),1.6*(1.05-f.age),.18,[2.2,1.1,.3],false,V(0,0,1))}
-        if(cruza(f,.95,dt)){b.copy(f.p).addScaledVector(c.set(Math.sin(f.yaw),0,Math.cos(f.yaw)),1.05*f.size);b.y=f.p.y;pisa(b.clone(),3.3,9,'BUM!');anel(b,10.5,.95,[2.4,1.2,.35],7.5)}
+        if(cruza(f,.95,dt)){arco(f,{cor:0xff8a2a,tam:1.35,tomba:1.45});arco(f,{cor:0xffd23f,tam:1.35,tomba:1.45,lado:-1,espera:.03});b.copy(f.p).addScaledVector(c.set(Math.sin(f.yaw),0,Math.cos(f.yaw)),1.05*f.size);b.y=f.p.y;pisa(b.clone(),3.3,9,'BUM!');anel(b,10.5,.95,[2.4,1.2,.35],7.5)}
         if(f.age>2.6)fecha(f,1.1)
       }else if(f.ato==='brasas'){
         // Out of the furnace.
@@ -335,7 +345,8 @@ export function invasores(ctx,o){
   function repele(f,dt,cor,palavra){
     f.mode=f.age<.42?'wind':'punch';if(f.age<.42&&Math.floor(f.age*14)!==Math.floor((f.age-dt)*14)){middle(f,a);suit.ring(a.clone(),3.4*(1-f.age*1.6),.2,cor,false,V(0,0,1))}
     if(cruza(f,.42,dt)){middle(f,a);flash(a,1);pop(a,palavra);play('quake',.6);play('swish',.4);feel?.(true);for(let i=0;i<3;i++)suit.ring(f.p.clone().setY(f.p.y+.1+.5*i),6.5-i,.42,cor);for(const h of herois()){d.subVectors(h.motor.position,f.p);const l=d.length();if(l<6){d.setY(0);if(d.lengthSq()<.01)d.set(Math.sin(f.yaw),0,Math.cos(f.yaw));d.normalize();(h.puxa??h.motor.fling)?.(d.x*11,5.5,d.z*11)}}}
-    if(f.age>1.2)fecha(f,.9)
+    // And right away it is their turn.
+    if(f.age>1.1){fecha(f,.22);f.apanha=0}
   }
   // --- What falls, and what comes up out of the ground -----------------------------
   const CAI=10,DENTES=26,caindo=[],dentes=[]
@@ -365,6 +376,9 @@ export function invasores(ctx,o){
   function fumaca(f){if(f.mode==='gone')return;pluf(f);f.mode='gone';f.age=1}
   function errou(f){middle(f,a);pop(a,'ERROU!');play('risada');fumaca(f)}
 
+  // The four who came last have a house of their own.
+  const novos=luta(ctx,{motor,suit,sparks,play,flash,pop,tell,feel,middle,herois,slide,chao,olha,passeia,atira,pluf,marca,explode,anel,fecha,repele,cruza,nuvem,fx,rnd,up,G,risco:(pts,grosso,vida,cor)=>{riscos.push({pts,age:0,vida,grosso,cor:new T.Color(cor)});if(riscos.length>14)riscos.shift()}})
+  Object.assign(regras,novos.regras)
   // --- How they stand (index.js, carry) --------------------------------------------
   const posa={
     verde(f,dt,s,ease,lean){
@@ -441,6 +455,8 @@ export function invasores(ctx,o){
     }
   }
 
+  Object.assign(posa,novos.posa)
+
   // --- Coming to town ----------------------------------------------------------------
   const feito=(kind,p)=>{const f=recruit(p,null,kind==='bruto',kind);f.hp=HP[kind];f.size=TAM[kind]*(kind==='verde'?rnd(.86,1.12):1);f.cor=COR[kind];for(const k of Object.values(f.colours))k.set(0xffffff);return f}
   // `forca`: so many times as tough. `junto`: others on their own phones have
@@ -457,7 +473,7 @@ export function invasores(ctx,o){
     f.daze=Math.max(0,f.daze-1.2*dt)
     if(f.remote)obedece(f,dt)
     if(f.mode==='reel'){
-      f.ato=null;f.some=1;f.v.y-=G*dt;f.v.x*=1-3*dt;f.v.z*=1-3*dt;slide(f,dt)
+      f.ato=null;f.some=1;f.bola=0;f.v.y-=G*dt;f.v.x*=1-3*dt;f.v.z*=1-3*dt;slide(f,dt)
       if(Math.floor(f.age*3)!==Math.floor((f.age-dt)*3)){middle(f,a);a.y+=1.2*f.size;suit.ring(a.clone(),.8,.3,[2,1.7,.5])}
       if(f.age>f.wait&&!f.air){f.mode='stand';f.wait=.7;f.age=0;f.v.set(0,0,0);if(f.vilao==='vespa')f.v.y=5}
     }else{const h=prey(f.p);if(!['stand','wind','punch'].includes(f.mode))f.mode='stand';regras[f.vilao](f,dt,h,h.motor.position)}
@@ -467,7 +483,9 @@ export function invasores(ctx,o){
   function apanhou(f){
     if(f.mode==='reel'||f.hp<=0||f.remote)return
     f.apanha=t-(f.quando??-9)<2.2?(f.apanha??0)+1:1;f.quando=t
-    if(f.apanha<6)return
+    // Dug out of the ground, or stopped in the middle of its roll: that is that.
+    if(f.ato==='cava'&&f.some<.5&&f.age>.5&&f.age<2.3){Object.assign(f,{ato:null,some:1,bola:0,mode:'reel',wait:1.6,age:0,apanha:0});middle(f,a);pop(a,'ACHOU!');play('tonto');suit.shatter(f.p.clone(),10,5,f.p.y);return}
+    if(f.apanha<(f.ato&&f.ato!=='repele'?10:6)||f.ato==='bola')return
     f.apanha=0;f.bateu=false;f.n=-1
     if(f.vilao==='vespa'){f.ato=null;f.age=0;f.mode='stand';f.wait=1.1;f.orbit=Math.atan2(f.p.x-motor.position.x,f.p.z-motor.position.z);f.v.set(Math.sin(f.orbit)*9,8,Math.cos(f.orbit)*9);play('voa')}
     else{const [ato,age,nome]=SAI[f.vilao]??['copias',.12,'risada'];f.ato=ato;f.age=age;f.mode='wind';play(nome)}
@@ -477,6 +495,7 @@ export function invasores(ctx,o){
     const v=VILOES[f.vilao];f.mode='gone';f.age=0;middle(f,a);flash(a,1.4);pop(a,'VENCEU!');play('boom',.6);play('cheer');feel?.(true)
     for(let i=0;i<3;i++)suit.ring(a.clone(),2.4+i,.35+.1*i,[1.8,1.6,.6],false,V(0,0,1))
     nuvem(a,1.6);suit.shatter(a,10,6,f.p.y);tell(v.cai??v.nome+' fugiu! Você venceu!',3);barra(false)
+    fx?.raia(a,v.cor,3,.6);fx?.solta(a,null,v.cor,18,1.7);if(f.vilao==='rojao')for(let i=0;i<6;i++)setTimeout(()=>novos.estoura(b.copy(f.p).add(c.set(rnd(-3,3),1+rnd(0,3),rnd(-3,3))).clone(),0,0,['PÁ!','PÔU!','TRÁ!'][i%3]),160*i)
     for(const g of foes)if(g.copia||g.kind==='voador'&&f.vilao==='vespa')g.mode='gone',g.age=1
     try{const k='familia-viloes',s=JSON.parse(localStorage.getItem(k)||'{}');s[f.vilao]=(s[f.vilao]??0)+1;localStorage.setItem(k,JSON.stringify(s))}catch{}
   }
@@ -486,7 +505,7 @@ export function invasores(ctx,o){
   // since when, about where, and what is left of it. On the others it does
   // the same trick by the same rules; what flies and falls there is each
   // one's own, and so is whoever gets hit by it.
-  const ATOS=['','raios','some','temporal','ferrao','mergulho','copias','buu','cartas','puxa','sucata','parafusos','repele','bolas','gelo','pirueta','martelo','brasas','salto','chama'],MODOS=['stand','wind','punch','reel'],QUAIS=Object.keys(VILOES)
+  const ATOS=['','raios','some','temporal','ferrao','mergulho','copias','buu','cartas','puxa','sucata','parafusos','repele','bolas','gelo','pirueta','martelo','brasas','salto','chama','rojoes','buscape','traques','onda','jorro','bolhas','bola','cava','canhao','espinhos','laco','moitas'],MODOS=['stand','wind','punch','reel'],QUAIS=Object.keys(VILOES)
   const r2=x=>Math.round(x*100)/100
   const conta=f=>[QUAIS.indexOf(f.vilao),r2(f.p.x),r2(f.p.y),r2(f.p.z),r2(f.yaw),r2(Math.max(0,f.hp)),r2(f.cheio),Math.max(0,MODOS.indexOf(f.mode)),r2(f.age),f.vez??-1,Math.max(0,ATOS.indexOf(f.ato??'')),r2(f.wait),f.id??0]
   function ouve(l,dono){
@@ -502,10 +521,10 @@ export function invasores(ctx,o){
     const g=f.guia;if(!g)return
     if(g.novo){
       g.novo=false;f.hp=Math.max(.3,g.hp)
-      if(g.modo==='reel'){if(f.mode!=='reel'){f.mode='reel';f.ato=null;f.age=g.age}g.fim=g.wait}
+      if(g.modo==='reel'){if(f.mode!=='reel'){if(f.ato==='bola'){middle(f,a);pop(a,'TÔ TONTO!');play('tonto')}f.mode='reel';f.ato=null;f.age=g.age}g.fim=g.wait}
       else{
         if(f.mode==='reel'){f.mode='stand';f.age=0}
-        if(g.ato!==(f.ato??'')||g.ato&&g.vez!==f.vez){f.vez=g.vez;f.ato=g.ato||null;f.age=g.age;f.n=f.m=-1;f.bateu=false;f.para=f.alvo=null;f.mode=g.modo;f.some=1}
+        if(g.ato!==(f.ato??'')||g.ato&&g.vez!==f.vez){f.vez=g.vez;f.ato=g.ato||null;f.age=g.age;f.n=f.m=-1;f.bateu=false;f.para=f.alvo=null;f.quica=f.bola=0;f.mode=g.modo;f.some=1}
       }
     }
     f.wait=f.mode==='reel'?g.fim??1.7:9
@@ -615,7 +634,7 @@ export function invasores(ctx,o){
   }
 
   function step(dt){
-    t+=dt;nave(dt);gado(dt);cenario(dt);corre(dt)
+    t+=dt;nave(dt);gado(dt);cenario(dt);corre(dt);novos.step(dt)
     for(let i=riscos.length-1;i>=0;i--){riscos[i].age+=dt;if(riscos[i].age>riscos[i].vida)riscos.splice(i,1)}
     for(let i=marcas.length-1;i>=0;i--){
       const m=marcas[i];m.t+=dt;m.pulso-=dt
@@ -630,7 +649,7 @@ export function invasores(ctx,o){
     let k=0
     for(const r of riscos){const f=1-r.age/r.vida;for(let i=1;i<r.pts.length&&k<RAIOS;i++){a.copy(r.pts[i-1]);b.subVectors(r.pts[i],a);const l=b.length();qt.setFromUnitVectors(up,b.divideScalar(l||1));const w=Math.max(r.grosso,.0016*camera.position.distanceTo(a))*(.35+.65*f);linha.setMatrixAt(k,mt.compose(a,qt,st.set(w,l*1.03,w)));linha.setColorAt(k++,cor.copy(r.cor).multiplyScalar(.5+1.3*f))}}
     linha.count=k;linha.visible=k>0;if(k){linha.instanceMatrix.needsUpdate=true;linha.instanceColor.needsUpdate=true}
-    pintaCoisas()
+    pintaCoisas();novos.draw(foes)
     if(!disco)return
     disco.grupo.visible=n.on
     if(n.on){
@@ -641,12 +660,12 @@ export function invasores(ctx,o){
     const f=n.on&&(n.fase==='solta'||n.fase==='fica')?1:0;disco.u.forca.value+=(f-disco.u.forca.value)*Math.min(1,6*dt);disco.feixe.visible=n.on&&disco.u.forca.value>.02;disco.u.time.value=t
     if(disco.feixe.visible){disco.feixe.position.set(n.p.x,n.p.y-1.05,n.p.z);disco.feixe.scale.set(1,Math.max(1,n.p.y-1.05-n.chao),1)}
   }
-  function reset(){riscos.length=marcas.length=caindo.length=dentes.length=aneis.length=0;if(props)props.cubo.visible=props.dente.visible=false;n.vacaLivre=0;if(n.on)sai();if(boi)boi.visible=false;barra(false)}
+  function reset(){novos.reset();riscos.length=marcas.length=caindo.length=dentes.length=aneis.length=0;if(props)props.cubo.visible=props.dente.visible=false;n.vacaLivre=0;if(n.on)sai();if(boi)boi.visible=false;barra(false)}
   // What the view should come round to: whoever has just come, or is the
   // one to watch.
   function olhar(){
     if(n.on&&(n.fase==='vem'||n.fase==='solta'&&n.t<1.6||n.fase==='cai'))return n.p
     return foes.find(f=>f.vilao&&f.mode!=='gone'&&(f.some??1)>.5)?.p??null
   }
-  return {regras,posa,olhar,step,draw,reset,desce,invade,vilao,manda,apanhou,derrota,conta,ouve,errou,feito,relampago,marca,cai,brota,prepara:traz,get nave(){return n}}
+  return {regras,posa,olhar,step,draw,reset,desce,invade,vilao,manda,apanhou,derrota,conta,ouve,errou,feito,relampago,marca,cai,brota,soltos:novos.soltos,prepara(){traz();novos.prepara()},get nave(){return n}}
 }

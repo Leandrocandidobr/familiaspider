@@ -1,4 +1,4 @@
-// The arena: one of four challenges (../arena/desafios.js), picked off the
+// The arena: one of five challenges (../arena/desafios.js), picked off the
 // posters on the way in. Waves of Santas with the virus and then the great
 // one, who comes up through the floor (noel.js) and is cured; waves of robots
 // and their king; all the villains, one after another; or waves without end,
@@ -10,11 +10,13 @@ import * as T from 'three'
 import {noelzao} from './noel.js'
 import {fala} from '../ui/fala.js'
 import {premiar} from '../roupas.js'
-import {desafio,NOEIS,DIZ_NOEL,ROBOS,DIZ_ROBOS,CHEFES,CORACOES,onda,anota,recordes,relogio,pedido,embrulha,abre} from '../arena/desafios.js'
+import {desafio,NOEIS,DIZ_NOEL,ROBOS,DIZ_ROBOS,CHEFES,NOVATOS,RODA,CORACOES,onda,anota,recordes,relogio,pedido,embrulha,abre} from '../arena/desafios.js'
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 // As many as may be on their feet at once: the rest wait their turn outside.
 const CABEM=9
-const ROBO=['sucata','voador','bomba','salta','blindado','ima'],EQUIPES={noel:['noel'],robos:[...ROBO,'rei'],chefes:[...CHEFES,'voador','sucata'],vivo:[...ROBO,'noel','verde','polvo','bruto',...CHEFES]}
+const ROBO=['sucata','voador','bomba','salta','blindado','ima'],EQUIPES={noel:['noel'],robos:[...ROBO,'rei'],chefes:[...CHEFES,'voador','sucata'],novos:[...NOVATOS],vivo:[...ROBO,'noel','verde','polvo','bruto',...RODA]}
+// Where it is villains only, one after another.
+const FILAS={chefes:CHEFES,novos:NOVATOS}
 
 export function arena(all){
   const {ctx,motor,options,page,foes,state,suit,recruit,equipe,play,tell,flash,pop,rede,barra}=all
@@ -80,19 +82,19 @@ export function arena(all){
     }else if(modo==='robos'){
       if(round>=ROBOS.length){chama('rei');return}
       tell(`Onda ${round+1} de ${total} · ${DIZ_ROBOS[round]}`,2.8);play('alert');solta([...ROBOS[round]]);wait=2.6
-    }else if(modo==='chefes'){chama(CHEFES[round],.95+.05*round);wait=3.6}
+    }else if(FILAS[modo]){chama(FILAS[modo][round],.95+.05*round);wait=3.6}
     else{
       const o=onda(round+1);forca=o.forca*(1+.2*(gente()-1));solta([...o.quem]);wait=2.8
       if(o.chefe)chama(o.chefe,o.forcaChefe);else{tell(`Onda ${round+1} · ${o.diz}`,2.4);play('alert')}
     }
   }
-  const solta=l=>{fila=l;enter(fila.splice(0,CABEM))},ondas=()=>modo==='noel'?NOEIS.length:modo==='robos'?ROBOS.length:modo==='chefes'?CHEFES.length:0
+  const solta=l=>{fila=l;enter(fila.splice(0,CABEM))},ondas=()=>modo==='noel'?NOEIS.length:modo==='robos'?ROBOS.length:FILAS[modo]?.length??0
   // The wave is over: a word, and a heart back for a villain beaten.
   function limpou(){
     if(vilao){
       vilao=null
       if(modo==='robos')return acaba(1,'A arena é de vocês!',2800)
-      if(modo==='chefes'){if(round>=CHEFES.length-1)return acaba(1,'A arena é de vocês!',2800);wait=4.2;setTimeout(()=>{if(modo==='chefes'&&!over&&!vilao)tell(round===CHEFES.length-2?'Último chefe!':'Chefe derrotado! O próximo já vem!',2.6)},1500);return}
+      if(FILAS[modo]){const L=FILAS[modo].length,m=modo;if(round>=L-1)return acaba(1,'A arena é de vocês!',2800);wait=4.2;setTimeout(()=>{if(modo===m&&!over&&!vilao)tell(round===L-2?'Último chefe!':'Chefe derrotado! O próximo já vem!',2.6)},1500);return}
       if(modo==='vivo'){if(vidas<CORACOES){vidas++;tell('Ganharam um coração!',2);play('oba')}wait=3.6;return}
     }
     if(modo==='vivo'){play('luz');wait=2.2}
@@ -206,7 +208,7 @@ export function arena(all){
   function faixa(){
     if(!painel)return
     const D=modo&&desafio(modo),n=ondas(),final=modo==='noel'&&boss||modo==='robos'&&round>=n
-    const f=!D||over?{chama:!painel.aberto&&!modo&&pediu}:{icon:D.icon,texto:round<0?'Prepare-se!':modo==='chefes'?`Chefe ${Math.min(n,round+1)} de ${n}`:modo==='vivo'?`Onda ${round+1}`:final?'Chefe final':`Onda ${Math.min(n,round+1)} de ${n}`,relogio:modo==='vivo'?'':relogio(tempo),vidas:modo==='vivo'?vidas:null}
+    const f=!D||over?{chama:!painel.aberto&&!modo&&pediu}:{icon:D.icon,texto:round<0?'Prepare-se!':FILAS[modo]?`Chefe ${Math.min(n,round+1)} de ${n}`:modo==='vivo'?`Onda ${round+1}`:final?'Chefe final':`Onda ${Math.min(n,round+1)} de ${n}`,relogio:modo==='vivo'?'':relogio(tempo),vidas:modo==='vivo'?vidas:null}
     const k=JSON.stringify(f);if(k===visto)return;visto=k;painel.faixa(f)
   }
   // Walls that are not seen, round the square and over it.

@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com quatro desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com cinco desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -49,6 +49,8 @@ Cada aliança chama pelo rádio e tem duas missões. A segunda aparece depois qu
 
 Vilão vencido não some para sempre. Depois de alguns minutos de sossego um deles chama no rádio, ao acaso (vale também para o Maremoto e para os robôs dos presentes): volta um pouco mais forte a cada vitória, até 50% a mais, e com tudo em outros lugares. Quem está em Goiânia pode viajar direto para lá.
 
+Os outros vilões da cidade chegam sozinhos, sem missão: veja "Vilões", em Luta.
+
 Fica em `src/game/alianca/`: `roteiros.js` diz quais são as missões e quem volta, `apagao.js`, `magnetao.js`, `sementes.js` e `nevasca.js` são as quatro missões, `falantes.js` tem o que cada um fala. Os golpes dos vilões estão em `src/game/brawl/invasores.js` e os corpos em `bichos.js`.
 
 ## Luta
@@ -67,19 +69,43 @@ Cada um da família luta do seu jeito. Batendo sem parar, a primeira sequência 
 
 O contador mostra a escola, sobe de nível (Boa, Massa, Brabo, Lendário, Inacreditável) e tem uma barrinha com o tempo que falta para o combo cair. Cada pancada toca uma nota mais aguda que a anterior.
 
+### Vilões
+
+De vez em quando um vilão desce na rua, com nome, barra de vida e três golpes, um depois do outro. Todo golpe avisa antes: uma marca no chão, uma pose, um som. Depois dele sobra um instante para bater de volta. Quem apanha muito seguido fica tonto, e com menos da metade da vida o golpe vem mais forte.
+
+| Vilão | Os três golpes | Como escapar |
+| --- | --- | --- |
+| **Capitão Rojão** | Rojões que caem nas marcas, busca-pé que corre atrás e leque de traques | Sair das marcas, pular o busca-pé |
+| **Dona Enchente** | Onda, jorros que sobem da rua e bolhas | Pular a onda, sair das marcas |
+| **Tatu-Tanque** | Rola de parede em parede, cava e sai embaixo de você, tiro de canhão | Deixar rolar: ele fica tonto. Bater no morrinho enquanto cava tira ele do buraco |
+| **Zé Carrapicho** | Espinhos para todo lado, laço com cabeçada e moitas que cruzam a rua | Pular os espinhos, ficar longe do laço |
+| Apagão | Raios, sumiço e temporal | Sair das marcas |
+| Rainha Vespa | Ferrões, mergulho e zangões | Desviar do mergulho |
+| Fantasma | Cópias, susto e cartas | Achar o de verdade |
+| Magnetão | Puxa, chuva de sucata e parafusos | Correr do ímã |
+| Dona Nevasca | Bolas de neve, gelo e pirueta | Pular o anel de gelo |
+
+Os robôs também batem em sequência, até três golpes, e os grandes acabam com uma pancada no chão.
+
+- `src/game/brawl/invasores.js` tem os vilões e os aliens; `novatos-luta.js`, os golpes dos quatro primeiros da tabela. Os corpos estão em `bichos.js` e `novatos.js`, e as peças que todos usam em `moldes.js`.
+- Para criar um vilão: o corpo em `novatos.js`, a ficha em `VILOES`, os golpes em `novatos-luta.js` e o nome de cada golpe no fim de `ATOS`. A ordem de `ATOS` e de `VILOES` é o que um celular manda para o outro, então o novo entra sempre no fim.
+
+### Para mexer nos golpes
+
 - `src/game/brawl/estilos.js`: as escolas e os poderes, golpe por golpe. Para criar um golpe: o tempo e a força ali, o desenho em `src/heroi/golpes.js`.
 - `src/game/brawl/efeitos.js`: o rastro da mão e do pé, os raios e as estrelinhas.
 - `test/combos.test.mjs` confere que todo golpe citado existe e tem desenho.
 
 ## Arena
 
-Uma praça fechada, com um portal em cada cidade. Quem chega escolhe um cartaz (toque, teclas de 1 a 4 ou controle), e dá para ir direto de um deles pelo guia, na aba Missões.
+Uma praça fechada, com um portal em cada cidade. Quem chega escolhe um cartaz (toque, teclas de 1 a 5 ou controle), e dá para ir direto de um deles pelo guia, na aba Missões.
 
 | Desafio | O que é | Recorde |
 | --- | --- | --- |
 | Papai Noel Covid | Cinco ondas de Papais Noéis doentes, e o Noelzão no fim | Menor tempo |
 | Invasão dos Robôs | Cinco ondas de robôs, e o **Rei Sucata** no fim | Menor tempo |
 | Arena dos Chefes | Fantasma, Apagão, Rainha Vespa, Dona Nevasca, Magnetão e Rei Sucata, um de cada vez | Menor tempo |
+| Turma da Bagunça | Capitão Rojão, Dona Enchente, Tatu-Tanque e Zé Carrapicho, um de cada vez | Menor tempo |
 | Sobrevivência | Ondas sem fim, com um vilão a cada cinco e cinco corações para o time todo. Vencer um vilão devolve um coração | Onda mais longe |
 
 Só a Sobrevivência dá para perder. Os recordes ficam guardados no aparelho. No fim o portal abre, e para jogar de novo é só bater no quadro de desafios da praça ou tocar em "Desafios".
@@ -90,7 +116,7 @@ Em dois celulares, quem escolhe primeiro comanda e o outro entra no mesmo desafi
 
 - `src/game/arena/`: `desafios.js` as ondas, os recordes e o que passa de um celular para o outro, `painel.js` os cartazes, o resultado e a faixa do alto, `quadro.js` o quadro da praça.
 - `src/game/brawl/arena.js` toca os desafios, e `src/game/junto/luta.js` é a luta entre celulares.
-- `art/arena/cartazes.webp` são as quatro fotos, tiradas do próprio jogo com `scripts/arena/`.
+- `art/arena/cartazes.webp` são as cinco fotos, tiradas do próprio jogo com `scripts/arena/`.
 
 ## Chamados da cidade
 

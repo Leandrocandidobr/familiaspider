@@ -1,8 +1,8 @@
-// The four pictures of the arena's posters, taken in the game itself. Open
+// The five pictures of the arena's posters, taken in the game itself. Open
 // the arena with ?debug, paste this in the console, and then one of CENAS:
-//   CENAS.noel()   CENAS.robos()   CENAS.chefes()   CENAS.vivo()
+//   CENAS.noel()   CENAS.robos()   CENAS.chefes()   CENAS.vivo()   CENAS.novos()
 // Each stands everybody in their places and draws one picture, 4 by 3, to be
-// kept as noel.png, robos.png, chefes.png and vivo.png; folha.py cuts them
+// kept as noel.png, robos.png, chefes.png, vivo.png and novos.png; folha.py cuts them
 // and puts them side by side in art/arena/cartazes.webp.
 {
 const {ctx}=ESTUDIO,g=window.game,V=g.motor.position.constructor,A=g.fight.arena,I=g.fight.inva,CHAO=-19.2
@@ -21,6 +21,11 @@ globalThis.CENAS={
     vazia('chefes');heroi(40,46);const yaw=-2.05,sx=Math.cos(yaw),sz=-Math.sin(yaw),fx=Math.sin(yaw),fz=Math.cos(yaw)
     const l=[['apagao',-.95,.8,'temporal'],['magnetao',1.05,.75,'puxa'],['nevasca',-2.25,-.1,'bolas'],['fantasma',2.45,-.3],['vespa',0,-.7]].map(([k,s,f,ato])=>{const p=new V(30.5+sx*s+fx*f,CHAO+(k==='vespa'?1.75:0),33.5+sz*s+fz*f),v=I.vilao(k,p.clone());return {v,p,ato}})
     const firma=()=>{for(const {v,p,ato} of l){v.p.copy(p);v.v.set(0,0,0);v.wait=9;v.yaw=yaw;v.fresh=-1;v.ato=ato??null;v.mode=ato?'wind':'stand';v.age=.2}};corre(80,firma);firma();foto([25.7,-18.45,31],[30.5,-17.55,33.5])
+  },
+  novos(){
+    vazia('novos');heroi(23.2,29.6);const yaw=-2.05,sx=Math.cos(yaw),sz=-Math.sin(yaw),fx=Math.sin(yaw),fz=Math.cos(yaw)
+    const l=[['rojao',-.80,.75,'buscape','wind',.3],['enchente',.80,.80,'jorro','wind',.2],['tatu',-2.35,-.10,'canhao','wind',.3],['carrapicho',2.35,-.10,'laco','wind',.02]].map(([k,s,f,ato,mode,age])=>{const p=new V(30.5+sx*s+fx*f,CHAO,33.5+sz*s+fz*f),v=I.vilao(k,p.clone());return {v,p,ato,mode,age}})
+    const firma=()=>{for(const {v,p,ato,mode,age} of l){v.p.copy(p);v.v.set(0,0,0);v.wait=9;v.yaw=yaw;v.fresh=-1;v.ato=ato;v.mode=mode;v.age=age;v.n=99;v.air=false}g.fight.sparks.length=0;I.soltos.length=0};corre(80,firma);for(let i=0;i<45;i++)g.render(1/30,true);corre(1,firma);firma();foto([24.9,-18.3,30.6],[30.5,-17.62,33.5])
   },
   vivo(){
     vazia('vivo');const H=[30.4,41.8],l=[['bruto',-4.2,-.4],['sucata',-2.6,-1.9],['noel',-2.4,1.8],['verde',-1.6,-2.9],['polvo',-1.5,2.9],['sucata',-3.4,2.6],['noel',-3.6,-2.6],['bomba',-1.2,-1.35],['salta',-1.5,1.2],['voador',-2.2,-1.3,2.5],['voador',-2.4,1.5,2.7]]

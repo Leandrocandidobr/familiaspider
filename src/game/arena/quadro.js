@@ -1,8 +1,9 @@
-// The board in the square: the four posters under a little roof. A blow on it
+// The board in the square: the posters under a little roof. A blow on it
 // brings them up to be picked from (brawl/arena.js), so that there is a way
 // back to them without touching the screen.
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {DESAFIOS} from './desafios.js'
 
 const cartazes=new URL('../../../art/arena/cartazes.webp',import.meta.url).href
 const caixa=(w,h,d,x,y,z,hex,r=0)=>{
@@ -20,9 +21,10 @@ export function quadro(ctx,{at:[x,y,z],yaw}){
   pau.castShadow=pau.receiveShadow=true;no.add(pau)
   const folha=new T.MeshBasicMaterial({color:0xd8d2c8}),papel=new T.MeshBasicMaterial({color:0xcfc6b4})
   new T.TextureLoader().load(cartazes,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=ctx.low?2:4;folha.map=t;folha.needsUpdate=true})
-  for(let i=0;i<4;i++){
-    const w=.92,h=.69,g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setX(k,(i+uv.getX(k))/4)
-    const p=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w+.07,h+.30),papel),m=new T.Mesh(g,folha);f.position.set(0,-.075,0);m.position.z=.006;p.add(f,m);p.position.set((i-1.5)*1.0,1.70,.035+.004*i);p.rotation.z=[.025,-.018,.012,-.028][i];no.add(p)
+  const M=DESAFIOS.length
+  for(let i=0;i<M;i++){
+    const w=.92*4/M,h=.69*4/M,g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setX(k,(i+uv.getX(k))/M)
+    const p=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w+.07,h+.30),papel),m=new T.Mesh(g,folha);f.position.set(0,-.075,0);m.position.z=.006;p.add(f,m);p.position.set((i-(M-1)/2)*4/M,1.70+(i%2?-.05:.04),.035+.004*i);p.rotation.z=[.025,-.018,.012,-.028,.020][i%5];no.add(p)
   }
   const nome=new T.Mesh(new T.PlaneGeometry(1.9,.297),new T.MeshBasicMaterial({map:letreiro(),color:0xe6e0d6}));nome.position.set(0,2.52,.10);no.add(nome)
   no.position.set(x,y,z);no.rotation.y=yaw;no.name='Quadro de desafios';ctx.scene.add(no)
