@@ -44,7 +44,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${tile('missoes','missao','Missões')}
         ${tile('guia','ajuda','O que é?')}
       </div>`
-    // How it sounds and how it is drawn.
+    // How it sounds and how it is drawn, and below it all which version this is.
     const ajustes=`<div class="grade tres-col">
         ${tile('tocar','musica',s.music?'Música ligada':'Música desligada',`aria-pressed="${s.music}"`)}
         ${s.trazidas?'':tile('musicas','nota','Escolher músicas')}
@@ -56,7 +56,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${tile('ajustes','ajustes','Mais ajustes')}
         ${c?tile('conta','conta','Minha conta'):''}
         ${s.app&&!novo?tile('atualizar','baixar',s.app.texto):''}
-      </div>`
+      </div>${s.versao?`<p class="versao">Versão ${s.versao}</p>`:''}`
     const paginas={heroi,jogar,ajustes}
     sheet.innerHTML=`<div class="corpo"><header><div class="abas" role="tablist" aria-label="Menu">${ABAS.map(([id,ic,nome])=>`<button type="button" role="tab" id="aba-${id}" data-aba="${id}" aria-selected="${id===aba}" aria-controls="pagina-${id}" tabindex="${id===aba?0:-1}">${icone(ic)}<span>${nome}</span></button>`).join('')}</div>
       <button type="button" data-ui="fechar" class="x" aria-label="Fechar">${icone('fechar')}</button></header>

@@ -16,6 +16,20 @@ export function estado(){
 export const ouve=f=>{ouvintes.add(f);return ()=>ouvintes.delete(f)}
 if(noApp)globalThis.casaAviso=()=>{const e=estado();for(const f of ouvintes)f(e)}
 
+// Which version this is. Its number is the second it was published, so it says
+// the day and the time: whoever opens the menu sees that the game has changed.
+// The app knows the one it serves; a browser reads the file the app reads.
+let doSite=0
+export const numero=()=>noApp?estado().numero:doSite
+const dois=n=>String(n).padStart(2,'0')
+export function quando(n=numero()){
+  if(!(n>0))return ''
+  const d=new Date(n*1000)
+  return `${dois(d.getDate())}/${dois(d.getMonth()+1)} · ${dois(d.getHours())}:${dois(d.getMinutes())}`
+}
+if(!noApp&&typeof document!=='undefined'&&/^https?:$/.test(globalThis.location?.protocol??''))
+  fetch(new URL('versao.txt',document.baseURI)).then(r=>r.ok?r.text():'').then(t=>{doSite=Number(/^numero (\d+)$/m.exec(t)?.[1])||0}).catch(()=>{})
+
 // The page began; it is running; it could not go on.
 if(noApp)casa.comecou?.()
 export const rodou=()=>{if(noApp)casa.roda?.()}

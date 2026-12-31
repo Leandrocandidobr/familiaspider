@@ -1,5 +1,5 @@
 import './letras.js'
-import {rodou,falhou,botao,ouve as ouveApp} from './atualiza.js'
+import {rodou,falhou,botao,quando,ouve as ouveApp} from './atualiza.js'
 import './senha.js'
 import {carregando,pronto,fechar} from './abertura.js'
 import {names as climate} from './game/weather.js'
@@ -723,7 +723,7 @@ function realtime(ctx,game,wardrobe){
     if(u.href===antes)location.reload();else location.replace(u.href)
   }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),conta:salvo.resumo(game.suit.id),meu:id=>conta.tem('poder',id),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',deserto:temNave()&&!!ctx.mar&&'Deserto',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    state:()=>({...vestido(),conta:salvo.resumo(game.suit.id),meu:id=>conta.tem('poder',id),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',deserto:temNave()&&!!ctx.mar&&'Deserto',nick:nick(),app:botao(),versao:quando(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
     act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),deserto:()=>ctx.mar?.deserto(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),loja:aba=>salvo.abreLoja(aba),conta:()=>salvo.abreConta(),cla:()=>salvo.abreCla(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})

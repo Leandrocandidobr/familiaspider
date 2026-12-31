@@ -13,7 +13,7 @@ Na página [Baixar](https://github.com/Leandrocandidobr/familiaspider/releases/t
 
 `npm run publicar` monta `site/` e `docs/` e dá um número à versão (`docs/versao.txt`). Depois é gravar no git e mandar para a `main`.
 
-Quem tem o aplicativo do Android não instala de novo: a cada vez que abre, ele olha esse número, baixa só os arquivos que mudaram, confere um por um e troca. Se a versão nova não abrir, ele volta sozinho para a anterior. Mexeu à mão em alguma coisa dentro de `docs/`? Rode `npm run versao`, ou o aplicativo recusa a versão por não bater com a lista.
+Quem tem o aplicativo do Android não instala de novo: a cada vez que abre, ele olha esse número, baixa só os arquivos que mudaram, confere um por um e troca. Se a versão nova não abrir, ele volta sozinho para a anterior. O número da versão é o segundo em que ela foi publicada, e por isso o menu do jogo, em Ajustes, mostra a versão como dia e hora (`Versão 31/12 · 11:52`): é ali que quem joga vê que o jogo mudou. Mexeu à mão em alguma coisa dentro de `docs/`? Rode `npm run versao`, ou o aplicativo recusa a versão por não bater com a lista.
 
 Só quando muda o próprio aplicativo (a pasta `android/`: código Java, permissões, ícone) é preciso instalar o APK outra vez. Aí some 1 em `casca`, em `android/casca.properties`, e o menu do jogo avisa quem tem o antigo.
 
