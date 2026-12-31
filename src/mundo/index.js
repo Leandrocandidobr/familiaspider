@@ -49,5 +49,5 @@ export function mundo(d){
   ouveNick(()=>c.sobe());c.comeca({porta:d.porta,nick})
   if(c.montou){if(c.dono)d.arruma();convidado()}else primeira().catch(e=>console.warn('Mundo',e))
   // For the menu: what there is in the pocket, the level of a power, and whose clan.
-  return {abreLoja,abreConta,abreCla,resumo:poder=>c.montou?{carteira:carteira(),nivel:c.nivel('poder',poder),cla:c.cla?limpo(c.cla.nome):'',dono:c.dono}:null}
+  return {abreLoja,abreConta,abreCla,resumo:poder=>c.montou?{carteira:carteira(),codigo:limpo(c.codigo),nivel:c.nivel('poder',poder),cla:c.cla?limpo(c.cla.nome):'',dono:c.dono}:null}
 }

@@ -7,7 +7,7 @@ import {cartaoDoCodigo,botaoDoCodigo} from './comeco.js'
 
 export const quando=(t,agora=Date.now())=>{const d=Math.floor((agora-3*36e5)/864e5)-Math.floor((t-3*36e5)/864e5);return d<=0?'hoje':d===1?'ontem':d<60?`há ${d} dias`:`há ${Math.floor(d/30)} meses`}
 export function minha({hold,nick,recomeca=()=>location.reload()}){
-  let ve=false,parte='',certeza='',turma=null,alguem=null
+  let ve=true,parte='',certeza='',turma=null,alguem=null
   const P=folha({nome:'conta',titulo:()=>parte==='turma'?'A turma toda':'Minha conta',hold,pinta(){
     const e=conta.estado;if(!e)return '<p>Monte o seu time primeiro.</p>'
     if(parte==='turma')return `<ul class="gente">${(turma??[]).map(o=>`<li><div><b>${limpo(o.nick)}${o.dono?' · dono':''}</b><span>${o.cla?limpo(o.cla)+' · ':''}entrou ${quando(o.vista,e.hora)}</span><span class="tem">${valor({g:o.g,m:o.m})}</span></div>${o.dono?'':`<button type="button" class="outro" data-faz="alguem" data-id="${o.id}" aria-expanded="${alguem===o.id}">${icone('pontos')}<span class="so">Mais</span></button>`}${alguem===o.id?`<div class="acoes"><button type="button" class="outro" data-faz="presente" data-id="${o.id}">${icone('presente')}<span>Dar 1.000 de grana e 10 medalhas</span></button><button type="button" class="outro" data-faz="socorre" data-id="${o.id}">${icone('conta')}<span>Código novo</span></button><button type="button" class="perigo" data-faz="expulsa" data-id="${o.id}">${icone('fechar')}<span>${certeza==='expulsa'?'Apagar mesmo?':'Apagar a conta'}</span></button></div>`:''}</li>`).join('')}</ul><button type="button" class="outro" data-faz="volta">${icone('voltar')}<span>Voltar</span></button>`
@@ -38,6 +38,6 @@ export function minha({hold,nick,recomeca=()=>location.reload()}){
     if(faz==='socorre'){const r=await P.tenta(b,()=>conta.socorre(id));if(r?.ok){const o=turma.find(o=>o.id===id);P.diz('Código novo de '+o.nick+': '+r.codigo);manda('Seu código novo do Família Spider: '+r.codigo)}return}
     if(faz==='expulsa'){if(pede('expulsa')){const r=await P.tenta(b,()=>conta.pede({faz:'expulsa',quem:id}),'Conta apagada.');if(r?.ok){turma=turma.filter(o=>o.id!==id);P.refaz()}}return}
     await botaoDoCodigo(faz,P)
-  },aoFechar(){ve=false;parte='';certeza='';alguem=null}})
+  },aoFechar(){ve=true;parte='';certeza='';alguem=null}})
   return P
 }

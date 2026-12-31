@@ -16,10 +16,12 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     const s=state(),now=heroes.find(h=>h.id===s.hero),c=s.conta,novo=!!s.app?.vivo
     // Whatever had the focus has it again, on the page made anew.
     const f=sheet.contains(document.activeElement)?document.activeElement.dataset:null,y=sheet.scrollTop
-    // Who plays, and what is theirs: the name, the nick, the power and its level, the clan, the pocket.
+    // Who plays, and what is theirs: the name, the nick, the code of the account (always in sight,
+    // so nobody loses it), the power and its level, the clan, the pocket.
     const heroi=`<div class="ficha"><button type="button" data-ui="elenco" class="retrato" aria-label="Trocar personagem"><img src="${now?.picture??''}" alt="" width="104" height="104"><i>${icone('gente')}</i></button>
         <div class="dados"><b>${now?.name??''}</b>
           <button type="button" data-ui="nick" class="meu-nick">${icone('lapis')}<span>${s.nick||'Escolher seu nick'}</span></button>
+          ${c?.codigo?`<button type="button" data-ui="conta" class="meu-codigo" aria-label="Meu código: ${c.codigo}. Abrir Minha conta">${icone('conta')}<span>${c.codigo}</span></button>`:''}
           <p>${icone(poderes[s.suit]?.[0]??'teia')}<span>${s.poder??''}${c?' · nível '+c.nivel:''}</span></p>
           ${c?.cla?`<p>${icone('cla')}<span>${c.cla}</span></p>`:''}${c?.dono?`<p>${icone('chefe')}<span>Dono do jogo</span></p>`:''}</div></div>
       ${c?`<button type="button" data-ui="loja" class="bolso">${c.carteira}<span>${icone('loja')}<b>Loja</b></span></button>`:''}
