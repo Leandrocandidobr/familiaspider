@@ -191,6 +191,16 @@ void main(){
   // The ship's own drawing, its yellow in the colours of whoever has it.
   #ifdef LISA
   base=pow(texture2D(foto,vUv).rgb,vec3(.84))*1.16;
+  #elif defined(DELA)
+  // One with a drawing of its own: as it came, but for what somebody chose (pure white is "as it came").
+  vec3 f=texture2D(foto,vUv).rgb;float hi=max(f.r,max(f.g,f.b)),lo=min(f.r,min(f.g,f.b)),g=dot(f,vec3(.35,.5,.15));
+  #if DELA==2
+  float am=smoothstep(.34,.58,g);vec3 pt=pinta[0]*(.25+1.05*g);
+  #else
+  float am=smoothstep(.42,.60,(hi-lo)/max(hi,.02))*smoothstep(.10,.22,hi)*step(f.b,f.r);vec3 pt=pinta[0]*(.25+1.15*hi);
+  #endif
+  vec3 sim=step(vec3(.995),vec3(min(pinta[0].r,min(pinta[0].g,pinta[0].b)),min(pinta[1].r,min(pinta[1].g,pinta[1].b)),min(pinta[2].r,min(pinta[2].g,pinta[2].b))));
+  vec3 q=pow(f,vec3(.82))*1.20;q=mix(q,q*pinta[1],(1.-am)*(1.-sim.y));q=mix(q,pt,am*(1.-sim.x));base=mix(q,pinta[2]*1.1,smoothstep(.80,.92,lo)*(1.-sim.z));k=max(k,.24);
   #else
   vec3 f=texture2D(foto,vUv).rgb;float am=smoothstep(.06,.20,f.r-f.b),g=dot(f,vec3(.35,.5,.15));f=mix(pow(f,vec3(.86))*1.22*pinta[1],pinta[0]*(.35+1.65*g),am);float br=smoothstep(.70,.86,min(f.r,min(f.g,f.b)));base=mix(f,pinta[2],br*.6);k=max(k,.24);
   #endif

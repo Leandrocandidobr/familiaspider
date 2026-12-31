@@ -49,7 +49,7 @@ export const TABELA={
     mascote:{preco:{g:900},itens:{cachorro:{},gato:{},tartaruga:{},coelho:{},calopsita:{}}},
     // Ships (cosmos/hangar.js). The family's own is everybody's; besides it, one more small one and a
     // capital, and half of what it cost is given back for one that is sold.
-    nave:{vagas:2,classes:{um:1,capital:1},vende:.5,itens:{besouro:{classe:'um',preco:{g:1200}},marimbondo:{classe:'um',preco:{g:1800}},sucuri:{classe:'capital',preco:{g:4000}}}},
+    nave:{vagas:2,classes:{um:1,capital:1},vende:.5,itens:{besouro:{classe:'um',preco:{g:1200}},marimbondo:{classe:'um',preco:{g:1800}},tatu:{classe:'um',preco:{g:2000}},garca:{classe:'um',preco:{g:2400}},calango:{classe:'um',preco:{g:3000}},carcara:{classe:'um',preco:{g:3600}},sucuri:{classe:'capital',preco:{g:4000}},arraia:{classe:'capital',preco:{g:6000}}}},
     // Their parts, good for whichever of them is flown.
     peca:{preco:{g:200,c:15},nivel:{max:5,precos:[{g:300,c:25},{g:450,c:40},{g:600,c:60},{g:800,c:90}]},itens:{motor:{},escudo:{},canhao:{}}},
     // Whose clothes, and which: `jeremy:skin1`. One price for them all.

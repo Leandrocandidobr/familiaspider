@@ -35,8 +35,9 @@ async function modelo(nome,o){
   const P=[],N=[],C=[],U=[],J=[],W=[],I=[];let base=0
   const giro=(o.gira??0)*Math.PI/180,cg=Math.cos(giro),sg=Math.sin(giro),K=o.k??1,ajusta=[cg*K,0,-sg*K,0,0,K,0,0,sg*K,0,cg*K,0,0,0,0,1]
   const visita=async n=>{
-    const mesh=n.getMesh()
-    if(mesh&&!(o.sem&&o.sem.test(n.getName()+' '+mesh.getName()))&&(!o.so||o.so.test(n.getName()+' '+mesh.getName()))){
+    // (`pai`: what it hangs from has a say in what it is called too.)
+    const mesh=n.getMesh(),nomeado=(()=>{if(!o.pai)return n.getName()+' '+mesh?.getName();let s='',p=n;while(p?.getName){s='/'+p.getName()+s;p=p.getParentNode?.()}return s})()
+    if(mesh&&!(o.sem&&o.sem.test(nomeado))&&(!o.so||o.so.test(nomeado))){
       const M=skin&&n.getSkin()?null:mul(ajusta,n.getWorldMatrix()),osso=skin&&!n.getSkin()?(()=>{let p=n;while(p&&!ossos.includes(p))p=p.getParentNode?.();return p?ossos.indexOf(p):0})():-1
       for(const pr of mesh.listPrimitives()){
         const a=pr.getAttribute('POSITION'),b=pr.getAttribute('NORMAL'),uv=pr.getAttribute('TEXCOORD_0'),vc=pr.getAttribute('COLOR_0'),jo=pr.getAttribute('JOINTS_0'),we=pr.getAttribute('WEIGHTS_0'),ix=pr.getIndices(),mat=pr.getMaterial(),q=a.getCount(),img=o.foto?null:await pixels(mat?.getBaseColorTexture()),f=mat?.getBaseColorFactor()??[1,1,1,1],br=mat?brilhoDe(mat):0,troca=o.tinta?.[mat?.getName()]

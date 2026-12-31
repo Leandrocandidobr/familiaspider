@@ -11,6 +11,11 @@
 .mar-veu.areia{background:linear-gradient(#ffe9b8,#f2bd68 46%,#c67a36)}
 .mar-veu.areia i{left:-24vw!important;bottom:auto;top:var(--y);height:5px!important;border:0;border-radius:6px;background:linear-gradient(90deg,#fff3d000,#fff3d0c0);animation-name:voa-areia;animation-duration:.9s!important}
 .mar-veu.areia b{text-shadow:0 3px 0 #7a3a14}
+/* Up through the clouds, to the base over them. */
+.mar-veu.ceu{background:linear-gradient(#16357e,#4f9be6 52%,#e8f6ff)}
+.mar-veu.ceu i{border:0;border-radius:50%;background:radial-gradient(#fff,#ffffff00 70%);transform:scale(4,1.6);bottom:auto;top:-30vh;animation-name:desce-nuvem;animation-duration:.8s!important}
+.mar-veu.ceu b{text-shadow:0 3px 0 #0f2a66}
+@keyframes desce-nuvem{from{transform:translateY(0) scale(4,1.6)}to{transform:translateY(170vh) scale(4,1.6)}}
 @keyframes voa-areia{to{transform:translate(150vw,calc(var(--x)*.4))}}
 @keyframes sobe-bolha{to{transform:translate(var(--x),-130vh)}}
 @keyframes mostra-tarde{to{opacity:1}}

@@ -18,6 +18,7 @@ import './deserto.js'
 import {ventos} from './tempestade.js'
 import './porto.js'
 import './forte.js'
+import './aerea.js'
 import './capivara.js'
 import {bordo,DOCA} from './bordo.js'
 import {cadetes as cadetesDe} from './cadetes.js'
@@ -45,7 +46,7 @@ import {sessao} from './sessao.js'
 import {TIPOS} from './bando.js'
 import {sombras,marca} from './sombra.js'
 import {frota as frotaDe,CORES} from './frota.js'
-import {hangar} from './hangar.js'
+import {hangar,FROTA} from './hangar.js'
 import {po as poDe} from './po.js'
 import {mato as matoDe} from './mato.js'
 import {floresta as florestaDe} from './floresta.js'
@@ -105,7 +106,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // All of it made and at hand, before anybody leaves.
     prepara(){
       return preparo??=(async()=>{
-        const [f]=await Promise.all([frotaDe(tinta,u),uni.pronto]);frota=f;estac.pronta(f);minhaNave()
+        const [f]=await Promise.all([frotaDe(tinta,u),uni.pronto]);frota=f;estac.pronta(f);await f.traz(hangar.qual.modelo);minhaNave()
         if(!pe){const antes=new Set(cena.children);pe=sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca,sente,som,po});quem?.vestir?.(pe.jogo);pe.jogo.actor.root.visible=false;pe.bicho=levaBicho(pe.ctx,pe.jogo);doSessao=cena.children.filter(o=>!antes.has(o));vila=vilas({cena,tinta,u,terra,S:pe.S,low,leve,monta:MONTA,som,diz:(t,q)=>painel.diz(t,q),po});pe.secos=()=>vila.secos;mato=matoDe({cena,tinta,u,terra,S:pe.S,low,leve});mata=florestaDe({renderer,cena,tinta,u,terra,S:pe.S,low,leve,caiu});fauna=faunaDe({cena,tinta,u,terra,low,leve,po,som});veic=veiculos({cena,tinta,terra,S:pe.S,po,som,sente,leve,jogo:pe.jogo,luta:pe.luta,fere,dispara,aspecto:()=>W/H,secos:()=>vila.secos,topo:aoTopo,tomba:(o,x,z)=>mata.tomba(o,x,z)});nado=nadoDe({jogo:pe.jogo,luta:pe.luta,terra,S:pe.S,po,som,sente,leve,fere,aspecto:()=>W/H,secos:()=>vila.secos,nivel:pe.ctx.nivel,topo:aoTopo});veic.comando=i=>({...i,laser:painel.tiro});
           // Whichever has them in hand: something they drive, or the water.
           pe.ctx.veic={get dentro(){return veic.dentro||nado.on},passo:(dt,i)=>{if(nado.on){veic.passo(dt,null);return nado.passo(dt,i)}return veic.passo(dt,veic.dentro?veic.comando(i):null)},olha:l=>nado.on?nado.olha(l):veic.olha(l),filma:(c,dt)=>nado.on?nado.filma(c,dt):veic.filma(c,dt)};cad=cadetesDe({cena,tinta,u,uh:pe.uh,renderer,leve,po,som,painel,vila,outro:quem?.outro,luta:()=>pe.luta.mundo});mis=missoes({cena,tinta,u,painel,som,vila,po,brinca:()=>cad.brinca(),libera:id=>liberou(id)});gue=guerra({cena,tinta,u,nave,painel,som,po,bolas,leve,low,sente,estac,eu:guerreiro});gue.pronta(f);bor=bordo({tinta,u,leve,low,nave,painel,som,sente,ui,estac,sombra,eu:tripulante});if(palavra)addEventListener('pagehide',()=>tri?.larga());if(palavra)bor.rede=tri=tripulacao({palavra,nome,sobre:()=>({h:quem?.id??null,r:quem?.roupa??null,w:pe.jogo.suit?.id??null,t:veste.salvo.traje,k:veste.salvo.capacete?1:0}),nave,gue,painel,som,casas,eu:capitao});voltas=trafego({cena,frota,po,som,leve})}
@@ -133,8 +134,9 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
       desembarca({x:RECIFE.x+3,z:RECIFE.z-7,yaw});nado.entra({x:RECIFE.x+3,y:-fundo-.9,z:RECIFE.z-7,yaw:yaw+PI});nado.cam.yaw=yaw;nado.cam.pitch=.22;if(!guardado.visitou.includes('atlantida')){guardado.visitou.push('atlantida');guarda()}desenha(0)
     },
     // Straight from a city to the desert (cidade.js): on foot, in its village.
-    async aoDeserto(){
-      await eu.prepara();if(modo==='pe')embarca();tamanho();if(!on){on=true;posto.pausa=pausa;painel.liga(true);painel.temPulso(false)}parado=false;await aoLugar('deserto',null,{pe:true});veuA=1.5;desenha(0)
+    // (Or to the base over its clouds: aerea.js.)
+    async aoSolo(id){
+      await eu.prepara();if(modo==='pe')embarca();tamanho();if(!on){on=true;posto.pausa=pausa;painel.liga(true);painel.temPulso(false)}parado=false;await aoLugar(id,null,{pe:true});if(id==='deserto')veuA=1.5;desenha(0)
     },vento,
     tamanho,frame,sai,abre,tinta,testa:(x,nome='Teste')=>comeca(x,{nome}),set fora(v){fora=v},get fora(){return fora},pinta(){desenha(0)},pousaEm,ambiente,
     // For the tests: time that goes by with nothing drawn.
@@ -429,14 +431,14 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // Nothing to be gathered is left inside of a wall: it goes up over it.
     livre(x,y,z){let topo=y;pe.S.query(x-.9,z-.9,x+.9,z+.9,c=>{for(const s of c)if(s.maxX>x-.9&&s.minX<x+.9&&s.maxZ>z-.9&&s.minZ<z+.9&&s.maxY>topo-1.4)topo=max(topo,s.maxY+1.5)});return topo}})}
   // Back to the Earth: to the very spot they left the city from, if this is a place of the same Earth.
-  const praCasa=()=>dono?.m?.naTerra&&casa.mar?casa.mar(dono.id):casa.volta()
+  const praCasa=()=>(dono?.m?.naTerra||dono?.m?.noCeu)&&casa.mar?casa.mar(dono.id):casa.volta()
   function teleporta(){
-    const vai=f=>{som('teleporte');escuro_(()=>{bor?.desliga();return f()})};const ids=['porto','deserto','atlantida','lua','fuzue','mil','poeirao','picole',...guardado.visitou.filter(i=>/^n/.test(i))].filter((x,i,l)=>l.indexOf(x)===i);som('toque')
-    painel.menu('Teleporte','Pra onde a gente vai?',[...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra?'De volta pra cidade':'De volta pra Terra',icone:'casa',vai:()=>vai(praCasa)}]:[]),...ids.filter(i=>(i!==dono.id||bor?.on)&&corpo(i)?.m.lugares?.some(l=>l.casa||l.x===0&&l.z===0)).map(i=>{const m=corpo(i).m,ok=guardado.visitou.includes(i)||m.naTerra;return {texto:m.nome,sub:ok?m.frase??'':m.estacao?'Vá de nave na primeira vez: fica pertinho da Terra':m.fundo?'Mergulhe no mar da cidade na primeira vez':'Vá de nave na primeira vez',icone:ok?m.fundo?'mergulho':m.naTerra?'cacto':'planeta':'cadeado',apagado:!ok,vai:()=>vai(()=>aoLugar(i,null,{pe:true}))}}),{texto:'Ficar aqui',claro:true,icone:'voltar'}])
+    const vai=f=>{som('teleporte');escuro_(()=>{bor?.desliga();return f()})};const ids=['porto','ninho','deserto','atlantida','lua','fuzue','mil','poeirao','picole',...guardado.visitou.filter(i=>/^n/.test(i))].filter((x,i,l)=>l.indexOf(x)===i);som('toque')
+    painel.menu('Teleporte','Pra onde a gente vai?',[...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra||dono?.m?.noCeu?'De volta pra cidade':'De volta pra Terra',icone:'casa',vai:()=>vai(praCasa)}]:[]),...ids.filter(i=>(i!==dono.id||bor?.on)&&corpo(i)?.m.lugares?.some(l=>l.casa||l.x===0&&l.z===0)).map(i=>{const m=corpo(i).m,ok=guardado.visitou.includes(i)||m.naTerra||m.noCeu;return {texto:m.nome,sub:ok?m.frase??'':m.estacao?'Vá de nave na primeira vez: fica pertinho da Terra':m.fundo?'Mergulhe no mar da cidade na primeira vez':'Vá de nave na primeira vez',icone:ok?m.fundo?'mergulho':m.naTerra?'cacto':'planeta':'cadeado',apagado:!ok,vai:()=>vai(()=>aoLugar(i,null,{pe:true}))}}),{texto:'Ficar aqui',claro:true,icone:'voltar'}])
   }
   function pausa(){
     if(painel.aberto)return painel.fechaMenu();parado=true;const v=()=>{parado=false}
-    painel.menu('Pausa','',[{texto:'Continuar',icone:'ir'},{texto:'Mapa do espaço',sub:(D=>D?'Rumo: '+D.nome:'Marque um lugar e siga a marca')(alvoDe()),icone:'mapa',vai:()=>mapa()},...(modo!=='pe'&&(!bor?.on||bor.assento==='piloto')?[{texto:(bor?.on?!bor.fora:vista==='dentro')?'Ver a nave por fora':'Ver de dentro da nave',icone:'imagem',vai:()=>bor?.on?bor.trocaVista():trocaVista()}]:[]),{texto:'Traje e armas',sub:veste.estilo.nome+' · '+veste.arma.nome,icone:'roupa',vai:()=>armario()},{texto:'Álbum de bichos',sub:bichosVistos()+' encontrados · '+guardado.estrelas+' estrelas',icone:'gato',vai:()=>album()},...((mis.atual||gue.atual)&&!tri?.visita?[{texto:'Largar a missão',sub:(gue.atual??mis.atual).m.nome,icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[]),...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra?'Teleporte de volta pra cidade':'Teleporte de volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(praCasa)}}]:[])],v)
+    painel.menu('Pausa','',[{texto:'Continuar',icone:'ir'},{texto:'Mapa do espaço',sub:(D=>D?'Rumo: '+D.nome:'Marque um lugar e siga a marca')(alvoDe()),icone:'mapa',vai:()=>mapa()},...(modo!=='pe'&&(!bor?.on||bor.assento==='piloto')?[{texto:(bor?.on?!bor.fora:vista==='dentro')?'Ver a nave por fora':'Ver de dentro da nave',icone:'imagem',vai:()=>bor?.on?bor.trocaVista():trocaVista()}]:[]),...(!bor?.on&&(modo==='pe'||fase==='chao')&&!dono?.m?.fundo&&FROTA.filter(n=>hangar.tem(n.id)).length>1?[{texto:'Trocar de nave',sub:hangar.qual.nome,icone:'nave',vai:()=>qualNave()}]:[]),{texto:'Traje e armas',sub:veste.estilo.nome+' · '+veste.arma.nome,icone:'roupa',vai:()=>armario()},{texto:'Álbum de bichos',sub:bichosVistos()+' encontrados · '+guardado.estrelas+' estrelas',icone:'gato',vai:()=>album()},...((mis.atual||gue.atual)&&!tri?.visita?[{texto:'Largar a missão',sub:(gue.atual??mis.atual).m.nome,icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[]),...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra?'Teleporte de volta pra cidade':'Teleporte de volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(praCasa)}}]:[])],v)
   }
   // The wardrobe of out here: which suit, whether with its helmet, and which gun.
   function armario(){
@@ -471,7 +473,10 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   const telas=telasDe(()=>gue?.perigo?{espaco:true,nome:'COMBATE',v:nave.v.length(),h:modo==='espaco'?altura:nave.p.length(),yaw:0,x:0,z:0,alcance:900,pontos:[...gue.maus,...gue.amigo?[gue.amigo]:[]].map(f=>{const p=b.subVectors(f.p,nave.p).applyQuaternion(q1.copy(nave.q).invert());return {x:p.x,z:p.z,cor:f===gue.amigo?'#7dffb0':'#ff5a4a'}})}:({espaco:modo==='espaco'||!!dono?.m?.estacao,nome:dono?.terra?'Terra':dono?.m?.nome??'',v:nave.v.length(),h:modo==='espaco'?altura:dono.m.estacao?nave.p.length():max(0,fase==='chao'?0:altChao-meio()),yaw:yawNave(),x:nave.p.x,z:nave.p.z,pontos:modo==='espaco'?[]:vila.lista.map(v=>({x:v.x,z:v.z,cor:v.l.cor}))}))
   let volteou=0;const est_=()=>modo!=='espaco'&&dono?.m?.estacao
   // The ship they have chosen, made anew when it is another or has another paint.
-  function minhaNave(){const k=quem?.id??'outra';if(!frota||minha?.chave===hangar.chave(k)||pequena)return;minha?.solta();minha=hangar.faz(frota,k,CORES);cena.add(minha.g)}
+  function minhaNave(){const k=quem?.id??'outra';if(!frota||minha?.chave===hangar.chave(k)||pequena)return;const vem=hangar.qual.modelo;if(!frota.pronta(vem)){frota.traz(vem).then(ok=>ok&&minhaNave());if(minha)return}const era=minha;era?.solta();minha=hangar.faz(frota,k,CORES);cena.add(minha.g);if(era){minha.g.position.copy(era.g.position);minha.g.quaternion.copy(era.g.quaternion);minha.g.visible=era.g.visible;for(const v of vila?.lista??[])for(const p of v.pousos)if(p.quem===era)p.quem=minha;if(fase==='chao'&&modo!=='espaco'&&alvoP?.y!=null){nave.p.y=alvoP.y+meio();guardaNave(!dono?.m?.fundo)}}}
+  hangar.ouve(()=>minhaNave())
+  // Another of theirs, where they stand.
+  function qualNave(){parado=true;painel.menu('Minhas naves','Qual vem com você?',[...FROTA.filter(n=>hangar.tem(n.id)).map(n=>({texto:n.nome,sub:n.o,icone:n.id===hangar.qual.id?'certo':'nave',vai:()=>{hangar.usa(n.id);som('teleporte')}})),{texto:'Voltar',claro:true,icone:'fechar'}],()=>parado=false)}
   const UM={rapidez:1,giro:1,escudo:1,tiro:{ritmo:.13,dano:3}},jeito=()=>minha?.nave?hangar.jeito:UM
   // What goes out of its barrels, one side and the other in turn or both at once: each with where it leaves from and where to.
   function saraivada(T_,solta){cadencia=T_.ritmo;ladoTiro*=-1;const f=nave.frente.clone();for(const s of T_.par?[-1,1]:[ladoTiro])for(const w of T_.leque??[0]){a.set(s*minha.tam.x*.30,-.35,-minha.L*.42).applyQuaternion(nave.q).add(nave.p);b.set(0,1,0).applyQuaternion(nave.q);solta(a.clone(),f.clone().applyAxisAngle(b,w))}som('laser');abalo=max(abalo,T_.dano>8?.22:.08)}
@@ -615,7 +620,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     }else if(modo==='espaco'){
       // The nearest of the worlds has the say: which way is up, how fast.
       let c=null,m=1e18;for(const o of uni.corpos){const d=nave.p.distanceTo(o.centro)-o.R;if(d<m){m=d;c=o}}
-      const E=estac.perto(nave.p);if(E&&E.d<m&&E.d<4e5){
+      const E=estac.perto(nave.p);if(E&&E.d<4e5&&(E.d<m||E.m.baixa&&destino?.e&&destino.id===E.id)){
         // Up to what was built: it is slowed down for from afar, and its own up is up.
         dono=uni.corpo(E.id);altChao=altura=alto=E.d;R=dono.R;esp=0;a.copy(nave.p).sub(E.onde).divideScalar(E.d||1);const perto=1-passo(1.4e4,1.6e5,E.d);acima.copy(Y).lerp(E.cima,perto).normalize();gas.pulso=salta&&E.d>7e4
         nave.passo(dt,gas,{acima,liga:.35+.65*perto,alt:2500+max(0,E.d-PERTO)*.9,fora:a,minimo:55,chega:.42});luzEspaco();if(E.d<PERTO)paraCarta(dono)

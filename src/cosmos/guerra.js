@@ -67,6 +67,8 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   function longe(alvo,de=620,ate=860){const g=alvo.eu?nave.frente:alvo.frente??nave.frente;a.copy(g);b.crossVectors(a,cima).normalize();const w=sorte(-.75,.75);return V().copy(alvo.p??ZERO).addScaledVector(a,cos(w)*sorte(de,ate)).addScaledVector(b,sin(w)*sorte(de,ate)).addScaledVector(cima,sorte(-60,170))}
 
   // --- How each goes about it -----------------------------------------------------------------------------------
+  // The station that asked for it: theirs is the alarm, and what is to be kept from the bombs.
+  const daqui=()=>estac.acha(mi?.mundo??'porto')??estac.acha('porto')
   const est=()=>eu.modo!=='espaco'&&eu.dono?.m?.estacao?eu.dono.m:null
   function age(f,dt){
     const D=f.D,A=f.alvo,E=est();f.t+=dt;f.claro=max(0,f.claro-dt*7);d.subVectors(A.p,f.p);const L=d.length()||1;let v=D.v
@@ -197,7 +199,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   // What it is worth, to whoever was there: each of a crew keeps their own count (tripulacao.js).
   function ganha(mundo,id,vale){const f=guardado.feitas[mundo]??={},k=f[id]?1:vale;f[id]=(f[id]??0)+1;guardado.estrelas+=k;guarda();bolso.fez(`cosmos:${vale}:${mundo}:${id}`);soa('venceu');papel.letreiro('Missão cumprida!','+'+k+(k>1?' estrelas':' estrela')+' · total '+guardado.estrelas,4)}
   function aguentou(n){guardado.cerco=max(guardado.cerco??0,n-1);guardado.estrelas+=min(10,n);guarda();if(n>1)bolso.fez('onda',n-1);soa('venceu');papel.letreiro('Fim do cerco!','Vocês chegaram na onda '+n+' · +'+min(10,n)+' estrelas',4.4)}
-  function solta(){for(const f of [...maus])some(f);if(amigo){if(amigo.passo)eu.cadetes?.desembarca();amigo.s.g.removeFromParent();amigo.s.solta();amigo=null}for(let i=bolas.lista.length-1;i>=0;i--)if(bolas.lista[i].de==='mau')bolas.lista.splice(i,1);const E=estac.acha('porto');if(E)E.alarme=false}
+  function solta(){for(const f of [...maus])some(f);if(amigo){if(amigo.passo)eu.cadetes?.desembarca();amigo.s.g.removeFromParent();amigo.s.solta();amigo=null}for(let i=bolas.lista.length-1;i>=0;i--)if(bolas.lista[i].de==='mau')bolas.lista.splice(i,1);const E=daqui();if(E)E.alarme=false}
   function larga(){if(!mi)return;solta();mi=null;painel.objetivo('','')}
   function recomeca(){if(!mi)return;if(mi.p?.tipo==='cerco'){const n=mi.onda;solta();mi=null;painel.objetivo('','');anota('c',n);aguentou(n);return}solta();mi.n=-1;segue()}
   // So many at once, and the rest when there is room for them.
@@ -212,13 +214,13 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
       // To a station, wherever they are now.
       const E=estac.acha(p.onde);E.sumiu=false;painel.objetivo(m.nome,p.texto);if(est()?.id===p.onde&&eu.modo!=='pe')segue();return}
     if(p.tipo==='ondas'){
-      const total=mi.total||p.ondas.reduce((s,o)=>s+soma(turma(o)),0);if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;mi.total=total;mi.fila=[];mi.espera=1.6;mi.caiu=0;const E=estac.acha('porto');if(E&&p.protege)E.alarme=true}
-      if(!mi.fila.length&&!maus.length&&mi.onda<p.ondas.length){if((mi.espera-=dt)<=0){mi.onda++;const o=p.ondas[mi.onda];if(!o)return segue();mi.fila=enfila(turma(o));mi.espera=2.2;som('alerta');painel.letreiro(p.ondas.length>1?'Onda '+(mi.onda+1)+' de '+p.ondas.length:'Piratas!',o.barril?'Olha o Barrilzão: ele joga bomba no porto!':'Eles vêm pela frente!',2.2)}}
+      const total=mi.total||p.ondas.reduce((s,o)=>s+soma(turma(o)),0);if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;mi.total=total;mi.fila=[];mi.espera=1.6;mi.caiu=0;const E=daqui();if(E&&p.protege)E.alarme=true}
+      if(!mi.fila.length&&!maus.length&&mi.onda<p.ondas.length){if((mi.espera-=dt)<=0){mi.onda++;const o=p.ondas[mi.onda];if(!o)return segue();mi.fila=enfila(turma(o));mi.espera=2.2;som('alerta');painel.letreiro(p.ondas.length>1?'Onda '+(mi.onda+1)+' de '+p.ondas.length:'Piratas!',o.barril?'Olha o Barrilzão: é ele que joga bomba!':'Eles vêm pela frente!',2.2)}}
       if(p.protege){for(const f of maus)if(f.D.bomba&&f.alvo!==PORTO){f.alvo=PORTO}}manda(mi.fila,p.protege&&!leve?[EU,EU,EU]:[EU])
-      painel.objetivo(m.nome,p.nome+' '+mi.caiu+'/'+total+(mi.porto!=null?' · Porto '+round(mi.porto)+'%':''),mi.caiu/total);if(mi.porto<=0&&mi.porto!=null){som('dano');painel.diz('O porto levou muita bomba! Vamos de novo.',3);solta();mi.n--;segue()}return
+      painel.objetivo(m.nome,p.nome+' '+mi.caiu+'/'+total+(mi.porto!=null?(mi.mundo==='ninho'?' · Base ':' · Porto ')+round(mi.porto)+'%':''),mi.caiu/total);if(mi.porto<=0&&mi.porto!=null){som('dano');painel.diz(mi.mundo==='ninho'?'A base levou muita bomba! Vamos de novo.':'O porto levou muita bomba! Vamos de novo.',3);solta();mi.n--;segue()}return
     }
     if(p.tipo==='escolta'){
-      if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;const s=frota.faz(p.casco??'cargueiro',p.cores??'feira',{propria:true});amigo={s,p:V(-30,26,-232),v:V(),q:new T.Quaternion(),frente:V(),r:17,hp:100,claro:0,nome:p.nomeNave,D:{vira:.25,r:17},rola:0};a.set(...p.rumo).normalize();aponta(amigo,a);amigo.rumo=a.clone();s.forca.value=.9;grupo.add(s.g);mi.fila=[];mi.onda=0;mi.andou=0;painel.diz(p.nomeNave+' saiu do porto. Fica do lado dele!',3);const E=estac.acha('porto');if(E)E.alarme=true}
+      if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;const s=frota.faz(p.casco??'cargueiro',p.cores??'feira',{propria:true});amigo={s,p:V(-30,26,-232),v:V(),q:new T.Quaternion(),frente:V(),r:17,hp:100,claro:0,nome:p.nomeNave,D:{vira:.25,r:17},rola:0};a.set(...p.rumo).normalize();aponta(amigo,a);amigo.rumo=a.clone();s.forca.value=.9;grupo.add(s.g);mi.fila=[];mi.onda=0;mi.andou=0;painel.diz(p.nomeNave+' saiu. Fica pertinho!',3);const E=daqui();if(E)E.alarme=true}
       const A=amigo,f=mi.andou/p.longe;A.v.lerp(b.copy(A.rumo).multiplyScalar(p.v??44),1-exp(-dt*.5));A.p.addScaledVector(A.v,dt);mi.andou+=A.v.length()*dt;A.claro=max(0,A.claro-dt*7)
       while(mi.onda<p.ondas.length&&f>p.ondas[mi.onda][0]){const o=p.ondas[mi.onda++][1];mi.fila.push(...enfila(turma(o,1.1)));som('alerta');painel.letreiro('Piratas!','Protege o '+p.nomeNave+'!',2)}
       manda(mi.fila,[A,A,EU]);painel.objetivo(m.nome,p.nomeNave+' '+max(0,round(A.hp))+'%'+(maus.length?' · Piratas '+(maus.length+mi.fila.length):''),min(1,f))
@@ -238,7 +240,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
     }
     // Wave upon wave, until they have had enough.
     if(p.tipo==='cerco'){
-      if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;mi.fila=[];mi.onda=0;mi.espera=1.8;const E=estac.acha('porto');if(E)E.alarme=true}
+      if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;mi.fila=[];mi.onda=0;mi.espera=1.8;const E=daqui();if(E)E.alarme=true}
       if(!mi.fila.length&&!maus.length&&(mi.espera-=dt)<=0){const n=++mi.onda;mi.espera=2.6;mi.fila=enfila({ferrao:1+n,cacador:floor(n/2),martelao:floor(n/3)}).sort(()=>random()-.5);escudo=min(100,escudo+20);som('alerta');painel.letreiro('Onda '+n,n%5===0?'Essa vai ser braba!':n===1?'Lá vem eles!':'Mais gente chegando!',2);if(n>1){guardado.cerco=max(guardado.cerco??0,n-1);guarda()}}
       manda(mi.fila,[EU],mi.onda>5?mi.onda*.08:0,min(leve?2:6,floor(mi.onda/3)));painel.objetivo(m.nome,'Onda '+mi.onda+' · Piratas '+(maus.length+mi.fila.length)+' · Recorde '+(guardado.cerco??0));return
     }
@@ -257,7 +259,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
       if(k>3.5){clareia(1);som('pulso');for(let i=0;i<(leve?3:8);i++){a.set((random()-.5)*150,(random()-.6)*120,(random()-.5)*150);if(est()?.id!==p.onde)a.applyQuaternion(E.q).add(E.onde);estoura(a.clone(),5+4*random(),{palavra:!i})}eu.sumiu(p.onde);segue()}return
     }
     if(p.tipo==='chefao'){
-      if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;grande();som('alerta');painel.letreiro('Encouraçado Sucata','Quebre os três motores!',3.2);const E=estac.acha('porto');if(E)E.alarme=true}
+      if(!mi.solto){if(!voa){painel.objetivo(m.nome,grandona()?'Alguém no leme! Solte as amarras':'Entre na nave e decole');return}mi.solto=true;grande();som('alerta');painel.letreiro('Encouraçado Sucata','Quebre os três motores!',3.2);const E=daqui();if(E)E.alarme=true}
       if(mi.venceu)return segue();const f=chefao;if(!f)return;const M=resta(f,'motor').length,B=f.partes.find(o=>o.tipo==='boca');painel.objetivo(m.nome,f.morre!=null?'Afasta!':M?'Motores '+(3-M)+'/3':'Atire dentro da boca!',f.morre!=null?1:M?(3-M)/3:1-max(0,B.hp/B.hpMax))
     }
   }

@@ -81,7 +81,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
     if(dentro||la||indo)return;if(ctx.casa?.dentro||game.second)return diz(game.second?'Com 2 jogadores na tela a nave não vem!':'Vá pra rua pra chamar a nave!')
     if(ato==='chao'&&minha?.chave===hangar.chave(quemE?.id)&&vaga&&hypot(motor().position.x-vaga.x,motor().position.z-vaga.z)<60){diz('A nave já tá aqui pertinho!');return}
     indo=true;diz('Chamando a nave...',1.6);try{await carrega()}finally{indo=false}
-    const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}if(minha?.chave!==hangar.chave(quemE.id))nova();P.nave.casco=hangar.jeito;hangar.poe(1);hangar.anota(true)
+    const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}await frota.traz(hangar.qual.modelo);if(minha?.chave!==hangar.chave(quemE.id))nova();P.nave.casco=hangar.jeito;hangar.poe(1);hangar.anota(true)
     const p=motor().position,yaw=game.lens.yaw,v=procura(p.x,p.y,p.z,yaw)??noAr(p.x,p.y,p.z,yaw);if(!v){diz('Aqui não cabe a nave. Vá pra um lugar mais aberto!',3.4);return}
     solta();vaga=v;ato='vem';t=0;rumo=v.w;som('liga');diz('Olha o céu: a nave tá chegando!',2.6)
   }
@@ -174,12 +174,12 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
       await carrega();const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}som(ir?'teleporte':'mergulha')
       if(leve){deixaMar({id:mapa,quem:quemE.id,ir,...deOnde});await new Promise(r=>setTimeout(r,250));location.href=new URL('nave.html'+location.search,location.href).href;await new Promise(()=>{})}
       await abre();if(!alem?.pronto)throw Error('Sem mar')
-      if(minha)minha.g.visible=false;la=true;await (ir==='deserto'?alem.aoDeserto():alem.aoMar())
+      if(minha)minha.g.visible=false;la=true;await (ir?alem.aoSolo(ir):alem.aoMar())
     }catch(e){if(la){la=false;alem?.sai()}throw e}finally{indo=false}
   }
   function volta({voando=null,mar=false,de=''}={}){
     la=false;alem.sai()
-    if(mar&&deOnde){ctx.aguas?.ja('',de==='deserto'?'areia':'');if(minha)minha.g.visible=ato==='chao';game.leva({position:deOnde.p,heading:deOnde.heading,view:{yaw:deOnde.yaw,pitch:.12,zoom:6}});game.actor.root.visible=true;som(de==='deserto'?'teleporte':'emerge');ctx.aguas?.desce();deOnde=null;return}
+    if(mar&&deOnde){ctx.aguas?.ja('',{deserto:'areia',ninho:'ceu'}[de]??'');if(minha)minha.g.visible=ato==='chao';game.leva({position:deOnde.p,heading:deOnde.heading,view:{yaw:deOnde.yaw,pitch:.12,zoom:6}});game.actor.root.visible=true;som(de==='deserto'?'teleporte':'emerge');ctx.aguas?.desce();deOnde=null;return}
     if(!voando){motor().trilho=null;dentro=false;game.actor.root.visible=true;minha.g.visible=false;ato='';vaga=null;const p=motor().position,y=piso(0,SOLO+200,0,60,400);if(p.y>SOLO+400||p.y<SOLO-5)game.summit?.();else game.leva({position:p.toArray(),view:{yaw:game.lens.yaw,pitch:.1,zoom:6}});void y;return}
     chegaVoando(voando)
   }

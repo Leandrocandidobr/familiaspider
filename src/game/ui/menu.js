@@ -41,6 +41,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${s.nave?tile('nave','nave',s.nave,'class="tem"'):''}
         ${s.capivara?tile('capivara','gente',s.capivara,'class="tem"'):''}
         ${s.mar?tile('mar','mergulho',s.mar,'class="tem"'):''}
+        ${s.ninho?tile('ninho','voar',s.ninho,'class="tem"'):''}
         ${s.deserto?tile('deserto','cacto',s.deserto,'class="tem"'):''}
         ${tile('mapa','mapa','Mapas')}
         ${tile('missoes','missao','Missões')}
@@ -80,7 +81,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     if(ui==='fechar')return close()
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
-    if(['elenco','loja','conta','cla','mascara','roupa','online','nick','imagem','nave','capivara','mar','deserto'].includes(ui)){close();return act[ui]()}
+    if(['elenco','loja','conta','cla','mascara','roupa','online','nick','imagem','nave','capivara','mar','deserto','ninho'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })

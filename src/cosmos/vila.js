@@ -95,7 +95,26 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
     if(partes.length){const geo=junta(partes),m=new T.Mesh(geo,v.mat=tinta.comum({nome:'Lugar '+l.tipo,lado:T.DoubleSide}));m.customDepthMaterial=DE_LONGE;marca(m);g.add(m);v.malha=m}
     // (On a weak phone the widest are left out: they cover the whole picture.)
     const h=leve?halos.filter(o=>o[3]<18):halos;if(h.length)esperas.push(claroes(h));for(const o of esperas)g.add(o);cena.add(g);v.grupo=g;v.feito=true;v.fazendo=false
-    if(v.gente.length){const P=await abre('gente');if(v.minha!==vez||!v.feito)return;for(const p of v.gente){const m=p.bicho?{}:P[p.n];if(!m)continue;const c=p.bicho?falante(p):vivo(m,tinta.comum({nome:'Gente '+p.n,lado:T.DoubleSide}));c.malha.customDepthMaterial=DE_LONGE;marca(c.malha);c.raiz.scale.setScalar(p.k);if(p.chapeu)cobre(c,m,p.chapeu);const h=new T.Group();h.add(c.raiz);h.position.set(p.x,p.y,p.z);h.rotation.y=p.yaw;g.add(h);p.corpo=c;p.g=h;c.faz(p.ato??'parado',{ritmo:.8+.4*Math.random()});c.mix.update(Math.random()*2);if(!p.oco)v.solidos.push(S.add({x:p.x,z:p.z,y:p.y,w:.7,d:.7,r:.35,h:1.6,tag:'prop',grip:false,roof:false,camera:false}))}}
+    if(v.gente.length||!mundo.fundo){const P=await abre('gente');if(v.minha!==vez||!v.feito)return;povoa(v);for(const p of v.gente){const m=p.bicho?{}:P[p.n];if(!m)continue;const c=p.bicho?falante(p):vivo(m,tinta.comum({nome:'Gente '+p.n,lado:T.DoubleSide}));c.malha.customDepthMaterial=DE_LONGE;marca(c.malha);c.raiz.scale.setScalar(p.k);if(p.chapeu)cobre(c,m,p.chapeu);const h=new T.Group();h.add(c.raiz);h.position.set(p.x,p.y,p.z);h.rotation.y=p.yaw;g.add(h);p.corpo=c;p.g=h;c.faz(p.ato??'parado',{ritmo:.8+.4*Math.random()});c.mix.update(Math.random()*2);if(!p.oco)v.solidos.push(S.add({x:p.x,z:p.z,y:p.y,w:.7,d:.7,r:.35,h:1.6,tag:'prop',grip:false,roof:false,camera:false}))}}
+  }
+  // --- Those who live there, and are always on their way somewhere ------------------------------------
+  // They go from one free spot to another, straight, where nothing stands between; have a rest; and go on.
+  const NOMES=['Bento','Zuleide','Tião','Marlene','Juca','Dalva','Nino','Cida','Tonho','Ivete','Beto','Neusa'],PAPO=[['Tô atrasado! Quer dizer, sempre tô.','Se correr, chego. Se andar, chego também.'],['Dia bonito pra andar, né?','Já dei três voltas hoje. Meu médico vai chorar de alegria.'],['Tô procurando meu lanche. Alguém viu um pão com asa?','O segredo é não parar. Parou, te dão serviço.'],['Vi tua nave chegando. Que barulhão bonito!','Um dia eu ainda piloto uma daquelas.'],['Levei a manhã toda pra lembrar o que eu vim fazer.','Agora lembrei! Era andar mesmo.'],['Aqui nunca fica parado, olha o movimento!','Chega nave, sai nave, e eu no meio.']]
+  function livre(v,x,z,r=.7){const y=terra.altura(x,z);if(abs(y-v.y)>14||mundo.mar&&!mundo.fundo&&y<.4)return null;for(const s of v.solidos)if(s.maxY>y+.35&&s.minY<y+1.7&&x>s.minX-r&&x<s.maxX+r&&z>s.minZ-r&&z<s.maxZ+r)return null;for(const p of v.pousos)if(hypot(x-p.x,z-p.z)<p.r+1.5)return null;return y}
+  function daPraIr(v,a,x,z){const d=hypot(x-a.x,z-a.z),n=max(1,Math.ceil(d/1.1));let y0=a.y;for(let i=1;i<=n;i++){const y=livre(v,a.x+(x-a.x)*i/n,a.z+(z-a.z)*i/n);if(y===null||abs(y-y0)>.75)return false;y0=y}return true}
+  function destina(v,p){for(let i=0;i<14;i++){const w=Math.random()*PI*2,r=6+Math.random()*(i<7?30:14),x=p.x+sin(w)*r,z=p.z+cos(w)*r;if(hypot(x-v.x,z-v.z)<v.anda&&daPraIr(v,p,x,z)){p.vai={x,z};return true}}p.vai=null;return false}
+  function povoa(v){
+    const {l}=v;if(l.mal||mundo.fundo||l.quieto)return;const q=leve?2:(l.casa||l.gira)?7:4;v.anda=l.gira??min(v.r*.9,70)
+    for(let i=0;i<q;i++){let em=null;for(let n=0;n<40&&!em;n++){const w=Math.random()*PI*2,r=Math.sqrt(Math.random())*v.anda,x=v.x+sin(w)*r,z=v.z+cos(w)*r,y=livre(v,x,z);if(y!==null)em={x,y,z}}if(!em)continue
+      const n=['sapo','panda','abelha','flamingo'][(i+floor_(v.x+v.z))%4],w=Math.random()*PI*2;v.gente.push({k:.52+.10*Math.random(),n,...em,yaw:w,yaw0:w,corpo:null,perto:false,andante:true,oco:true,vai:null,espera:Math.random()*4,passo:1.25+.6*Math.random(),nome:NOMES[(i*5+floor_(v.x))%12],quem:'morador'+i,falas:PAPO[(i+floor_(v.z))%6]})}
+  }
+  const floor_=x=>abs(Math.floor(x))
+  function caminha(v,p,dt,perto){
+    if(perto||p.volta>0)return p.anda_&&(p.anda_=false,p.volta>0||p.corpo.faz('parado',{passa:.2}))
+    if(!p.vai){if((p.espera-=dt)>0)return;if(!destina(v,p)){p.espera=2+3*Math.random();return}}
+    const dx=p.vai.x-p.x,dz=p.vai.z-p.z,d=hypot(dx,dz);if(d<.4){p.vai=null;p.espera=Math.random()<.35?3+5*Math.random():.1;if(p.espera>1&&p.anda_){p.anda_=false;p.corpo.faz('parado',{passa:.25})}return}
+    if(!p.anda_){p.anda_=true;p.corpo.faz('anda',{passa:.2,ritmo:p.passo*.8})}
+    p.yaw0=atan2(dx,dz);const k=min(1,max(0,cos(p.yaw0-p.yaw)))*p.passo*dt/d;p.x+=dx*k;p.z+=dz*k;p.y+=(terra.altura(p.x,p.z)-p.y)*min(1,dt*10);p.g.position.set(p.x,p.y,p.z)
   }
   function desmonta(v){if(v.grupo){v.grupo.removeFromParent();v.grupo.traverse(o=>{if(o.userData.solto){o.geometry.dispose();if(o.material.name==='Domo'||o.material.name==='Holograma')o.material.dispose()}});v.malha?.geometry.dispose();v.mat?.dispose();for(const p of v.gente)p.corpo?.solta()}for(const s of v.solidos)s.away?.();for(const g of v.guarda)for(const f of g.vivos)f.some_?.();Object.assign(v,{feito:false,fazendo:false,grupo:null,malha:null,solidos:[],gente:[],pousos:[],tele:null,guarda:[],vivos:[],luzes:[],secos:null,pontos:null})}
   const semLuz=new T.Vector4(0,0,0,0)
@@ -119,9 +138,9 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
         if(mundo.fundo&&v.malha)v.malha.visible=d<v.r+270;if(leve&&v.l.perto&&v.grupo)v.grupo.visible=hypot(d,olho.y-v.y)<v.l.perto;if(d>900)continue
         for(const f of v.vivos)f(dt,u.time.value,olho,eu)
         for(const p of v.gente){
-          if(!p.corpo)continue;const q=eu?hypot(eu.x-p.x,eu.z-p.z):1e9,perto=q<7;if(perto&&!p.perto){p.corpo.faz('acena',{uma:true,passa:.2,deNovo:true});p.volta=1.7}p.perto=perto
-          if(p.volta>0&&(p.volta-=dt)<=0)p.corpo.faz(p.ato??'parado',{passa:.25})
-          const quer=perto?atan2(eu.x-p.x,eu.z-p.z):p.yaw0;p.yaw+=atan2(sin(quer-p.yaw),cos(quer-p.yaw))*(1-exp(-dt*4));p.g.rotation.y=p.yaw;if(d<160)p.corpo.passo(dt)
+          if(!p.corpo)continue;const q=eu?hypot(eu.x-p.x,eu.z-p.z):1e9,perto=q<7;if(perto&&!p.perto){p.corpo.faz('acena',{uma:true,passa:.2,deNovo:true});p.volta=1.7;p.anda_=false}p.perto=perto
+          if(p.volta>0&&(p.volta-=dt)<=0)p.corpo.faz(p.ato??'parado',{passa:.25});if(p.andante&&d<420)caminha(v,p,dt,q<4.2)
+          const quer=perto&&!p.anda_?atan2(eu.x-p.x,eu.z-p.z):p.yaw0;p.yaw+=atan2(sin(quer-p.yaw),cos(quer-p.yaw))*(1-exp(-dt*4));p.g.rotation.y=p.yaw;if(d<160)p.corpo.passo(dt)
         }
       }
     }}

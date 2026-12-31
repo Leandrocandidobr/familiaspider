@@ -34,7 +34,7 @@ quem().then(async w=>{
   jogo=cosmos({renderer,canvas,low,leve,toca:p=>som.toca(p),quem:w,ui:maos,palavra:sala()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{nome:'Voltar pra cidade',async vira(id){armario.cast(id);return quem()},volta(){location.href='./'+location.search},...(mar&&{mar(){deixaTopo(mar);location.href='./'+location.search}}),desce(o){deixaDescer(o.id);travelTo(o.id,null,new URL('./'+location.search,location.href).href);return false}}})
   if(debug)Object.assign(globalThis,{JOGO:jogo,ENTRADA:teste,OLHAR:olhar,T,RENDERER:renderer,ARMARIO:armario})
   // From a city's clouds, on a weak phone (cidade.js): on from there. Else in orbit.
-  const veio=veioSubindo();if(veio){await jogo.prepara();const n=jogo.nave;n.q.fromArray(veio.q);n.v.fromArray(veio.v);n.rapido=veio.rapido;jogo.vemDaCidade(veio)}else if(mar)await (mar.ir==='deserto'?jogo.aoDeserto():jogo.aoMar());else await jogo.entra()
+  const veio=veioSubindo();if(veio){await jogo.prepara();const n=jogo.nave;n.q.fromArray(veio.q);n.v.fromArray(veio.v);n.rapido=veio.rapido;jogo.vemDaCidade(veio)}else if(mar)await (mar.ir?jogo.aoSolo(mar.ir):jogo.aoMar());else await jogo.entra()
   // Straight aboard the great ship; or to the foot of it, called there by a link (chamada.js). Once: not when it is opened again.
   const convite=q.get('nave');if(convite||q.has('bordo')){const u=new URL(location.href);for(const k of ['nave','bordo'])u.searchParams.delete(k);history.replaceState(null,'',u);if(eCodigo(convite))await jogo.aoLugar('porto',null,{pe:true});else await jogo.aBordo()}
   document.body.classList.add('pronta')

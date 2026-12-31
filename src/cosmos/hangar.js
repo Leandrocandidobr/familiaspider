@@ -12,7 +12,13 @@ export const FROTA=[
   {id:'jabuticaba',nome:'Jabuticaba',o:'A nave da família: faz de tudo.',modelo:'jabuticaba',rapidez:1,giro:1,escudo:1,tiro:{ritmo:.13,dano:3}},
   {id:'besouro',nome:'Besouro',o:'Pequena, vira num segundo e atira em leque.',modelo:'besourinho',rapidez:1.12,giro:1.35,escudo:.85,tiro:{ritmo:.17,dano:1.8,leque:[-.045,0,.045],cor:0x9dff7a}},
   {id:'marimbondo',nome:'Marimbondo',o:'A mais rápida, com canhão dos dois lados.',modelo:'caca',rapidez:1.35,giro:1.12,escudo:1.1,tiro:{ritmo:.15,dano:2.4,par:true,cor:0xffc04a}},
-  {id:'sucuri',nome:'Sucuri',o:'Capital: pesada, casco grosso e tiro de canhão.',modelo:'sucuri',rapidez:.95,giro:.68,escudo:2.3,tiro:{ritmo:.30,dano:11,cor:0xff7ad0,larg:.75,longo:12}}
+  {id:'sucuri',nome:'Sucuri',o:'Capital: pesada, casco grosso e tiro de canhão.',modelo:'sucuri',rapidez:.95,giro:.68,escudo:2.3,tiro:{ritmo:.30,dano:11,cor:0xff7ad0,larg:.75,longo:12}},
+  // With a drawing of their own (`dela`): they come in the colours they were made in.
+  {id:'tatu',dela:true,nome:'Tatu',o:'Camuflada, casca dura e quatro motores.',modelo:'tatu',rapidez:1.06,giro:1,escudo:1.55,tiro:{ritmo:.16,dano:2.6,par:true,cor:0xff6a4a}},
+  {id:'garca',dela:true,nome:'Garça',o:'Caça branco: fina, leve e boa de curva.',modelo:'garca',rapidez:1.25,giro:1.3,escudo:1,tiro:{ritmo:.12,dano:2.2,par:true,cor:0x7fd8ff}},
+  {id:'calango',dela:true,nome:'Calango',o:'Corredora do deserto, com motorzão dos lados.',modelo:'calango',rapidez:1.45,giro:1.05,escudo:1.25,tiro:{ritmo:.17,dano:3.4,par:true,cor:0xffa23a}},
+  {id:'carcara',dela:true,nome:'Carcará',o:'A caçadora do Ninho: preta, brava e atira em leque.',modelo:'carcara',rapidez:1.32,giro:1.28,escudo:1.35,tiro:{ritmo:.16,dano:2.7,leque:[-.05,-.017,.017,.05],cor:0xff4a4a}},
+  {id:'arraia',dela:true,nome:'Arraia',o:'Capital de luxo: comprida, veloz e bem armada.',modelo:'arraia',rapidez:1.12,giro:.8,escudo:2.7,tiro:{ritmo:.26,dano:7,par:true,cor:0xffb03a,larg:.7,longo:12}}
 ]
 export const PECAS=[
   {id:'motor',nome:'Motor',icone:'correr',fala:'Mais rápida e gasta menos.'},
@@ -34,14 +40,14 @@ export function cria({guarda,conta}){
     get qual(){return FROTA.find(n=>n.id===S.qual&&tem(n.id))??PADRAO},
     usa(id){if(!tem(id))return false;S.qual=id;muda();return true},
     // Its paint: what was chosen, over the colours of whoever flies it.
-    cores(id,dele){const c=S.cores?.[id];return PARTES.map((p,i)=>TINTAS[p].includes(c?.[i])?c[i]:dele[i])},
+    cores(id,dele){const c=S.cores?.[id];return PARTES.map((p,i)=>TINTAS[p].includes(c?.[i])?c[i]:FROTA.find(n=>n.id===id)?.dela?0xffffff:dele[i])},
     escolhida:(id,parte)=>S.cores?.[id]?.[PARTES.indexOf(parte)]??null,
     pinta(id,parte,cor){const i=PARTES.indexOf(parte);if(i<0||!TINTAS[parte].includes(cor))return;const c=[...(S.cores?.[id]??[null,null,null])];c[i]=c[i]===cor?null:cor;S.cores={...S.cores,[id]:c};muda()},
     // What it does, parts and all.
     get jeito(){const n=eu.qual,m=nivel('motor');return {rapidez:n.rapidez*(1+.05*m),giro:n.giro*(1+.02*m),escudo:n.escudo*(1+.2*nivel('escudo')),tiro:{...TIRO,...n.tiro,dano:n.tiro.dano*(1+.14*nivel('canhao'))}}},
     // The ship itself, painted; it is known by `chave` for as long as nothing of it changes.
     chave(quem){const n=eu.qual;return n.id+':'+quem+':'+(S.cores?.[n.id]??[]).join()},
-    faz(frota,quem,CORES){const n=eu.qual,c=frota.faz(n.modelo,eu.cores(n.id,CORES[quem]??CORES.outra));c.chave=eu.chave(quem);c.nave=n.id;return c},
+    faz(frota,quem,CORES){const n=eu.qual,c=frota.faz(n.modelo,eu.cores(n.id,CORES[quem]??CORES.outra));c.chave=c.qual===n.modelo?eu.chave(quem):'vem';c.nave=n.id;return c},
     // --- The tank ----------------------------------------------------------------------
     get tanque(){return S.tanque??1},
     // Run on it for `dt`; false where there is nothing left.

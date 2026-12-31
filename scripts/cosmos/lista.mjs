@@ -1,8 +1,10 @@
 // What goes into each parcel, and from where. All of it is in the public
-// domain (CC0): Quaternius, Kenney and Kay Lousberg (KayKit).
+// domain (CC0): Quaternius, Kenney and Kay Lousberg (KayKit); but for what is
+// in `dele`, which is CC BY 4.0, by those named in the README.
 const Q='quaternius-showcase/public/glb/',N=Q+'spaceships_pack/',E=Q+'ultimate_space_pack/',F='free-low-poly-models/glb/',K='KayKit-Space-Base-Bits-1.0/addons/kaykit_space_base_bits/Assets/gltf/'
 // The ships' noses all look down +z, as they come.
-const nave=(f,o={})=>({f:N+f+'.glb',foto:512,meio:true,...o})
+const aerea=o=>({f:'dele/flying_aircraft_carrier__sci-fi_sky_airbase.glb',k:3,pai:true,centro:false,...o})
+const nave=(f,o={})=>({f:N+f+'.glb',foto:512,meio:true,...o}),dela=(f,o={})=>({f:'dele/prontas/'+f+'.glb',foto:512,q:84,meio:true,erro:.02,...o})
 // What takes the colour of the world it is in (a shine of 13, tinta.js): the
 // green of the creatures, the orange of the robots, the brown of the rocks.
 const TOM=13,claro=c=>Math.max(c[0],c[1],c[2]),verde=c=>c[1]>c[0]*1.18&&c[1]>c[2]*1.18
@@ -35,6 +37,14 @@ export const PARCELAS={
   naves:{
     jabuticaba:nave('Challenger'),caca:nave('Striker',{simples:.7,foto:256}),garra:nave('Dispatcher',{foto:256}),martelo:nave('Executioner',{simples:.75,foto:256}),
     cargueiro:nave('Imperial',{foto:256}),capivara:nave('Insurgent',{simples:.6}),flecha:nave('Omen',{foto:256}),besouro:nave('Bob',{foto:256}),argola:nave('Zenith',{foto:256})
+  },
+  // Ships of other hands, with a drawing of their own (atlas.mjs first): each by itself, fetched when somebody flies it.
+  'casco-calango':{calango:dela('calango',{simples:.25})},'casco-garca':{garca:dela('garca',{simples:.38})},'casco-carcara':{carcara:dela('carcara',{simples:.40})},'casco-tatu':{tatu:dela('tatu')},'casco-arraia':{arraia:dela('arraia',{simples:.45,gira:90})},
+  // The base that flies (aerea.js), by PolyNeast: what holds it up, its rings, and what stands on it.
+  ninho:{
+    casco:aerea({so:/\/(Hull|Stripe|Deck|Keel|Bridge|BridgeDeck|Tower\w*|Cab(Floor|Glass|Roof)|Mast|Antenna|Beacon|RoofUnit|Pipe|DishPole|RadarDish|Strut|Nozzle|Window|Threshold|Dash|Edge|PadRing|NetArm|NetBar|Rail|RailPost|Container|Crate)[_.]/,sem:/\/(Jet_|CargoVTOL|Tug)/,simples:.72,erro:.004}),
+    dutos:aerea({so:/\/(Duct|DuctTrim|Cap)[_.]/,simples:.26,erro:.02}),aneis:aerea({so:/\/GlowRing[_.]/,simples:.14,erro:.02}),
+    jato:{...aerea({so:/\/Jet_1_/,sem:/Wheel|Lamp/}),centro:true},vtol:{...aerea({so:/\/CargoVTOL\.001_/,sem:/Wheel|Lamp/}),centro:true}
   },
   // What went to the bottom of the sea (Kenney).
   mar:{navio:{f:F+'shipwreck.glb',k:3.5,cor:velho},canhao:{f:F+'low-poly-ship-cannon.glb',k:1.15,cor:velho},bote:{f:F+'pirate-rowboat.glb',k:1.9,cor:velho},bau:{f:F+'treasure-chest-full-of-gold.glb',k:2.4}}

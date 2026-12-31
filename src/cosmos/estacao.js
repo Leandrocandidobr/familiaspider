@@ -51,10 +51,12 @@ export function estacoes({cena,tinta,leve}){
       const l=m.perfil;if(p.y<-1&&p.y>l.at(-1)[0]-r)for(let i=1;i<l.length;i++){const [y0,r0]=l[i-1],[y1,r1]=l[i];if(p.y>y0||p.y<y1)continue;const R=r1+(r0-r1)*(p.y-y1)/(y0-y1);if(f<R+r)tira(p.x/(f||1),0,p.z/(f||1),R+r-f);break}
       for(const [R,y,k] of m.aneis??[]){const d=f-R,e=p.y-y,h=hypot(d,e);if(h<k+r){const c=p.x/(f||1),s=p.z/(f||1);tira(c*d/(h||1),e/(h||1),s*d/(h||1),k+r-h)}}
       for(const [x,y,z,k] of m.bolas??[]){a.set(p.x-x,p.y-y,p.z-z);const h=a.length();if(h<k+r)tira(a.x/(h||1),a.y/(h||1),a.z/(h||1),k+r-h)}
+      // (Long things, by their six sides.)
+      for(const [x0,x1,y0,y1,z0,z1] of m.caixas??[]){const l=[p.x-x0+r,x1+r-p.x,p.y-y0+r,y1+r-p.y,p.z-z0+r,z1+r-p.z],q=min(...l),i=l.indexOf(q);if(q>0)tira(i===0?-1:i===1?1:0,i===2?-1:i===3?1:0,i===4?-1:i===5?1:0,q)}
       for(const [x,z,k,y0,y1] of m.torres??[]){const d=hypot(p.x-x,p.z-z);if(p.y>y0-r&&p.y<y1+r&&d<k+r)tira((p.x-x)/(d||1),0,(p.z-z)/(d||1),k+r-d)}
       if(fundo)p.addScaledVector(n,fundo);return fundo
     },
     // Whether a straight way from `p` to `q` (on its sheet) runs into it: how far along, or 1.
-    raio(m,p,q){const L=p.distanceTo(q),k=min(24,Math.ceil(L/9));for(let i=1;i<=k;i++){a.copy(p).lerp(q,i/k);if(a.y<0&&a.y>-9&&hypot(a.x,a.z)<m.raio||this.barra(m,a,0,b))return (i-.5)/k}return 1}
+    raio(m,p,q){const L=p.distanceTo(q),k=min(24,Math.ceil(L/9));for(let i=1;i<=k;i++){a.copy(p).lerp(q,i/k);if(!m.caixas&&a.y<0&&a.y>-9&&hypot(a.x,a.z)<m.raio||this.barra(m,a,0,b))return (i-.5)/k}return 1}
   }
 }
