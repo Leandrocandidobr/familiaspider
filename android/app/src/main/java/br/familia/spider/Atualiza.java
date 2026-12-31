@@ -105,6 +105,8 @@ final class Atualiza {
     }
 
     long numero() { return numero; }
+    /** The number of the version the site was last found to have; 0 while it has not answered. */
+    long achada() { Versao v = achada; return v == null ? 0 : v.numero; }
     /** Whether the version in use came by itself, and not inside the app. */
     boolean trocada() { return servida != null; }
     /** Whether a later version is here, whole, waiting for the page to open again. */

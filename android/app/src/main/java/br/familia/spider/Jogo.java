@@ -69,7 +69,7 @@ public class Jogo extends Activity {
     private volatile long feito, total, perguntou;
     private volatile String convite = "";
     private LinearLayout capa;
-    private TextView diz;
+    private TextView diz, qual;
     private ProgressBar barra;
     private Button jogar;
 
@@ -143,6 +143,8 @@ public class Jogo extends Activity {
                 barra.setIndeterminate(total <= 0);
                 if (total > 0) barra.setProgress((int) (1000 * feito / total));
                 jogar.setVisibility(View.VISIBLE);
+                Atualiza a = casa;
+                if (qual != null && a != null) qual.setText(quando("Versão nova: ", a.achada()));
             }
             if (comecou && web != null) web.evaluateJavascript("window.casaAviso&&casaAviso()", null);
         });
@@ -154,8 +156,8 @@ public class Jogo extends Activity {
         comecou = true;
         jogar.setVisibility(View.GONE);
         barra.setVisibility(View.GONE);
-        fala("");
         diz(Atualiza::escolhe);
+        mostra();
         web.loadUrl("https://" + DENTRO + "/jogo/index.html?app=android" + (convite.isEmpty() ? "" : "&" + convite));
         convite = "";
     }
@@ -170,13 +172,33 @@ public class Jogo extends Activity {
     }
 
     private void fala(String texto) { if (diz != null) diz.setText(texto); }
+
+    /** A version's number is the second it was published: here as that day and time, after `antes`. */
+    private static String quando(String antes, long n) {
+        return n > 0 ? antes + new java.text.SimpleDateFormat("dd/MM · HH:mm", new Locale("pt", "BR")).format(new java.util.Date(n * 1000L)) : "";
+    }
+
+    /**
+     * On the cover, below all: which version opens, while one comes the one
+     * that is coming (avisa), and the first time a later one opens the cover
+     * says the game has changed.
+     */
+    private void mostra() {
+        Atualiza a = casa;
+        long n = a == null ? 0 : a.numero();
+        android.content.SharedPreferences visto = getPreferences(MODE_PRIVATE);
+        long antes = visto.getLong("versao", 0);
+        if (n > 0 && n != antes) visto.edit().putLong("versao", n).apply();
+        fala(antes > 0 && n > antes ? "Jogo atualizado!" : "");
+        if (qual != null) qual.setText(quando("Versão ", n));
+    }
     /** Something for whoever keeps the versions, if there is one. Nothing it does may stop the game. */
     private void diz(Consumer<Atualiza> o) {
         Atualiza a = casa;
         if (a != null) try { o.accept(a); } catch (RuntimeException sem) { /* The page goes on. */ }
     }
 
-    /** What is seen until the page paints: the name, how the update goes, and a way round it. */
+    /** What is seen until the page paints, every line in the middle: the name, how the update goes, a way round it, and which version opens. */
     private void cobre() {
         descobre();
         float d = getResources().getDisplayMetrics().density;
@@ -190,6 +212,7 @@ public class Jogo extends Activity {
         nome.setTextColor(SOL);
         nome.setTextSize(36);
         nome.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC));
+        nome.setGravity(Gravity.CENTER);
         diz = new TextView(this);
         diz.setTextColor(PAPEL);
         diz.setTextSize(17);
@@ -207,12 +230,18 @@ public class Jogo extends Activity {
         jogar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(VIVO));
         jogar.setVisibility(View.GONE);
         jogar.setOnClickListener(v -> comeca());
+        qual = new TextView(this);
+        qual.setTextColor(PAPEL);
+        qual.setAlpha(.7f);
+        qual.setTextSize(14);
+        qual.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, Math.round(10 * d), 0, Math.round(10 * d));
         capa.addView(nome);
         capa.addView(diz, p);
         capa.addView(barra, new LinearLayout.LayoutParams(Math.round(260 * d), ViewGroup.LayoutParams.WRAP_CONTENT));
         capa.addView(jogar, p);
+        capa.addView(qual, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         tela.addView(capa, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
     private void descobre() {
