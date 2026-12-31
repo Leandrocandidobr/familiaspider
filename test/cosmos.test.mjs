@@ -8,6 +8,7 @@ import {pilotagem,rasgo} from '../src/cosmos/nave.js'
 import {assa,alturaDo} from '../src/cosmos/mapa.js'
 import {dado,semente,sorte} from '../src/cosmos/ruido.js'
 import {CIDADES} from '../src/cosmos/cidades.js'
+import {CADETES} from '../src/cosmos/clube.js'
 
 const perto=(a,b,e,m)=>assert.ok(Math.abs(a-b)<=e,`${m??''} ${a} ~ ${b}`),mundos=()=>ORDEM.map(id=>MUNDOS[id])
 await import('../src/cosmos/conteudo.js');await import('../src/cosmos/bichos-do-mar.js');const {fundo,RECIFE,FOSSA}=await import('../src/cosmos/oceano.js'),{chaoDoDeserto}=await import('../src/cosmos/deserto.js'),{TIPOS_DO_SERTAO}=await import('../src/cosmos/bando-do-sertao.js')
@@ -148,8 +149,8 @@ test('nobody flies through its walls, and everybody can come down on it',()=>{
   }
 })
 test('every mission of the port can be done, and every fight can be won',()=>{
-  const m=MUNDOS.porto,PASSOS=['voa','vai','ondas','escolta','geradores','pousa','explode','chefao','corre','junta','volta'],texto=readFileSync(new URL('../src/cosmos/porto.js',import.meta.url),'utf8')
-  assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length);for(const x of m.missoes){assert.ok(x.nome&&x.conta&&x.falas?.length&&x.fim?.length,x.id);assert.ok(texto.includes(`quem:'${x.com}'`),x.com);assert.equal(!!x.espaco,x.passos.some(p=>p.tipo==='voa'));for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);for(const o of p.ondas??[])for(const k of Object.keys(Array.isArray(o)?o[1]:o))assert.ok(k in MAUS,k)}}
+  const m=MUNDOS.porto,PASSOS=['voa','vai','ondas','escolta','geradores','pousa','explode','chefao','corre','junta','volta','reboca','esconde'],texto=readFileSync(new URL('../src/cosmos/porto.js',import.meta.url),'utf8')
+  assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length);for(const x of m.missoes){assert.ok(x.nome&&x.conta&&x.falas?.length&&x.fim?.length,x.id);assert.ok(texto.includes(`quem:'${x.com}'`)||x.com in CADETES,x.com);assert.equal(!!x.espaco,x.passos.some(p=>p.tipo==='voa'));for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);for(const o of p.ondas??[])for(const k of Object.keys(Array.isArray(o)?o[1]:o))assert.ok(k in MAUS,k)}}
   // Played by a pilot that is not much good at it, with nothing drawn.
   const fake=()=>new Proxy(()=>{},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?1:fake(),apply:()=>fake(),set:()=>true});globalThis.document??={createElement:()=>({getContext:()=>fake(),style:{}})}
   const jogo=(missao,{onde='porto',seg=420}={})=>{
@@ -160,12 +161,13 @@ test('every mission of the port can be done, and every fight can be won',()=>{
     try{for(;t<seg&&g.atual;t+=1/30){
       const A=g.mira??[...g.maus.flatMap(f=>f.partes?f.partes.filter(o=>o.hp>0&&!o.presa&&o.tipo!=='canhao'):[f]),...g.coisas.filter(o=>o.hp>0&&o.tipo==='gerador')].sort((a,b)=>a.p.distanceTo(nave.p)-b.p.distanceTo(nave.p))[0];eu.modo=g.atual?.p.tipo==='pousa'?'pe':'perto'
       if(A){const d=A.p.clone().sub(nave.p).normalize().applyQuaternion(nave.q.clone().invert()),y=Math.atan2(d.x,-d.z),q=Math.asin(Math.max(-1,Math.min(1,d.y)));i.x+=(Math.max(-1,Math.min(1,y*1.3))-i.x)*.08+(r()-.5)*.1;i.y+=(Math.max(-1,Math.min(1,q*1.3))-i.y)*.08+(r()-.5)*.1;if(Math.abs(y)+Math.abs(q)<.5&&Math.round(t*30)%4===0)g.atira(nave.p.clone(),nave.frente.clone())}
+      else if(g.amigo?.passo){const d=(g.amigo.fase==='solta'?g.amigo.p:V(0,60,0)).clone().sub(nave.p).normalize().applyQuaternion(nave.q.clone().invert());i.x+=(Math.max(-1,Math.min(1,Math.atan2(d.x,-d.z)*1.3))-i.x)*.08+(r()-.5)*.1;i.y+=(Math.max(-1,Math.min(1,Math.asin(Math.max(-1,Math.min(1,d.y)))*1.3))-i.y)*.08+(r()-.5)*.1}
       nave.passo(1/30,i,{liga:1,alt:0,minimo:78,manobra:1.25});est.barra(MUNDOS[onde],nave.p,4,n);if(nave.p.y>-5&&nave.p.y<5&&Math.hypot(nave.p.x,nave.p.z)<130)nave.p.y=5;g.passo(1/30);bolas.passo(1/30,(o,a,b)=>g.acerta(o,a,b))
       assert.ok(Number.isFinite(nave.p.x+nave.p.y+nave.p.z)&&g.maus.every(f=>Number.isFinite(f.p.x+f.p.y+f.p.z)))
     }}finally{Math.random=era}
     return {t,fim:!g.atual,reboques,titulo,som,sobra:g.maus.length+g.coisas.length*0}
   }
-  for(const [x,o] of [['defesa'],['escolta'],['encouracado'],['forte',{onde:'forte'}]]){const j=jogo(x,o);assert.ok(j.fim,`${x}: ${j.t.toFixed(0)} s, ${j.titulo}`);assert.ok(j.t>14,x+' is a fight: '+j.t);assert.ok(j.reboques<4,x+' is not too hard: '+j.reboques);assert.ok(j.som.includes('venceu'));assert.equal(j.sobra,0)}
+  for(const [x,o] of [['defesa'],['escolta'],['encouracado'],['capsula'],['forte',{onde:'forte'}]]){const j=jogo(x,o);assert.ok(j.fim,`${x}: ${j.t.toFixed(0)} s, ${j.titulo}`);assert.ok(j.t>14,x+' is a fight: '+j.t);assert.ok(j.reboques<4,x+' is not too hard: '+j.reboques);assert.ok(j.som.includes('venceu'));assert.equal(j.sobra,0)}
 })
 test('a ship that goes on for ever does not go faster for ever',()=>{const n=pilotagem();n.p.set(0,3e6,0);for(let i=0;i<60*600;i++)n.passo(1/60,{x:0,y:0,turbo:true,pulso:true},{alt:n.p.length()-RT,liga:0});assert.ok(n.p.length()<1e11&&Number.isFinite(n.p.y),n.p.length())})
 test('aboard the great ship there is a way to every seat and to all there is to do, and its missions make sense',async()=>{

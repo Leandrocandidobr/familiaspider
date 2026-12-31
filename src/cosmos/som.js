@@ -39,6 +39,8 @@ const SONS={
   pancadao:(a,o)=>{nota(a,o,{de:150,ate:36,v:.6,t:.3});sopro(a,o,{de:2200,ate:240,v:.42,t:.2});nota(a,o,{tipo:'square',de:900,ate:260,v:.05,t:.12})},
   guincho:(a,o)=>{const f=900+random()*700;nota(a,o,{de:f,ate:f*1.7,v:.06,t:.09});nota(a,o,{de:f*1.5,ate:f*.8,v:.05,t:.12,em:.09})},
   carinho:(a,o)=>{const f=420+random()*160;nota(a,o,{tipo:'triangle',de:f,ate:f*1.35,v:.10,t:.16});nota(a,o,{tipo:'triangle',de:f*1.35,ate:f*1.1,v:.10,t:.22,em:.17});[988,1319].forEach((q,i)=>nota(a,o,{de:q,v:.05,t:.22,em:.34+i*.08}))},
+  // A child who laughs behind something, and thinks nobody hears.
+  risada:(a,o)=>{for(let i=0;i<5;i++){const f=(980-i*52)*(1+.03*random());nota(a,o,{tipo:'triangle',de:f*1.22,ate:f,v:.085,t:.085,em:i*.115});nota(a,o,{de:f*2.4,ate:f*2,v:.022,t:.07,em:i*.115})}},
   descobre:(a,o)=>[659,784,988,1319].forEach((f,i)=>{nota(a,o,{tipo:'triangle',de:f,v:.10,t:.32,em:i*.09});nota(a,o,{de:f*2,v:.03,t:.3,em:i*.09+.03})}),
   golfinho:(a,o)=>{for(let i=0;i<6;i++)nota(a,o,{tipo:'triangle',de:1400+i*160,ate:2300-i*110,v:.07,t:.09,em:i*.085});nota(a,o,{tipo:'triangle',de:900,ate:1900,v:.08,t:.22,em:.55})},
   nhac:(a,o)=>{sopro(a,o,{tipo:'highpass',de:1800,ate:600,v:.16,t:.07});nota(a,o,{de:220,ate:90,v:.20,t:.10,em:.05})},

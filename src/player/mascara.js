@@ -16,6 +16,8 @@ const COLOURS={
   hicaro:{a:0xf1ede4,b:0x24262c,lens:0xffffff},
   rafael:{a:0x5a2cb4,b:0x16c4d6,lens:0xffffff},
   valdeir:{a:0xef7d16,b:0x29211d,lens:0xffffff},
+  noah:{a:0x17697a,b:0xff8a2b,lens:0xffffff},
+  jeremy:{a:0x2f9e58,b:0xffc62e,lens:0xffffff},
 }
 const SECONDS=1.15,ANGLES=72,LEVELS=60
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}

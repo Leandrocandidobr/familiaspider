@@ -61,7 +61,7 @@ const words=['POW!','TUM!','PÁ!','BLAM!','TOIN!','ZÁS!']
 const POSTOS=[[40,'INACREDITÁVEL!','#ff5fae'],[25,'LENDÁRIO!','#c58bff'],[16,'BRABO!','#ff7a3a'],[10,'MASSA!','#ffd23f'],[5,'BOA!','#7dffb0'],[2,'COMBO','#fff3dc']]
 const cssDe=c=>'#'+c.toString(16).padStart(6,'0')
 // Too big to be thrown about: these blows are not for them.
-const DE_PERTO=new Set(['mortal','upper','rasteira','slam','pisada','cyclone','whip','burst','ippon','helice','helicona','machado','compasso','ombrada','furacao'])
+const DE_PERTO=new Set(['mortal','upper','rasteira','slam','pisada','cyclone','whip','burst','ippon','helice','helicona','machado','compasso','ombrada','furacao','foguete'])
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function brawl(ctx,motor,options={}){

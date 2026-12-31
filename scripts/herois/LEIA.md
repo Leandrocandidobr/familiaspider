@@ -22,9 +22,11 @@ Precisam de Python 3 com `numpy`, `scipy`, `opencv-python` e `bpy`.
 ```
 python3 /tmp/corpo/py/clipes.py      lê os movimentos
 python3 /tmp/corpo/py/herois.py      os heróis, o Shape, o Covid e os inimigos (ou só os nomes que vierem depois)
+python3 /tmp/corpo/py/porto.py       o Noah e o Jeremy, os cadetes do Porto Estrela (roda por cima do herois.py)
 python3 /tmp/corpo/py/povo.py        as pessoas da rua, em /tmp/corpo/sai/povo.bin (copiar para art/herois)
 python3 /tmp/corpo/py/leva.py        leva tudo para art/herois (rodar na pasta do jogo)
 node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em ?debug
+python3 scripts/herois/py/numeros.py os cartões dos visuais numerados do Noah e do Jeremy, com o rosto de cada um
 node scripts/herois/rostos.mjs       tira os rostos do rádio: cinco bocas de cada um que fala
 python3 scripts/herois/py/folha.py   junta esses rostos em art/aliancas/rostos.webp
 ```
@@ -40,7 +42,8 @@ Todo herói também sabe falar: o lugar da boca vai no começo do arquivo do cor
 1. Rosto, cores e roupas em `GENTE`, no `herois.py`: um corpo de herói (`fulano`) e um de casa (`fulano-casual`).
 2. No jogo: `src/player/people/index.js` (quem é), `src/player/wardrobe.js`, `src/game/look.js`, `src/player/mascara.js` (a máscara), `src/heroi/trajes.js` (as cores dos trajes de prêmio), `src/game/brawl/index.js` e `src/game/chamados/parceiro.js` (como luta) e a lista `heroes` em `src/main.js`.
 3. As fotos do menu: `node scripts/herois/retratos.mjs /tmp/retratos fulano`, em `art/people` (176×176) e `art/roupas` (240×304).
-4. Para ele começar preso e entrar no time quando for salvo, o nome dele em `PRESOS`, no `src/game/libertos.js`.
+4. Para ele começar preso e entrar no time quando for salvo, o nome dele em `PRESOS`, no `src/game/libertos.js`. Quem se libera no espaço vai em `CADETES`, no mesmo arquivo, e precisa de um lugar em `src/cosmos/clube.js` e de uma missão com `libera` em `src/cosmos/porto.js`.
+5. As cores dos trajes de prêmio também podem ficar num arquivo à parte, como em `src/heroi/cadetes.js`, sem mexer no `trajes.js`; a pintura da nave fica em `src/cosmos/frota.js`.
 
 As botas, os punhos e o cinto usam as quatro cores do traje e mudam junto com ele.
 

@@ -12,7 +12,7 @@ import {CHAPEUS} from './chapeus.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,hypot,atan2,PI,min,max,exp,abs}=Math,G=PI/180
 // What of each model stops a body: r round, else how much of its width; h of its height.
-const DURO={modulo:[.92,1],moduloB:[.9,1],moduloC:[.86,1],estufa:[.88,.62],garagem:[.9,1],deposito:[.0,0],depositoB:[.86,.9],broca:[.7,1],modulolunar:[.72,.9],pouso:[.94,1],poste:[.12,1],telhado:[.8,.9],paineis:[.9,.4],painel:[.8,.7],jipe:[.8,.86],caminhao:[.8,.9],torreBaixa:[.66,1],torreAlta:[.66,1],turbina:[.14,1],tunel:[.8,1]}
+const DURO={modulo:[1.03,1],moduloB:[1.12,1],moduloC:[1.05,1],estufa:[.88,.62],garagem:[1.1,1],deposito:[.0,0],depositoB:[.86,.9],broca:[.7,1],modulolunar:[.9,.9],pouso:[.94,1],poste:[.12,1],telhado:[.8,.9],paineis:[.9,.4],painel:[.8,.7],jipe:[.8,.86],caminhao:[.8,.9],torreBaixa:[.66,1],torreAlta:[.66,1],turbina:[.14,1],tunel:[.8,1]}
 const REDONDO=new Set(['modulo','moduloB','moduloC','estufa','garagem','pouso','modulolunar','poste','turbina','broca','torreBaixa','torreAlta'])
 
 export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{},po=null}){

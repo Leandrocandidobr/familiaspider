@@ -76,6 +76,9 @@ const D=Object.fromEntries(Object.entries({
   cotovelo:{corpo:[6,58,0],coluna:[4,34,0],cabeca:[0,-76,0],br:[[.98,.10,.10],[-.94,.10,.32]],bl:[[.55,-.60,.58],[-.35,.62,.70]],pl:[[.24,-.66,.71],[.08,-1,-.06]],pr:[[.24,-.86,-.44],[.08,-.86,-.50]],fl:[0,0,0],fr:[26,0,0],d:'punho',quadril:[0,-.14,.10]},
   // Laid out on the air, a leg to each side of them.
   parafuso:{corpo:[-8,0,68],coluna:[-6,22,-14],cabeca:[0,-20,0],pr:[[.52,-.82,.24],[.46,-.88,.10]],pl:[[.12,-.92,.36],[.05,-.92,-.38]],bl:[[.85,.10,-.50],[.70,.30,-.64]],br:[[.70,-.30,.60],[-.30,.30,.90]],fr:[16,0,0],fl:[30,0,0],d:'punho'},
+  // Laid along the way they go, one fist out before them; and stood on end, both fists up.
+  cometa:{corpo:[74,0,0],coluna:[8,-10,0],cabeca:[-58,0,0],br:[[.06,.99,.10],[.02,1,.04]],bl:[[.42,-.86,-.28],[.20,-.94,-.28]],pr:[[.05,-1,-.06],[.03,-1,-.04]],pl:[[.14,-.72,.68],[.05,-.86,-.50]],f:[42,0,0],d:'punho'},
+  foguete:{corpo:[-4,0,0],coluna:[-8,0,0],cabeca:[-22,0,0],b:[[.12,.99,.08],[-.10,.99,.06]],pr:[[.04,-1,-.02],[.03,-1,-.04]],pl:[[.05,-1,.02],[.03,-1,-.06]],f:[46,0,0],d:'punho'},
   estocada:{corpo:[-34,-10,0],coluna:[20,-8,0],cabeca:[14,14,0],pr:[[.04,-.40,.91],[.02,-.40,.91]],pl:[[.10,-.83,-.56],[.05,-.82,-.62]],...guarda,fr:[-12,0,0],fl:[4,0,0]},
   larga_:{...larga,corpo:[2,0,0],coluna:[6,0,0],...guarda,quadril:[0,-.05,0]},
   esquiva:{corpo:[-56,0,0],coluna:[-22,0,0],cabeca:[30,0,0],b:[[.86,-.36,-.40],[.70,-.40,-.60]],p:[[.30,-.36,.88],[.08,-.98,.10]],f:[-2,0,0],d:'aberta',quadril:[0,-.36,-.10]}
@@ -133,6 +136,10 @@ export const GOLPES={
   machado(o,b,k){const u=b.u;quadros(o,u,[[0,D.recolhe],[.24,D.machado0,'ja'],[.33,D.machado0],[.44,D.machado1,'junta'],[.78,D.machado1],[1,D.larga_]],k);return {T:.08}},
   cotovelo(o,b,k){const u=b.u;quadros(o,u,[[0,D.arma],[.20,D.recolhe],[.43,D.cotovelo,'junta'],[.76,D.cotovelo],[1,D.cotovelo]],k);gira(o,0,1,0,TAU*passo(.02,.43,u));return {T:.07}},
   sacarolha(o,b,k){const u=b.u;quadros(o,u,[[0,D.agacha],[.16,D.recolhe],[.34,D.parafuso,'junta'],[.72,D.parafuso],[1,POSES.solto]],k);o.p[1]+=.66*k.esc*sin(PI*min(1,u*1.05));gira(o,0,1,0,TAU*1.5*passo(.08,.86,u)-PI*.5*(1-passo(0,.1,u)));return {T:.09,livre:true}},
+  // Off the ground like something shot, right fist first, once round on the way.
+  cometa(o,b,k){const u=b.u,w=passo(.20,.37,u)*(1-passo(.62,.84,u));quadros(o,u,[[0,D.arma],[.20,D.agacha],[.36,D.cometa,'ja'],[.62,D.cometa],[.84,D.chao2],[1,D.levanta1]],k);gira(o,0,0,1,-TAU*passo(.22,.60,u));o.p[1]+=(.62*w+.10)*k.esc*sin(PI*min(1,u*1.12));return {T:.08,livre:u>.18&&u<.80}},
+  // Down, a shake, and up like a rocket, turning.
+  foguete(o,b,k){const u=b.u,s=passo(.24,.56,u)*(1-passo(.70,.97,u));quadros(o,u,[[0,D.agacha],[.24,D.agacha],[.40,D.foguete,'ja'],[.72,D.foguete],[.90,POSES.encolhe],[1,D.agacha]],k);if(u<.24)o.p[0]+=.02*k.esc*sin(k.t*70);o.p[1]+=1.55*k.esc*s;gira(o,0,1,0,TAU*2.5*passo(.24,.86,u));return {T:.08,livre:u>.26&&u<.94}},
   rajada(o,b,k){const u=b.u,n=5,c=max(0,min(.999,(u-.10)/.80))*n,f=c%1;k.poe(X,D.recolhe);k.poe(Y,D.estocada);k.mescla(o,X,Y,passo(0,.42,f)*(1-passo(.56,1,f)));return {T:.07,alvos:b.mira?[{k:R_,pe:true,dir:b.mira,r:.98,w:.5*sino(f,.2,.45,.8)}]:null}},
   martelo(o,b,k){const u=b.u,c=!b.ar;quadros(o,u,[[0,c?D.martelo0c:D.martelo0],[.28,c?D.martelo0c:D.martelo0],[.43,c?D.chao2:D.martelo1,'ja'],[.80,c?D.chao2:D.martelo1],[1,c?D.levanta1:POSES.solto]],k);if(c&&u<.46)o.p[1]+=.75*k.esc*sin(PI*min(1,u/.43));return {T:.08,livre:!c||u<.40}},
   upper(o,b,k){const u=b.u;if(u<.46){k.clipe('Melee_Uppercut',marca(u,[[0,.12],[.43,.28],[.46,.30]]),o,false);return {T:.07,alvos:bate(b,L,false,.5)}}k.poe(o,D.sobe);return {T:.10,livre:true,chaveB:1}},

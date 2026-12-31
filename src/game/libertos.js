@@ -1,10 +1,12 @@
-// The heroes who are being held somewhere in the city, and can be played only
-// once somebody has set them free (chamados/heroi.js). Kept on this device.
+// The heroes who can be played only once somebody has met them: those held
+// somewhere in the city (chamados/heroi.js), and the cadets of Porto Estrela,
+// up in space (cosmos/cadetes.js). Kept on this device.
+export const CADETES=['noah','jeremy']
 const PRESOS=['rafael','valdeir'],CHAVE='familia-libertos'
 const le=()=>{try{return JSON.parse(localStorage.getItem(CHAVE)??'{}')??{}}catch{return {}}}
 let soltos=le()
-export const livre=id=>!PRESOS.includes(id)||!!soltos[id]
-// Who is still to be freed, in the order they turn up.
+export const livre=id=>!PRESOS.includes(id)&&!CADETES.includes(id)||!!soltos[id]
+// Who is still to be freed in the city, in the order they turn up.
 export const presos=()=>PRESOS.filter(id=>!soltos[id])
 export function liberta(id){
   if(livre(id))return false

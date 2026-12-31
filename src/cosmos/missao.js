@@ -18,14 +18,15 @@ const tempo=s=>floor(s/60)+':'+String(floor(max(0,s)%60)).padStart(2,'0')
 
 // Somebody caught in an old net (`bicho` of a step): it swims off as soon as it is let go.
 const REDE=()=>{const l=[];for(let i=0;i<6;i++)l.push([argola(.92,.018,0xc8b890,0,26),em(0,0,0,i*PI/6)]);for(const y of [-.55,-.2,.2,.55])l.push([argola(Math.sqrt(.846-y*y),.018,0xc8b890,0,26),em(0,y,0,0,1,PI/2)]);return junta(l)}
-export function missoes({cena,tinta,u,painel,som,vila,po}){
+// `brinca()`: a game of hide and seek (cadetes.js); `libera(id)`: somebody can be played from now on.
+export function missoes({cena,tinta,u,painel,som,vila,po,brinca=null,libera=()=>{}}){
   let agora=null;const rebanho=tropa({cena,tinta,som,painel,po})
   const brilho=new T.ShaderMaterial({name:'Brilho',transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{time:u.time,cor:{value:V(1,.82,.25)}},
     vertexShader:'varying vec2 q;void main(){q=position.xy;vec4 p=viewMatrix*vec4(modelMatrix[3].xyz,1.);p.xy+=position.xy*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 cor;uniform float time;varying vec2 q;void main(){float r=length(q),a=atan(q.y,q.x),k=max(0.,1.-r);k=k*k*(.75+.35*sin(a*8.+time*1.5));gl_FragColor=vec4(cor*k,1.);}'})
   const quadro=new T.PlaneGeometry(2,2);let geoItem=null
   const itemGeo=()=>geoItem??=junta([[forma(new T.OctahedronGeometry(.42,0).scale(.8,1.25,.8),0xffd23f,255),em()],[argola(.62,.055,0xfff3dc,255,28),em(0,0,0,0,1,PI/2)],[argola(.62,.055,0xfff3dc,255,28),em(0,0,0,.6,1,.3)]])
   let geoArgola=null;const argolaGeo=()=>geoArgola??=junta([[argola(1,.045,0xffd23f,255,44),em()],[argola(1.09,.02,0xff7a3a,255,44),em()]])
-  function limpaPasso(){for(const o of agora?.objetos??[])o.removeFromParent();if(agora)agora.objetos=[]}
+  function limpaPasso(venceu=false){for(const o of agora?.objetos??[])o.removeFromParent();if(agora){agora.objetos=[];agora.jogo?.larga(venceu);agora.jogo=null}}
   function poe(o){cena.add(o);agora.objetos.push(o);return o}
   const lugar=id=>vila.acha(id)
   // --- The steps -------------------------------------------------------------------------------
@@ -39,19 +40,19 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
     limpa(p,a){a.total=Object.values(p.quem).reduce((x,y)=>x+y,0);a.fila=Object.entries(p.quem).flatMap(([k,n])=>Array(n).fill(k));a.caiu=0;a.vivos=[]},
     chefe(p,a){a.chefe=null;a.total=1;a.caiu=0},
     leva(p,a){a.total=p.itens.length;rebanho.comeca(p,lugar(p.de),a.chao)},
-    volta(){},foge(p,a){a.resta=p.tempo},
+    volta(){},foge(p,a){a.resta=p.tempo},esconde(p,a){a.jogo=brinca();a.total=1},
     corre(p,a){const v=lugar(p.de);a.aneis=p.argolas.map(([x,z,h])=>({x:v.x+x,z:v.z+z,h}));a.vez=0;a.resta=null;const m=tinta.comum({nome:'Argola',lado:T.DoubleSide});for(const [i,r] of a.aneis.entries()){const n=a.aneis[(i+1)%a.aneis.length],q=a.aneis[max(0,i-1)],y=a.chao(r.x,r.z)+r.h,o=new T.Mesh(argolaGeo(),m);o.position.set(r.x,y,r.z);o.scale.setScalar(p.raio??15);o.rotation.y=Math.atan2(n.x-q.x,n.z-q.z);r.y=y;r.o=poe(o)}a.total=a.aneis.length}
   }
   function comeca(m,mundo,x){
     larga();agora={m,mundo,n:-1,objetos:[],t:0,...x};painel.letreiro('Missão',m.nome,2.8);som('missao');som('passo');segue()
   }
   function segue(){
-    const a=agora;if(!a)return;limpaPasso();a.n++;const p=a.m.passos[a.n];if(!p)return termina()
+    const a=agora;if(!a)return;limpaPasso(a.n>=0);a.n++;const p=a.m.passos[a.n];if(!p)return termina()
     Object.assign(a,{p,total:0,itens:null,resta:null,grupo:null,fila:null,vivos:[],aneis:null,chefe:null,caiu:0,espera:0});PASSOS[p.tipo]?.(p,a);if(a.n)som('passo')
   }
   function termina(){
     const a=agora;limpaPasso();agora=null;painel.objetivo('', '');if(a.calado){a.festa?.();return}rebanho.larga();const f=guardado.feitas[a.mundo.id]??={},nova=!f[a.m.id];f[a.m.id]=(f[a.m.id]??0)+1;guardado.estrelas+=nova?3:1;guarda()
-    som('venceu');painel.letreiro('Missão cumprida!',(nova?'+3 estrelas':'+1 estrela')+' · total '+guardado.estrelas,4);a.festa?.();if(a.m.fim)setTimeout(()=>fala(a.nome??'Rádio',a.m.fim,{colour:'#2f6fe0'}),1800)
+    som('venceu');painel.letreiro('Missão cumprida!',(nova?'+3 estrelas':'+1 estrela')+' · total '+guardado.estrelas,4);a.festa?.();if(a.m.fim)setTimeout(()=>fala(a.nome??'Rádio',a.m.fim,{colour:'#2f6fe0'}),1800);if(a.m.libera)libera(a.m.libera)
   }
   function larga(){if(!agora)return;limpaPasso();rebanho.larga();for(const f of agora.vivos??[])f.mode='gone';if(agora.chefe)agora.chefe.mode='gone';agora=null;painel.objetivo('','')}
   const some=V()
@@ -89,6 +90,8 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
     }else if(p.tipo==='foge'){
       // Out of there, before it all goes up.
       painel.objetivo(a.m.nome,p.texto+relogio,a.resta/p.tempo);if(floor(a.resta)!==a.tique){a.tique=floor(a.resta);if(a.tique<11||a.tique%5===0)som('bip')}if(nave&&hypot(nave.x,nave.y,nave.z)>(p.longe??430))segue()
+    }else if(p.tipo==='esconde'){
+      if(!eu){painel.objetivo(a.m.nome,'Volte a pé pro porto');return}const r=a.jogo.passo(dt,eu);if(r.fim)return segue();painel.objetivo(a.m.nome,r.texto,r.k)
     }else if(p.tipo==='volta'){
       painel.objetivo(a.m.nome,p.texto);const g=pessoa(p.a);if(g&&eu&&hypot(eu.x-g.x,eu.z-g.z)<(alcance>3?6:3.4)){a.nome=g.nome;segue()}
     }else if(p.tipo==='corre'){
@@ -103,6 +106,7 @@ export function missoes({cena,tinta,u,painel,som,vila,po}){
       const a=agora;if(!a)return [];const p=a.p,c='#ffd23f',l=[],ic=a.m.icone
       if(p.tipo==='junta')for(const [i,o] of (a.itens??[]).entries()){if(o.o)l.push({id:'m'+o.x+o.z,nome:p.peca?p.nome:'',icone:ic,cor:c,p:[o.x,o.y,o.z],alvo:!i})}
       else if(p.tipo==='foge'){}
+      else if(p.tipo==='esconde'){const q=a.jogo?.alvo;if(q)l.push({id:'m',nome:'Jeremy',icone:ic,cor:c,p:q,alvo:true})}
       // Those that are still out there; then the pen, for as long as somebody comes along.
       else if(p.tipo==='leva'){const b=rebanho.lista;for(const o of b)if(o.modo==='solto')l.push({id:'m'+o.i,nome:'',icone:ic,cor:c,p:[o.x,o.y+2.3,o.z],alvo:true});const q=rebanho.curral;if(q&&b.some(o=>o.modo==='vem'||o.modo==='pensa'))l.push({id:'mc',nome:'Curral',icone:'casa',cor:'#8aff9a',p:[q.x,q.y+3.2,q.z],alvo:true})}
       else if(p.tipo==='volta'){const g=pessoa(p.a);if(g)l.push({id:'m',nome:g.nome,icone:'estrela',cor:c,p:[g.x,g.y+2.6,g.z],alvo:true})}

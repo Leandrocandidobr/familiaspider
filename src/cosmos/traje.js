@@ -79,8 +79,8 @@ function arma(id,k){
 }
 
 // Until they choose one, each has one of their own: aboard a ship together (bordo.js) nobody is taken for another.
-const DE_AREIA={jose:'couro',bruna:'palha',leandro:'safari',miguel:'turbante',hicaro:'palha',rafael:'turbante',valdeir:'couro'}
-const DE_CADA={jose:'cometa',bruna:'nebulosa',leandro:'titanio',miguel:'cerrado',hicaro:'neon',rafael:'solar',valdeir:'viajante'}
+const DE_AREIA={jose:'couro',bruna:'palha',leandro:'safari',miguel:'turbante',hicaro:'palha',rafael:'turbante',valdeir:'couro',noah:'safari',jeremy:'palha'}
+const DE_CADA={jose:'cometa',bruna:'nebulosa',leandro:'titanio',miguel:'cerrado',hicaro:'neon',rafael:'solar',valdeir:'viajante',noah:'nada',jeremy:'nada'}
 // `fixo`: what somebody else has on, that is not for this phone to keep; `de`: who it is that wears it.
 export function traje({tinta,u,leve=false,fixo=null,de=null}){
   // One suit for up there, one for the sea, one for the sand; `onde` ('', 'mar', 'areia'): which of them it is now.
@@ -102,7 +102,9 @@ export function traje({tinta,u,leve=false,fixo=null,de=null}){
   function empunha(){
     if(naMao===salvo.arma)return;const velha=posto.findIndex(m=>m.name==='Arma');if(velha>=0){posto[velha].removeFromParent();posto[velha].geometry.dispose();posto.splice(velha,1)}naMao=salvo.arma;const m=new T.Mesh(arma(salvo.arma,k*1.12),mat);m.name='Arma';m.customDepthMaterial=DE_LONGE;m.frustumCulled=false;marca(m);m.position.set(-.028*k,-.012*k,0);mao?.add(m);posto.push(m)
   }
-  return {get salvo(){return salvo},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
+  return {get salvo(){return salvo},
+    // Somebody else wears it from now on.
+    de(q){if(!fixo&&!salvo.quis)salvo.traje=DE_CADA[q]??'viajante';corpo=null},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
     escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return estilo()},get noMar(){return onde==='mar'},set noMar(v){onde=v?'mar':''},get onde(){return onde},set onde(v){onde=v||''},
     // Those there are to choose from here.
     get lista(){const l=TRAJES.filter(t=>t.id==='nada'||(onde==='mar'?t.mar:!t.mar&&(onde==='areia'||!t.areia)));return onde==='areia'?l.sort((a,b)=>!!b.areia-!!a.areia):l},veste(id){Object.assign(salvo,onde?{[onde]:id}:{traje:id,quis:true});guarda();corpo=null},

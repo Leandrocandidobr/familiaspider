@@ -6,6 +6,7 @@
 import * as T from 'three'
 import {GERADORES,TORRES,ESCUDO} from './forte.js'
 import {geoEncouracado,PARTES} from './encouracado.js'
+import {capsula,PEGA,ENTREGA} from './resgate.js'
 import {guardado,guarda} from './guardado.js'
 import {forma,tora,caixa,bola,argola,em,junta} from './feitio.js'
 
@@ -190,12 +191,12 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   function comeca(m,{nome=null,mundo='porto',pula=0}={}){larga();mi={m,n:pula-1,t:0,nome,mundo};painel.letreiro('Missão',m.nome,2.6);som('missao');segue()}
   function segue(){if(!mi)return;mi.n++;const p=mi.m.passos[mi.n];if(!p)return termina();Object.assign(mi,{p,t:0,onda:-1,espera:0,solto:false,total:0,caiu:0,venceu:false,porto:p.protege?100:null});if(mi.n)som('passo')}
   function termina(){
-    const x=mi;solta();mi=null;painel.objetivo('','');anota('f',x.mundo,x.m.id,x.m.vale??4);ganha(x.mundo,x.m.id,x.m.vale??4);if(x.m.fim)setTimeout(()=>eu.fala?.(x.nome??'Rádio',x.m.fim),2200)
+    const x=mi;solta();mi=null;if(x.m.libera)eu.libera?.(x.m.libera);painel.objetivo('','');anota('f',x.mundo,x.m.id,x.m.vale??4);ganha(x.mundo,x.m.id,x.m.vale??4);if(x.m.fim)setTimeout(()=>eu.fala?.(x.nome??'Rádio',x.m.fim),2200)
   }
   // What it is worth, to whoever was there: each of a crew keeps their own count (tripulacao.js).
   function ganha(mundo,id,vale){const f=guardado.feitas[mundo]??={},k=f[id]?1:vale;f[id]=(f[id]??0)+1;guardado.estrelas+=k;guarda();soa('venceu');papel.letreiro('Missão cumprida!','+'+k+(k>1?' estrelas':' estrela')+' · total '+guardado.estrelas,4)}
   function aguentou(n){guardado.cerco=max(guardado.cerco??0,n-1);guardado.estrelas+=min(10,n);guarda();soa('venceu');papel.letreiro('Fim do cerco!','Vocês chegaram na onda '+n+' · +'+min(10,n)+' estrelas',4.4)}
-  function solta(){for(const f of [...maus])some(f);if(amigo){amigo.s.g.removeFromParent();amigo.s.solta();amigo=null}for(let i=bolas.lista.length-1;i>=0;i--)if(bolas.lista[i].de==='mau')bolas.lista.splice(i,1);const E=estac.acha('porto');if(E)E.alarme=false}
+  function solta(){for(const f of [...maus])some(f);if(amigo){if(amigo.passo)eu.cadetes?.desembarca();amigo.s.g.removeFromParent();amigo.s.solta();amigo=null}for(let i=bolas.lista.length-1;i>=0;i--)if(bolas.lista[i].de==='mau')bolas.lista.splice(i,1);const E=estac.acha('porto');if(E)E.alarme=false}
   function larga(){if(!mi)return;solta();mi=null;painel.objetivo('','')}
   function recomeca(){if(!mi)return;if(mi.p?.tipo==='cerco'){const n=mi.onda;solta();mi=null;painel.objetivo('','');anota('c',n);aguentou(n);return}solta();mi.n=-1;segue()}
   // So many at once, and the rest when there is room for them.
@@ -222,6 +223,17 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
       manda(mi.fila,[A,A,EU]);painel.objetivo(m.nome,p.nomeNave+' '+max(0,round(A.hp))+'%'+(maus.length?' · Piratas '+(maus.length+mi.fila.length):''),min(1,f))
       if(A.hp<=0){estoura(A.p,2.6);painel.diz('Perdemos a carga! Vamos de novo.',3);solta();mi.n--;segue();return}
       if(f>=1&&!mi.fila.length&&!maus.length){mi.some=(mi.some??0)+dt;A.v.addScaledVector(A.rumo,dt*900*mi.some);A.s.forca.value=2.4;if(mi.some>1.3){mi.some=0;som('carga');pop(A.p,'VUUUSH!',3);solta();segue()}}else if(f>=1)A.v.multiplyScalar(exp(-dt*3));return
+    }
+    // Somebody adrift: found, held by the beam of the ship, and brought home (resgate.js).
+    if(p.tipo==='reboca'){
+      if(est()?.id!=='porto'){if(amigo){solta();mi.solto=false}painel.objetivo(m.nome,'Volte pro Porto Estrela');return}
+      if(!mi.solto){mi.solto=true;amigo=capsula({tinta,u,em:p.em});amigo.nome=p.nomeNave;grupo.add(amigo.s.g,amigo.raio);som('radio');painel.letreiro(p.nomeNave,'Siga a marca verde e chegue bem pertinho!',3);eu.cadetes?.embarca(amigo)}
+      const A=amigo,r=A.passo(dt,voa?nave:null),d=A.fase==='solta'?A.d-PEGA:A.d
+      if(r==='pegou'){som('carga');som('descobre');eu.abala(.5);pop(A.p,'ENGANCHOU!',1.5);painel.diz('Noah: “Achou! Achou! Eu sabia que vinha alguém!”',3.6);mi.disse=0}
+      else if(r==='porto'){som('teleporte');painel.diz('O raio do porto pegou a cápsula!',2.8)}
+      else if(r==='chegou'){som('pousou');return segue()}
+      if(A.fase==='presa'){const k=1-(A.d-ENTREGA)/max(1,A.longe-ENTREGA);if(!mi.disse&&k>.35){mi.disse=1;painel.diz('Noah: “Uhuuu! Parece montanha-russa!”',2.8)}else if(mi.disse===1&&k>.74){mi.disse=2;painel.diz('Noah: “Tô vendo o Jeremy daqui! Ele tá pulando!”',3)}}
+      painel.objetivo(m.nome,!voa&&A.fase!=='entrega'?'Entre na nave e decole':A.fase==='solta'?'Chegue pertinho da cápsula · '+max(0,round(d/10)*10)+' m':A.fase==='presa'?'Leve o Noah pro porto · '+max(0,round((d-ENTREGA)/10)*10)+' m':'Quase em casa!',A.fase==='solta'?.45*max(0,1-d/1500):A.fase==='presa'?.45+.45*max(0,1-(d-ENTREGA)/max(1,A.longe-ENTREGA)):.95);return
     }
     // Wave upon wave, until they have had enough.
     if(p.tipo==='cerco'){
@@ -301,7 +313,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
     }
     // Drawn about the middle of the picture.
     for(const f of maus){if(f.partes){f.g.position.subVectors(f.p,O);f.g.quaternion.copy(f.q);continue}const s=f.s;s.g.position.subVectors(f.p,O);s.g.quaternion.copy(f.q).multiply(q1.setFromAxisAngle(a.set(0,0,1),f.rola));s.mat.uniforms.claro.value=f.claro*.85;s.forca.value=f.ato==='vem'?.8:1.3}
-    if(amigo){amigo.s.g.position.subVectors(amigo.p,O);amigo.s.g.quaternion.copy(amigo.q);amigo.s.mat.uniforms.claro.value=amigo.claro*.7}
+    if(amigo){amigo.desenha?.(O,eu.fase==='voo'&&eu.modo!=='pe'?nave:null,eu.minha?.L??10);amigo.s.g.position.subVectors(amigo.p,O);amigo.s.g.quaternion.copy(amigo.q);amigo.s.mat.uniforms.claro.value=amigo.claro*.7}
     for(const s of pops){s.t+=dt/.95;const k=s.t;s.g.visible=k<1;if(k>=1)continue;s.g.position.subVectors(s.p,O);const e=s.k*(k<.16?.5+k/.16*.75:1.25-.25*min(1,(k-.16)/.14))*7;s.g.scale.set(e*2.67,e,1);s.g.material.opacity=k<.7?1:(1-k)/.3}
   }
   return {olha(p,f){olhar=p?{p,f}:null},get alvos(){return maus.length||coisas.length?alvosTodos():[]},passo,atira,acerta,comeca,larga,recomeca,procura,apanha,get mira(){return mira},get atual(){return espelho?nomeDela?{m:{nome:nomeDela},p:{onde:ondeDela}}:null:mi},get brigando(){return espelho?ativo:brigando()},foto,espelha,reflete,get espelho(){return espelho},get nome(){return espelho?nomeDela:mi?.m.nome??''},get perigo(){return maus.length>0},get escudo(){return escudo},get oferta(){return oferta},get maus(){return maus},get coisas(){return coisas},get amigo(){return amigo},get chefao(){return chefao},get pele(){return pele},MAUS,nasce,estoura,embosca,desmonta,
@@ -318,7 +330,8 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
       const O=origem(),l=maus.flatMap(f=>f.partes?[]:[[f.p.distanceTo(nave.p),f]]).sort((x,y)=>x[0]-y[0]).slice(0,6);for(const [L,f] of l)poe(f.id,f===mira?f.D.nome:'','nave','#ff5a4a',a.subVectors(f.p,O).addScaledVector(cima,f.D.r*.8),L,{mal:true,sobre:true,alvo:f===mira,vida:f===mira?f.hp/f.hpMax:null})
       if(chefao&&chefao.morre==null)for(const [i,o] of chefao.partes.entries())if(o.hp>0&&!o.presa&&(o.tipo!=='canhao'||o===mira))poe('p'+i,o===mira||o.tipo==='boca'?o.nome:'',o.tipo==='canhao'?'raio':'chefe','#ffb52e',a.subVectors(o.p,O).addScaledVector(cima,o.r*.9),o.p.distanceTo(nave.p),{mal:true,sobre:true,alvo:o===mira,vida:o===mira?o.hp/o.hpMax:null})
       for(const [i,o] of coisas.entries())if(o.hp>0&&(o.tipo==='gerador'||o===mira))poe('k'+i,o===mira?o.nome:'',o.tipo==='gerador'?'escudo':'raio','#e08aff',a.subVectors(o.p,O).addScaledVector(cima,8),o.p.distanceTo(nave.p),{sobre:true,mal:o.tipo!=='gerador',alvo:o===mira||o.tipo==='gerador',vida:o===mira?o.hp/o.hpMax:null})
-      if(amigo)poe('amigo',amigo.nome,'nave','#7dffb0',a.subVectors(amigo.p,O).addScaledVector(cima,16),amigo.p.distanceTo(nave.p),{alvo:true,vida:amigo.hp/100})
+      if(amigo&&(!amigo.inteira||amigo.fase==='solta'))poe('amigo',amigo.nome,'nave','#7dffb0',a.subVectors(amigo.p,O).addScaledVector(cima,amigo.inteira?5:16),amigo.p.distanceTo(nave.p),{alvo:true,vida:amigo.inteira?null:amigo.hp/100})
+      if(amigo?.fase==='presa')poe('casa','Porto Estrela','casa','#7dffb0',a.set(0,30,0).sub(O),nave.p.length(),{alvo:true})
     },
     limpa(){solta();desmonta();mi=null;oferta=null;mira=null;painel.objetivo('','')}}
 }

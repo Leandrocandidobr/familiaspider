@@ -20,6 +20,11 @@ export const people = [
   {id:'hicaro', picture:new URL('../../../art/people/hicaro.webp',import.meta.url).href, name:'Hicaro', outfit:'hicaro', ...novo('hicaro',1,[.55,.85,1])},
   {id:'rafael', picture:new URL('../../../art/people/rafael.webp',import.meta.url).href, name:'Rafael', outfit:'rafael', ...novo('rafael',1.01,[.62,.5,1])},
   {id:'valdeir', picture:new URL('../../../art/people/valdeir.webp',import.meta.url).href, name:'Valdeir', outfit:'valdeir', ...novo('valdeir',1.02,[1,.78,.35])},
+  // The cadets of Porto Estrela, who join in up there (cosmos/cadetes.js). What they wear is all theirs (heroi/): `outfit` is only a name here.
+  {id:'noah', picture:new URL('../../../art/people/noah.webp',import.meta.url).href, name:'Noah', outfit:'tide', ...novo('noah',.89,[.35,.95,1]),
+    espera:['O Noah está no espaço! A cápsula dele ficou sem combustível perto do Porto Estrela. Busque ele de nave e ele entra pro time.','Buscar o Noah']},
+  {id:'jeremy', picture:new URL('../../../art/people/jeremy.webp',import.meta.url).href, name:'Jeremy', outfit:'moss', ...novo('jeremy',.81,[.75,1,.35]),
+    espera:['O Jeremy está no espaço! Ele vive escondido no Porto Estrela. Ganhe dele no esconde-esconde e ele entra pro time.','Achar o Jeremy']},
 ]
 export const rook = people[0]
 // Who a player starts as, until they pick someone.

@@ -17,7 +17,12 @@ export const MODOS={
   rafael:{nome:'PARKOUR',cor:0xff9a2e,luz:0xfff0b0,grito:['DE LADINHO!','VOOU!','OLHA O PULO!'],
     ground:['chute','giratoria','jab','direto','aubatido','mortal','direto','machado','chute','rajada','giratoria','doispes'],air:['giratoria','kick','direto','slam'],pausa:'furacao'},
   valdeir:{nome:'TOURO',cor:0xffcf3a,luz:0xfff6d0,grito:['OLHA O TOURO!','SEGURA, PEÃO!','OLÉ!'],
-    ground:['direto','gancho','joelho','ombrada','direto','upper','gancho','cotovelo','joelho','gancho','direto','ombrada'],air:['direto','joelho','gancho','slam'],pausa:'ombrada'}
+    ground:['direto','gancho','joelho','ombrada','direto','upper','gancho','cotovelo','joelho','gancho','direto','ombrada'],air:['direto','joelho','gancho','slam'],pausa:'ombrada'},
+  // The two cadets of Porto Estrela (cosmos/cadetes.js).
+  noah:{nome:'CARATÊ',cor:0x2fe0d0,luz:0xd8fffb,grito:['KIAI!','COMETA!','FAIXA PRETA!'],
+    ground:['direto','jab','chute','cotovelo','direto','upper','jab','direto','machado','joelho','giratoria','cometa'],air:['direto','kick','jab','slam'],pausa:'cometa'},
+  jeremy:{nome:'FOGUETE',cor:0xb8f03a,luz:0xfff2a8,grito:['3, 2, 1...','DECOLAR!','FOGUETE!'],
+    ground:['jab','chute','jab','rasteira','direto','mortal','jab','aubatido','direto','joelho','giratoria','foguete'],air:['jab','giratoria','kick','slam'],pausa:'foguete'}
 }
 // What the great powers do; the rope is fought with as above.
 export const PODERES={
@@ -34,11 +39,13 @@ export const GOLPES_NOVOS={
   cruzadao:{span:.62,hurt:3.3,push:18,lift:5.6,derruba:true}, ombrada:{span:.50,hurt:2.5,push:18,lift:4.6,wide:2.1,derruba:true},
   ippon:{span:.80,hurt:3.2,push:7,lift:-6,derruba:true}, furacao:{span:1.05,hurt:.7,push:12,lift:6.5,wide:2.7,times:5,voltas:3,fim:2,derruba:true},
   machado:{span:.54,hurt:2.2,push:2.2,lift:-9,derruba:true}, cotovelo:{span:.42,hurt:1.6,push:5}, sacarolha:{span:.68,hurt:2.7,push:14,lift:5.6,wide:2.8,derruba:true},
+  // A fist with the whole of them flying behind it; and straight up, turning, with whoever it is on top.
+  cometa:{span:.64,hurt:3.0,push:19,lift:5,wide:2.2,derruba:true}, foguete:{span:.82,hurt:2.8,push:5,lift:12,wide:2.4,derruba:true},
   rajada:{span:.66,hurt:.5,push:6,times:5,fim:1.2}, metralha:{span:.58,hurt:.5,push:4,times:5,fim:1.1}
 }
 // The ends of a run: they are shown off a little.
-export const ARREMATE=new Set(['compasso','furacao','helicona','cruzadao','ippon','sacarolha','ombrada','doispes','quake','burst'])
+export const ARREMATE=new Set(['cometa','foguete','compasso','furacao','helicona','cruzadao','ippon','sacarolha','ombrada','doispes','quake','burst'])
 // Which limbs each blow cuts the air with: hands e (left), d (right), feet p (right), q (left).
-export const MEMBROS={jab:'e',direto:'d',gancho:'d',cotovelo:'d',cruzadao:'d',murro:'d',swat:'d',arranha:'d',upper:'e',metralha:'ed',flurry:'ed',clap:'ed',quake:'ed',bite:'ed',ombrada:'d',ippon:'ed',
+export const MEMBROS={jab:'e',direto:'d',gancho:'d',cotovelo:'d',cruzadao:'d',murro:'d',swat:'d',arranha:'d',upper:'e',metralha:'ed',flurry:'ed',clap:'ed',quake:'ed',bite:'ed',ombrada:'d',ippon:'ed',cometa:'d',foguete:'ed',
   joelho:'p',chute:'p',kick:'p',giratoria:'p',spin:'p',rasteira:'p',mortal:'pq',compasso:'p',aubatido:'p',helice:'pq',helicona:'pq',furacao:'pq',machado:'p',sacarolha:'pq',rajada:'p',dive:'p',doispes:'pq',zip:'pq',pisada:'p',slam:'pq'}
 export const modoDe=(quem,poder)=>PODERES[poder]??MODOS[quem]??MODOS.jose

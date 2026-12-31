@@ -44,7 +44,9 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   }
   // The other half of it is got ready while they are still on their way; on a
   // weak phone it is a page of its own (nave.html), with the city put away.
-  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o)}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
+  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o),
+    // Somebody else goes on, there and here.
+    async vira(id){await ctx.viraHeroi?.(id);const q=await quem();if(q.id!==id)return null;quemE=q;if(minha)nova();return q}}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
   function nova(){if(minha)scene.remove(minha.g);minha=frota.faz('jabuticaba',quemE.id in CORES?quemE.id:'outra');minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g)}
   const som=(n,...x)=>P?.snd.toca(n,...x),meio=()=>minha.tam.y*.5+.55,diz=(s,q=2.6)=>dentro?P.painel.diz(s,q):game.fight.tell(s,q)
 

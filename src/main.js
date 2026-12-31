@@ -50,7 +50,8 @@ import {chave} from './senha.js'
 import {online as quemOnline} from './game/ui/online.js'
 import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
 import {chegou} from './game/ui/chegou.js'
-import {livre} from './game/libertos.js'
+import {livre,CADETES} from './game/libertos.js'
+import {fala} from './game/ui/fala.js'
 import {personagens} from './game/ui/personagens.js'
 import {guide} from './game/ui/guia.js'
 import {grafico} from './game/ui/grafico.js'
@@ -539,7 +540,7 @@ function realtime(ctx,game,wardrobe){
   const character=outfitPanel({name:usernameSection({board:apelido}),wardrobe:wearing})
   // The family's faces beside the suits: anyone, at any time. The one the
   // second player has changes places with the first's.
-  const heroes=['jose','bruna','leandro','miguel','hicaro','rafael','valdeir'].map(id=>todos.find(p=>p.id===id)).filter(Boolean)
+  const heroes=['jose','bruna','leandro','miguel','hicaro','rafael','valdeir','noah','jeremy'].map(id=>todos.find(p=>p.id===id)).filter(Boolean)
   // Those anyone may play: the rest are still held somewhere (libertos.js).
   const soltos=()=>heroes.filter(p=>livre(p.id))
   let turning=false
@@ -651,6 +652,8 @@ function realtime(ctx,game,wardrobe){
   const temNave=()=>!proof&&!!ctx.ceu,daNave=()=>naveDaqui??=import('./cosmos/cidade.js').then(m=>ctx.nave=m.naveDaCidade({ctx,game,ui,leve,mapa:mapName,viaja:id=>travelTo(id),
     toca:play=>{if(sound.enabled)sound.effect(play)},sente:forte=>ui.rumble?.(forte?.8:.35,forte?.6:.3,forte?160:60),
     async quem(){const w=wardrobe.person,j=w.look?await join(w):null;return {id:w.id,asset:j?.asset??ctx.corpo0,look:j?.look,roupa:roupaDe(w.id).id,outro:async id=>(await import('./cosmos/colegas.js')).corpos(heroes,person,vestir)(id),vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(wardrobe.web)}}}}))
+  // Whoever has joined them up there goes on from here too (cosmos/cidade.js).
+  ctx.viraHeroi=id=>become(id)
   ctx.chamaNave=async()=>{if(!temNave()||fora?.fase)return;try{await (await daNave()).chama()}catch(e){naveDaqui=null;console.warn('Nave',e);game.fight.tell('A nave não veio. Tenta de novo!',2.6)}}
   // The great ship of the family (cosmos/bordo.js), for up to four of them: on a page of its own.
   ctx.vaiCapivara=()=>{const u=new URL('nave.html'+location.search,location.href);u.searchParams.set('bordo','1');location.href=u.href}
@@ -670,7 +673,7 @@ function realtime(ctx,game,wardrobe){
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   // The city calls for help (game/chamados).
-  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{lista:heroes,model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
+  if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{get lista(){return heroes.filter(p=>livre(p.id)||!CADETES.includes(p.id))},model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
   // The arena's posters, and the strip that says how far along it is.
   if(!proof&&mapName==='bistro')import('./game/arena/painel.js').then(m=>{ctx.arena.painel=o=>m.painelDaArena({...o,hold:still,som:(n,...x)=>game.suit.som?.(n,...x)})}).catch(e=>console.warn('Arena',e))
   // The two alliances (game/alianca): their houses, who leads them, what they ask.
@@ -679,6 +682,8 @@ function realtime(ctx,game,wardrobe){
   const chegada=chegou({act:{hero:id=>{ctx.chamados?.larga();return become(id)}}})
   const cast=personagens({heroes,hold:still,state:()=>({hero:game.playing,arena:mapName==='bistro',...vestido(),roupa:roupaDe(game.playing).id,
     roupas:roupasDe(game.playing).map(r=>({id:r.id,name:r.name,aberta:aberta(r),como:PREMIOS[r.premio]}))}),act:{hero:id=>become(id),mascara:mascarar,roupa:trocar,salva(id){
+    // Those who are up in space are met there (cosmos/cadetes.js).
+    if(CADETES.includes(id)){const nome=heroes.find(p=>p.id===id).name,vai=temNave()&&mapName!=='bistro';return void fala('Rádio da Família',['O '+nome+' tá lá no espaço, no Porto Estrela! '+(id==='noah'?'A cápsula dele ficou sem combustível. Fala com o Jeremy, no Clube dos Cadetes.':'Ele vive escondido. Procura o Clube dos Cadetes e brinca com ele.')],{colour:'#2f6fe0',then:Object.assign(vai?[{label:'Chamar a nave',act:()=>ctx.chamaNave()},{label:'Depois'}]:[{label:'Beleza!'}],{text:vai?'Quer chamar a nave agora?':'É só chamar a nave quando estiver na cidade.'})})}
     if(!ctx.chamados)return game.fight.tell('Calma! A cidade ainda está chegando...',2.6)
     if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
     ctx.chamados.pede('heroi',id);game.fight.tell('Procurando onde prenderam ele...',2.4)}}})

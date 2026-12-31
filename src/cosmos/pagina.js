@@ -28,7 +28,7 @@ fit();addEventListener('resize',fit)
 let antes=performance.now()
 quem().then(async w=>{
   const mar=veioDoMar(),teste={x:0,y:0},olhar={dx:0,dy:0},maos=debug&&!q.has('maos')?{...ui,read:()=>({...teste}),look:()=>({...olhar})}:ui
-  jogo=cosmos({renderer,canvas,low,leve,toca:p=>som.toca(p),quem:w,ui:maos,palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{nome:'Voltar pra cidade',volta(){location.href='./'+location.search},...(mar&&{mar(){deixaTopo(mar);location.href='./'+location.search}}),desce(o){deixaDescer(o.id);travelTo(o.id,null,new URL('./'+location.search,location.href).href);return false}}})
+  jogo=cosmos({renderer,canvas,low,leve,toca:p=>som.toca(p),quem:w,ui:maos,palavra:chave()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{nome:'Voltar pra cidade',async vira(id){armario.cast(id);return quem()},volta(){location.href='./'+location.search},...(mar&&{mar(){deixaTopo(mar);location.href='./'+location.search}}),desce(o){deixaDescer(o.id);travelTo(o.id,null,new URL('./'+location.search,location.href).href);return false}}})
   if(debug)Object.assign(globalThis,{JOGO:jogo,ENTRADA:teste,OLHAR:olhar,T,RENDERER:renderer,ARMARIO:armario})
   // From a city's clouds, on a weak phone (cidade.js): on from there. Else in orbit.
   const veio=veioSubindo();if(veio){await jogo.prepara();const n=jogo.nave;n.q.fromArray(veio.q);n.v.fromArray(veio.v);n.rapido=veio.rapido;jogo.vemDaCidade(veio)}else if(mar)await (mar.ir==='deserto'?jogo.aoDeserto():jogo.aoMar());else await jogo.entra()

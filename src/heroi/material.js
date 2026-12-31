@@ -124,15 +124,16 @@ void main(){
   c*=1.-.14*mist.w;c=mix(c,vec3(1.35,1.3,1.2),energia);
   gl_FragColor=vec4(max(c,vec3(.004)),0.);
 }`
-const um=v=>({value:v})
+const um=v=>({value:v}),postas=new WeakSet()
 // Uniforms for looking at a body outside the game.
 export const fingido=({noite=0,sol=[.45,.62,.64]}={})=>({sun:um(new T.Vector3(...sol).normalize()),night:um(noite),lit:um(1),time:um(0),wind:um(.5),mist:um(new T.Vector4(0,0,1-noite,0)),FORA:true})
 export function material(u,mapas={},tons={},sombra=null,dados={}){
   const d={};if(u.lightCount)d.CITY_LIGHTS=1
   const branco=new T.DataTexture(new Uint8Array([128,128,255,255]),1,1);branco.needsUpdate=true
   const c=h=>new T.Color().setHex(h,T.LinearSRGBColorSpace)
-  // (Once: their pictures may be gone from memory by the time a second body asks.)
-  for(const t of Object.values(mapas))if(t&&!t.version){t.flipY=false;t.anisotropy=4;t.needsUpdate=true}
+  // (Once: their pictures may be gone from memory by the time a second body asks. And kept count of here, not by
+  // their version: a picture that is quick to come has one by now, and would be put on upside down.)
+  for(const t of Object.values(mapas))if(t&&!postas.has(t)){postas.add(t);t.flipY=false;t.anisotropy=4;t.needsUpdate=true}
   return new T.ShaderMaterial({name:'Herói',side:T.DoubleSide,defines:d,uniforms:{...u,fluxo:um(new T.Vector3()),piscar:um(0),olhar:um(0),energia:um(0),some:um(0),tomA:um(c(tons.a??0xc8202a)),tomB:um(c(tons.b??0x2453c4)),tomC:um(c(tons.c??0xf2c21f)),tomD:um(c(tons.d??0xf6f2e8)),era:um([tons.a,tons.b,tons.c,tons.d].map(t=>c(t??0))),troca:um(0),boca:um(new T.Vector3(...(dados.boca??[9,.03,9]))),fala:um(new T.Vector2()),mascara:um(new T.Vector4()),gorro:um(0),gorroY:um(dados.gorro??9),olhos:um(new T.Vector4(...(dados.mascara?[...dados.mascara.olho,dados.mascara.larg*.62]:[.03,9,.1,.05]))),lente:um(new T.Vector2()),mapaCor:um(mapas.cor??branco),mapaRelevo:um(mapas.relevo??branco),mapaPele:um(mapas.pele??branco),temMapa:um(mapas.cor?1:0),temPele:um(mapas.pele?1:0)},
     vertexShader:vert,fragmentShader:(u.FORA?frag.replace('gl_FragColor=vec4(max(c,vec3(.004)),0.)',(u.NOAR??'')+'gl_FragColor=vec4(max(c,vec3(.004)),1.)'):frag).replace('/* sombra */',()=>u.SOMBRA??sombra??'float sunlit(vec3 p,vec3 n,out float ceu){ceu=1.;return 1.;}')})
 }

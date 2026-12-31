@@ -9,7 +9,7 @@ const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 // The blows of the family's schools (game/brawl/estilos.js), for a body that has
 // not learnt them: the nearest it knows.
 const PARECIDO={direto:'jab',gancho:'upper',joelho:'kick',chute:'kick',giratoria:'spin',rasteira:'spin',pisada:'kick',doispes:'dive',murro:'jab',arranha:'swat',compasso:'spin',aubatido:'kick',helice:'spin',helicona:'spin',
-  cruzadao:'jab',ombrada:'dive',ippon:'yank',furacao:'spin',machado:'kick',cotovelo:'jab',sacarolha:'spin',rajada:'kick'}
+  cruzadao:'jab',ombrada:'dive',cometa:'dive',foguete:'upper',ippon:'yank',furacao:'spin',machado:'kick',cotovelo:'jab',sacarolha:'spin',rajada:'kick'}
 const OPEN=new Set(['larga','ergue','voo','cadeira','deitado','parafuso','estrela','sentado','estica','pedalada','aviao','flecha','tchau','pirueta','giro','mortal','celular','cast','clap','bite','burst','hurt'])
 const names=['hip','spine_02','spine_03','neck','upperarm_l','lowerarm_l','upperarm_r','lowerarm_r','upperleg_l','lowerleg_l','upperleg_r','lowerleg_r']
 

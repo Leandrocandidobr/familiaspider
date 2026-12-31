@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, e mais dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com cinco desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos, e dois cadetes no espaço, Noah e Jeremy, que se liberam no Porto Estrela; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com cinco desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -66,6 +66,8 @@ Cada um da família luta do seu jeito. Batendo sem parar, a primeira sequência 
 | Hicaro | Break | Hélice, girando nas mãos |
 | Rafael | Parkour | Furacão de chutes |
 | Valdeir | Touro | Ombrada, que atravessa quem estiver na frente |
+| Noah | Caratê | Soco cometa: voa de punho na frente, girando |
+| Jeremy | Foguete | Sobe girando com os dois punhos e leva o inimigo junto |
 
 O contador mostra a escola, sobe de nível (Boa, Massa, Brabo, Lendário, Inacreditável) e tem uma barrinha com o tempo que falta para o combo cair. Cada pancada toca uma nota mais aguda que a anterior.
 
@@ -144,7 +146,11 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 
 ### Porto Estrela e a guerra das naves
 
-- **Porto Estrela**, uma cidade pequena pendurada entre a Terra e a Lua: cantina, oficina, comando, oito pistas e nave de gente chegando, pousando e indo embora o tempo todo. Tem teleporte, seis missões e um raio que puxa de volta quem cai da beirada.
+- **Porto Estrela**, uma cidade pequena pendurada entre a Terra e a Lua: cantina, oficina, comando, oito pistas e nave de gente chegando, pousando e indo embora o tempo todo. Tem teleporte, oito missões e um raio que puxa de volta quem cai da beirada.
+- **Clube dos Cadetes**, no convés do porto, com barraca, luneta e um foguete pela metade: é lá que se libera o **Noah** e o **Jeremy** para jogar.
+  - **O resgate do Noah:** a cápsula dele ficou sem combustível lá fora. Espantar os piratas, chegar pertinho (o raio da nave engancha sozinho e segura a cápsula na frente do nariz) e puxar até o porto.
+  - **Esconde-esconde do Jeremy:** ele se esconde quatro vezes pelo porto, e a barra diz se está quente ou frio. Quem demora ganha uma dica, e depois a marca no mapa.
+  - Quem entra no time pode ser escolhido na hora, ali mesmo, e aparece no menu de personagens. A nave de cada um tem a pintura dele.
 - **Guerra de naves:** defender o porto dos piratas do Doutor Sucata, escoltar um cargueiro, enfrentar o **Encouraçado Sucata** (170 metros: quebram-se os motores e depois atira-se dentro da boca) e derrubar a **Fortaleza**, perto da Lua: primeiro os quatro geradores do escudo, depois o pouso, os robôs, o Sucatão, o núcleo e a corrida até a nave antes de tudo explodir.
 - A mira ajuda quem está perto do centro. A nave tem escudo que volta sozinho; se acabar, o guincho leva ao porto e a missão recomeça.
 - Longe de tudo, às vezes aparece uma emboscada. Dá para aceitar ou recusar, e sem resposta ela vai embora.
@@ -214,9 +220,10 @@ Entrar na Baixa ou sair dela abre o jogo de novo. Se um celular mais simples nã
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
+- `src/cosmos/` é o espaço: a nave, os planetas, o porto, o mar e o deserto. Os cadetes estão em `clube.js` (o canto deles, os esconderijos e as regras), `cadetes.js` (os dois de corpo inteiro) e `resgate.js` (a cápsula e o raio que puxa).
 - `src/game/espaco/` é a subida da rua até o espaço e a descida em outra cidade; `scripts/espaco/` pinta as nuvens e o chão visto de cima.
 - `src/povo/` são as pessoas da rua: quem são, para onde vão e como se vestem.
-- `src/game/chamados/` são os chamados da cidade: quem pede ajuda, o fogo, o caminhão dos bombeiros, quem vai nas costas do herói e o parceiro que luta ao lado. `src/game/libertos.js` diz quem ainda está preso; como criar outro herói está em `scripts/herois/LEIA.md`.
+- `src/game/chamados/` são os chamados da cidade: quem pede ajuda, o fogo, o caminhão dos bombeiros, quem vai nas costas do herói e o parceiro que luta ao lado. `src/game/libertos.js` diz quem ainda está preso ou falta encontrar no espaço; como criar outro herói está em `scripts/herois/LEIA.md`.
 - `src/game/alianca/` são as duas alianças: as logos, o rádio e os rostos que falam, a voz (gravada para os líderes e os vilões, em `src/vozes.js`, e a do próprio celular para o resto), as missões (`apagao.js` e `sementes.js`), o convite e quem faz parte. Os quartéis-generais estão em `src/places/qg/`.
 - `src/game/ui/pinos.js` é o pino da missão no cenário, com a distância; `src/nick.js`, o nick de cada um.
 - `src/cadencia.js`, `src/render/` e `src/island/perf/` são o que deixa o jogo leve em celular modesto.
