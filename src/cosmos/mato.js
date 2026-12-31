@@ -34,7 +34,23 @@ export function mato({cena,tinta,u,terra,S,low,leve,sente}){
     const w=r(),k=l.k[0]+(l.k[1]-l.k[0])*w*w,qual=floor(r()*c.pecas.length),tam=c.pecas[qual].tam,tom=l.tons?.[floor(r()*l.tons.length)]??null
     out.push({x,z,y:y-(l.pe??.06)*tam.y*k-g*tam.x*k*.25,k,qual,giro:r()*6.283,gx,gz,tom,tam,away:null});return out
   }
-  return {grupo,poe,limpa(){vez++;for(const c of camadas)tira(c);camadas=[]},
+  // What can be mined: how hard each is, by its size, and what is in it.
+  const PEDRA=/^(pedra|rocha|cristal)/,vai=V(),meio=V()
+  function bate(de,ate,dano=1){
+    vai.subVectors(ate,de);const l2=vai.lengthSq()||1
+    for(const c of camadas){
+      if(!c.l.n.some(n=>PEDRA.test(n)))continue;const i0=floor(ate.x/c.cela),j0=floor(ate.z/c.cela)
+      for(let j=j0-1;j<=j0+1;j++)for(let i=i0-1;i<=i0+1;i++)for(const o of c.celas.get(i+','+j)??[]){
+        const nome=c.pecas[o.qual].n;if(o.foi||!PEDRA.test(nome))continue
+        const r=max(o.tam.x,o.tam.z)*o.k*.5,h=o.tam.y*o.k;meio.set(o.x,o.y+h*.5,o.z);const k=max(0,min(1,meio.clone().sub(de).dot(vai)/l2)),d=meio.clone().sub(de).addScaledVector(vai,-k)
+        if(hypot(d.x,d.z)>r*.92+.15||Math.abs(d.y)>h*.55+.2)continue
+        o.vida=(o.vida??max(1.5,min(16,r*4.5)))-dano;if(o.vida>0)return {p:meio.clone(),quebrou:false}
+        o.foi=true;o.away?.();o.away=null;c.suja=true;return {p:meio.clone(),quebrou:true,n:(r<.8?1:r<2.2?2:4)*(nome==='cristal'?2:1)}
+      }
+    }
+    return null
+  }
+  return {grupo,poe,bate,limpa(){vez++;for(const c of camadas)tira(c);camadas=[]},
     segue(olho,alt,pes){
       for(const c of camadas){
         const perto=alt<c.raio*.9;for(const k of c.pecas)k.o.visible=perto&&k.o.count>0;if(!perto){if(c.celas.size&&alt>c.raio*2){for(const x of c.celas.values())for(const o of x)o.away?.();c.celas.clear();c.ci=NaN;c.falta=[]}continue}
@@ -47,6 +63,7 @@ export function mato({cena,tinta,u,terra,S,low,leve,sente}){
         if(c.suja){
           c.suja=false;for(const k of c.pecas)k.o.count=0
           for(const x of c.celas.values())for(const o of x){
+            if(o.foi)continue
             const k=c.pecas[o.qual],i=k.o.count;if(i>=k.o.instanceMatrix.count)continue
             q.setFromAxisAngle(up,o.giro);if(c.l.deita){nn.set(-o.gx,1,-o.gz).normalize();q2.setFromUnitVectors(up,nn);q.premultiply(q2)}
             m4.compose(p.set(o.x,o.y,o.z),q,s.setScalar(o.k));k.o.setMatrixAt(i,m4);cor.setHex(o.tom??0xffffff,T.LinearSRGBColorSpace);k.o.setColorAt(i,cor);k.o.count=i+1
@@ -54,7 +71,7 @@ export function mato({cena,tinta,u,terra,S,low,leve,sente}){
           for(const k of c.pecas){k.o.instanceMatrix.needsUpdate=true;k.o.instanceColor.needsUpdate=true;k.o.visible=k.o.count>0}
         }
         // Those within reach are solid.
-        if(pes&&c.l.solido)for(const x of c.celas.values())for(const o of x){const d=hypot(o.x-pes.x,o.z-pes.z);if(!o.away&&d<46){const r=max(.2,min(o.tam.x,o.tam.z)*.5*o.k*c.l.solido);o.away=S.add({x:o.x,z:o.z,y:o.y,w:2*r,d:2*r,r,h:o.tam.y*o.k*(c.l.alto??.86),tag:'building',grip:true}).away}else if(o.away&&d>64){o.away();o.away=null}}
+        if(pes&&c.l.solido)for(const x of c.celas.values())for(const o of x){const d=hypot(o.x-pes.x,o.z-pes.z);if(!o.away&&!o.foi&&d<46){const r=max(.2,min(o.tam.x,o.tam.z)*.5*o.k*c.l.solido);o.away=S.add({x:o.x,z:o.z,y:o.y,w:2*r,d:2*r,r,h:o.tam.y*o.k*(c.l.alto??.86),tag:'building',grip:true}).away}else if(o.away&&d>64){o.away();o.away=null}}
       }
     }}
 }

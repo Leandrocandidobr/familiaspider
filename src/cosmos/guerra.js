@@ -172,7 +172,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   }
   // Theirs has a skin of its own, that comes back when it is left alone. Nobody is lost: it is towed home.
   function apanha(k){
-    if(caiu||eu.calado||espelho)return;if(eu.minha?.qual==='capivara')k/=max(1.1,2.6-(mi?.p?.tipo==='cerco'?max(0,mi.onda-4)*.12:0));semDano=0;escudo=max(0,escudo-k);eu.abala(.35+k*.05);som('dano');sente(k>8);eu.machuca?.();if(escudo<=0){caiu=true;estoura(nave.p.clone(),1.4,{palavra:false});tombo=0;painel.letreiro('Nave avariada!','O guincho do porto já vem',2.4)}else if(escudo<30&&t-tremeu>6){tremeu=t;painel.diz('Escudo no fim! Fuja um pouco que ele volta.',2.4);som('alerta')}
+    if(caiu||eu.calado||espelho)return;if(eu.minha?.qual==='capivara')k/=max(1.1,2.6-(mi?.p?.tipo==='cerco'?max(0,mi.onda-4)*.12:0));else k/=eu.casca??1;semDano=0;escudo=max(0,escudo-k);eu.abala(.35+k*.05);som('dano');sente(k>8);eu.machuca?.();if(escudo<=0){caiu=true;estoura(nave.p.clone(),1.4,{palavra:false});tombo=0;painel.letreiro('Nave avariada!','O guincho do porto já vem',2.4)}else if(escudo<30&&t-tremeu>6){tremeu=t;painel.diz('Escudo no fim! Fuja um pouco que ele volta.',2.4);som('alerta')}
   }
 
   // --- Their aim ----------------------------------------------------------------------------------------------------------

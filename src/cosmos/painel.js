@@ -12,7 +12,7 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   const el=document.createElement('div');el.id='cosmos';el.hidden=true
   const b=(papel,classe,ic,nome)=>`<button type="button" class="${classe}" data-papel="${papel}" aria-label="${nome}">${icone(ic)}<i>${nome}</i></button>`
   el.innerHTML=`<svg class="mira" viewBox="0 0 54 54" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="27" cy="27" r="17" stroke-dasharray="19 7.700" stroke-dashoffset="9.500"/><circle cx="27" cy="27" r="1.600" fill="#fff3dc"/></svg>
-    <div class="marcas"></div><div class="barras"><span>Escudo</span><u><i class="escudo"></i></u></div>
+    <div class="marcas"></div><div class="barras"><div class="b-escudo" hidden><span>Escudo</span><u><i class="escudo"></i></u></div><div class="b-tanque" hidden><span>Combustível</span><u><i class="tanque"></i></u></div></div>
     <div class="prof" hidden></div><div class="letreiro" role="status"><b></b><br><span></span></div><div class="objetivo" hidden><em></em><span></span><u><i></i></u></div><div class="recado" role="status"></div><div class="rumo" hidden><u></u></div>
     <div class="manejo">${b('grip','m-turbo','correr','Turbo')}${b('hit','m-tiro','raio','Atirar')}${b('dive','m-freio','mergulho','Freio')}${b('vista','m-vista','imagem','Câmera')}${b('pulso','m-pulso','planeta','Pulso')}${b('jump','m-pulo','pulo','Pulo')}${b('buzina','m-buzina','som','Buzina')}${b('vira','m-vira','robo','Robô')}${b('sai','m-sai','crianca','Sair')}</div>
     <div class="aPe"><button type="button" class="p-tiro" aria-label="Atirar">${icone('raio')}</button><button type="button" class="p-troca" aria-label="Trocar de arma"><i></i></button><button type="button" class="p-carro" aria-label="Chamar um veículo">${icone('carro')}</button><div class="jato"><i></i></div></div>
@@ -84,6 +84,7 @@ export function painel({ui,tocar=()=>{},pausa=null}){
     }
     for(const [id,o] of noRumo)if(!vistos.has(id)){o.e.remove();noRumo.delete(id)}
   }
+  const barra=(k,v)=>{const e=$('.b-'+k);if(e.hidden!==(v==null))e.hidden=v==null;if(v!=null){$('.barras').classList.add('on');$('.'+k).style.transform=`scaleX(${max(0,v).toFixed(3)})`}else if(![...$('.barras').children].some(x=>!x.hidden))$('.barras').classList.remove('on')}
   // --- Words ---------------------------------------------------------------------------------
   let ate=0,ateR=0,t=0,filaL=[]
   const poeL=()=>{const [titulo,sub,s]=filaL.shift();letreiro.querySelector('b').textContent=titulo;letreiro.querySelector('span').textContent=sub??'';letreiro.classList.add('on');ate=t+s}
@@ -106,7 +107,9 @@ export function painel({ui,tocar=()=>{},pausa=null}){
     briga(v){if(el.classList.contains('em-briga')!==v)el.classList.toggle('em-briga',v)},
     // Somebody is in the sights.
     naMira(v){const e=$('.mira');if(e.classList.contains('firme')!==v)e.classList.toggle('firme',v)},
-    escudo(v){const e=$('.barras');e.classList.toggle('on',v!=null);if(v!=null)e.querySelector('.escudo').style.transform=`scaleX(${max(0,v).toFixed(3)})`},
+    escudo(v){barra('escudo',v)},
+    // What is left for the great drive; seen while it runs, or when there is little.
+    tanque(v){barra('tanque',v);if(v!=null)$('.tanque').classList.toggle('pouco',v<.25)},
     // A card to choose from: [{texto, sub, icone, vai, claro, apagado}].
     menu(titulo,texto,itens,fechou=null,desenho=''){const d=menu.firstChild;d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=titulo;if(texto)d.children[1].textContent=texto;else d.children[1].remove();const g=desenho?document.createElement('div'):null;if(g){g.className='desenho';g.innerHTML=desenho;d.append(g);g.addEventListener('click',e=>{const k=e.target.closest?.('[data-i]')?.dataset.i;if(k!=null)d.querySelectorAll('button')[+k]?.click()})}for(const o of itens){const t=document.createElement('button');t.type='button';t.disabled=!!o.apagado;t.className=o.claro?'claro':'';t.innerHTML=(o.icone?icone(o.icone):'')+'<span></span>';const s=t.querySelector('span');s.textContent=o.texto;if(o.sub){const m=document.createElement('small');m.textContent=o.sub;s.append(m)}t.addEventListener('click',()=>{tocar('toque');aoFechar=null;menu.hidden=true;fechou?.();o.vai?.()});d.append(t)}aoFechar=fechou;menu.hidden=false;d.scrollTop=0},
     get aberto(){return !menu.hidden},fechaMenu,

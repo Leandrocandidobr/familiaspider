@@ -10,7 +10,10 @@ const V=(...a)=>new T.Vector3(...a),um=v=>({value:v})
 // the middle), y, z in parts of its length, and how wide.
 export const NAVES={
   jabuticaba:{longa:10.5,pes:1.15,fogo:[[.0,.02,.47,.055]]},caca:{longa:10,fogo:[[.13,0,.46,.045]]},garra:{longa:12,fogo:[[.12,0,.44,.05]]},martelo:{longa:17,fogo:[[.16,0,.46,.05]]},
-  cargueiro:{longa:44,fogo:[[.12,0,.48,.05],[0,.04,.48,.045]]},capivara:{longa:72,fogo:[[.10,0,.48,.045],[0,.0,.48,.045]]},flecha:{longa:11,fogo:[[.0,.0,.47,.05]]},besouro:{longa:9,fogo:[[.10,0,.44,.05]]},argola:{longa:16,fogo:[[.10,0,.44,.045]]}
+  cargueiro:{longa:44,fogo:[[.12,0,.48,.05],[0,.04,.48,.045]]},capivara:{longa:72,fogo:[[.10,0,.48,.045],[0,.0,.48,.045]]},flecha:{longa:11,fogo:[[.0,.0,.47,.05]]},besouro:{longa:9,fogo:[[.10,0,.44,.05]]},argola:{longa:16,fogo:[[.10,0,.44,.045]]},
+  // Of the same mould as another (`de`): the great one somebody flies by themselves (hangar.js).
+  besourinho:{de:'besouro',longa:6,fogo:[[.10,0,.44,.05]]},
+  sucuri:{de:'cargueiro',longa:23,fogo:[[.12,0,.48,.05],[0,.04,.48,.045]]}
 }
 // Whose colours: what is painted, the body, and the bright parts.
 export const CORES={jose:[0xe23a34,0xffffff,0x4f8bff],bruna:[0xff5fa8,0xffffff,0xffe066],leandro:[0x2f6fe0,0xffffff,0xffc23a],noah:[0x1c8a9c,0xffffff,0xff8a2b],jeremy:[0x3fb35a,0xffffff,0xffd23f],outra:[0xffa92e,0xffffff,0x5fe0ff],feira:[0x2fc7a0,0xffffff,0xffe066],lata:[0x8a3fd0,0xd8d0e6,0xff4a6a]}
@@ -28,7 +31,7 @@ export async function frota(tinta,u){
   const M=await abre('naves'),geos=new Map()
   function molde(qual){
     if(geos.has(qual))return geos.get(qual)
-    const m=M[qual],d=NAVES[qual],k=d.longa/m.tam.z,g=m.geo.clone().rotateY(Math.PI).scale(k,k,k);g.computeBoundingBox();g.computeBoundingSphere()
+    const d=NAVES[qual],m=M[d.de??qual],k=d.longa/m.tam.z,g=m.geo.clone().rotateY(Math.PI).scale(k,k,k);g.computeBoundingBox();g.computeBoundingSphere()
     const o={geo:g,foto:m.foto,L:d.longa,tam:m.tam.clone().multiplyScalar(k),fogo:jatoDe(d.fogo,d.longa)};geos.set(qual,o);return o
   }
   const comum=new Map()

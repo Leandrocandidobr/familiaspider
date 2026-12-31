@@ -162,6 +162,7 @@ export function cria({guarda,pede,livre=false,agora=()=>Date.now(),espera=(f,ms)
     },
     sobe,pede:agoraMesmo,
     async compra(tipo,id){const L=TABELA.loja[tipo];return agoraMesmo({faz:'compra',tipo,id,...L?.conta?{r:novo()}:{de:E()?.itens[tipo]?.[id]?.[0]??0}})},
+    vende:(tipo,id)=>agoraMesmo({faz:'vende',tipo,id}),
     async usa(tipo,id,n=1){return agoraMesmo({faz:'usa',tipo,id,n,r:novo()})},
     arruma:(tipo,id,dados)=>agoraMesmo({faz:'arruma',tipo,id,dados}),
     // Into an account that exists, by its code. What this phone had without one goes with it.
@@ -208,6 +209,6 @@ if(!conta.livre&&globalThis.document){
 export const espia=convite=>casa?pede({faz:'espia',convite}):Promise.resolve(null)
 // What each refusal means, for whoever plays.
 export const PORQUE={rede:'Sem internet agora. Tenta de novo daqui a pouco!',sem:'Primeiro monte o seu time.',livre:'Aqui tá tudo liberado.',semGrana:'Falta grana! Faça mais missões.',semMedalha:'Faltam medalhas! Elas só saem em missão.',semCristal:'Falta cristal! Quebre pedras nos outros planetas.',falta:'Ainda falta uma coisa antes dessa.',
-  semVaga:'Não cabe mais: compre outra vaga ou venda uma.',semVagaClasse:'Você já tem uma desse tamanho.',cheio:'Já tá cheio!',codigo:'Esse código não abre nenhuma conta. Confere se tá certinho.',senha:'Não é esse o código de dono.',devagar:'Muitas tentativas. Espera um pouquinho e tenta de novo.',
+  semVaga:'Não cabe mais: compre outra vaga ou venda uma.',semVagaClasse:'Você já tem uma desse tamanho. Venda ela pra trocar!',cheio:'Já tá cheio!',codigo:'Esse código não abre nenhuma conta. Confere se tá certinho.',senha:'Não é esse o código de dono.',devagar:'Muitas tentativas. Espera um pouquinho e tenta de novo.',
   convite:'Esse convite não vale mais. Peça outro.',jaTemCla:'Você já tá num clã. Saia dele primeiro.',claCheio:'Esse clã tá lotado.',nomeUsado:'Já existe um clã com esse nome.',nome:'Escolha um nome com pelo menos 3 letras.',semCla:'Você não tá em nenhum clã.',naoPode:'Só o chefe do clã pode fazer isso.',porta:'Precisa da senha da família ou de um convite.',tabela:'O servidor tá acordando. Tenta de novo daqui a pouco!',era:'O mundo recomeçou do zero! O jogo já vai abrir de novo.',servidor:'Deu ruim no servidor. Tenta de novo daqui a pouco!'}
 export const porque=r=>PORQUE[r?.erro]??'Não deu certo. Tenta de novo!'

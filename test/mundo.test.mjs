@@ -220,3 +220,10 @@ test('a phone can tell whether the code it keeps is still the one',async()=>{
   const w=novo(),a=await w.gente('Zé');assert.equal(a.ver.cod,a.codigo.slice(0,8))
   const novoC=await resumo('novo');assert.equal(a.faz('codigo',{codigo:novoC}).cod,novoC.slice(0,8))
 })
+
+test('ships: one more small one and one capital, sold for half to change; parts by the step',async()=>{
+  const w=novo(),a=await w.gente('Nave'),b=(tipo,id,de=0)=>a.faz('compra',{tipo,id,de});a.faz('escolhe',{heroi:['jose','bruna'],poder:['corda']});da(w,a,{g:20000,c:500})
+  assert.deepEqual(b('nave','besouro').itens.nave,{besouro:[1]});nega(()=>b('nave','marimbondo'),'semVagaClasse');b('nave','sucuri');nega(()=>b('nave','jabuticaba'),'pedido')
+  const g=a.ver.g;a.faz('vende',{tipo:'nave',id:'besouro'});assert.equal(a.ver.g,g+600);b('nave','marimbondo');assert.deepEqual(Object.keys(a.ver.itens.nave).sort(),['marimbondo','sucuri'])
+  b('peca','motor');for(let i=1;i<5;i++)b('peca','motor',i);assert.deepEqual(a.ver.itens.peca.motor,[5]);assert.equal(a.ver.c,500-15-25-40-60-90);b('peca','motor',5);assert.deepEqual(a.ver.itens.peca.motor,[5])
+})

@@ -131,3 +131,10 @@
 @media(orientation:portrait){.mundo{width:100vw}.cla .oficina{display:block}.cla .mastro{top:72px;margin:0 -18px;padding:8px 18px 12px;background:#fff3dc;box-shadow:0 8px 10px -8px #1d173055}.cla .mastro .bandeira{width:172px;margin:0 auto}.comeco .cartas,.comeco .poderes{gap:6px}.comeco .poderes button{font-size:13px}.comeco .cartas>*{padding:3px 3px 7px;font-size:16px}}
 @media(max-height:480px){.comeco .cartas img{aspect-ratio:1.25}.comeco .poderes button{min-height:62px}.comeco .poderes{margin-top:8px}.mundo p{margin:2px 0 8px}}
 .mundo .cartas.bichos .falta>img{filter:none}
+.mundo .cartas.naves{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.mundo .cartas.naves img{aspect-ratio:13/9}
+.mundo .cartas .vende{background:none;box-shadow:inset 0 0 0 2px #d9bd8c}
+.mundo .tintas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}
+.mundo .tintas span{width:72px;font-weight:700}
+.mundo .tintas button{width:44px;height:44px;min-height:0;padding:0;border:3px solid #fff3dc;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #cbb084}
+.mundo .tintas button[aria-pressed=true]{box-shadow:0 0 0 4px #1d1730}

@@ -7,7 +7,7 @@
 // published beside the page, mundo.json: a price changed here is a price
 // changed there, with nothing to install.
 const FAMILIA=['jose','leandro','bruna','miguel','hicaro']
-const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho']
+const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho','familia-nave']
 
 export const TABELA={
   inicio:{g:300,m:0,c:0,escolhe:{heroi:[2,FAMILIA],poder:[1,['corda','forte','veloz','covid']]}},
@@ -47,6 +47,11 @@ export const TABELA={
     poder:{preco:{m:20},nivel:{max:10,preco:{m:4}},itens:{corda:{},forte:{},veloz:{},covid:{},voador:{pede:[['poder','corda'],['poder','forte'],['poder','veloz'],['poder','covid']]}}},
     // The little friends that go along (game/bicho), one price for any of them.
     mascote:{preco:{g:900},itens:{cachorro:{},gato:{},tartaruga:{},coelho:{},calopsita:{}}},
+    // Ships (cosmos/hangar.js). The family's own is everybody's; besides it, one more small one and a
+    // capital, and half of what it cost is given back for one that is sold.
+    nave:{vagas:2,classes:{um:1,capital:1},vende:.5,itens:{besouro:{classe:'um',preco:{g:1200}},marimbondo:{classe:'um',preco:{g:1800}},sucuri:{classe:'capital',preco:{g:4000}}}},
+    // Their parts, good for whichever of them is flown.
+    peca:{preco:{g:200,c:15},nivel:{max:5,precos:[{g:300,c:25},{g:450,c:40},{g:600,c:60},{g:800,c:90}]},itens:{motor:{},escudo:{},canhao:{}}},
     // Whose clothes, and which: `jeremy:skin1`. One price for them all.
     roupa:{preco:{g:300},qualquer:'^[a-z]+:[a-z0-9]+$'}
   },

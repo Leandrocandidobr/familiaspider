@@ -7,6 +7,7 @@
 // Heights are metres over the street, as in game/espaco/ceu.js.
 import * as T from 'three'
 import {frota as frotaDe,CORES} from './frota.js'
+import {hangar} from './hangar.js'
 import {luzes,tintas} from './tinta.js'
 import {po as poDe} from './po.js'
 import {rasgo} from './nave.js'
@@ -47,7 +48,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:sala()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o),
     // Somebody else goes on, there and here.
     async vira(id){await ctx.viraHeroi?.(id);const q=await quem();if(q.id!==id)return null;quemE=q;if(minha)nova();return q}}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
-  function nova(){if(minha)scene.remove(minha.g);minha=frota.faz('jabuticaba',quemE.id in CORES?quemE.id:'outra');minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g)}
+  function nova(){if(minha)scene.remove(minha.g);minha=hangar.faz(frota,quemE.id,CORES);minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g);P.nave.casco=hangar.jeito}
   const som=(n,...x)=>P?.snd.toca(n,...x),meio=()=>minha.tam.y*.5+.55,diz=(s,q=2.6)=>dentro?P.painel.diz(s,q):game.fight.tell(s,q)
 
   // --- Where there is room for it --------------------------------------------------------------
@@ -78,9 +79,9 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   // --- Called: it comes ---------------------------------------------------------------------------
   async function chama(){
     if(dentro||la||indo)return;if(ctx.casa?.dentro||game.second)return diz(game.second?'Com 2 jogadores na tela a nave não vem!':'Vá pra rua pra chamar a nave!')
-    if(ato==='chao'&&vaga&&hypot(motor().position.x-vaga.x,motor().position.z-vaga.z)<60){diz('A nave já tá aqui pertinho!');return}
+    if(ato==='chao'&&minha?.chave===hangar.chave(quemE?.id)&&vaga&&hypot(motor().position.x-vaga.x,motor().position.z-vaga.z)<60){diz('A nave já tá aqui pertinho!');return}
     indo=true;diz('Chamando a nave...',1.6);try{await carrega()}finally{indo=false}
-    const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}if(!minha)nova()
+    const q=await quem();if(q.id!==quemE.id){quemE=q;alem?.troca(q);if(minha)nova()}if(minha?.chave!==hangar.chave(quemE.id))nova();P.nave.casco=hangar.jeito;hangar.poe(1);hangar.anota(true)
     const p=motor().position,yaw=game.lens.yaw,v=procura(p.x,p.y,p.z,yaw)??noAr(p.x,p.y,p.z,yaw);if(!v){diz('Aqui não cabe a nave. Vá pra um lugar mais aberto!',3.4);return}
     solta();vaga=v;ato='vem';t=0;rumo=v.w;som('liga');diz('Olha o céu: a nave tá chegando!',2.6)
   }
@@ -141,10 +142,10 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
     const y=max(solo,SOLO)+4.2;if(n.p.y<y){if(n.v.y<-9&&abalo<.5){som('tranco');sente?.(true);abalo=.9}n.p.y+=(y-n.p.y)*(1-exp(-dt*9));if(n.v.y<0)n.v.y*=.3;q1.setFromAxisAngle(a.set(1,0,0),dt*1.4*passo(.1,-.6,n.frente.y));n.q.multiply(q1)}
   }
   function atira(dt,i){
-    cala-=dt;if(!i.hit||cala>0||fase!=='voo'||P.painel.aberto)return;cala=.17;som('laser');abalo=max(abalo,.08);const n=P.nave,f=n.frente;
+    cala-=dt;if(!i.hit||cala>0||fase!=='voo'||P.painel.aberto)return;const G=hangar.jeito.tiro;cala=G.ritmo*1.3;som('laser');abalo=max(abalo,.08);const n=P.nave,f=n.frente;
     // The bolts strike the city's own villains.
     const m=motor();b.copy(f).multiplyScalar(260).add(n.p);let alvo=null,least=.985;for(const o of game.fight.foes){if(!game.fight.alive(o)||o.boss)continue;a.copy(o.p).sub(n.p);const d=a.length();if(d>260)continue;const k=a.dot(f)/d;if(k>least){least=k;alvo=o}}
-    a.set((atira.l=-(atira.l??1))*minha.tam.x*.30,-.35,-minha.L*.42).applyQuaternion(n.q).add(n.p);const fim=alvo?alvo.p.clone().setY(alvo.p.y+1):b.clone().sub(n.p).setLength(max(4,m.geo.cast(n.p,b,.2,false))).add(n.p);raio(a.clone(),fim);if(alvo)game.fight.mundo?.strike(alvo,'jab',f.clone())
+    a.set((atira.l=-(atira.l??1))*minha.tam.x*.30,-.35,-minha.L*.42).applyQuaternion(n.q).add(n.p);const fim=alvo?alvo.p.clone().setY(alvo.p.y+1):b.clone().sub(n.p).setLength(max(4,m.geo.cast(n.p,b,.2,false))).add(n.p);raio(a.clone(),fim);if(G.par){a.sub(n.p);b.set(1,0,0).applyQuaternion(n.q);a.addScaledVector(b,-2*a.dot(b)).add(n.p);raio(a.clone(),fim)}if(alvo)game.fight.mundo?.strike(alvo,G.dano>8?'kick':'jab',f.clone())
   }
   const raios=[],matR=new T.MeshBasicMaterial({color:new T.Color(1.4,3.2,3.6),transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}),geoR=new T.BoxGeometry(.16,.16,1)
   function raio(p,q){const o=new T.Mesh(geoR,matR);o.renderOrder=28;o.frustumCulled=false;scene.add(o);raios.push({o,p,q,t:0,d:p.distanceTo(q)})}

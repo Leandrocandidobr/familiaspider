@@ -143,6 +143,10 @@
 #cosmos .barras{position:absolute;left:calc(14px + var(--l));top:calc(14px + var(--t));display:none;gap:6px;flex-direction:column;font:800 13px/1 inherit;font-family:inherit}
 #cosmos[data-modo=nave] .barras.on{display:flex}
 #cosmos .barras u{display:block;width:120px;height:10px;border:2px solid #1d1730;border-radius:5px;background:#1d1730b0;overflow:hidden;text-decoration:none}
+#cosmos .barras>div{display:flex;gap:4px;flex-direction:column}
+#cosmos .barras>[hidden]{display:none}
+#cosmos .barras u i.tanque{background:#ffcf4a}
+#cosmos .barras u i.tanque.pouco{background:#ff5a4a}
 #cosmos .barras u i{display:block;height:100%;transform-origin:0 50%;background:#6fe3ff}
 #cosmos .pausa{position:absolute;right:calc(14px + var(--r));top:calc(12px + var(--t));width:44px;height:44px;border-radius:50%;border:3px solid #1d1730!important;background:#fff3dcd9!important;color:#1d1730!important;display:grid!important;place-items:center}
 #cosmos .pausa svg{width:24px;height:24px}

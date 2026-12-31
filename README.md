@@ -251,6 +251,7 @@ Os preços e os prêmios estão em `src/mundo/tabela.js`. Como o servidor funcio
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `mundo/` é o servidor das contas, da grana e dos clãs, e `src/mundo/` o lado do jogo: a conta no celular, a loja, o clã, a bandeira e a tabela de preços.
 - `src/game/bicho/` são os bichinhos companheiros (cachorro, gato, tartaruga de rodinha, coelho astronauta e calopsita): `modelos.js` faz o corpo de cada um, `index.js` diz como andam, sobem nas costas e mordem, `lista.js` guarda qual vai junto. As fotos da loja estão em `art/bichos`.
+- `src/cosmos/hangar.js` é a garagem: as naves (Jabuticaba, Besouro, Marimbondo e Sucuri), as cores, as peças e o tanque do hiperespaço. As fotos da loja estão em `art/naves`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
 - `src/cosmos/` é o espaço: a nave, os planetas, o porto, o mar e o deserto. Os cadetes estão em `clube.js` (o canto deles, os esconderijos e as regras), `cadetes.js` (os dois de corpo inteiro) e `resgate.js` (a cápsula e o raio que puxa).
