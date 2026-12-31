@@ -8,7 +8,7 @@ import {bandeira,padrao,CORES,FEITIOS,FIGURAS} from './bandeira.js'
 import {quando} from './minha.js'
 
 const NOME_COR=['vermelho','laranja','amarelo','verde','turquesa','azul','roxo','rosa','noite','marrom','cinza','branco']
-const DIZ={fundou:n=>n+' fundou o clã',entrou:n=>n+' entrou',saiu:n=>n+' saiu',chefe:n=>n+' agora é o chefe',vice:n=>n+' agora é vice',bandeira:n=>n+' trocou a bandeira',doou:(n,q)=>n+' guardou '+Number(q).toLocaleString('pt-BR')+' de grana no cofre'}
+const DIZ={fundou:n=>n+' fundou o clã',entrou:n=>n+' entrou',saiu:n=>n+' saiu',chefe:n=>n+' agora é o chefe',vice:n=>n+' agora é vice',bandeira:n=>n+' trocou a bandeira',recomecou:()=>'O mundo recomeçou do zero',doou:(n,q)=>n+' guardou '+Number(q).toLocaleString('pt-BR')+' de grana no cofre'}
 export function cla({hold,mexeu=()=>{}}){
   let parte='',novo=null,alguem=null,certeza='',convite=''
   const editor=()=>`<div class="oficina"><div class="mastro">${bandeira(novo.b,novo.alianca)}</div><div>

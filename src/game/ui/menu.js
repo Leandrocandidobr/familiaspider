@@ -21,9 +21,9 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     const heroi=`<div class="ficha"><button type="button" data-ui="elenco" class="retrato" aria-label="Trocar personagem"><img src="${now?.picture??''}" alt="" width="104" height="104"><i>${icone('gente')}</i></button>
         <div class="dados"><b>${now?.name??''}</b>
           <button type="button" data-ui="nick" class="meu-nick">${icone('lapis')}<span>${s.nick||'Escolher seu nick'}</span></button>
-          ${c?.codigo?`<button type="button" data-ui="conta" class="meu-codigo" aria-label="Meu código: ${c.codigo}. Abrir Minha conta">${icone('conta')}<span>${c.codigo}</span></button>`:''}
+          ${c?.codigo?`<button type="button" data-ui="conta" class="meu-codigo" aria-label="${c.codigoVelho?'Seu código foi trocado':'Meu código: '+c.codigo}. Abrir Minha conta">${icone('conta')}<span>${c.codigoVelho?'Código trocado: peça o novo':c.codigo}</span></button>`:''}
           <p>${icone(poderes[s.suit]?.[0]??'teia')}<span>${s.poder??''}${c?' · nível '+c.nivel:''}</span></p>
-          ${c?.cla?`<p>${icone('cla')}<span>${c.cla}</span></p>`:''}${c?.dono?`<p>${icone('chefe')}<span>Dono do jogo</span></p>`:''}</div></div>
+          ${c?.cla?`<p>${icone('cla')}<span>${c.cla}</span></p>`:''}${c?.dono?`<p>${icone('chefe')}<span>Dono do jogo</span></p>`:c?.tudo?`<p>${icone('chefe')}<span>Tudo liberado</span></p>`:''}</div></div>
       ${c?`<button type="button" data-ui="loja" class="bolso">${c.carteira}<span>${icone('loja')}<b>Loja</b></span></button>`:''}
       ${novo?`<div class="grade">${tile('atualizar','baixar',s.app.texto,'class="tem"')}</div>`:''}
       <h2>Poder</h2>

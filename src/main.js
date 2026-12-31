@@ -735,7 +735,7 @@ function realtime(ctx,game,wardrobe){
   if(!conta.livre)for(const p of heroes)if(TABELA.loja.heroi.itens[p.id])Object.defineProperty(p,'espera',{configurable:true,get:()=>[`${p.name} ainda não tá no seu time. Custa ${TABELA.loja.heroi.preco.g.toLocaleString('pt-BR')} de grana.`,'Ver na loja']})
   // The clothes and the power put right: on whoever has something on that is not theirs.
   const arruma=()=>{
-    if(conta.dono)for(const p of Object.keys(PREMIOS))premiar(p)
+    if(conta.tudo)for(const p of Object.keys(PREMIOS))premiar(p)
     for(const h of heroes){const r=roupaDe(h.id);if(r&&!podeUsar(h.id,r))escolher(h.id,'segunda')}
     if(!conta.tem('poder',game.suit.id))game.suit.turn(1);else game.suit.wear(game.suit.id,true)
     game.suit.dress(game.actor);refresh=true;three.refaz()

@@ -28,6 +28,16 @@ O dono tem tudo liberado e no nível máximo, e vê a turma toda em Minha conta.
     printf 'dono:%s' "o código sem traços, em minúsculas" | sha256sum
     npx wrangler secret put DONO -c mundo/wrangler.jsonc
 
+Em Minha conta → Ver a turma toda, o dono também pode:
+
+- **Liberar tudo pra uma conta**: ela fica com tudo aberto e no nível máximo, como o dono, mas sem as ferramentas de dono. Dá pra tirar depois, e a conta volta a ter só o que era dela.
+- **Código novo** pra quem perdeu o seu. O celular que ainda guarda o antigo avisa que o código foi trocado.
+- **Recomeçar o mundo**: zera grana, medalhas, personagens, poderes, roupas e o progresso de todo mundo. Ficam o apelido, o código, o clã e quem tem tudo liberado. Pede a palavra RECOMEÇAR por escrito, e não tem volta.
+
+## Mudar uma tabela que já existe
+
+O que muda numa tabela que já tem gente dentro entra em `MUDANCAS`, no `mundo/regras.js`, sempre no fim e sem tirar nenhuma: cada mudança é feita uma vez só, quando o servidor liga.
+
 ## Publicar
 
     npx wrangler deploy -c mundo/wrangler.jsonc

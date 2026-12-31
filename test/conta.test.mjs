@@ -3,23 +3,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {mundo,ESQUEMA,resumo} from '../mundo/regras.js'
+import {mundo,prepara,resumo} from '../mundo/regras.js'
 import {TABELA} from '../src/mundo/tabela.js'
 import {cria,junta,conta as deCasa} from '../src/mundo/conta.js'
 import {novoCodigo,limpaCodigo,QUANTOS} from '../src/mundo/palavras.js'
 import {solto,livre,presos} from '../src/game/libertos.js'
 
 function nuvem(){
-  const db=new DatabaseSync(':memory:');for(const q of ESQUEMA)db.exec(q)
+  const db=new DatabaseSync(':memory:'),sql=(q,...a)=>db.prepare(q).all(...a).map(r=>({...r})),junto=f=>{db.exec('BEGIN');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
+  prepara(sql,junto)
   const w={t:Date.UTC(2026,11,31,15),pedidos:[],cai:false}
-  const m=mundo({sql:(q,...a)=>db.prepare(q).all(...a).map(r=>({...r})),junto:f=>{db.exec('BEGIN');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}},agora:()=>w.t,tabela:()=>TABELA})
+  const m=mundo({sql,junto,agora:()=>w.t,tabela:()=>TABELA})
   // As mundo/servidor.js does it, with a door of its own.
   w.pede=async p=>{
     w.pedidos.push(p.faz);p=JSON.parse(JSON.stringify(p));if(w.cai===true||w.cai===p.faz)return {ok:false,erro:'rede'}
     try{const ficha=await resumo('ficha:'+p.ficha),codigo=p.codigo&&await resumo('codigo:'+p.codigo),porta=p.porta==='palavra';let r
       if(p.faz==='abre'){r=m.abre({ficha,codigo,nick:p.nick,porta,convite:p.convite});if(!porta)r.sala='sala'}else if(p.faz==='volta'){if(!porta&&!p.convidado)throw {erro:'porta'};r=m.volta({ficha,codigo})}else if(p.faz==='dono'){if(p.senha!=='donodojogo')throw {erro:'senha'};r=m.dono({ficha})}else r=m.faz({...p,ficha,codigo})
       const o=JSON.parse(JSON.stringify({ok:true,...r}));if(w.perdeResposta){w.perdeResposta=false;return {ok:false,erro:'rede'}}return o
-    }catch(e){if(!e.erro)throw e;return {ok:false,erro:e.erro}}
+    }catch(e){if(!e.erro)throw e;return {ok:false,erro:e.erro,...(e.mais??{})}}
   }
   return w
 }
@@ -99,4 +100,42 @@ test('two tellings of how far somebody got make one',()=>{
 test('the family is never held anywhere: only who is met in the city or in space is',()=>{
   for(const id of ['jose','leandro','bruna','miguel','hicaro'])assert.equal(solto(id),true,id);for(const id of ['rafael','valdeir','noah','jeremy']){assert.equal(solto(id),false,id);assert.equal(livre(id),false,id)}
   assert.deepEqual(presos(),['rafael','valdeir'])
+})
+
+const espera=()=>new Promise(r=>setTimeout(r,25))
+test('the owner opens everything for somebody, who is no owner for all that',async()=>{
+  const w=nuvem(),dono=celular(w,{nick:'Dono'}).abre();await dono.monta(TIME);await dono.viraDono('dono do jogo')
+  const f=celular(w,{nick:'Filho'}).abre();await f.monta(TIME);assert.deepEqual([f.tudo,f.tem('heroi','hicaro'),f.nivel('poder','corda')],[false,false,1])
+  assert.equal((await f.libera(dono.id,true)).erro,'naoPode');assert.equal((await dono.libera(f.id,true)).ok,true)
+  await f.pede({faz:'eu'});assert.deepEqual([f.tudo,f.dono,f.tem('heroi','hicaro'),f.possui('poder','voador'),f.nivel('poder','voador')],[true,false,true,true,10])
+  assert.equal((await f.compra('heroi','hicaro')).ok,true);assert.equal(f.g,300)
+  await dono.libera(f.id,false);await f.pede({faz:'eu'});assert.deepEqual([f.tudo,f.tem('heroi','hicaro'),f.tem('heroi','miguel')],[false,true,false])
+})
+
+test('the world begins again: the phone forgets how far it had got, and starts from the first choice',async()=>{
+  const w=nuvem(),dono=celular(w,{nick:'Dono'}).abre();await dono.monta(TIME);await dono.viraDono('dono do jogo')
+  const A=celular(w,{antes:{'familia-missoes':'{"presentes":2}','outra-coisa':'fica'}}),a=A.abre();await a.monta(TIME);a.fez('missao:presentes');await a.sobe();assert.deepEqual([a.g,a.estado.era],[700,0])
+  const F=celular(w,{nick:'Filho'}),f=F.abre();await f.monta(TIME);await dono.libera(f.id,true)
+  // What the phone had not told yet is of the world before.
+  let visto=null;a.ouve(o=>{if(o.recomecou)visto=o});const D=[];dono.ouve(o=>{if(o.recomecou)D.push(o)})
+  assert.equal((await a.recomeca()).erro,'naoPode');a.fez('chamado:gato');const r=await dono.recomeca();assert.deepEqual([r.ok,r.era,dono.dono,dono.montou,D.length],[true,1,true,true,1])
+  await a.tique();assert.deepEqual([visto?.recarrega,a.montou,a.g,a.m,a.tem('heroi','hicaro'),a.semRede],[true,false,300,0,true,'era']);assert.equal(A.caixa.get('familia-missoes'),undefined);assert.equal(A.caixa.get('outra-coisa'),'fica')
+  // The page that was open may still write what it had in its head: it is not sent, and it is gone when the game opens again.
+  A.caixa.set('familia-missoes','{"presentes":2}');w.pedidos.length=0;await a.tique();assert.equal(w.pedidos.includes('mochila'),false)
+  const b=A.abre();assert.equal(A.caixa.get('familia-missoes'),undefined);assert.deepEqual([b.montou,b.existe,b.codigo],[false,true,a.codigo])
+  // From the first choice, and it all counts again.
+  assert.equal((await b.monta({heroi:['leandro','miguel'],poder:['forte']})).ok,true);b.fez('missao:presentes');await b.sobe();assert.deepEqual([b.g,b.m,Object.keys(b.estado.itens.heroi).join(),b.semRede],[700,4,'leandro,miguel',null])
+  // Whoever has everything open still has; an account made after it has nothing to forget.
+  w.t+=12e4;await f.tique();const g=F.abre();assert.deepEqual([g.tudo,g.montou,g.g],[true,true,300])
+  const N=celular(w,{nick:'Nova',antes:{'familia-missoes':'{"presentes":9}'}}),n=N.abre();let nv=null;n.ouve(o=>{if(o.recomecou)nv=o});await n.monta(TIME)
+  assert.deepEqual([n.montou,n.estado.era,nv?.recarrega,N.caixa.get('familia-missoes')],[true,1,true,undefined]);assert.deepEqual(Object.keys(n.estado.itens.heroi),['bruna','jose'])
+  const M=celular(w,{nick:'Limpa'}),m=M.abre();let mv=null;m.ouve(o=>{if(o.recomecou)mv=o});await m.monta(TIME);assert.deepEqual([m.montou,mv?.recarrega],[true,false])
+})
+
+test('a code changed somewhere else shows as old here, until the new one is typed',async()=>{
+  const w=nuvem(),dono=celular(w,{nick:'Dono'}).abre();await dono.monta(TIME);await dono.viraDono('dono do jogo')
+  const a=celular(w).abre();await a.monta(TIME);await espera();assert.equal(a.codigoVelho,false)
+  const novo=await dono.socorre(a.id);w.t+=12e4;await a.tique();await espera();assert.equal(a.codigoVelho,true)
+  assert.equal((await a.entra(novo.codigo)).ok,true);await espera();assert.deepEqual([a.codigoVelho,a.codigo],[false,novo.codigo])
+  await a.novoCodigo();await espera();assert.equal(a.codigoVelho,false)
 })

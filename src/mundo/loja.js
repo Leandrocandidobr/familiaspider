@@ -11,7 +11,7 @@ const FALA={corda:'Balança na teia e puxa robô de longe.',forte:'Pulo gigante,
 // What a level is worth: how much harder it hits, and how much faster it goes (poder.js).
 export function loja({heroes,suits,hold,quem,troca,veste,poder,roupas,som=()=>{}}){
   const L=TABELA.loja;let certeza='',dequem=null
-  const preco=(tipo,id)=>L[tipo].itens?.[id]?.preco??L[tipo].preco,cabe=p=>conta.dono||['g','m','c'].every(k=>(p?.[k]??0)<=conta[k])
+  const preco=(tipo,id)=>L[tipo].itens?.[id]?.preco??L[tipo].preco,cabe=p=>conta.tudo||['g','m','c'].every(k=>(p?.[k]??0)<=conta[k])
   // A press to ask, a second to be sure.
   const botao=(faz,id,p,verbo)=>`<button type="button" class="compra ${cabe(p)?'':'curto'}" data-faz="${faz}" data-id="${id}">${certeza===faz+id?'<span>Confirmar?</span>':verbo?`<span>${verbo}</span>`:''}${valor(p)}</button>`
   const P=folha({nome:'loja',titulo:'Loja',topo:carteira,hold,abas:[['poder','raio','Poderes'],['heroi','gente','Personagens'],['roupa','roupa','Roupas']],pinta(aba){

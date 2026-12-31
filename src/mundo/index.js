@@ -39,15 +39,17 @@ export function mundo(d){
     let q='';try{const u=new URL(location.href);q=(/^[a-z0-9]{6,12}$/i.exec(u.searchParams.get('cla')??'')?.[0]??'').toLowerCase();if(q){u.searchParams.delete('cla');history.replaceState(null,'',u)}}catch{/* No link. */}
     if(!q||c.cla)return;while(document.querySelector('#abertura,#nuvens'))await new Promise(r=>setTimeout(r,200));abreCla(q)
   }
-  let mandava=c.dono
-  c.ouve(({falta,acabou})=>{
+  let mandava=c.tudo
+  c.ouve(({falta,acabou,recomecou,recarrega})=>{
     if(acabou)return location.reload()
-    if(c.dono!==mandava){mandava=c.dono;d.arruma()}
+    // The page begins again by itself in a moment (conta.js).
+    if(recomecou){if(recarrega){fecha();d.diz('O mundo recomeçou do zero! Agora tá valendo.')}return}
+    if(c.tudo!==mandava){mandava=c.tudo;d.arruma()}
     if(!falta)return
     const [tipo,id]=falta,n=tipo==='poder'?d.suits.find(s=>s.id===id)?.name:d.heroes.find(h=>h.id===id)?.name;d.diz(n+(tipo==='poder'?' ainda não é seu poder. Tá na loja!':' ainda não tá no seu time. Tá na loja!'))
   })
   ouveNick(()=>c.sobe());c.comeca({porta:d.porta,nick})
-  if(c.montou){if(c.dono)d.arruma();convidado()}else primeira().catch(e=>console.warn('Mundo',e))
+  if(c.montou){if(c.tudo)d.arruma();convidado()}else primeira().catch(e=>console.warn('Mundo',e))
   // For the menu: what there is in the pocket, the level of a power, and whose clan.
-  return {abreLoja,abreConta,abreCla,resumo:poder=>c.montou?{carteira:carteira(),codigo:limpo(c.codigo),nivel:c.nivel('poder',poder),cla:c.cla?limpo(c.cla.nome):'',dono:c.dono}:null}
+  return {abreLoja,abreConta,abreCla,resumo:poder=>c.montou?{carteira:carteira(),codigo:limpo(c.codigo),nivel:c.nivel('poder',poder),cla:c.cla?limpo(c.cla.nome):'',dono:c.dono,tudo:c.tudo,codigoVelho:c.codigoVelho}:null}
 }

@@ -3,20 +3,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {mundo,ESQUEMA,resumo,dia,MEMBROS} from '../mundo/regras.js'
+import {mundo,ESQUEMA,prepara,resumo,dia,MEMBROS} from '../mundo/regras.js'
 import {TABELA} from '../src/mundo/tabela.js'
 
 const DIA=864e5
 function novo(tabela=TABELA){
-  const db=new DatabaseSync(':memory:');for(const q of ESQUEMA)db.exec(q)
+  const db=new DatabaseSync(':memory:')
   const w={t:Date.UTC(2026,11,31,15),tabela}
   const sql=(q,...a)=>db.prepare(q).all(...a).map(r=>({...r}))
   const junto=f=>{db.exec('BEGIN');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
+  prepara(sql,junto)
   const m=mundo({sql,junto,agora:()=>w.t,tabela:()=>w.tabela})
   let n=0
   return Object.assign(w,{db,sql,m,async gente(nick,mais={}){
     const ficha=await resumo('f'+ ++n),codigo=await resumo('c'+n);m.abre({ficha,codigo,nick,porta:true,...mais})
-    const eu={ficha,codigo,faz:(faz,p={})=>m.faz({ficha,faz,...p}),get ver(){return m.faz({ficha,faz:'eu'})}}
+    // `era`: which beginning of the world this phone speaks of; it goes with all it asks.
+    const eu={ficha,codigo,era:0,faz:(faz,p={})=>m.faz({ficha,faz,era:eu.era,...p}),get ver(){return m.faz({ficha,faz:'eu'})}}
     return eu
   }})
 }
@@ -160,4 +162,61 @@ test('whoever wants out is wiped out',async()=>{
 
 test('the clan knows when it was last looked after',async()=>{
   const w=novo(),a=await w.gente('Só');a.faz('funda',{nome:'Sozinho',alianca:'vida',bandeira:{}});const visto=()=>w.sql('SELECT visto FROM cla')[0].visto,t=visto();w.t+=5*60e3;a.ver;assert.equal(visto(),t);w.t+=20*DIA;a.ver;assert.equal(visto(),w.t)
+})
+
+test('a database made before a change gets it once, with all that was in it',()=>{
+  const db=new DatabaseSync(':memory:'),sql=(q,...a)=>db.prepare(q).all(...a).map(r=>({...r}))
+  const junto=f=>{db.exec('BEGIN');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
+  // As the first server left it: the tables, and somebody in them.
+  for(const q of ESQUEMA)db.exec(q)
+  sql("INSERT INTO conta(id,nick,codigo,g,criada,vista) VALUES('a','Zé','c',42,1,1)")
+  assert.equal(sql('PRAGMA table_info(conta)').some(c=>c.name==='tudo'),false)
+  prepara(sql,junto);assert.deepEqual(sql('SELECT nick,g,tudo FROM conta'),[{nick:'Zé',g:42,tudo:0}])
+  // Again and again it changes nothing, even if the count of what was done got lost.
+  prepara(sql,junto);sql("DELETE FROM meta WHERE k='esquema'");prepara(sql,junto)
+  assert.deepEqual(sql('SELECT nick,g,tudo FROM conta'),[{nick:'Zé',g:42,tudo:0}]);assert.equal(sql("SELECT v FROM meta WHERE k='esquema'")[0].v,'1')
+})
+
+test('the owner opens everything for somebody, who pays for nothing and has none of the owner\'s tools',async()=>{
+  const w=novo(),a=await w.gente('Dono'),b=await w.gente('Filho'),c=await w.gente('Primo');w.m.dono({ficha:a.ficha})
+  b.faz('escolhe',{heroi:['jose','bruna'],poder:['corda']});nega(()=>b.faz('compra',{tipo:'heroi',id:'leandro'}),'semGrana')
+  for(const q of [b,c])nega(()=>q.faz('libera',{quem:b.ver.id,sim:true}),'naoPode')
+  nega(()=>a.faz('libera',{quem:'ninguem',sim:true}),'naoPode')
+  a.faz('libera',{quem:b.ver.id,sim:true});let v=b.ver;assert.deepEqual([v.tudo,v.dono,v.escolheu,v.g],[true,false,true,300])
+  // Bought for nothing, the Captain too; and what is earned is still earned.
+  v=b.faz('compra',{tipo:'heroi',id:'leandro'});assert.equal(v.g,300);assert.ok(v.itens.heroi.leandro)
+  v=b.faz('compra',{tipo:'poder',id:'voador'});assert.ok(v.itens.poder.voador);assert.equal(b.faz('feitos',{lista:[{id:'r1',ev:'missao:x'}]}).g,700)
+  for(const [f,p] of [['turma',{}],['presente',{quem:c.ver.id,g:1}],['expulsa',{quem:c.ver.id}],['recomeca',{certeza:'recomecar'}]])nega(()=>b.faz(f,p),'naoPode')
+  assert.deepEqual(a.faz('turma').turma.map(o=>[o.nick,o.tudo]).sort(),[['Dono',0],['Filho',1],['Primo',0]])
+  // One who had not chosen yet skips the choice while everything is open, and makes it when it no longer is.
+  a.faz('libera',{quem:c.ver.id,sim:true});assert.equal(c.ver.escolheu,true);a.faz('libera',{quem:c.ver.id,sim:false});assert.deepEqual([c.ver.tudo,c.ver.escolheu],[false,false])
+  // Taken back, what was theirs stays theirs, and things cost again.
+  a.faz('libera',{quem:b.ver.id,sim:false});v=b.ver;assert.deepEqual([v.tudo,v.escolheu,!!v.itens.heroi.leandro],[false,true,true])
+  nega(()=>b.faz('compra',{tipo:'heroi',id:'miguel'}),'semGrana')
+})
+
+test('the world begins again for everybody: all that was won goes, and who they are stays',async()=>{
+  const w=novo(),a=await w.gente('Dono'),b=await w.gente('Filho'),c=await w.gente('Primo');w.m.dono({ficha:a.ficha});a.faz('libera',{quem:b.ver.id,sim:true})
+  c.faz('escolhe',{heroi:['jose','bruna'],poder:['corda']});c.faz('feitos',{lista:[{id:'r1',ev:'missao:x'},{id:'r2',ev:'salvou:rafael'}]})
+  c.faz('mochila',{poe:{'familia-missoes':'{"x":1}'}});c.faz('funda',{nome:'Os Primos',alianca:'vida',bandeira:{f:1}});c.faz('doa',{g:100})
+  let v=c.ver;assert.deepEqual([v.g,v.m,!!v.itens.heroi.rafael,v.cla.g,v.era],[800,6,true,100,0])
+  // Only the owner, and only when it is meant.
+  nega(()=>c.faz('recomeca',{certeza:'recomecar'}),'naoPode');nega(()=>a.faz('recomeca',{}),'pedido');nega(()=>a.faz('recomeca',{certeza:'sim'}),'pedido')
+  v=a.faz('recomeca',{certeza:'recomecar'});assert.deepEqual([v.recomecou,v.era,v.dono,v.escolheu],[true,1,true,true])
+  // A phone that has not heard is told, and nothing of before is taken from it.
+  assert.throws(()=>c.faz('feitos',{lista:[{id:'r3',ev:'missao:y'}]}),e=>e.erro==='era'&&e.mais.era===1)
+  assert.throws(()=>c.faz('mochila',{poe:{'familia-missoes':'{"x":1,"y":1}'}}),e=>e.erro==='era')
+  v=c.ver;assert.deepEqual([v.era,v.nick,v.g,v.m,v.escolheu,Object.keys(v.itens).length],[1,'Primo',300,0,false,0])
+  assert.deepEqual([v.cla.nome,v.cla.g,v.cla.chefe,v.cla.diario[0].oque],['Os Primos',0,v.id,'recomecou'])
+  // From the top: the choice again, and the same deeds pay again.
+  c.era=1;c.faz('escolhe',{heroi:['leandro','miguel'],poder:['forte']});v=c.faz('feitos',{lista:[{id:'r1',ev:'missao:x'},{id:'r2',ev:'salvou:rafael'}]})
+  assert.deepEqual([v.g,v.m,Object.keys(v.itens.heroi).sort().join()],[900,6,'leandro,miguel,rafael']);assert.deepEqual(c.faz('mochila',{traz:true}).mochila,{})
+  // Who has everything open still has, and the code still opens the account.
+  b.era=1;v=b.ver;assert.deepEqual([v.tudo,v.escolheu,v.g],[true,true,300]);assert.equal(w.m.volta({ficha:await resumo('outro'),codigo:c.codigo}).nick,'Primo')
+  a.era=1;assert.equal(a.faz('recomeca',{certeza:'recomecar'}).era,2)
+})
+
+test('a phone can tell whether the code it keeps is still the one',async()=>{
+  const w=novo(),a=await w.gente('Zé');assert.equal(a.ver.cod,a.codigo.slice(0,8))
+  const novoC=await resumo('novo');assert.equal(a.faz('codigo',{codigo:novoC}).cod,novoC.slice(0,8))
 })

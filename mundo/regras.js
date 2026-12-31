@@ -37,6 +37,22 @@ export const ESQUEMA=[
   'CREATE INDEX IF NOT EXISTS diario_cla ON diario(cla,n)',
   'CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT NOT NULL) WITHOUT ROWID'
 ]
+// What changes in tables that are already there, each change once and in this
+// order: how many have been made is kept in `meta`. Never take one out.
+const MUDANCAS=[
+  // Everything open and at its most, without being the owner of the game.
+  'ALTER TABLE conta ADD COLUMN tudo INTEGER NOT NULL DEFAULT 0'
+]
+// The tables as they must be, on a database new or old. To be called once, before anything else.
+export function prepara(sql,junto){
+  for(const q of ESQUEMA)sql(q)
+  junto(()=>{
+    let n=Number(sql("SELECT v FROM meta WHERE k='esquema'")[0]?.v)||0
+    // (A change found made already, by a start that did not get as far as counting it, is counted now.)
+    for(;n<MUDANCAS.length;n++)try{sql(MUDANCAS[n])}catch(e){if(!/duplicate column/i.test(String(e?.message??e)))throw e}
+    sql("INSERT INTO meta(k,v) VALUES('esquema',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v",String(n))
+  })
+}
 export const MEMBROS=12,APARELHOS=8,CONVITE=7*DIA
 
 export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
@@ -46,7 +62,12 @@ export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
   const dela=ficha=>um('SELECT conta.* FROM aparelho JOIN conta ON conta.id=aparelho.conta WHERE aparelho.ficha=?',hex(ficha))??nao('ficha')
   const T=()=>tabela()??nao('tabela')
   const item=(c,tipo,i)=>um('SELECT nivel,dados FROM item WHERE conta=? AND tipo=? AND id=?',c.id,tipo,i)
-  const tem=(c,tipo,i)=>!!c.dono||!!item(c,tipo,i)
+  // Whoever pays for nothing and has everything: the owner of the game, and whoever the owner says.
+  const solto=c=>!!c.dono||!!c.tudo
+  const tem=(c,tipo,i)=>solto(c)||!!item(c,tipo,i)
+  // The world begins again now and then (`recomeca`): which time this is. A phone that
+  // still speaks of the one before is told so, and nothing it brings from there is taken.
+  const era=()=>Number(meta.le('era'))||0
   const da=(c,tipo,i,nivel=1)=>sql('INSERT INTO item(conta,tipo,id,nivel) VALUES(?,?,?,?) ON CONFLICT DO NOTHING',c.id,tipo,i,nivel)
   const anota=(cla,quem,oque)=>{sql('INSERT INTO diario(cla,quando,quem,oque) VALUES(?,?,?,?)',cla,agora(),quem,oque);sql('DELETE FROM diario WHERE cla=?1 AND n<=(SELECT n FROM diario WHERE cla=?1 ORDER BY n DESC LIMIT 1 OFFSET 40)',cla)}
 
@@ -58,7 +79,8 @@ export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
   }
   function ver(c){
     c=conta(c.id);const itens={};for(const r of sql('SELECT tipo,id,nivel,dados FROM item WHERE conta=?',c.id))(itens[r.tipo]??={})[r.id]=r.dados?[r.nivel,JSON.parse(r.dados)]:[r.nivel]
-    return {id:c.id,nick:c.nick,dono:!!c.dono,g:c.g,m:c.m,c:c.c,escolheu:!!c.escolheu,itens,cla:verCla(c),hora:agora()}
+    // `cod`: the beginning of the digest of the code, by which a phone knows the code it keeps is still the one.
+    return {id:c.id,nick:c.nick,dono:!!c.dono,tudo:!!c.tudo,g:c.g,m:c.m,c:c.c,escolheu:!!c.escolheu,itens,cla:verCla(c),hora:agora(),era:era(),cod:c.codigo.slice(0,8)}
   }
   // They have come in: their clan has been looked after today.
   function chegou(c){const t=agora();if(t-c.vista<6e5)return;sql('UPDATE conta SET vista=? WHERE id=?',t,c.id);if(c.cla)sql('UPDATE cla SET visto=? WHERE id=?',t,c.cla)}
@@ -69,7 +91,7 @@ export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
   // --- Money ---------------------------------------------------------------------------------
   const soma=(c,g=0,m=0,cr=0)=>sql('UPDATE conta SET g=min(g+?,99999999),m=min(m+?,999999),c=min(c+?,9999999) WHERE id=?',g,m,cr,c.id)
   function cobra(c,p={}){
-    if(c.dono)return
+    if(solto(c))return
     const {g,m,c:cr}=conta(c.id);if((p.g??0)>g)nao('semGrana');if((p.m??0)>m)nao('semMedalha');if((p.c??0)>cr)nao('semCristal')
     sql('UPDATE conta SET g=g-?,m=m-?,c=c-? WHERE id=?',p.g??0,p.m??0,p.c??0,c.id)
   }
@@ -116,17 +138,17 @@ export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
       const N=o.nivel??L.nivel;if(!N||p.de!==ja.nivel||ja.nivel>=N.max)return
       cobra(c,N.precos?.[ja.nivel-1]??N.preco);sql('UPDATE item SET nivel=nivel+1 WHERE conta=? AND tipo=? AND id=?',c.id,tipo,i)
     },
-    usa(c,p){const tipo=id(p.tipo),i=id(p.id),n=inteiro(p.n??1,1,999),ja=item(c,tipo,i);if(!T().loja[tipo]?.conta)nao('pedido');if(c.dono||!vale(c,p.r))return;if((ja?.nivel??0)<n)nao('falta');sql('UPDATE item SET nivel=nivel-? WHERE conta=? AND tipo=? AND id=?',n,c.id,tipo,i)},
+    usa(c,p){const tipo=id(p.tipo),i=id(p.id),n=inteiro(p.n??1,1,999),ja=item(c,tipo,i);if(!T().loja[tipo]?.conta)nao('pedido');if(solto(c)||!vale(c,p.r))return;if((ja?.nivel??0)<n)nao('falta');sql('UPDATE item SET nivel=nivel-? WHERE conta=? AND tipo=? AND id=?',n,c.id,tipo,i)},
     // One kind of money into another, where the table says so: cristal sold for grana.
-    troca(c,p){const q=T().troca?.[p.de]??nao('pedido'),n=inteiro(p.n,1,99999);if(!vale(c,p.r))return;cobra(c,{[p.de]:n});if(!c.dono)soma(c,(q.g??0)*n,0,(q.c??0)*n)},
+    troca(c,p){const q=T().troca?.[p.de]??nao('pedido'),n=inteiro(p.n,1,99999);if(!vale(c,p.r))return;cobra(c,{[p.de]:n});if(!solto(c))soma(c,(q.g??0)*n,0,(q.c??0)*n)},
     // Back to the shop for half of what it cost.
     vende(c,p){
       const tipo=id(p.tipo),i=id(p.id),L=T().loja[tipo]??nao('pedido'),ja=item(c,tipo,i);if(!L.vende||!ja)return
-      const q=L.itens?.[i]?.preco??L.preco??{};sql('DELETE FROM item WHERE conta=? AND tipo=? AND id=?',c.id,tipo,i);if(!c.dono)soma(c,Math.floor((q.g??0)*L.vende),0,Math.floor((q.c??0)*L.vende))
+      const q=L.itens?.[i]?.preco??L.preco??{};sql('DELETE FROM item WHERE conta=? AND tipo=? AND id=?',c.id,tipo,i);if(!solto(c))soma(c,Math.floor((q.g??0)*L.vende),0,Math.floor((q.c??0)*L.vende))
     },
     // How something of theirs is fitted out: colours, parts.
     arruma(c,p){
-      const tipo=id(p.tipo),i=id(p.id),dados=texto(p.dados,1200);if(!T().loja[tipo])nao('pedido');if(c.dono)da(c,tipo,i,T().loja[tipo].nivel?.max??1);else if(!item(c,tipo,i))nao('falta')
+      const tipo=id(p.tipo),i=id(p.id),dados=texto(p.dados,1200);if(!T().loja[tipo])nao('pedido');if(solto(c))da(c,tipo,i,T().loja[tipo].nivel?.max??1);else if(!item(c,tipo,i))nao('falta')
       sql('UPDATE item SET dados=? WHERE conta=? AND tipo=? AND id=?',dados,c.id,tipo,i)
     },
     // How far they have got, as the phone keeps it: given back to a phone that has nothing.
@@ -164,7 +186,24 @@ export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
     socorre(c,p){const o=conta(id(p.quem))??nao('naoPode');if(!c.dono){const q=manda(c);if(o.cla!==q.id||o.dono||o.id===q.chefe&&c.id!==q.vice)nao('naoPode')}sql('UPDATE conta SET codigo=? WHERE id=?',hex(p.codigo),o.id)},
 
     // --- The owner of the game -------------------------------------------------------------------
-    turma(c){if(!c.dono)nao('naoPode');return {turma:sql('SELECT conta.id,conta.nick,conta.dono,conta.g,conta.m,conta.vista,cla.nome cla FROM conta LEFT JOIN cla ON cla.id=conta.cla ORDER BY conta.vista DESC LIMIT 100')}},
+    turma(c){if(!c.dono)nao('naoPode');return {turma:sql('SELECT conta.id,conta.nick,conta.dono,conta.tudo,conta.g,conta.m,conta.vista,cla.nome cla FROM conta LEFT JOIN cla ON cla.id=conta.cla ORDER BY conta.vista DESC LIMIT 100')}},
+    // Everything open and at its most for somebody, as for the owner, but with none of the owner's tools.
+    // Taken back, they keep what was theirs; one who never chose a team chooses it then.
+    libera(c,p){
+      if(!c.dono)nao('naoPode');const o=conta(id(p.quem))??nao('naoPode')
+      if(p.sim)sql('UPDATE conta SET tudo=1,escolheu=1 WHERE id=?',o.id)
+      else sql("UPDATE conta SET tudo=0,escolheu=(SELECT count(*)>0 FROM item WHERE conta=?1 AND tipo='heroi') WHERE id=?1",o.id)
+    },
+    // From nothing, and now it counts: everybody's money, team, powers, clothes and deeds go, and
+    // how far each had got. Who they are stays: the nick, the code, the phones, the clan and its
+    // flag, and who has everything open. Whatever else comes to be kept here is to be undone here too.
+    recomeca(c,p){
+      if(!c.dono)nao('naoPode');if(p.certeza!=='recomecar')nao('pedido')
+      const i=T().inicio;sql('UPDATE conta SET g=?,m=?,c=?,escolheu=CASE WHEN dono<>0 OR tudo<>0 THEN 1 ELSE 0 END',i.g??0,i.m??0,i.c??0)
+      for(const t of ['item','feito','recibo','mochila'])sql('DELETE FROM '+t)
+      sql('UPDATE cla SET g=0,c=0');for(const q of sql('SELECT id FROM cla'))anota(q.id,c.nick,'recomecou')
+      meta.poe('era',era()+1);return {recomecou:true}
+    },
     presente(c,p){if(!c.dono)nao('naoPode');const o=conta(id(p.quem))??nao('naoPode');soma(o,inteiro(p.g??0,0,1e6),inteiro(p.m??0,0,1e4),inteiro(p.c??0,0,1e5))},
     expulsa(c,p){if(!c.dono)nao('naoPode');const o=conta(id(p.quem));if(!o||o.dono)nao('naoPode');FAZ.apaga(o);return null}
   }
@@ -206,7 +245,10 @@ export function mundo({sql,junto,agora=()=>Date.now(),tabela}){
     }),
     dono:p=>junto(()=>{const c=dela(p.ficha);sql('UPDATE conta SET dono=1,escolheu=1 WHERE id=?',c.id);return ver(c)}),
     faz:p=>junto(()=>{
-      const c=dela(p.ficha),f=Object.hasOwn(FAZ,p.faz)?FAZ[p.faz]:nao('pedido');chegou(c);const r=f(c,p);if(r?.saiu)return r
+      const c=dela(p.ficha),f=Object.hasOwn(FAZ,p.faz)?FAZ[p.faz]:nao('pedido'),e=era()
+      // Only what it is, `eu`, is told to a phone that speaks of a world that has begun again since.
+      if(p.faz!=='eu'&&(Number(p.era)||0)!==e)nao('era',{era:e})
+      chegou(c);const r=f(c,p);if(r?.saiu)return r
       return {...ver(c),...(r&&r!==c?r:{})}
     })
   }

@@ -4,7 +4,7 @@
 // know who is who (the phone's key, the account's code, the family's word)
 // is kept as a digest only, never as it came.
 import {DurableObject} from 'cloudflare:workers'
-import {mundo,resumo,Nao,ESQUEMA} from './regras.js'
+import {mundo,resumo,Nao,prepara} from './regras.js'
 
 const SITE='https://leandrocandidobr.github.io/familiaspider/'
 const H={'Access-Control-Allow-Origin':'*','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
@@ -14,8 +14,9 @@ const curto=(s,n=200)=>typeof s==='string'?s.slice(0,n):''
 export class Mundo extends DurableObject{
   constructor(ctx,env){
     super(ctx,env);const S=ctx.storage.sql;this.T=null;this.visto=0;this.freio=new Map()
-    this.m=mundo({sql:(q,...a)=>S.exec(q,...a).toArray(),junto:f=>ctx.storage.transactionSync(f),tabela:()=>this.T})
-    ctx.blockConcurrencyWhile(async()=>{for(const q of ESQUEMA)S.exec(q);const t=this.m.meta.le('tabela');if(t)this.T=JSON.parse(t)})
+    const sql=(q,...a)=>S.exec(q,...a).toArray(),junto=f=>ctx.storage.transactionSync(f)
+    this.m=mundo({sql,junto,tabela:()=>this.T})
+    ctx.blockConcurrencyWhile(async()=>{prepara(sql,junto);const t=this.m.meta.le('tabela');if(t)this.T=JSON.parse(t)})
   }
   // What things cost: the table the game was published with, looked at again now and then.
   async tabela(){
@@ -46,7 +47,7 @@ export class Mundo extends DurableObject{
       await this.tabela();this.devagar('tudo',de,3000,20000)
       const ficha=await resumo('ficha:'+curto(p.ficha)),codigo=p.codigo&&await resumo('codigo:'+curto(p.codigo));let r
       // Whether it is up: the prices read, and the family's door learnt.
-      if(p.faz==='oi')return {ok:true,tabela:!!this.T,porta:!!this.m.meta.le('porta')}
+      if(p.faz==='oi')return {ok:true,tabela:!!this.T,porta:!!this.m.meta.le('porta'),era:Number(this.m.meta.le('era'))||0}
       if(p.faz==='espia'){this.devagar('convite',de,40,400);r=this.m.espia(curto(p.convite))}
       else if(p.faz==='abre'){this.devagar('abre',de,20,120);const porta=await this.porta(p.porta);r=this.m.abre({ficha,codigo,nick:p.nick,porta,convite:curto(p.convite)});if(!porta)r.sala=this.m.meta.le('sala')}
       else if(p.faz==='volta'){this.devagar('volta',de,10,40);const porta=await this.porta(p.porta);if(!porta&&!p.convidado)throw new Nao('porta');r=this.m.volta({ficha,codigo});if(!porta)r.sala=this.m.meta.le('sala')}
@@ -54,7 +55,7 @@ export class Mundo extends DurableObject{
       else r=this.m.faz({...p,ficha,codigo})
       return {ok:true,...r}
     }catch(e){
-      if(e instanceof Nao||e?.erro)return {ok:false,erro:e.erro}
+      if(e instanceof Nao||e?.erro)return {ok:false,erro:e.erro,...(e.mais??{})}
       console.error(JSON.stringify({erro:'pede',faz:curto(p?.faz,20),por:String(e?.stack??e).slice(0,600)}));return {ok:false,erro:'servidor'}
     }
   }
