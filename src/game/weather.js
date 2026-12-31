@@ -150,6 +150,6 @@ const patter=k=>(ac,out)=>{
   }
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime
   s.buffer=grain;s.loop=true;f.type='bandpass';f.frequency.value=2300;f.Q.value=.35
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.21*k,t+.5);g.gain.setValueAtTime(.21*k,t+1.5);g.gain.linearRampToValueAtTime(0,t+2)
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09*k,t+.5);g.gain.setValueAtTime(.09*k,t+1.5);g.gain.linearRampToValueAtTime(0,t+2)
   s.connect(f).connect(g).connect(out);s.start(t,Math.random());s.stop(t+2.05)
 }

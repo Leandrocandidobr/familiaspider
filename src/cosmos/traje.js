@@ -103,6 +103,8 @@ export function traje({tinta,u,leve=false,fixo=null,de=null}){
     if(naMao===salvo.arma)return;const velha=posto.findIndex(m=>m.name==='Arma');if(velha>=0){posto[velha].removeFromParent();posto[velha].geometry.dispose();posto.splice(velha,1)}naMao=salvo.arma;const m=new T.Mesh(arma(salvo.arma,k*1.12),mat);m.name='Arma';m.customDepthMaterial=DE_LONGE;m.frustumCulled=false;marca(m);m.position.set(-.028*k,-.012*k,0);mao?.add(m);posto.push(m)
   }
   return {get salvo(){return salvo},
+    // In their own clothes: then what they mixed over them is seen too (game/extras).
+    get limpo(){return estilo().id==='nada'},
     // Somebody else wears it from now on.
     de(q){if(!fixo&&!salvo.quis)salvo.traje=DE_CADA[q]??'viajante';corpo=null},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
     escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return estilo()},get noMar(){return onde==='mar'},set noMar(v){onde=v?'mar':''},get onde(){return onde},set onde(v){onde=v||''},

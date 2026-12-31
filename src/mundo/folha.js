@@ -19,6 +19,7 @@ export function folha({nome,titulo,hold=()=>{},pinta,clica,fechavel=true,abas=nu
     page.innerHTML=`<div class="corpo"><header><h2 id="${nome}-titulo">${t}</h2>${topo()}${fechavel?`<button type="button" class="x" data-faz="fechar" aria-label="Fechar">${icone('fechar')}</button>`:''}</header>${abas?`<div class="abas" role="tablist">${abas.map(([id,ic,n])=>`<button type="button" role="tab" data-faz="aba" data-id="${id}" aria-selected="${id===aba}">${icone(ic)}<span>${n}</span></button>`).join('')}</div>`:''}${pinta(aba)}<p role="status" class="${ruim?'ruim':''}">${aviso}</p></div>`
     // What was being typed is still there.
     for(const [i,v] of escrito){const n=page.querySelector('#'+CSS.escape(i));if(n&&v)n.value=v}
+    {const f=page.querySelector('.abas'),n=f?.querySelector('[aria-selected=true]');if(n)f.scrollLeft=n.offsetLeft-f.offsetLeft-(f.clientWidth-n.offsetWidth)/2}
     page.scrollTop=y;if(chave){const n=page.querySelector(chave);n?.focus({preventScroll:true});if(cursor!=null)try{n?.setSelectionRange(cursor,cursor)}catch{/* Not a line of text. */}}
   }
   const diz=(t,mal=false)=>{aviso=limpo(t);ruim=mal;clearTimeout(tempo);if(t)tempo=setTimeout(()=>{aviso='';if(page.open)refaz()},5200);refaz()}

@@ -548,6 +548,7 @@ function realtime(ctx,game,wardrobe){
   // Those anyone may play: the rest are still held somewhere (libertos.js).
   const soltos=()=>heroes.filter(p=>livre(p.id))
   let turning=false
+  if(params.has('debug'))globalThis.ELENCO=wearing
   async function become(id){
     if(turning||id===game.playing||trip)return
     if(!livre(id))return TABELA.loja.heroi.itens[id]&&conta.falta('heroi',id)
@@ -745,6 +746,9 @@ function realtime(ctx,game,wardrobe){
     roupas:h=>roupasDe(h).map(r=>({id:r.id,name:r.name,aberta:podeUsar(h,r),usando:h===game.playing&&roupaDe(h).id===r.id,premio:aberta(r)?'':PREMIOS[r.premio],falta:aberta(r)&&!comPoder(r)?'Precisa do poder '+nomePoder(r.poder):''}))})
   // The little friend that goes along, bought in the shop (game/bicho).
   if(!proof)setTimeout(()=>import('./game/bicho/leva.js').then(m=>{ctx.bicho=m.levaBicho(ctx,game);if(params.has('debug'))globalThis.BICHO=ctx.bicho}).catch(e=>console.warn('Bichinho',e)),low?1800:700)
+  // And what they have on over their clothes (game/extras).
+  if(!proof)setTimeout(()=>import('./game/extras/leva.js').then(m=>{ctx.extras=m.levaExtras(ctx,game,{quem:()=>game.playing})}).catch(e=>console.warn('Extras',e)),low?1500:500)
+  if(params.has('debug'))globalThis.LOJA=salvo.abreLoja
   // A later version is here: said once, and marked on the way to it.
   let avisado=false
   ouveApp(e=>{
@@ -1350,7 +1354,7 @@ async function start(){
   if(!first&&wardrobe.person.look)wardrobe.cast('rook')
   ctx.corpo0=asset
   const game=play(ctx,asset,first)
-  if(params.has('debug'))globalThis.ESTUDIO={parar(on=true){ctx.parado=on},ctx,passo(n=1,input={}){for(let i=0;i<n;i++)game.step({x:0,y:0,...input,...(typeof input.f==='function'?input.f(i):{})},{dx:0,dy:0,zoom:0,span:1})},pinta(){game.render(1/60,true);game.render(1/60,true)}}
+  if(params.has('debug'))globalThis.ESTUDIO={parar(on=true){ctx.parado=on},ctx,sound,passo(n=1,input={}){for(let i=0;i<n;i++)game.step({x:0,y:0,...input,...(typeof input.f==='function'?input.f(i):{})},{dx:0,dy:0,zoom:0,span:1})},pinta(){game.render(1/60,true);game.render(1/60,true)}}
   if(params.has('debug')){globalThis.game=game;game.sound=()=>sound;game.fleet=ctx.cars}
   // The outfit and rope color this browser chose, on before the first frame.
   game.suit.vestir=vestir

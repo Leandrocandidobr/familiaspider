@@ -285,12 +285,12 @@ export function createScene() {
     // On the towers, a second gust moves across the opposite ear as
     // the camera turns. Street canyons have less influence up here.
     const gust=(.079 + wind*.062 + Math.min(4,speed)*.009)*air
-    pan('gust','wind',t,gust*(1-high)+high*(.114+.087*wind),.53*cos,1,true)
-    if (high>0) pan('aloft','wind',t*.826+6.28,(.073+.109*wind)*high,-.72*cos+.23*sin,.826,true)
+    pan('gust','wind',t,.3*(gust*(1-high)+high*(.114+.087*wind)),.53*cos,1,true)
+    if (high>0) pan('aloft','wind',t*.826+6.28,(.022+.033*wind)*high,-.72*cos+.23*sin,.826,true)
     for (const [i,[sx,sz]] of vents.entries()) {
       const rate = .91+i*.033
       const fade = clamp((56-Math.hypot(sx-x,y,sz-z))/30)
-      if (fade>0) place('fan'+i,'hvac',t*rate+i*1.7,sx,sx>22?-1.8:.7,sz,2,.118*fade,rate,true)
+      if (fade>0) place('fan'+i,'hvac',t*rate+i*1.7,sx,sx>22?-1.8:.7,sz,2,.04*fade,rate,true)
     }
     for (const [i,[name,mid,sx,sz,vx,vz,rate]] of passes.entries()) {
       const dt = cycle(t-mid+15,30)-15

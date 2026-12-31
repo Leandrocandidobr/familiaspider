@@ -1,3 +1,4 @@
+import {lugar} from '../sound/ambiente.js'
 // What the ship sounds like, and what happens round it: all made on the
 // spot. `toca(play)` hands over the game's own channel, play(context, output).
 const {max,min,exp,random}=Math
@@ -56,7 +57,7 @@ const SONS={
   // Of the desert: paper torn off a roll, a donkey with something to say, wind with sand in it.
   papel:(a,o)=>{for(let i=0;i<5;i++)sopro(a,o,{tipo:'highpass',de:2600+random()*1800,ate:1600,v:.13,t:.05,em:i*.042});sopro(a,o,{de:1900,ate:3400,q:1.4,v:.14,t:.24,sobe:.05})},
   zurro:(a,o)=>{const f=.92+random()*.16;for(let i=0;i<3;i++){const e=i*.52;nota(a,o,{tipo:'sawtooth',de:560*f,ate:720*f,v:.075,t:.22,em:e,sobe:.05});sopro(a,o,{de:1200,ate:1700,q:2,v:.06,t:.2,em:e});nota(a,o,{tipo:'sawtooth',de:250*f,ate:190*f,v:.10,t:.26,em:e+.24,sobe:.03})}},
-  ventania:(a,o)=>{sopro(a,o,{de:300,ate:900,q:.8,v:.34,t:3.2,sobe:1.4});sopro(a,o,{tipo:'highpass',de:2400,ate:4200,v:.09,t:3,em:.4,sobe:1.2});nota(a,o,{de:180,ate:330,v:.03,t:2.6,em:.3,sobe:1})},
+  ventania:(a,o)=>{sopro(a,o,{de:300,ate:900,q:.8,v:.15,t:3.2,sobe:1.4});sopro(a,o,{tipo:'highpass',de:1500,ate:2300,v:.02,t:3,em:.4,sobe:1.2});nota(a,o,{de:180,ate:330,v:.03,t:2.6,em:.3,sobe:1})},
   buzinha:(a,o)=>{for(const e of [0,.16])for(const f of [622,784])nota(a,o,{tipo:'square',de:f,v:.035,t:.12,em:e,sobe:.01})}
 }
 export function sonoro(toca=()=>{}){
@@ -79,10 +80,12 @@ export function sonoro(toca=()=>{}){
       if(!g){espera-=dt;if(espera<=0){espera=.5;toca((ac,out)=>{g=monta(ac,out)})}if(!g)return}
       const T=g.ac.currentTime,p=(q,x,t=.09)=>q.setTargetAtTime(x,T,t);relogio+=dt
       p(g.motor.gain,vivo*(.05+.07*gas));p(g.fm.frequency,180+520*gas+260*v);p(g.o1.frequency,44+34*gas+22*v);p(g.o2.frequency,66.5+52*gas+33*v);p(g.o3.frequency,22+17*gas)
-      p(g.jato.gain,vivo*(.06+.26*gas));p(g.fj.frequency,260+1500*gas*gas+500*v);p(g.ronco.gain,vivo*min(1,calor)*1.05,.05);p(g.fr.frequency,170+360*calor+60*Math.sin(relogio*13)*calor);p(g.grave.gain,min(1.4,tremor*1.5),.04);p(g.vento.gain,vento*.20);p(g.fv.frequency,500+1300*vento)
-      const k=Math.floor(relogio/9)%ACORDES.length;if(k!==acorde){acorde=k;g.vozes.forEach((o,i)=>o.frequency.setTargetAtTime(ACORDES[k][i],T,1.6))}p(g.coro.gain,vazio*.05,1.2)
+      p(g.jato.gain,vivo*(.012+.10*gas));p(g.fj.frequency,260+1500*gas*gas+500*v);p(g.ronco.gain,vivo*min(1,calor)*.62,.05);p(g.fr.frequency,170+360*calor+60*Math.sin(relogio*13)*calor);p(g.grave.gain,min(1.4,tremor*1.5),.04);p(g.vento.gain,vento*.05);p(g.fv.frequency,500+1300*vento)
+      const k=Math.floor(relogio/9)%ACORDES.length;if(k!==acorde){acorde=k;g.vozes.forEach((o,i)=>o.frequency.setTargetAtTime(ACORDES[k][i],T,1.6))}p(g.coro.gain,vazio*.02,1.2)
     },
-    cala(){if(g){const T=g.ac.currentTime;for(const q of [g.motor,g.jato,g.ronco,g.grave,g.vento,g.coro])q.gain.setTargetAtTime(0,T,.08)}}
+    // Where they are (sound/ambiente.js).
+    lugar(quais,dt){lugar.passo(toca,quais,dt)},get soam(){return lugar.soam},
+    cala(){lugar.passo(toca,{},1);if(g){const T=g.ac.currentTime;for(const q of [g.motor,g.jato,g.ronco,g.grave,g.vento,g.coro])q.gain.setTargetAtTime(0,T,.08)}}
   }
 }
 // A channel of one's own, for the page that has no game under it.

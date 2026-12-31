@@ -240,6 +240,8 @@ Cada jogador tem uma conta, guardada num servidor (`mundo/`), e nada se perde se
 - **Time:** cada conta começa com 2 personagens e 1 poder, à escolha. Os outros personagens se compram com grana; Rafael, Valdeir, Noah e Jeremy continuam entrando pelas missões.
 - **Duas moedas, as duas ganhas jogando:** a **grana** sai de missões, chamados, arena, robôs da rua e President Strike; a **medalha** só sai em missão, e compra poderes e os níveis deles, de 1 a 10. Cada nível bate mais forte e recarrega antes (a velocidade é a mesma em todo nível). O Capitão Sol só abre para quem já tem os outros quatro.
 - **Roupas:** José, Leandro e Bruna têm todas. Os outros vêm com a padrão, e cada roupa a mais tem o mesmo preço. As de prêmio continuam sendo de prêmio.
+- **Misturar:** boné, chapéus, óculos, camisas, calças, sapatos, mochila, capa e outras peças, que vão por cima da roupa de sempre, cada personagem com a mistura dele. São 30 peças, muitas com cor à escolha, na aba Misturar da loja.
+- **Base própria:** em terra firme ou no fundo do mar, pela pausa do espaço: Fincar minha bandeira. Dá para levantar chão, parede, porta, janela, escada, cúpula, máquinas, horta e cercado, guardar coisas no baú e contratar gente que trabalha e recebe por dia. Quem não aparece por 60 dias perde a base.
 - **Clã:** faz parte da Nação Profética ou da Vida Nova, que decide o tipo da bandeira; o desenho, a figura e as cores são do clã. Entra-se por convite, que também serve de porta para um amigo que não tem a senha da família.
 - **Menu:** três abas. Em Herói ficam o personagem, o nick, o poder com o nível, o clã e o bolso; em Jogar, com quem e para onde; em Ajustes, o som e a imagem. Na tela do jogo não aparece dinheiro nenhum.
 
@@ -251,6 +253,9 @@ Os preços e os prêmios estão em `src/mundo/tabela.js`. Como o servidor funcio
 - `worker/` é o servidor: entrega o jogo e as salas online. Publicar: `npx wrangler deploy`.
 - `mundo/` é o servidor das contas, da grana e dos clãs, e `src/mundo/` o lado do jogo: a conta no celular, a loja, o clã, a bandeira e a tabela de preços.
 - `src/game/bicho/` são os bichinhos companheiros (cachorro, gato, tartaruga de rodinha, coelho astronauta e calopsita): `modelos.js` faz o corpo de cada um, `index.js` diz como andam, sobem nas costas e mordem, `lista.js` guarda qual vai junto. As fotos da loja estão em `art/bichos`.
+- `src/game/extras/` são as peças de misturar: `lista.js` diz quais existem e quem usa o quê, `index.js` molda cada uma no corpo de quem veste. As fotos da loja estão em `art/extras`.
+- `src/cosmos/base/` é a base própria: `estado.js` tem as regras, `obras.js` as peças e `mestre.js` a construção.
+- `src/sound/ambiente.js` é o som de cada lugar (cidade, água, praia, fundo do mar, mata, deserto, gelo, porto, base e espaço); `scripts/sons/ambiente.py` monta as gravações de `art/ambiente`.
 - `src/cosmos/hangar.js` é a garagem: as naves (Jabuticaba, Besouro, Marimbondo e Sucuri), as cores, as peças e o tanque do hiperespaço. As fotos da loja estão em `art/naves`.
 - `android/` e `xbox/` são os aplicativos, montados pelo GitHub a cada mudança.
 - `src/heroi/` são os heróis: corpo, movimento, poses e golpes; `scripts/herois/` monta os corpos.
@@ -268,6 +273,7 @@ Os preços e os prêmios estão em `src/mundo/tabela.js`. Como o servidor funcio
 ## Créditos
 
 - As vozes gravadas, a música e parte dos sons do President Strike foram feitas no [ElevenLabs](https://elevenlabs.io), com vozes prontas de lá.
+- Os sons ambiente partem de gravações do [OpenGameArt](https://opengameart.org) em domínio público (CC0), de IgnasD, isaiah658, RandomMind, qubodup, Rango Mango, gmason, rubberduck, Kresiek The Furry, blacklodgegames, wubitog, Some Weirdo, aquinn, TinyWorlds e Spring Spring.
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os heróis, os robôs, as pessoas da rua e os Papais Noéis infectados partem dos corpos, cabelos e movimentos do [Quaternius](https://quaternius.com) (Universal Base Characters e Universal Animation Library 1 e 2, domínio público, CC0). Rostos, roupas, máscaras, golpes e poses foram feitos para este jogo, em `scripts/herois`.
 - No espaço, as naves, os bichos, os robôs, as plantas e os astronautas partem de modelos do [Quaternius](https://quaternius.com) (Ultimate Space Kit, Ultimate Spaceships, Cyberpunk Game Kit e Animated Mech Pack), e as bases, do [KayKit Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0), de Kay Lousberg; o navio afundado, o bote e os canhões partem do [Pirate Kit](https://kenney.nl/assets/pirate-kit), da Kenney, e o baú, do Low Poly RPG Pack, do Quaternius: todos de domínio público, CC0. Os planetas, o relevo, os trajes, os povoados, a cabine, os bichos soltos, os do mar, os corais, Atlântida, o submarino, os carros e os robôs em que eles viram foram feitos para este jogo.

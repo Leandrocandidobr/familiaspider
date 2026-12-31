@@ -104,7 +104,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
   function daPraIr(v,a,x,z){const d=hypot(x-a.x,z-a.z),n=max(1,Math.ceil(d/1.1));let y0=a.y;for(let i=1;i<=n;i++){const y=livre(v,a.x+(x-a.x)*i/n,a.z+(z-a.z)*i/n);if(y===null||abs(y-y0)>.75)return false;y0=y}return true}
   function destina(v,p){for(let i=0;i<14;i++){const w=Math.random()*PI*2,r=6+Math.random()*(i<7?30:14),x=p.x+sin(w)*r,z=p.z+cos(w)*r;if(hypot(x-v.x,z-v.z)<v.anda&&daPraIr(v,p,x,z)){p.vai={x,z};return true}}p.vai=null;return false}
   function povoa(v){
-    const {l}=v;if(l.mal||mundo.fundo||l.quieto)return;const q=leve?3:(l.casa||l.gira||l.x===0&&l.z===0)?8:5;v.anda=l.gira??min(v.r*.9,70)
+    const {l}=v;v.anda=l.gira??min(v.r*.9,70);if(l.mal||mundo.fundo||l.quieto)return;const q=leve?3:(l.casa||l.gira||l.x===0&&l.z===0)?8:5
     for(let i=0;i<q;i++){let em=null;for(let n=0;n<40&&!em;n++){const w=Math.random()*PI*2,r=Math.sqrt(Math.random())*v.anda,x=v.x+sin(w)*r,z=v.z+cos(w)*r,y=livre(v,x,z);if(y!==null)em={x,y,z}}if(!em)continue
       const n=['sapo','panda','abelha','flamingo'][(i+floor_(v.x+v.z))%4],w=Math.random()*PI*2;v.gente.push({k:.52+.10*Math.random(),n,...em,yaw:w,yaw0:w,corpo:null,perto:false,andante:true,oco:true,vai:null,espera:Math.random()*4,passo:1.25+.6*Math.random(),nome:NOMES[(i*5+floor_(v.x))%12],quem:'morador'+i,falas:PAPO[(i+floor_(v.z))%6]})}
   }
@@ -128,6 +128,8 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
     // How high what is built stands over a spot, for a ship to clear.
     topo(x,z){let h=-1e9;for(const v of lista)if(v.feito&&hypot(x-v.x,z-v.z)<v.r*1.6)for(const s of v.solidos)if(x>s.minX-3&&x<s.maxX+3&&z>s.minZ-3&&z<s.maxZ+3)h=max(h,s.maxY);return h},
     acha:id=>lista.find(v=>v.l.id===id)??null,
+    // Put together anew, where something of it has changed (base/obras.js).
+    async refaz(id){const v=lista.find(v=>v.l.id===id);if(!v||v.fazendo)return;const quem=v.pousos.map(p=>p.quem);desmonta(v);await constroi(v);v.pousos.forEach((p,i)=>{if(quem[i])p.quem=quem[i]})},
     pertoDe(x,z,r=1e9){let b=null,m=r;for(const v of lista){const d=hypot(x-v.x,z-v.z);if(d<m){m=d;b=v}}return b},
     // `eu`: whoever is on foot, or nothing.
     passo(dt,olho,eu){

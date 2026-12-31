@@ -66,7 +66,7 @@ export async function build(ctx,progress){
   // In the car parks, in their rows.
   for(const l of LT.lista)if(l.t===VAGA&&l.p>15){const c=Math.cos(l.yaw),s=Math.sin(l.yaw);for(const b of [-l.p/2+3.2,-l.p/2+13.6])if(b<l.p/2-6)for(let a=-l.w/2+2.2;a<l.w/2-1.6;a+=2.9)if(r()<.62)parked.push([l.x+a*c+b*s,l.z-a*s+b*c,l.yaw+(b<-l.p/2+5?0:Math.PI),Math.floor(r()*255)|1])}
   cars(ctx,[],[],r,{rede,parados:parked,povo:'br',mistura:(grande,k,alta)=>grande?k<.70?'car':k<.80?'truck':k<.955?'moto':'onibus':k<.76?'car':k<.85?'truck':'moto'})
-  const barcos=d.lagos.filter(l=>l[2]>30).map(([x,z,R])=>[x,z,R-5]);lagos(ctx,barcos)
+  const barcos=d.lagos.filter(l=>l[2]>30).map(([x,z,R])=>[x,z,R-5]);lagos(ctx,barcos);ctx.beiras=d.lagos
   // Whether they stand on the water of one, for a way down from there (cosmos/mergulho.js).
   ctx.lagoEm=(x,y,z)=>y<-17.8&&barcos.some(([a,b,R])=>(x-a)**2+(z-b)**2<(R*.9)**2)
   {const antes=ctx.movers;ctx.movers=(t,o)=>{const l=antes?antes(t,o):[],m=ctx.pedalinhos(t,o);return m.length?l.concat(m):l}}

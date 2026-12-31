@@ -21,6 +21,9 @@ export const TIPOS={
   torre:{de:'robos',k:2.2,hp:9,size:1.2,parado:true},canhao:{de:'robos',k:2.6,hp:12,size:1.4,parado:true},
   parafuso:{de:'robos',k:.92,hp:70,size:2.6,chefe:'Parafuso'},rebite:{de:'robos',k:1.0,hp:95,size:3,chefe:'Rebite'},
   sucatao:{de:'robos',modelo:'rebite',k:1.5,hp:170,size:4.2,chefe:'Sucatão',tom:[1.25,.82,.40]},
+  // The band of the Sucata (viloes.js). `pula`: with no bones to it, it goes in hops.
+  roxinho:{de:'viloes',k:1.40,hp:3.8,size:.9,pula:1},zoiao:{de:'viloes',k:2.9,hp:12,size:1.7,big:true,pula:.7},morcego:{de:'viloes',k:1.75,hp:4,size:1,voa:1,pula:.4},
+  marretao:{de:'viloes',k:.86,hp:120,size:3,chefe:'Marretão'},brocao:{de:'viloes',k:.98,hp:105,size:2.9,chefe:'Brocão'},
   casulo:{hp:9,size:1.7,parado:true,k:1},
   piranha:{bicho:'piranha',k:1.35,hp:3,size:.85,voa:1,agua:1,jeito:[0,0,.6,0],bate:13},baiacu:{bicho:'baiacu',k:1.7,hp:5.5,size:1.05,voa:1,agua:1,jeito:[0,0,.9,0],bate:8},choque:{bicho:'aguaviva',k:1.9,hp:4.5,size:1.15,voa:1,agua:1,jeito:[0,0,0,0],bate:2.6},
   tubalata:{bicho:'tubalata',k:1.15,hp:150,size:2.4,voa:1,agua:1,lata:true,chefe:'Tuba-Lata',jeito:[0,0,.2,0],bate:6},polvao:{bicho:'polvao',k:1.35,hp:250,size:3.2,voa:1,agua:1,chefe:'Polvão',jeito:[0,0,0,0],bate:2,baixo:.55}
@@ -81,6 +84,10 @@ export function bando(ctx,tinta,tipo,{most=10,tom=()=>[1,1,1],po=null}={}){
         // By its fins: quicker the faster it goes; its mouth, or all of it, as the rules say (f.boca); its nose along the way.
         const p=o.m.uniforms.passada.value,v=f.v.length(),solto=f.mode==='tied'||f.mode==='bound';p.x+=dt*D.bate*(solto?.1:.45+min(1.6,v*.14));p.y+=((solto?.15:min(1,.45+v*.09))-p.y)*min(1,dt*6);p.z+=((f.boca??0)-p.z)*min(1,dt*(f.boca>p.z?12:7));if(D.bicho!=='aguaviva'&&D.bicho!=='polvao')malha_(o,f,v)
         else o.malha.rotation.z=clamp(-(f.v.x*cos(f.yaw)-f.v.z*sin(f.yaw))*.06,-.5,.5);return
+      }
+      if(D.pula){
+        const v=hypot(f.v.x,f.v.z),solto=f.mode==='tied'||f.mode==='bound',b=f.mode==='wind'?min(1,f.age*2.4):0,s_=f.mode==='punch'?1:0;o.anda=(o.anda??0)+dt*(solto?0:D.voa?9:min(1,v/1.2)*(6+v*.9));const h=D.voa?0:abs(sin(o.anda))*min(1,v/1.4)*.34*f.size*D.pula,q=1+.10*sin(o.t*5+f.phase*6)*D.pula+(.16*cos(o.anda*2)*min(1,v/1.4))*D.pula-b*.22+s_*.18
+        o.malha.position.y=h;o.malha.scale.set(D.k*(1.5-.5*q),D.k*q,D.k*(1.5-.5*q));o.malha.rotation.x+=((s_?.55:b*-.35)-o.malha.rotation.x)*min(1,dt*14);o.malha.rotation.z=(D.voa?.22:.14)*sin(o.anda)*min(1,v/1.4+(D.voa?.6:0));return
       }
       if(longe>70*70&&o.n%3)return;pose(o,f);o.v?.passo(longe>70*70?dt*3:dt)
     },
@@ -223,7 +230,7 @@ export function regras({F,luta,motor,chao,som=()=>{},po=null,anel=()=>{},topo=()
       f.roda=true;f.yaw+=dt*13*(1-f.age/1.15);f.boca=.35;vai(f,q.x,q.y+.2,q.z,3.4,dt,2);if(f.n<3&&f.age>f.n*.3){f.n++;F.middle(f,a);a.y-=1.2;anel(a.clone(),7.4,.34,[2.2,.9,2.2]);som('vupt');bolhas(f.p,8,4)}for(const o of luta.ganchos.heroes()){const g=o.motor.position.distanceTo(f.p);if(!f.bateu&&g<6.3){f.bateu=true;o.harm(9.5,d.subVectors(o.motor.position,f.p).setY(0).normalize().clone());som('tranco')}}if(f.age>1.15){f.roda=false;f.mode='stand';f.wait=(brabo?1:1.7)+random()}
     }else{const N=brabo?15:10;while(f.n<N&&f.age>f.n*.055){F.middle(f,a);a.y-=.6;const w=atan2(q.x-f.p.x,q.z-f.p.z)+(f.n/(N-1)-.5)*1.7,s=(q.y+.8-a.y)/max(4,far);b.set(sin(w),clamp(s,-.8,.8)+(f.n%3-1)*.10,cos(w)).normalize();sparks.push({p:a.clone().addScaledVector(b,2),v:b.clone().multiplyScalar(10.5),age:0,r:1.8,cor:true});f.n++;if(f.n%3===1)som('tinta')}f.v.multiplyScalar(exp(-2*dt));anda(f,dt);if(f.age>1.1){f.mode='stand';f.wait=(brabo?.7:1.3)+random()}}
   }
-  R.canhao=R.torre;R.parafuso=R.rebite=R.sucatao=R.chefe
+  R.zoiao=R.grandao;R.morcego=R.bicudo;R.canhao=R.torre;R.parafuso=R.rebite=R.sucatao=R.marretao=R.brocao=R.chefe
   const sertao=regrasDoSertao({F,luta,motor,chao,som,po,anel,olha,pes,salta,baque,tiro,atacando},{cena,tinta,leve});Object.assign(R,sertao.R);Object.defineProperty(R,'sertao',{value:sertao,enumerable:false})
   return R
 }

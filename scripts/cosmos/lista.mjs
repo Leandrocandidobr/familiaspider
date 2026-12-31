@@ -40,6 +40,8 @@ export const PARCELAS={
   },
   // Ships of other hands, with a drawing of their own (atlas.mjs first): each by itself, fetched when somebody flies it.
   'casco-calango':{calango:dela('calango',{simples:.25})},'casco-garca':{garca:dela('garca',{simples:.38})},'casco-carcara':{carcara:dela('carcara',{simples:.40})},'casco-tatu':{tatu:dela('tatu')},'casco-arraia':{arraia:dela('arraia',{simples:.45,gira:90})},
+  // The band of the Sucata: three little monsters and two great machines (Quaternius).
+  viloes:{roxinho:{f:F+'cute-alien.glb',foto:256},zoiao:{f:F+'cyclops-monster.glb',foto:256},morcego:{f:F+'cute-octopus-monster.glb',foto:256},marretao:{f:Q+'mech_pack/Stan.glb',anda:MECH,foto:256,simples:.55},brocao:{f:Q+'mech_pack/Leela.glb',anda:MECH,foto:256,simples:.55}},
   // The base that flies (aerea.js), by PolyNeast: what holds it up, its rings, and what stands on it.
   ninho:{
     casco:aerea({so:/\/(Hull|Stripe|Deck|Keel|Bridge|BridgeDeck|Tower\w*|Cab(Floor|Glass|Roof)|Mast|Antenna|Beacon|RoofUnit|Pipe|DishPole|RadarDish|Strut|Nozzle|Window|Threshold|Dash|Edge|PadRing|NetArm|NetBar|Rail|RailPost|Container|Crate)[_.]/,sem:/\/(Jet_|CargoVTOL|Tug)/,simples:.72,erro:.004}),

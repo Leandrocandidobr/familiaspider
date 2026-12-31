@@ -11,7 +11,8 @@ import * as T from 'three'
 import {puppets,rest,stride,shieldShape} from './puppets.js'
 import {turma} from '../../heroi/turma.js'
 import {wreckage} from './cars.js'
-import {bed} from './bed.js'
+import {bed,beira} from './bed.js'
+import {lugar} from '../../sound/ambiente.js'
 import {arena as arenaOf} from './arena.js'
 import {chefao} from './chefoes.js'
 import {invasores,RUA} from './invasores.js'
@@ -1522,7 +1523,8 @@ export function brawl(ctx,motor,options={}){
   }
   // The wind, the streets and the fight's music (bed.js).
   const under=bed()
-  let strung=null,heat=0,horned=0,listened=0,heard=-1,nose=0
+  ctx.lugar=lugar
+  let molha=0,agua=0,strung=null,heat=0,horned=0,listened=0,heard=-1,nose=0
   const passed=new Map()
   function strings(){
     const x=motor.action.mode==='swing'?motor.action.anchor:null
@@ -1593,6 +1595,8 @@ export function brawl(ctx,motor,options={}){
         car={far:Math.hypot(far,d.y),pan:clamp((d.x*Math.cos(view)-d.z*Math.sin(view))/Math.max(6,far),-1,1)}
       }
     }
+    // The place itself: the street far down, the water when it is near.
+    {const fechado=!!ctx.evento?.on,p=motor.position,rua=clamp(1-(p.y+19)/90,0,1);if((molha-=dt)<=0){molha=.6;agua=fechado?0:beira(ctx,p.x,p.z)*clamp(1-(p.y+19)/45,0,1)}lugar.passo(options.sound,fechado?{}:{cidade:(.14+.30*rua)*(1-.6*heat)*(1-.4*agua),[ctx.crossing&&!ctx.beiras&&ctx.praia?'praia':'agua']:.62*agua},dt)}
     options.sound?.((ac,out)=>under(ac,out,{dt,car,heat:ctx.themed?0:heat,speed:motor.velocity.length(),raio:quick()?motor.velocity.length():0,street:clamp(1-(motor.position.y+19)/70,0,1)}))
   }
   // Little lines about the head when a blow is on its way.

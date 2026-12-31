@@ -12,6 +12,15 @@ const LEAD=[[12,-1,-1,-1,15,-1,-1,17,-1,-1,19,-1,-1,-1,-1,-1],[20,-1,-1,-1,19,-1
 const CHORD=[[0,7,12,15],[-4,3,8,12],[-2,5,10,14],[-5,2,7,11]]
 const note=n=>73.42*2**(n/12)
 
+// How near the water is, 0 to 1: a lake's edge (`beiras`, [x, z, radius]), or where the ground ends.
+const RUMOS=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)])
+export function beira(ctx,x,z){
+  if(ctx.beiras){let d=1e9;for(const [a,b,r] of ctx.beiras)d=Math.min(d,Math.hypot(x-a,z-b)-r);return Math.min(1,Math.max(0,1-d/55))}
+  if(!ctx.waterAt)return 0;if(ctx.waterAt(x,z))return 1
+  for(const r of [18,38,58])for(const [a,b] of RUMOS)if(ctx.waterAt(x+a*r,z+b*r))return 1-r/75
+  return 0
+}
+
 export function bed(){
   let on=null
   function build(ac,out){
@@ -53,18 +62,18 @@ export function bed(){
   return function(ac,out,{speed,street,heat,dt,car,raio=0}){
     if(on?.out!==out){for(const s of on?.made??[])try{s.stop()}catch{/* Gone with its context. */}on=build(ac,out)}
     const o=on,t=ac.currentTime,fast=Math.min(1,Math.max(0,(speed-9)/45)),set=(p,v,k=.15)=>p.setTargetAtTime(v,t,k)
-    const airy=1-.55*street;set(o.wind.gain,.13*airy*fast**1.3);set(o.w1.b.frequency,360+1500*fast+120*Math.sin(t*2.1))
-    set(o.whistle.gain,.04*airy*Math.max(0,fast-.35));set(o.w2.b.frequency,1100+1500*fast+260*Math.sin(t*1.3)+140*Math.sin(t*3.7))
+    const airy=1-.55*street;set(o.wind.gain,.055*airy*fast**1.3);set(o.w1.b.frequency,360+1500*fast+120*Math.sin(t*2.1))
+    set(o.whistle.gain,.015*airy*Math.max(0,fast-.35));set(o.w2.b.frequency,1100+1500*fast+260*Math.sin(t*1.3)+140*Math.sin(t*3.7))
     const z=Math.min(1,Math.max(0,(raio-7)/38))
-    set(o.raio.gain,.62*z**.8,.12);set(o.rg.gain,.16*z,.1);set(o.r1.frequency,70+420*z+30*Math.sin(t*9),.12);set(o.r2.frequency,35+212*z,.12);set(o.rf.frequency,320+2500*z,.12);set(o.r3.b.frequency,900+4200*z,.12);set(o.rt.frequency,14+26*z,.1)
-    set(o.city.gain,.07+.42*street,.6)
-    const close=car?1/(1+(car.far/6.5)**2):0;set(o.motor.gain,.75*close,.09);set(o.hum.frequency,52+34*close,.2);if(o.pan&&car)set(o.pan.pan,car.pan,.12)
+    set(o.raio.gain,.38*z**.8,.12);set(o.rg.gain,.16*z,.1);set(o.r1.frequency,70+420*z+30*Math.sin(t*9),.12);set(o.r2.frequency,35+212*z,.12);set(o.rf.frequency,320+2500*z,.12);set(o.r3.b.frequency,900+4200*z,.12);set(o.rt.frequency,14+26*z,.1)
+    set(o.city.gain,.015+.06*street,.6)
+    const close=car?1/(1+(car.far/6.5)**2):0;set(o.motor.gain,.45*close,.09);set(o.hum.frequency,52+34*close,.2);if(o.pan&&car)set(o.pan.pan,car.pan,.12)
     // Cars going by, one side or the other, and now and then a horn.
     if((o.pass-=dt)<=0&&street>.15){
       o.pass=1.6+4*Math.random()
       const len=1.8+1.2*Math.random(),s=hum(ac),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?.(),side=Math.random()<.5?-1:1
       f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(700+300*Math.random(),t);f.frequency.exponentialRampToValueAtTime(280,t+len)
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*street,t+len*.45);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.085*street,t+len*.45);g.gain.exponentialRampToValueAtTime(.0001,t+len)
       s.connect(f).connect(g);if(p){p.pan.setValueAtTime(-.8*side,t);p.pan.linearRampToValueAtTime(.8*side,t+len);g.connect(p).connect(out)}else g.connect(out)
       s.start(t);s.stop(t+len+.05)
     }

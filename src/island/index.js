@@ -1681,6 +1681,7 @@ export async function island(ctx,progress) {
     for (const [x0,z0,x1,z1,mask] of more) if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && mask(x,z)) return true
     return false
   }
+  ctx.praia = true
   ctx.waterAt = (x,z) => !land(x,z)
   ctx.crossing = true
   // The soundscape's shore, ships, trains and bridge are placed on the old

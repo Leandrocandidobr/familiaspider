@@ -38,7 +38,7 @@ const write = value => { try { localStorage.setItem(key,value) } catch {} }
 const LEVEL = {play:.7, dip:.35, menu:.85}
 // The static: faintly under a station that plays, and while the needle
 // moves between stations. Never while a station is only being asked for.
-const BED = .005, STATIC = .06
+const BED = 0, STATIC = .012
 // Seconds a station takes to fade in once it comes in.
 const FADE = .45
 // Seconds a live station may stand still; how long one may take to tune

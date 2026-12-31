@@ -7,7 +7,7 @@
 // published beside the page, mundo.json: a price changed here is a price
 // changed there, with nothing to install.
 const FAMILIA=['jose','leandro','bruna','miguel','hicaro']
-const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho','familia-nave']
+const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho','familia-nave','familia-base','familia-extras']
 
 export const TABELA={
   inicio:{g:300,m:0,c:0,escolhe:{heroi:[2,FAMILIA],poder:[1,['corda','forte','veloz','covid']]}},
@@ -34,6 +34,8 @@ export const TABELA={
     // A stone broken with the laser, a new animal for the album.
     pedra:{c:1,n:30,dia:80},
     bicho:{g:30,dia:60},
+    // What grew in the garden of a base.
+    colheita:{g:35,n:8,dia:4},
     // Whoever is set free joins the team.
     'salvou:rafael':{g:200,m:2,uma:1,da:[['heroi','rafael']]},
     'salvou:valdeir':{g:200,m:2,uma:1,da:[['heroi','valdeir']]},
@@ -52,6 +54,11 @@ export const TABELA={
     nave:{vagas:2,classes:{um:1,capital:1},vende:.5,itens:{besouro:{classe:'um',preco:{g:1200}},marimbondo:{classe:'um',preco:{g:1800}},tatu:{classe:'um',preco:{g:2000}},garca:{classe:'um',preco:{g:2400}},calango:{classe:'um',preco:{g:3000}},carcara:{classe:'um',preco:{g:3600}},sucuri:{classe:'capital',preco:{g:4000}},arraia:{classe:'capital',preco:{g:6000}}}},
     // Their parts, good for whichever of them is flown.
     peca:{preco:{g:200,c:15},nivel:{max:5,precos:[{g:300,c:25},{g:450,c:40},{g:600,c:60},{g:800,c:90}]},itens:{motor:{},escudo:{},canhao:{}}},
+    // Who works at somebody's base (cosmos/base), hired once; and what the lot of them, so many, are paid a day.
+    recruta:{preco:{g:250},itens:{bento:{},zuleide:{},tiao:{},marlene:{},juca:{},dalva:{},nino:{},cida:{}}},
+    salario:{conta:1e6,itens:Object.fromEntries([1,2,3,4,5,6,7,8].map(n=>['t'+n,{preco:{g:25*n}}]))},
+    // Hats, glasses, shirts and the like, to mix over whatever is worn (game/extras).
+    extra:{preco:{g:150},itens:{bone:{},couro:{},cauboi:{},palha:{},quepe:{},safari:{},gorro:{},fone:{},coroa:{preco:{g:600}},capacete:{preco:{g:400}},escuro:{},redondo:{},estrela:{},mergulho:{},bigode:{preco:{g:80}},lisa:{preco:{g:100}},listrada:{},xadrez:{},time:{preco:{g:250}},regata:{preco:{g:100}},jeans:{},bermuda:{preco:{g:100}},faixa:{},tenis:{},bota:{},galocha:{},mochila:{},capa:{preco:{g:350}},asas:{preco:{g:500}},prancha:{preco:{g:250}}}},
     // Whose clothes, and which: `jeremy:skin1`. One price for them all.
     roupa:{preco:{g:300},qualquer:'^[a-z]+:[a-z0-9]+$'}
   },
