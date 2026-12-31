@@ -593,6 +593,9 @@ function realtime(ctx,game,wardrobe){
     if(!b)return
     b.querySelector('.ic').outerHTML=icone(does);b.setAttribute('aria-label',name)
   })
+  // Whether the picture is to be drawn again. Here, before whatever may ask for it while the page is
+  // still being put together: the clothes of whoever has everything are put right as the game opens.
+  let refresh=false
   const still=on=>{halted=on;ui.reset?.();refresh=true}
   const book=guide({arena:()=>game.fight?.arena,espaco:()=>ctx.subiu(),hold:still,here:place?mapName:'manhattan',go:name=>travelTo(name),bigMap:()=>actions.map?.(),online:()=>{const n=ctx.others?.spots?.(new Float32Array(400));return n==null?null:n},missao:()=>ctx.missao,chamados:()=>ctx.chamados,alianca:()=>ctx.alianca,marca:()=>ctx.marcador,cidade:()=>lugares(ctx,game.motor.position)})
   ctx.marcador=marcador({ctx,game,map:place?mapName:'manhattan'});ctx.tick(ctx.marcador.tick)
@@ -905,7 +908,7 @@ function realtime(ctx,game,wardrobe){
     if(!online.on)playSolo()
   })
 
-  let prev=performance.now(),lastStep=prev,pending=0,refresh=false,resize=false,moved=false
+  let prev=performance.now(),lastStep=prev,pending=0,resize=false,moved=false
   // A streamed city is arriving while it has tiles or layers on their way in.
   const pace=gfx.pace(ctx.renderer,()=>{resize=true},()=>ctx.island?.pending>0)
 
