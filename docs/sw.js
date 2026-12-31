@@ -1,4 +1,4 @@
-const name='familia-95949bb3f7'
+const name='familia-508ea682e8'
 addEventListener('install',()=>skipWaiting())
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(all=>Promise.all(all.filter(k=>k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())))
 addEventListener('fetch',e=>{

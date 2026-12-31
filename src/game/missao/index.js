@@ -7,6 +7,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {fala} from '../ui/fala.js'
 import {icone} from '../ui/icones.js'
+import {largavel} from '../ui/larga.js'
 import {premiar} from '../roupas.js'
 import {sounds} from '../brawl/sounds.js'
 import './missao.css'
@@ -58,11 +59,12 @@ export function missoes({ctx,game,map}){
   try{auto=sessionStorage.getItem(GO)===m.id;sessionStorage.removeItem(GO)}catch{/* Go and ask. */}
   const chip=document.createElement('div');chip.className='missao-faixa';chip.hidden=true;chip.setAttribute('role','status');document.body.append(chip)
   let shown=''
+  const saida=largavel(chip,()=>{stop();fight.tell('Missão largada. A Dona Lúcia espera na praça!',2.6)})
   function note(){
     const got=boxes.filter(b=>b.got).length
     const text=state==='busca'?`Presentes ${got}/5`:state==='lider'?'Derrote o líder':state==='volta'?'Leve pra Dona Lúcia':''
     if(text===shown)return
-    shown=text;chip.hidden=!text;document.body.classList.toggle('em-missao',!!text);chip.innerHTML=icone('missao')+'<span></span>';chip.lastChild.textContent=text
+    shown=text;chip.hidden=!text;document.body.classList.toggle('em-missao',!!text);chip.innerHTML=icone('missao')+'<span></span>';chip.lastChild.textContent=text;if(text)saida.poe();else saida.fecha()
   }
   const alive=f=>fight.foes.includes(f)&&f.mode!=='gone'&&f.mode!=='tied'
   const flat=(x,z)=>Math.hypot(motor.position.x-x,motor.position.z-z)

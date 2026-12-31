@@ -88,7 +88,7 @@ export function play(ctx,asset,first){
   // What each suit can do (powers/).
   const suit=powers(ctx,motor,{actor:()=>actor})
   // Robots to fight, and people in the street.
-  const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>ctx.alianca?.ocupado?ctx.alianca.alvo():ctx.missao?.alvo()??routes.target})
+  const fight=brawl(ctx,motor,{actor:()=>actor,suit,sound:play=>ctx.brawlSound?.(play),feel:heavy=>ctx.brawlFeel?.(heavy),mission:()=>ctx.alianca?.ocupado?ctx.alianca.alvo():(ctx.missao?.state&&ctx.missao.state!=='livre'?ctx.missao.alvo():null)??(routes.state==='run'?routes.target:null)})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__)globalThis.fight=fight
   // The city knocked about (quebra/).
   ctx.segundo=()=>second?.motor.position

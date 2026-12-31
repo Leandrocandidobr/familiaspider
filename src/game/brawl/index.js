@@ -1616,7 +1616,7 @@ export function brawl(ctx,motor,options={}){
       if(!hide){
         // What the compass and the pins show, looked at thirty times a second.
         const agora=performance.now()
-        if(agora-marcado>=33||agora<marcado){marcado=agora;marcas=marks({eu:motor.position,marca:ctx.marcador?.alvo,so:ctx.alianca?.ocupado?ctx.alianca.outros():null,qgs:ctx.casa?.dentro?.qg?null:ctx.qgs,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position})}
+        if(agora-marcado>=33||agora<marcado){marcado=agora;marcas=marks({limpa:true,eu:motor.position,marca:ctx.marcador?.alvo,so:ctx.alianca?.ocupado?ctx.alianca.outros():null,qgs:ctx.casa?.dentro?.qg?null:ctx.qgs,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position})}
         way?.(agora,view,motor.position,marcas);alfinetes?.(agora,camera,motor.position,marcas)
       }
       const w=folha.w||tela.w,h=folha.h||tela.h

@@ -26,27 +26,31 @@ import {heroiPreso,chamaHeroi,cabeLuta} from './heroi.js'
 import {LISTA,CHAVE,salvas,atendidos,soma} from './lista.js'
 import {presos,livre as liberto} from '../libertos.js'
 import {compilaAosPoucos} from '../../render/aosPoucos.js'
+import {largavel} from '../ui/larga.js'
 import './chamados.css'
 
-const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{min,max,hypot,random}=Math
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{min,max,abs,hypot,random}=Math
 export {LISTA,salvas,atendidos}
 // The first comes soon, so that it is seen that they come at all.
 const PRIMEIRO=22,INTERVALO=[55,95],PREMIO=5
+// One that comes by itself asks first, for this long. Said no to, or let
+// pass, it is gone, and the next takes its time, more of it the second time.
+const CONVITE=14,DEPOIS=[[130,190],[260,360]]
 // Somewhere to run: a ring of streets that a thing with no brakes goes round.
 const roda=(K,F)=>{const trilha=pista(K,F);return trilha&&{...F,trilha}}
 // Each kind: what it looks for, and what it makes of it.
 const TIPOS={
-  fogo:{icon:'fogo',cor:'#ff8a2f',grito:'Tem um prédio pegando fogo! Siga o foguinho!',busca:L=>({de:62,ate:230,alto:[13,75],largura:11,serve:F=>cabeFogo(L,F)}),faz:incendio,sirene:true},
-  heroi:{icon:'heroi',cor:'#6cc4ff',grito:h=>liberto(h.quem.id)?'Um dos nossos foi capturado! Siga a luz azul!':`Prenderam o ${h.quem.name}! Siga a luz azul e salve ele!`,busca:L=>({de:55,ate:190,alto:[4,300],largura:6,serve:F=>cabeLuta(L,F)}),faz:heroiPreso,prepara:chamaHeroi},
-  andaime:{icon:'socorro',cor:'#ffe14a',grito:'O andaime quebrou! Tem um homem pendurado!',busca:L=>({de:50,ate:200,alto:[14,140],largura:8,serve:F=>cabeAndaime(L,F)}),faz:andaime},
-  ladrao:{icon:'bolsa',cor:'#ff7ac0',grito:'Pega ladrão! Um robô roubou uma bolsa!',busca:L=>({de:45,ate:160,alto:[4,300],largura:6,serve:F=>cabeRua(L,F)}),faz:ladrao},
-  crianca:{icon:'crianca',cor:'#ffcf4a',grito:'Uma criança se perdeu! Vá até ela!',busca:L=>({de:45,ate:150,alto:[4,300],largura:6,serve:F=>cabePar(L,F)}),faz:crianca},
-  gato:{icon:'gato',cor:'#ffa34d',grito:'Tem um bichinho preso no telhado!',busca:(L,map)=>({de:45,ate:160,alto:[6.5,map==='manhattan'?64:30],largura:6,serve:F=>cabeAlto(L,F)}),faz:(K,F)=>buscaAlgo(K,F,{oque:'gato'})},
-  pipa:{icon:'pipa',cor:'#7fd0ff',grito:'O Biel precisa de uma mãozinha!',busca:(L,map)=>({de:45,ate:160,alto:[8,map==='manhattan'?60:26],largura:6,serve:F=>cabeAlto(L,F)}),faz:(K,F)=>buscaAlgo(K,F,{oque:'pipa'})},
-  pizza:{icon:'pizza',cor:'#ffb31c',grito:'O entregador de pizza precisa de ajuda!',busca:L=>({de:40,ate:150,alto:[4,300],largura:6,serve:F=>cabePizza(L,F)}),faz:pizza},
-  carro:{icon:'carro',cor:'#ffb31c',grito:'Um carro sem freio! Corre lá e segura ele!',busca:(L,map,K)=>({de:45,ate:170,alto:[3,300],largura:5,serve:F=>roda(K,F)}),faz:(K,F)=>desgovernado(K,F,{tipo:'carro'})},
-  banco:{icon:'banco',cor:'#ffd23c',grito:'Assalto ao banco! Os robôs estão levando o dinheiro!',busca:L=>({de:50,ate:190,alto:[7,300],largura:7,serve:F=>cabeBanco(L,F)}),faz:banco},
-  onibus:{icon:'onibus',cor:'#7fe08a',grito:'Um ônibus sem freio, cheio de gente! Segura ele!',busca:(L,map,K)=>({de:45,ate:180,alto:[3,300],largura:5,serve:F=>roda(K,F)}),faz:(K,F)=>desgovernado(K,F,{tipo:'onibus'})}
+  fogo:{icon:'fogo',cor:'#ff8a2f',convite:'Tem um prédio pegando fogo!',grito:'Tem um prédio pegando fogo! Siga o foguinho!',busca:L=>({de:62,ate:230,alto:[13,75],largura:11,serve:F=>cabeFogo(L,F)}),faz:incendio,sirene:true},
+  heroi:{icon:'heroi',cor:'#6cc4ff',convite:h=>liberto(h.quem.id)?'Um dos nossos foi capturado!':`Prenderam o ${h.quem.name}!`,grito:h=>liberto(h.quem.id)?'Um dos nossos foi capturado! Siga a luz azul!':`Prenderam o ${h.quem.name}! Siga a luz azul e salve ele!`,busca:L=>({de:55,ate:190,alto:[4,300],largura:6,serve:F=>cabeLuta(L,F)}),faz:heroiPreso,prepara:chamaHeroi},
+  andaime:{icon:'socorro',cor:'#ffe14a',convite:'O andaime quebrou! Tem um homem pendurado!',grito:'O andaime quebrou! Tem um homem pendurado!',busca:L=>({de:50,ate:200,alto:[14,140],largura:8,serve:F=>cabeAndaime(L,F)}),faz:andaime},
+  ladrao:{icon:'bolsa',cor:'#ff7ac0',convite:'Um robô roubou uma bolsa!',grito:'Pega ladrão! Um robô roubou uma bolsa!',busca:L=>({de:45,ate:160,alto:[4,300],largura:6,serve:F=>cabeRua(L,F)}),faz:ladrao},
+  crianca:{icon:'crianca',cor:'#ffcf4a',convite:'Uma criança se perdeu!',grito:'Uma criança se perdeu! Vá até ela!',busca:L=>({de:45,ate:150,alto:[4,300],largura:6,serve:F=>cabePar(L,F)}),faz:crianca},
+  gato:{icon:'gato',cor:'#ffa34d',convite:'Tem um bichinho preso no telhado!',grito:'Tem um bichinho preso no telhado!',busca:(L,map)=>({de:45,ate:160,alto:[6.5,map==='manhattan'?64:30],largura:6,serve:F=>cabeAlto(L,F)}),faz:(K,F)=>buscaAlgo(K,F,{oque:'gato'})},
+  pipa:{icon:'pipa',cor:'#7fd0ff',convite:'O Biel precisa de uma mãozinha!',grito:'O Biel precisa de uma mãozinha!',busca:(L,map)=>({de:45,ate:160,alto:[8,map==='manhattan'?60:26],largura:6,serve:F=>cabeAlto(L,F)}),faz:(K,F)=>buscaAlgo(K,F,{oque:'pipa'})},
+  pizza:{icon:'pizza',cor:'#ffb31c',convite:'O entregador de pizza precisa de ajuda!',grito:'O entregador de pizza precisa de ajuda!',busca:L=>({de:40,ate:150,alto:[4,300],largura:6,serve:F=>cabePizza(L,F)}),faz:pizza},
+  carro:{icon:'carro',cor:'#ffb31c',convite:'Tem um carro sem freio na rua!',grito:'Um carro sem freio! Corre lá e segura ele!',busca:(L,map,K)=>({de:45,ate:170,alto:[3,300],largura:5,serve:F=>roda(K,F)}),faz:(K,F)=>desgovernado(K,F,{tipo:'carro'})},
+  banco:{icon:'banco',cor:'#ffd23c',convite:'Assalto ao banco!',grito:'Assalto ao banco! Os robôs estão levando o dinheiro!',busca:L=>({de:50,ate:190,alto:[7,300],largura:7,serve:F=>cabeBanco(L,F)}),faz:banco},
+  onibus:{icon:'onibus',cor:'#7fe08a',convite:'Um ônibus sem freio, cheio de gente!',grito:'Um ônibus sem freio, cheio de gente! Segura ele!',busca:(L,map,K)=>({de:45,ate:180,alto:[3,300],largura:5,serve:F=>roda(K,F)}),faz:(K,F)=>desgovernado(K,F,{tipo:'onibus'})}
 }
 export const tipos=TIPOS
 
@@ -55,11 +59,32 @@ export function chamados({ctx,game,map,herois:quemHa}){
   let fogo=null,t=0,espera=PRIMEIRO,atual=null,busca=null,pedido=null,querQuem=null,ultimo='',fila=[],calmo=0,cansou=0
   const som=(nome,...a)=>ctx.brawlSound?.(sounds[nome](...a))
   const faixa=document.createElement('div');faixa.className='chamado-faixa';faixa.hidden=true;faixa.setAttribute('role','status');document.body.append(faixa)
-  let mostrada=''
+  let mostrada='',convite=0,aceito=true,recusas=0
+  const saida=largavel(faixa,()=>{if(!atual)return;acaba();fight.tell('Tudo bem! Outra pessoa ajuda lá.',2)},'Largar o chamado?')
+  // The question itself: what has happened, a yes, a no, and how long there is.
+  function pergunta(texto){
+    mostrada='?';faixa.hidden=false;faixa.classList.add('pede');document.body.classList.add('em-chamado','em-convite');faixa.style.setProperty('--chamado',TIPOS[atual.tipo].cor)
+    faixa.innerHTML=icone(TIPOS[atual.tipo].icon)+'<span></span><div class="resposta"><button type="button" class="sim">Vou lá!<kbd>'+(pads().length?'▲':'Enter')+'</kbd></button><button type="button" class="nao">Recusar<kbd>'+(pads().length?'▼':'N')+'</kbd></button></div><u><s></s></u>';faixa.querySelector('span').textContent=texto
+  }
+  for(const type of ['pointerdown','touchstart','mousedown'])faixa.addEventListener(type,e=>e.stopPropagation())
+  faixa.addEventListener('click',e=>{const b=e.target.closest('.resposta button');if(b)b.classList.contains('sim')?aceita():recusa(true)})
+  const tecla=e=>{if(!atual||aceito||e.repeat||e.target instanceof HTMLInputElement||document.querySelector('dialog[open]'))return;if(e.code==='Enter'||e.code==='KeyN'){e.preventDefault();e.stopPropagation();e.code==='Enter'?aceita():recusa(true)}}
+  addEventListener('keydown',tecla,{capture:true})
+  // On a gamepad, up on the arrows is a yes and down a no: the rest is at play.
+  let setas=0;const pads=()=>[...(navigator.getGamepads?.()??[])].filter(g=>g?.connected)
+  function maos(){let b=0;for(const g of pads())for(const i of [12,13])if(g.buttons[i]?.pressed)b|=1<<i;const novo=b&~setas;setas=b;if(novo&1<<12)aceita();else if(novo&1<<13)recusa(true)}
+  function aceita(){
+    if(!atual||aceito)return;aceito=true;recusas=0;const c=TIPOS[atual.tipo],o=atual;faixa.classList.remove('pede');document.body.classList.remove('em-convite');mostrada='';nota(o.faixa)
+    if(c.sirene)setTimeout(()=>{if(atual===o)som('bombeiros',.55)},300);fight.tell(typeof c.grito==='function'?c.grito(o.trouxe):c.grito,4.4)
+  }
+  function recusa(dita){
+    if(!atual||aceito)return;acaba();const [a,b]=DEPOIS[min(recusas++,DEPOIS.length-1)];espera=a+random()*(b-a);if(dita)fight.tell('Tudo bem! Outra pessoa ajuda lá.',2)
+  }
   function nota(f){
-    const chave=f?[f.icon,f.texto,f.de,f.sim,f.relogio,f.pressa,f.frio].join():'';if(chave===mostrada)return;mostrada=chave;faixa.hidden=!f;document.body.classList.toggle('em-chamado',!!f);if(!f)return
+    if(f&&!aceito)return
+    const chave=f?[f.icon,f.texto,f.de,f.sim,f.relogio,f.pressa,f.frio].join():'';if(chave===mostrada)return;mostrada=chave;faixa.hidden=!f;faixa.classList.remove('pede');document.body.classList.toggle('em-chamado',!!f);document.body.classList.remove('em-convite');if(!f){saida.fecha();return}
     faixa.style.setProperty('--chamado',f.icon==='coracao'?'#7fe08a':TIPOS[atual?.tipo]?.cor??'#ffcf4a')
-    faixa.innerHTML=icone(f.icon)+'<span></span>'+(f.relogio?`<em class="${f.pressa?'pressa':f.frio?'frio':''}">${f.relogio}</em>`:'')+(f.de?`<b>${Array.from({length:f.de},(_,i)=>`<i class="${i<f.sim?'sim':''}"></i>`).join('')}</b>`:'');faixa.querySelector('span').textContent=f.texto
+    faixa.innerHTML=icone(f.icon)+'<span></span>'+(f.relogio?`<em class="${f.pressa?'pressa':f.frio?'frio':''}">${f.relogio}</em>`:'')+(f.de?`<b>${Array.from({length:f.de},(_,i)=>`<i class="${i<f.sim?'sim':''}"></i>`).join('')}</b>`:'');faixa.querySelector('span').textContent=f.texto;if(!atual?.pronto)saida.poe()
   }
   const COR=[[2.2,.7,.4],[.5,1.6,2.2],[2.1,1.7,.4],[1.6,.5,2],[.5,2,.8]]
   const K={ctx,game,gente,coisas,balao,garupa,L,som,map,V,
@@ -104,8 +129,10 @@ export function chamados({ctx,game,map,herois:quemHa}){
     guardados=l;await compilaAosPoucos(ctx,l)
   }
   function procura(tipo){const c=TIPOS[tipo];busca={tipo,q:L.procura(c.busca(L,map,K)),vezes:0,trouxe:c.prepara?.(K,querQuem)??null,espera:0};querQuem=null}
-  function comeca(tipo,F,trouxe){
-    const c=TIPOS[tipo];ultimo=tipo;atual=c.faz(K,F,{vezes:atendidos(tipo),trouxe});atual.tipo=tipo;cansou=0
+  // `asked`: asked for by name, there is nothing left to ask.
+  function comeca(tipo,F,trouxe,asked){
+    const c=TIPOS[tipo];ultimo=tipo;atual=c.faz(K,F,{vezes:atendidos(tipo),trouxe});atual.tipo=tipo;atual.trouxe=trouxe;cansou=0;aceito=!!asked
+    if(!aceito){convite=CONVITE;pergunta(typeof c.convite==='function'?c.convite(trouxe):c.convite);faixa.classList.remove('chama');void faixa.offsetWidth;faixa.classList.add('chama');som('chamada');return}
     faixa.classList.remove('chama');nota(atual.faixa);void faixa.offsetWidth;faixa.classList.add('chama');som('chamada');if(c.sirene)setTimeout(()=>som('bombeiros',.55),700);fight.tell(typeof c.grito==='function'?c.grito(trouxe):c.grito,4.4)
   }
   function acaba(){atual?.larga();atual=null;nota(null);espera=INTERVALO[0]+random()*(INTERVALO[1]-INTERVALO[0])}
@@ -117,7 +144,7 @@ export function chamados({ctx,game,map,herois:quemHa}){
     if(busca){
       const F=busca.F??busca.q.passo(ctx.low?3:6),b=busca;if(F){
         // The place is there; whoever is to be in it may still be on the way.
-        if(!b.trouxe||b.trouxe.pronto){busca=null;pedido=null;comeca(b.tipo,F,b.trouxe)}
+        if(!b.trouxe||b.trouxe.pronto){const asked=!!pedido;busca=null;pedido=null;comeca(b.tipo,F,b.trouxe,asked)}
         else if(b.trouxe.falhou||(b.espera+=dt)>25){b.trouxe.solta();busca=null;if(pedido)fight.tell('Não deu agora. Tente outro chamado!',3);pedido=null;espera=8}
         else{b.F=F;if(pedido&&!b.disse&&b.espera>1){b.disse=true;fight.tell('Já já aparece...',2)}}
       }
@@ -131,6 +158,11 @@ export function chamados({ctx,game,map,herois:quemHa}){
     if(atual){
       const q=motor.position,longe=hypot(q.x-atual.at.x,q.z-atual.at.z)
       atual.passo(dt,t);nota(atual.faixa)
+      if(!aceito){
+        // Going there is a yes; and with no word at all it is let pass.
+        convite-=dt;const s=faixa.querySelector('u s');if(s)s.style.transform=`scaleX(${max(0,convite/CONVITE).toFixed(3)})`
+        maos();if(!atual)return;if(atual.pronto||longe<14&&abs(q.y-atual.at.y)<9)aceita();else if(convite<0){recusa(false);return}
+      }
       // Not wanted: they were seen to by somebody else.
       const outra=ctx.evento?.on||emMissao()
       cansou=outra?cansou+dt*6:longe>330||motor.trilho?cansou+dt:0
@@ -144,11 +176,13 @@ export function chamados({ctx,game,map,herois:quemHa}){
     garupa.passo(dt,t);gente.passo(dt,motor.position);fogo?.passo(dt,camera?.position);balao.passo(dt,camera)
     gente.pinta(camera);fogo?.pinta()
   }
-  function dispose(){acaba();gente.dispose();fogo?.dispose();balao.dispose();faixa.remove()}
+  function dispose(){acaba();removeEventListener('keydown',tecla,{capture:true});gente.dispose();fogo?.dispose();balao.dispose();faixa.remove()}
   return {tick,dispose,tipos:TIPOS,get atual(){return atual},get buscando(){return !!busca},get aquecido(){return !!guardados},L,K,
     // Asked for by name, from the guide.
     pede(tipo,quem=null){if(ctx.arena)return false;if(atual)acaba();pedido=tipo;querQuem=quem;busca?.trouxe?.solta();busca=null;return true},
     larga(){if(atual)acaba()},adia(s){espera=max(espera,s)},
-    alvos:()=>atual?atual.alvos():[]}
+    alvos:()=>atual&&aceito?atual.alvos():[],
+    // A call that waits for an answer, and the two there are.
+    get convite(){return atual&&!aceito?convite:0},aceita,recusa:()=>recusa(true)}
 }
 void CHAVE

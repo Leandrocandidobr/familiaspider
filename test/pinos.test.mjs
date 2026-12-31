@@ -59,3 +59,18 @@ test('while somebody calls for help, only that is pinned; a mission under way ke
   assert.deepEqual(pinados({mission:{x:5,z:5},so:[{x:5,z:5},{x:9,z:9}],chamados:[fogo]}),[[9,false],[5,true]])
   assert.deepEqual(pinados({mission:longe,chamados:[fogo],marca:{x:1,z:1,icon:'pino',cor:'#fff'}}),[[1,true]])
 })
+test('the compass is clean: headquarters and friends, and only what was asked for beside them',async()=>{
+  const b=readFileSync(new URL('../src/game/ui/bussola.js',import.meta.url),'utf8')
+  const kinds=b.match(/const kinds=[^\n]+/)[0],corpo=b.slice(b.indexOf('const spots=')).replace('export function marks','function marks')
+  const {marks}=new Function(kinds+'\nconst cores={missao:"m",portal:"p",arena:"a",chefe:"c",casa:"k",amigo:"o"};\n'+corpo.slice(0,corpo.indexOf('\n}\n',corpo.indexOf('function marks'))+3)+'return {marks}')()
+  const cheio={limpa:true,eu:{x:0,z:0},foes:[{mode:'stand',kind:'sucata',p:{x:3,z:3}}],portals:[{isOpen:true,label:'Portal para a ARENA',at:[9,0,9]}],casas:[{casa:'familia',feixe:true,x:1,z:1}],chefes:[{at:[4,0,4]}],
+    qgs:[{id:'nacao',x:50,z:0}],friend:{x:7,z:7},online:{spots(o){o[0]=8;o[1]=8;return 1}}}
+  const quais=o=>marks({...cheio,...o}).map(m=>m.icon).sort().join()
+  assert.equal(quais({}),'amigo,amigo,qg')
+  // Said yes to, a call or a mission is there; a place chosen on the map too.
+  assert.equal(quais({chamados:[{x:1,z:1,icon:'fogo',cor:'#f80'}]}),'amigo,amigo,fogo,qg')
+  assert.equal(quais({mission:{x:2,z:2}}),'amigo,amigo,missao,qg')
+  assert.equal(quais({marca:{x:9,z:9,icon:'portal',cor:'#fff'}}),'amigo,amigo,portal,qg')
+  // The big map still has all of it to choose from.
+  assert.ok(marks({...cheio,limpa:false}).length>6)
+})

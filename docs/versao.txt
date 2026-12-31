@@ -1,5 +1,5 @@
 familia 1
-numero 1798577216
+numero 1798677582
 casca 2
 precisa 1
-lista versoes/1a3f0a26a19a48f1.txt 1a3f0a26a19a48f1d9e27b330aa487b2c82f54fed0d78e7afb2a22a9b2d6674e 138415
+lista versoes/ad7ee588eb0471e3.txt ad7ee588eb0471e3228ed83474dc1ec26b0201f7e25b54f63b1295d0dc0b2e2e 138509

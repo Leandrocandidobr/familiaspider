@@ -17,6 +17,18 @@
 .chamado-faixa i.sim{background:#7fe08a;border-color:#7fe08a}
 .chamado-faixa.chama{animation:chamado-toca .5s ease-in-out 5 alternate}
 @keyframes chamado-toca{from{background:#1d1730d9}to{background:#b3261ee6}}
+/* The question: what has happened, yes or no, and how long there is. */
+.chamado-faixa.pede{display:grid;grid-template-columns:auto 1fr;gap:9px 10px;width:min(84vw,330px);max-width:none;box-sizing:border-box;padding:10px 12px 13px 10px;border-radius:20px;pointer-events:auto;font-size:17px;line-height:1.12;overflow:hidden;box-shadow:0 0 0 2.5px var(--chamado,#ff7a2f)}
+.chamado-faixa.pede>.ic{width:34px;height:34px;padding:5px;box-sizing:border-box}
+.chamado-faixa .resposta{grid-column:1/-1;display:flex;gap:8px}
+.chamado-faixa .resposta button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 10px;border:0;border-radius:14px;background:var(--chamado,#ff7a2f);color:#1d1730;font:800 19px/1 "Barlow Condensed","Barlow",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.chamado-faixa .resposta .nao{background:#fff3dc2e;color:#fff3dc}
+.chamado-faixa kbd{padding:2px 6px;border-radius:5px;background:#0000002e;font:700 12px/1.2 "Barlow",system-ui,sans-serif}
+@media (pointer:coarse){.chamado-faixa kbd{display:none}}
+.chamado-faixa u{position:absolute;left:0;right:0;bottom:0;height:5px;background:#fff3dc26;text-decoration:none}
+.chamado-faixa u s{display:block;height:100%;background:var(--chamado,#ff7a2f);transform-origin:0 50%}
+body.em-convite .brawl .say.say{top:calc(188px + env(safe-area-inset-top))}
+body.em-convite .marca-faixa{top:calc(176px + env(safe-area-inset-top))!important}
 body.capa .chamado-faixa,body.duo .chamado-faixa{top:calc(64px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){.chamado-faixa.chama,.chamado-faixa em.pressa,.chamado-baloes>.surge{animation:none}}
 body.em-chamado .brawl .say.say{top:calc(104px + env(safe-area-inset-top))}

@@ -58,3 +58,10 @@ test('every call in the guide is one the city can make, with a picture of its ow
   for(const [,id,icon] of ids){assert.ok(icons[icon],icon);assert.equal(LISTA.find(c=>c.id===id).icon,icon)}
   for(const c of LISTA)assert.ok(c.name&&c.com&&c.text.length>20,c.id)
 })
+test('a call that comes by itself asks first, and is gone if it is let pass',()=>{
+  const src=readFileSync(new URL('../src/game/chamados/index.js',import.meta.url),'utf8'),tipos=src.slice(src.indexOf('const TIPOS={'),src.indexOf('export const tipos'))
+  // Each has its question, a yes and a no, and none is on the map before the yes.
+  assert.equal((tipos.match(/convite:/g)??[]).length,LISTA.length)
+  assert.match(src,/Vou lá!/);assert.match(src,/Recusar/);assert.match(src,/alvos:\(\)=>atual&&aceito\?atual\.alvos\(\):\[\]/)
+  const [,t]=src.match(/const CONVITE=(\d+)/);assert.ok(t>=10&&t<=20)
+})

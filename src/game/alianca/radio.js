@@ -87,12 +87,12 @@ export function radio({som=()=>{},comSom=()=>true}){
   }
   addEventListener('keydown',e=>{const o=atual;if(!o||e.repeat||e.target instanceof HTMLInputElement||document.querySelector('dialog[open]'))return;if(e.code==='KeyE'||e.code==='Enter'){const b=no.querySelector('.botoes button');if(b){e.preventDefault();b.click()}}})
   // It rings: true once it is answered, false if not in `tempo` seconds.
-  function chama(quem,{tempo=26,texto='Atenda, herói!'}={}){
+  function chama(quem,{tempo=16,texto='Atenda, herói!'}={}){
     atual?.fim(-1);pad=controle()
     return new Promise(ok=>{
       let n=0;const o={quem,toca:true,ruido:.35,alegre:true};let relogio=0
       o.fim=i=>{if(atual!==o)return;clearInterval(relogio);some();ok(i===0)}
-      atual=o;monta(o);o.dito.textContent=texto;botoes(o,[{nome:'Atender',icon:'radio'},{nome:'Depois',fraco:true}]);som('toca');relogio=setInterval(()=>{if(document.hidden)return;n+=2.4;if(n>=tempo)return o.fim(-1);som('toca')},2400)
+      atual=o;monta(o);o.dito.textContent=texto;botoes(o,[{nome:'Atender',icon:'radio'},{nome:'Recusar',icon:'fechar',fraco:true}]);som('toca');relogio=setInterval(()=>{if(document.hidden)return;n+=2.4;if(n>=tempo)return o.fim(-1);som('toca')},2400)
     })
   }
   return {fala,chama,agora,cala(){atual?.fim(-1)},get aberto(){return !!atual},get tocando(){return !!atual?.toca}}

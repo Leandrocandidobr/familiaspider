@@ -362,3 +362,12 @@ body.com-marca:is(.em-missao,.em-chamado,.em-alianca) .brawl .say.say{top:calc(1
 /* The nick's field stays near the top, clear of the phone's keyboard. */
 .guia.nick{inset:max(12px,env(safe-area-inset-top)) 0 auto;margin:0 auto;width:min(420px,calc(100vw - 24px));border-radius:18px}
 @media(min-height:640px){.guia.nick{top:14dvh}}
+/* The way out, at the end of the bar of a mission or a call (larga.js). */
+.larga{pointer-events:auto;flex:none;width:34px;height:34px;margin:-6px -10px -6px 0;padding:9px;border:0;border-radius:50%;background:none;color:#fff3dc;opacity:.85;cursor:pointer;touch-action:manipulation}
+.larga .ic{display:block;width:16px!important;height:16px!important;padding:0!important;background:none!important;color:inherit!important}
+.larga-pergunta{display:none;align-items:center;gap:6px;pointer-events:auto}
+.larga-pergunta span{margin-right:2px}
+.larga-pergunta button{min-width:52px;height:34px;padding:0 12px;border:0;border-radius:17px;background:#fff3dc;color:#1d1730;font:800 15px/1 "Barlow Condensed","Barlow",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.larga-pergunta .sim{background:#ff7a5a}
+.pergunta>:not(.larga-pergunta){display:none!important}
+.pergunta>.larga-pergunta{display:flex}

@@ -20,6 +20,7 @@ import {livre as solto,presos} from '../libertos.js'
 import {parceiro as fazParceiro} from '../chamados/parceiro.js'
 import {baloes} from '../chamados/balao.js'
 import {sounds} from '../brawl/sounds.js'
+import {largavel} from '../ui/larga.js'
 
 const {sin,cos,PI,min,max,hypot,abs,random}=Math
 const GENTE={nacao:['therezinha','bruna'],vida:['higinex','rafael']},AJUDAS=['fogo','andaime','ladrao','crianca','gato','pipa','pizza','carro','banco','onibus']
@@ -80,8 +81,10 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
       ctx.chamados?.larga();if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
       const faz=await R.traz(),vezes=feitas(qual),k=forca(vezes)
       missao=faz(F,{radio,qg,parceiro,lideres,vence,vezes,forte(c){if(c)c.hp=c.cheio=Math.round(c.hp*k);return c}});const m=missao,ruim=m.comeca(),aqui=perto()
-      await radio.fala(GENTE[id][0],R[voltou&&vezes?'volta':'abre']({de:nome(),novo:!vezes&&!visto(id),ruim,vice:lideres.fala(GENTE[id][1])}),{botoes:[{nome:'Deixa comigo!',icon:'ir'}],presenca:!!aqui})
+      const r=await radio.fala(GENTE[id][0],R[voltou&&vezes?'volta':'abre']({de:nome(),novo:!vezes&&!visto(id),ruim,vice:lideres.fala(GENTE[id][1])}),{botoes:[{nome:'Deixa comigo!',icon:'ir'},{nome:'Agora não',fraco:true}],presenca:!!aqui})
       viu(id);if(missao!==m)return
+      // Said no to: it is let go of, and waits at the headquarters.
+      if(r===1){stop();sossego=SOSSEGO();fight.tell('Tudo bem! A missão te espera no QG.',2.6);return}
       m.vai();som('sentido');fight.tell(R.grito,3)
     }catch(e){console.warn('Aliança',e);missao=null}finally{vindo=false;conversa=false}
   }
@@ -206,10 +209,11 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
 
   // --- What is written at the top ----------------------------------------------------------
   const faixa=document.createElement('div');faixa.className='alianca-faixa';faixa.hidden=true;faixa.setAttribute('role','status');document.body.append(faixa);if(A)faixa.style.setProperty('--b',A.cor2)
+  const saida=largavel(faixa,()=>{stop();sossego=SOSSEGO();fight.tell('Missão largada. Ela te espera no QG!',2.6)})
   let mostrada=''
   function nota(){
-    const f=missao?.faixa?.()??null,chave=(missao?'·':'')+(f?[f.texto,f.de,f.sim].join():'');if(chave===mostrada)return;mostrada=chave;faixa.hidden=!f;document.body.classList.toggle('em-alianca',!!missao);if(!f)return
-    faixa.innerHTML=svg(id)+'<span></span>'+(f.de?`<b>${Array.from({length:f.de},(_,i)=>`<i class="${i<f.sim?'sim':''}"></i>`).join('')}</b>`:'');faixa.querySelector('span').textContent=f.texto
+    const f=missao?.faixa?.()??null,chave=(missao?'·':'')+(f?[f.texto,f.de,f.sim].join():'');if(chave===mostrada)return;mostrada=chave;faixa.hidden=!f;document.body.classList.toggle('em-alianca',!!missao);if(!f){saida.fecha();return}
+    faixa.innerHTML=svg(id)+'<span></span>'+(f.de?`<b>${Array.from({length:f.de},(_,i)=>`<i class="${i<f.sim?'sim':''}"></i>`).join('')}</b>`:'');faixa.querySelector('span').textContent=f.texto;saida.poe()
   }
   function tick(time,dt){
     const parado=!(dt>0);dt=min(dt||0,.05)

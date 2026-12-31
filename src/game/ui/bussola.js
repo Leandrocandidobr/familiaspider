@@ -73,12 +73,17 @@ const kinds={verde:['alien',22],polvo:['alien',22],bruto:['alien',26],nave:['nav
 const spots=new Float32Array(128)
 // `marca`: a place chosen on the map (game/marcador.js): then that alone, and
 // whoever is upon you. `so`: a mission of the alliances, and what it is after.
-export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamados,qgs,marca=null,so=null}){
-  const out=[]
+// `limpa`: what the compass itself shows: the headquarters and who else is
+// playing, and beside them only what was asked for: the place chosen on the
+// map, or the mission or the call that was said yes to.
+export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamados,qgs,marca=null,so=null,limpa=false}){
+  const out=[],casa=qgs
+  if(limpa){portals=casas=chefes=null;foes=[]}
   if(marca)out.push({x:marca.x,y:marca.y,z:marca.z,icon:marca.icon,logo:marca.logo,colour:marca.cor,size:30,say:true,pino:true,principal:true})
   else if(so){for(const o of so)if(!mission||Math.hypot(o.x-mission.x,o.z-mission.z)>1)out.push({x:o.x,y:o.y,z:o.z,alto:o.alto,icon:'missao',colour:cores.missao,size:20,say:true,pino:true})}
   if(marca||so)portals=casas=chefes=chamados=qgs=null
   if(marca)mission=null
+  if(limpa)qgs=casa
   // The alliances' own houses.
   for(const q of qgs??[])out.push({x:q.x,z:q.z,icon:'qg',logo:q.id,colour:q.id==='vida'?'#8fe06a':'#f2c53d',size:25,say:true})
   // Somebody calling for help (game/chamados), before all the rest.
