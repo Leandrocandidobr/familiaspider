@@ -50,13 +50,19 @@ export function universo(renderer,{low,leve}){
     if(c.terra||c.W>=W)return Promise.resolve(c);if(c.fazendo?.W>=W)return c.fazendo.p
     const p=mapaDe(c.m,W,folga).then(m=>{
       // A small one that comes after the full one is let go.
-      if(c.W>=W)return c;c.mapa=m;c.W=W;c.altura=alturaDo(m);const t=new T.DataTexture(m.foto,m.W,m.H,T.RGBAFormat,T.UnsignedByteType);t.wrapS=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;c.tex?.dispose();c.tex=t;c.e.pinta(t);return c})
+      if(c.W>=W||c.solto)return c;c.mapa=m;c.W=W;c.altura=alturaDo(m);const t=new T.DataTexture(m.foto,m.W,m.H,T.RGBAFormat,T.UnsignedByteType);t.wrapS=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;c.tex?.dispose();c.tex=t;c.e.pinta(t);return c})
     c.fazendo={W,p};return p
+  }
+  // A world met by chance, far behind now: let go, and made again the same if they ever come back.
+  function larga(c){
+    const i=corpos.indexOf(c);if(i<0||c.terra||c.m?.n==null)return false
+    corpos.splice(i,1);c.solto=true;cena.remove(c.malha);c.malha.material.dispose();c.tex?.dispose();c.tex=null;c.mapa=null
+    if(c.anel){cena.remove(c.anel.malha);c.anel.malha.geometry.dispose();c.anel.malha.material.dispose()}return true
   }
   for(const id of ORDEM)junta(MUNDOS[id])
   const mT=new T.Matrix3(),m3=new T.Matrix3(),m3i=new T.Matrix3(),L=new T.Matrix3(),m4=new T.Matrix4(),rel=V(),x=V(),y=V(),z=V(),s=V(),qi=new T.Quaternion()
   const giraTerra=(la,lo,q)=>q.setFromAxisAngle(V(1,0,0),la*rad).multiply(new T.Quaternion().setFromAxisAngle(Y,-lo*rad))
-  return {corpos,junta,assa,pronto,naCidade,cidadeEm,P,u,ceu,cena,camera,terra:terraCorpo,SOL,gira,ZENITE,giroT,giroTi,get cidade(){return cidade},corpo:id=>corpos.find(c=>c.id===id)??postos.get(id)??(mundo(id)?junta(mundo(id)):null),
+  return {corpos,junta,larga,assa,pronto,naCidade,cidadeEm,P,u,ceu,cena,camera,terra:terraCorpo,SOL,gira,ZENITE,giroT,giroTi,get cidade(){return cidade},corpo:id=>corpos.find(c=>c.id===id)??postos.get(id)??(mundo(id)?junta(mundo(id)):null),
     // `eye`: where, in space; `q`: how it is turned; `fov`, `asp`; `dono`: the
     // world whose air they are in, which fills the picture.
     desenha(eye,q,fov,asp,alturaTela,dt,{dono=null,quantoFundo=1,rumo=null,risco=0}={}){

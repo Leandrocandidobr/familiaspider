@@ -114,7 +114,7 @@
 #cosmos .marca.destino>i{box-shadow:0 0 0 4px #ffd23f}
 #cosmos .marca.destino.fora>b,#cosmos .marca.destino.fora>s{display:block}
 #cosmos .rumo{position:absolute;left:50%;top:calc(8px + var(--t));width:min(420px,calc(100vw - 170px));height:46px;transform:translateX(-50%);pointer-events:auto;border-radius:23px;background:linear-gradient(90deg,#1d173000,#1d1730b0 16%,#1d1730b0 84%,#1d173000);transition:opacity .3s}
-#cosmos .rumo[hidden],#cosmos:not([data-modo=nave]) .rumo{display:none}
+#cosmos .rumo[hidden],#cosmos:not([data-modo=nave]) .rumo,#cosmos.em-missao .rumo{display:none}
 #cosmos .letreiro.on~.rumo{opacity:0}
 #cosmos .rumo>u{position:absolute;left:50%;top:2px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:#fff3dc;opacity:.75}
 #cosmos .rumo .ponto{position:absolute;left:50%;top:8px;width:0;display:flex;flex-direction:column;align-items:center;will-change:transform}

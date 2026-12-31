@@ -38,7 +38,7 @@ import {longe} from './painel.js'
 import {doisToques,contorna,manche} from './rota.js'
 import {relevo} from './relevo.js'
 import {luzes,tintas,cor} from './tinta.js'
-import {RT,MUNDOS,sorteado} from './mundos.js'
+import {RT,MUNDOS,sorteado,naQuadra,quadraDe} from './mundos.js'
 import {recheia} from './sorteio.js'
 import {dado,semente} from './ruido.js'
 import {sessao} from './sessao.js'
@@ -142,11 +142,12 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // For the tests: where they are bound and whether the ship goes by itself; the map; and what is where.
     rumo:{get destino(){return destino},set destino(v){destino=v;piloto=false},get piloto(){return piloto},set piloto(v){v?ligaPiloto():larga('')},get hiper(){return hiper},mapa:()=>mapa(),
       get onde(){return {modo,fase,dono:dono?.id??null,altura:Math.round(altura),chao:Math.round(altChao),v:Math.round(nave.rapido),pulso:+nave.pulso.toFixed(2),turbo:+nave.turbo.toFixed(2),p:nave.p.toArray().map(Math.round)}},
+      longe(x,y,z){if(modo!=='espaco')paraEspaco();nave.p.set(x,y,z);nave.v.set(0,0,0);nave.rapido=0;olhaLonge=0},get quantos(){return uni.corpos.length},get oferta(){return gue.oferta?{titulo:gue.oferta.titulo,texto:gue.oferta.texto,t:+gue.oferta.t.toFixed(1),vem:!!gue.oferta.vem}:null},get briga(){return {brigando:gue.brigando,atual:gue.atual?.m?.nome??null}},
       get mundos(){return uni.corpos.map(c=>({id:c.id,nome:c.nome,R:Math.round(c.R),d:Math.round(noEspaco(V()).distanceTo(c.centro)-c.R)})).concat(estac.lista.map(E=>({id:E.id,nome:E.m.nome,e:true,d:Math.round(noEspaco(V()).distanceTo(E.onde))})))}}}
   // What the war (guerra.js) has to know of all this, and what it may do to it.
   let clarao=0
   const guerreiro={get modo(){return modo},get fase(){return fase},get dono(){return dono},get minha(){return minha},get acima(){return acima},get calado(){return parado&&!tri?.on||!!escurece&&!tri?.on||modo==='pe'},get gente(){return tri?.gente??1},
-    get cadetes(){return cad},libera:id=>liberou(id),fala:(q,l)=>fala(q,l,{colour:'#2f6fe0'}),abala(v){abalo=max(abalo,v)},machuca(){sofreu=1},clarao(v){clarao=max(clarao,v)},podeAcaso:()=>altura>2.6e5&&!painel.aberto&&!(rumoT?.preso)&&nave.pulso<.6,
+    get cadetes(){return cad},libera:id=>liberou(id),fala:(q,l)=>fala(q,l,{colour:'#2f6fe0'}),abala(v){abalo=max(abalo,v)},machuca(){sofreu=1},clarao(v){clarao=max(clarao,v)},podeAcaso:()=>altura>2.6e5&&!painel.aberto&&!(rumoT?.preso)&&nave.pulso<.6&&!piloto,
     aPe(m,fim){comeca(m,null,{festa:fim,calado:true})},get missaoAPe(){return !!mis.atual},
     // It is no more, for a while; and whoever was on its sheet is out in the open.
     sumiu(id){const E=estac.acha(id);E.sumiu=true;E.volta=420;if(modo!=='espaco'&&dono.id===id)paraEspaco()},
@@ -201,6 +202,10 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   let olhaLonge=0
   function maisMundos(dt){
     if((olhaLonge-=dt)>0)return;olhaLonge=1.5;const ate=Math.min(400,Math.ceil((nave.p.length()*1.75+7e7)/7.5e6));for(let n=0;n<ate;n++){if(uni.corpos.some(c=>c.m?.n===n))continue;const m=sorteado(n);if(a.fromArray(m.pos).distanceTo(nave.p)<4.6e7){const c=uni.junta(recheia(m));uni.assa(c,128,3);return}}
+    // Far out there is one to a square of the sky (mundos.js): those of the squares round about.
+    const [ix,iz]=quadraDe(nave.p.x,nave.p.z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const n=naQuadra(ix+i,iz+j);if(n==null||uni.corpos.some(c=>c.m?.n===n))continue;const m=sorteado(n);if(a.fromArray(m.pos).distanceTo(nave.p)<5.4e7){const c=uni.junta(recheia(m));uni.assa(c,128,3);return}}
+    // And one left far behind is let go, so that who goes on for ever does not carry them all.
+    if(uni.corpos.length>16)for(const c of uni.corpos)if(c.m?.n!=null&&c!==dono&&!(destino&&!destino.e&&destino.id===c.id)&&c.centro.distanceTo(nave.p)>1.2e8){uni.larga(c);pertosEm=-9;return}
   }
   // Where the post of such a world stands: on flat dry land, in the light.
   function achaCentro(c){
@@ -622,7 +627,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     const v=nave.v.length(),ar=dono?.ar&&modo!=='espaco'?exp(-altura/(dono.R*.02)):0
     snd.passo(dt,{gas:fase==='chao'?0:clamp(.35+.65*nave.turbo+(fase==='voo'?0:.5)-.25*nave.freio,0,1.2),v:clamp(Math.log10(1+v)/6,0,1),calor,tremor,vento:ar*clamp(v/500,0,1),vazio:modo==='espaco'||dono.m?.estacao&&fase!=='chao'?1:0,vivo:fase==='chao'?.45:1})
     painel.escudo(gue.brigando||gue.escudo<100?gue.escudo/100:null);painel.naMira(!!gue.mira);painel.briga(gue.brigando);const of=gue.oferta;if(of&&!gue.atual)painel.objetivo(of.titulo,of.texto,of.t/10);else if(!gue.atual&&!mis.atual)painel.objetivo('','')
-    painel.podem(painel.aberto?[]:bor?.on?[...bor.acoes(),...(bor.assento==='piloto'?doPiloto():[])]:of?[{texto:'Encarar!',icone:'raio',vai:of.vai},{texto:'Deixa pra lá',icone:'fechar',vai:of.nao}]:modo==='espaco'||fase==='voo'&&!gue.podePousar?doPiloto():fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>{som('sai');escuro_(()=>desembarca())}},{texto:'Decolar',icone:'voar',vai:decola},...doPiloto()]:fase==='voo'&&(dono.m.estacao?nave.p.length()<700&&nave.p.y>-20:altChao<260)?[{texto:'Pousar',icone:'mergulho',vai:pousa},...doPiloto()]:doPiloto())
+    painel.podem(painel.aberto?[]:bor?.on?[...bor.acoes(),...(bor.assento==='piloto'?doPiloto():[])]:of?[{texto:'Encarar!',icone:'raio',vai:of.vai},{texto:of.vem?'Fugir!':'Deixa pra lá',icone:of.vem?'correr':'fechar',vai:of.nao}]:modo==='espaco'||fase==='voo'&&!gue.podePousar?doPiloto():fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>{som('sai');escuro_(()=>desembarca())}},{texto:'Decolar',icone:'voar',vai:decola},...doPiloto()]:fase==='voo'&&(dono.m.estacao?nave.p.length()<700&&nave.p.y>-20:altChao<260)?[{texto:'Pousar',icone:'mergulho',vai:pousa},...doPiloto()]:doPiloto())
   }
   // Nose up, away from the ground it nearly met.
   const dq=k=>{q1.setFromAxisAngle(a.set(1,0,0),k*passo(.1,-.6,nave.frente.y));nave.q.multiply(q1)}
@@ -640,8 +645,9 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
       if(modo==='espaco'){qi.copy(qS).invert();if(t-pertosEm>.5){pertosEm=t;pertos=uni.corpos.map(c=>[c.centro.distanceTo(olhoS)-c.R,c]).sort((x,y)=>x[0]-y[0]).slice(0,3).map(x=>x[1])}
         for(const c of uni.corpos){a.subVectors(c.centro,olhoS);const d=a.length()-c.R,marc=!!destino&&!destino.e&&destino.id===c.id;if(c===dono&&d<c.R*.6)continue
           // Not those behind the world they are at, nor any on the way down to it: of these only the
-          // nearest, and on the compass. Where they are bound is always shown.
-          let so=!marc&&d>(c.m?.n!=null?9e6:3e7);const D=dono?.estacao?uni.terra:dono;if(D&&c!==D&&!marc){if(rumoT?.preso&&!rumoT.saiu)continue;b.subVectors(D.centro,olhoS);const L=a.length(),k=a.dot(b)/L;if(k>0&&k<L&&b.lengthSq()-k*k<D.R*D.R)so=true}
+          // nearest, and on the compass. Where they are bound is always shown, and so are the three
+          // nearest however far: out here there is always somewhere to make for.
+          let so=!marc&&d>(c.m?.n!=null?9e6:3e7)&&!pertos.includes(c);const D=dono?.estacao?uni.terra:dono;if(D&&c!==D&&!marc){if(rumoT?.preso&&!rumoT.saiu)continue;b.subVectors(D.centro,olhoS);const L=a.length(),k=a.dot(b)/L;if(k>0&&k<L&&b.lengthSq()-k*k<D.R*D.R)so=true}
           if(so&&!pertos.includes(c))continue
           poe('c'+c.id,c.m?.n!=null&&!guardado.mundos?.includes(c.id)&&d>c.R*3?'???':c.nome,c.id==='lua'?'lua':'planeta',c.terra?'#7fd0ff':c.m.n!=null?'#d8b0ff':'#ffd9a0',a,d,qi,marc?{alvo:true,rumo:true}:so?{soRumo:true}:{})}
         if(dono?.terra&&altura<dono.R*3&&altura>6000&&!(rumoT?.saiu&&altura<4e5))for(const c of CIDADES){const k=uni.cidadeEm(c.id).dir;if(rumoT?.preso?rumoT.c!==c:k.dot(b.copy(nave.p).normalize())<dono.R/(dono.R+altura)*.97)continue;a.copy(k).multiplyScalar(dono.R).sub(olhoS);poe('t'+c.id,c.nome,'casa','#ffd23f',a.clone(),a.length(),qi,{alvo:rumoT?.c===c})}

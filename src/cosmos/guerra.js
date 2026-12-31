@@ -33,7 +33,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   // How each kind of bolt is drawn: of the guns, of the robots at them, theirs, and the great slow ones.
   const BALAS=[{t:1.7,cor:0x7fe8ff,larg:.5,longo:12,de:'nave',raio:2.4},{t:1.7,cor:0xffe08a,larg:.5,longo:12,de:'nave',raio:2.4},{t:3.6,cor:0xff5a78,larg:.5,longo:8,de:'mau',raio:1.2},{t:7,cor:0xffa030,larg:2.3,longo:3.5,de:'mau',raio:2.8}]
   const a=V(),b=V(),c=V(),d=V(),n=V(),m4=new T.Matrix4(),q1=new T.Quaternion(),grupo=new T.Group();grupo.name='Guerra';cena.add(grupo)
-  let maus=[],coisas=[],mi=null,frota=null,t=0,escudo=100,semDano=99,caiu=false,conta=0,mira=null,oferta=null,calmo=70,pele=null,cima=V(0,1,0),avisouEscudo=-99,amigo=null,chefao=null,tremeu=0,tombo=0,olhar=null
+  let maus=[],coisas=[],mi=null,frota=null,t=0,escudo=100,semDano=99,caiu=false,conta=0,mira=null,oferta=null,calmo=40,pele=null,cima=V(0,1,0),avisouEscudo=-99,amigo=null,chefao=null,tremeu=0,tombo=0,olhar=null
   const EU={get p(){return nave.p},get v(){return nave.v},get r(){return eu.minha?.qual==='capivara'?24:(eu.minha?.L??10)*.36},eu:true}
   const livres=new Map(),origem=()=>eu.modo==='espaco'?nave.p:ZERO,sorte=(x,y)=>x+(y-x)*random()
 
@@ -263,9 +263,13 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   }
   // Out among the worlds, once in a while: somebody asks for help, or somebody means no good. Nobody has to.
   function acaso(dt){
-    if(espelho)return;    if(oferta){oferta.t-=dt;if(oferta.t<=0){oferta=null;calmo=200;painel.diz('Foram embora.',1.6)}return}
-    if(mi||maus.length||eu.modo!=='espaco'||eu.calado||!eu.podeAcaso?.())return;if((calmo-=dt)>0)return;calmo=30;if(random()<.45)return
-    oferta={t:10,titulo:'Rádio',texto:random()<.5?'Piratas do Doutor Sucata na frente!':'Socorro! Os piratas tão atrás de mim!',vai(){oferta=null;calmo=260;embosca()},nao(){oferta=null;calmo=320;painel.diz('Beleza, segue o voo.',1.6)}};som('radio');som('alerta')
+    if(espelho)return
+    // Who dawdles out here is found. Most times they come whether asked or not (`vem`), unless run from
+    // in time; now and then it is only the radio, and may be let be.
+    if(oferta){oferta.t-=dt;if(oferta.t<=0){const o=oferta;oferta=null;calmo=o.vem?150:60;if(o.vem)embosca();else painel.diz('Foram embora.',1.6)}return}
+    if(mi||maus.length||eu.modo!=='espaco'||eu.calado||!eu.podeAcaso?.())return;if((calmo-=dt)>0)return;calmo=22;if(random()<.4)return
+    oferta=random()<.75?{t:10,vem:true,titulo:'Piratas!',texto:'A turma do Doutor Sucata achou você. Eles atacam já, já!',vai(){oferta=null;calmo=150;embosca()},nao(){oferta=null;calmo=110;painel.diz('Ufa! Despistou os piratas.',1.8)}}
+      :{t:10,titulo:'Rádio',texto:random()<.5?'Piratas do Doutor Sucata na frente!':'Socorro! Os piratas tão atrás de mim!',vai(){oferta=null;calmo=150;embosca()},nao(){oferta=null;calmo=90;painel.diz('Beleza, segue o voo.',1.6)}};som('radio');som('alerta')
   }
   function embosca(){
     cima.copy(eu.acima??Y);nave.rapido=min(nave.rapido,90);nave.v.setLength(min(nave.v.length(),90));comeca({id:'emboscada',nome:'Emboscada',vale:2,passos:[{tipo:'ondas',nome:'Piratas',ondas:leve?[{ferrao:2},{cacador:2}]:[{ferrao:3},{ferrao:1,cacador:2}]}]},{mundo:'espaco'})

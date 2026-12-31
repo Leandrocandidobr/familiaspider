@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {carta} from '../src/cosmos/carta.js'
-import {MUNDOS,ORDEM,RT,mundo,sorteado} from '../src/cosmos/mundos.js'
+import {MUNDOS,ORDEM,RT,mundo,sorteado,naQuadra,quadraDe,QUADRA,ALEM,DA_QUADRA} from '../src/cosmos/mundos.js'
 import {pilotagem,rasgo} from '../src/cosmos/nave.js'
 import {assa,alturaDo} from '../src/cosmos/mapa.js'
 import {dado,semente,sorte} from '../src/cosmos/ruido.js'
@@ -211,3 +211,24 @@ test('the wind gets up, blows itself out, and lets nobody be surprised by it in 
   // Whoever walks into a column of dust is thrown up, once.
   let voou=0;const c=w.colunas[0];Object.assign(c,{x:0,z:0,y:5,t:9,T:10,cala:0});for(let i=0;i<20;i++)w.passo(1/60,{olho,eu:{x:c.x,y:5.2,z:c.z},alt:2,joga(){voou++}});assert.equal(voou,1);w.limpa();assert.equal(w.forca,0)
 })
+
+test('far out there is always another world near, the same for everyone, and none of them near home',()=>{
+  // Near home the squares of the sky are empty: the worlds there are the ones that have always been.
+  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)assert.equal(naQuadra(i,j),null,i+','+j)
+  assert.equal(naQuadra(600,0),null,'and off the edge of the sky there is nothing')
+  let n=0,cheias=0
+  for(let i=-40;i<=40;i+=3)for(let j=-40;j<=40;j+=3){
+    if(Math.hypot(i,j)*QUADRA<ALEM+QUADRA*2)continue
+    // Wherever a ship stops, a world of one of the squares round it is near enough to be seen and made for.
+    const x=(i+.31)*QUADRA,z=(j-.27)*QUADRA,[a,b]=quadraDe(x,z);let perto=1e18
+    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const k=naQuadra(a+di,b+dj);if(k==null)continue;const m=sorteado(k);perto=Math.min(perto,Math.hypot(m.pos[0]-x,m.pos[2]-z))}
+    n++;if(perto<5.4e7)cheias++
+  }
+  assert.ok(n>300&&cheias===n,cheias+' of '+n+' places far out have a world near')
+  // The world of a square: in it, with a number that says which square, and always the same.
+  const k=naQuadra(20,-9)??naQuadra(21,-9)??naQuadra(22,-9),m=sorteado(k),de=[Math.floor((k-DA_QUADRA)/1000)-500,(k-DA_QUADRA)%1000-500]
+  assert.ok(k>=DA_QUADRA);assert.deepEqual(quadraDe(m.pos[0],m.pos[2]),de);assert.deepEqual(sorteado(k),m);assert.equal(mundo(m.id).nome,m.nome);assert.match(m.nome,/^\S+ (Alfa|Beta|Gama|Delta|Zeta|Sigma|Ômega) [1-9]$/)
+  // And those that were there before all this are where they were.
+  assert.deepEqual(sorteado(3).pos.map(Math.round),[13670314,4040079,807969]);assert.equal(sorteado(3).nome,"Canjica")
+})
+

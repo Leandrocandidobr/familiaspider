@@ -31,9 +31,19 @@ const CORES=[
   {cara:'mar',mar:.52,pal:[0xffd0e0,0xff9ac0,0xd05aa0,0xffe0c0,0xffb080,0xe07a6a,0x7a4a6a,0xffffff],agua:[0xb08aff,0x3a1a8a],ar:{cor:0xffd0f0,alto:0x8a6aff,forca:1,espessura:.05},nuvens:{cor:0xffffff,q:.52}},
   {cara:'lua',pal:[0x4a3f5a,0x7a6a8a,0xb0a0c0,0x5a4a6a,0x8f7fa0,0xd8c8e8,0x4a3a5a,0xffffff],ar:null}
 ]
+// Far out, where those thin, there is one to a square of the sky, or none: wherever they go there
+// is always another world near. Its number says which square it is the world of.
+export const QUADRA=3.4e7,ALEM=1.6e8,DA_QUADRA=1e6
+const GREGAS=['Alfa','Beta','Gama','Delta','Zeta','Sigma','Ômega']
+export const quadraDe=(x,z)=>[Math.round(x/QUADRA),Math.round(z/QUADRA)]
+// The number of the world of a square, or null: no world there (or too near home, or off the edge of the sky).
+export function naQuadra(ix,iz){
+  if(Math.abs(ix)>499||Math.abs(iz)>499||Math.hypot(ix,iz)*QUADRA<ALEM)return null
+  return dado(semente('quadra'+ix+','+iz))()<.72?DA_QUADRA+(ix+500)*1000+(iz+500):null
+}
 export function sorteado(n){
-  const r=dado(semente('mundo'+n)),k=CORES[Math.floor(r()*CORES.length)],a=n*2.39996+r()*.5,d=26e6+n*7.5e6,R=(140+110*r())*1e3
-  return {...k,id:'n'+n,n,nome:NOMES[(n*7+Math.floor(r()*3))%NOMES.length]+(n>=NOMES.length?' '+(2+Math.floor(n/NOMES.length)):''),sem:1000+n*13,R,g:.45+.6*r(),relevo:.9+.5*r(),
-    lim:k.mar?[k.mar,k.mar+.05,.60,.80]:[.32,.50,.56,.78],pos:[Math.cos(a)*d*.62,(r()-.5)*9e6,-9e6+Math.sin(a)*d*.62-d*.35],...(r()<.35&&{anel:{de:1.4+.2*r(),ate:2+.6*r(),cor:[k.pal[2],k.pal[5],k.pal[1]]}})}
+  const r=dado(semente('mundo'+n)),k=CORES[Math.floor(r()*CORES.length)],a=n*2.39996+r()*.5,d=26e6+n*7.5e6,R=(140+110*r())*1e3,q=n>=DA_QUADRA?[Math.floor((n-DA_QUADRA)/1000)-500,(n-DA_QUADRA)%1000-500]:null
+  return {...k,id:'n'+n,n,nome:q?NOMES[(n*7+Math.floor(r()*3))%NOMES.length]+' '+GREGAS[Math.abs(q[0]*3+q[1])%GREGAS.length]+' '+(1+Math.abs(q[0]+q[1]*5)%9):NOMES[(n*7+Math.floor(r()*3))%NOMES.length]+(n>=NOMES.length?' '+(2+Math.floor(n/NOMES.length)):''),sem:1000+n*13,R,g:.45+.6*r(),relevo:.9+.5*r(),
+    lim:k.mar?[k.mar,k.mar+.05,.60,.80]:[.32,.50,.56,.78],pos:q?[(q[0]+(r()-.5)*.6)*QUADRA,(r()-.5)*9e6,(q[1]+(r()-.5)*.6)*QUADRA]:[Math.cos(a)*d*.62,(r()-.5)*9e6,-9e6+Math.sin(a)*d*.62-d*.35],...(r()<.35&&{anel:{de:1.4+.2*r(),ate:2+.6*r(),cor:[k.pal[2],k.pal[5],k.pal[1]]}})}
 }
 export const mundo=id=>MUNDOS[id]??(/^n\d+$/.test(id)?sorteado(+id.slice(1)):null)
