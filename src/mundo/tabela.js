@@ -7,7 +7,7 @@
 // published beside the page, mundo.json: a price changed here is a price
 // changed there, with nothing to install.
 const FAMILIA=['jose','leandro','bruna','miguel','hicaro']
-const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras']
+const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho']
 
 export const TABELA={
   inicio:{g:300,m:0,c:0,escolhe:{heroi:[2,FAMILIA],poder:[1,['corda','forte','veloz','covid']]}},
@@ -45,6 +45,8 @@ export const TABELA={
     heroi:{preco:{g:6000},itens:Object.fromEntries(FAMILIA.map(id=>[id,{}]))},
     // The powers cost the same, whichever. The Captain is for who has the other four.
     poder:{preco:{m:20},nivel:{max:10,preco:{m:4}},itens:{corda:{},forte:{},veloz:{},covid:{},voador:{pede:[['poder','corda'],['poder','forte'],['poder','veloz'],['poder','covid']]}}},
+    // The little friends that go along (game/bicho), one price for any of them.
+    mascote:{preco:{g:900},itens:{cachorro:{},gato:{},tartaruga:{},coelho:{},calopsita:{}}},
     // Whose clothes, and which: `jeremy:skin1`. One price for them all.
     roupa:{preco:{g:300},qualquer:'^[a-z]+:[a-z0-9]+$'}
   },

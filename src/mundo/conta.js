@@ -81,7 +81,9 @@ export function cria({guarda,pede,livre=false,agora=()=>Date.now(),espera=(f,ms)
     if(livre||!C)return {ok:false,erro:'sem'}
     if(indo)return indo
     return indo=(async()=>{
-      let r={ok:true}
+      // Not at once: with nothing to say it would be over before `indo` was set, and `indo` would
+      // stay as it was for good, with nothing more ever told until the page opened again.
+      await null;let r={ok:true}
       try{
         if(!C.feita){
           r=await fala({faz:'abre',codigo:limpaCodigo(C.codigo),nick:nomeDela()||C.nick||'Herói',porta:porta?.()??null,convite:C.convite??undefined});if(!r.ok){if(r.erro==='convite'||r.erro==='claCheio'){delete C.convite;grava()}return r}

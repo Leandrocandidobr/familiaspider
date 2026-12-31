@@ -64,6 +64,7 @@ import {posto as postoDe} from './posto.js'
 import {telasDe} from './telas.js'
 import {fala} from '../game/ui/fala.js'
 import {conta} from '../mundo/conta.js'
+import {levaBicho} from '../game/bicho/leva.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,exp,min,max,abs,hypot,atan2,PI,floor}=Math,clamp=(x,a,b)=>max(a,min(b,x)),passo=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},Y=V(0,1,0)
 // Where the sheet takes over, and where it lets go: parts of the world's radius.
@@ -104,7 +105,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     prepara(){
       return preparo??=(async()=>{
         const [f]=await Promise.all([frotaDe(tinta,u),uni.pronto]);frota=f;estac.pronta(f);if(!minha){minha=frota.faz('jabuticaba',quem?.id??'outra');cena.add(minha.g)}
-        if(!pe){const antes=new Set(cena.children);pe=sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca,sente,som,po});quem?.vestir?.(pe.jogo);pe.jogo.actor.root.visible=false;doSessao=cena.children.filter(o=>!antes.has(o));vila=vilas({cena,tinta,u,terra,S:pe.S,low,leve,monta:MONTA,som,diz:(t,q)=>painel.diz(t,q),po});pe.secos=()=>vila.secos;mato=matoDe({cena,tinta,u,terra,S:pe.S,low,leve});mata=florestaDe({renderer,cena,tinta,u,terra,S:pe.S,low,leve,caiu});fauna=faunaDe({cena,tinta,u,terra,low,leve,po,som});veic=veiculos({cena,tinta,terra,S:pe.S,po,som,sente,leve,jogo:pe.jogo,luta:pe.luta,fere,dispara,aspecto:()=>W/H,secos:()=>vila.secos,topo:aoTopo,tomba:(o,x,z)=>mata.tomba(o,x,z)});nado=nadoDe({jogo:pe.jogo,luta:pe.luta,terra,S:pe.S,po,som,sente,leve,fere,aspecto:()=>W/H,secos:()=>vila.secos,nivel:pe.ctx.nivel,topo:aoTopo});veic.comando=i=>({...i,laser:painel.tiro});
+        if(!pe){const antes=new Set(cena.children);pe=sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca,sente,som,po});quem?.vestir?.(pe.jogo);pe.jogo.actor.root.visible=false;pe.bicho=levaBicho(pe.ctx,pe.jogo);doSessao=cena.children.filter(o=>!antes.has(o));vila=vilas({cena,tinta,u,terra,S:pe.S,low,leve,monta:MONTA,som,diz:(t,q)=>painel.diz(t,q),po});pe.secos=()=>vila.secos;mato=matoDe({cena,tinta,u,terra,S:pe.S,low,leve});mata=florestaDe({renderer,cena,tinta,u,terra,S:pe.S,low,leve,caiu});fauna=faunaDe({cena,tinta,u,terra,low,leve,po,som});veic=veiculos({cena,tinta,terra,S:pe.S,po,som,sente,leve,jogo:pe.jogo,luta:pe.luta,fere,dispara,aspecto:()=>W/H,secos:()=>vila.secos,topo:aoTopo,tomba:(o,x,z)=>mata.tomba(o,x,z)});nado=nadoDe({jogo:pe.jogo,luta:pe.luta,terra,S:pe.S,po,som,sente,leve,fere,aspecto:()=>W/H,secos:()=>vila.secos,nivel:pe.ctx.nivel,topo:aoTopo});veic.comando=i=>({...i,laser:painel.tiro});
           // Whichever has them in hand: something they drive, or the water.
           pe.ctx.veic={get dentro(){return veic.dentro||nado.on},passo:(dt,i)=>{if(nado.on){veic.passo(dt,null);return nado.passo(dt,i)}return veic.passo(dt,veic.dentro?veic.comando(i):null)},olha:l=>nado.on?nado.olha(l):veic.olha(l),filma:(c,dt)=>nado.on?nado.filma(c,dt):veic.filma(c,dt)};cad=cadetesDe({cena,tinta,u,uh:pe.uh,renderer,leve,po,som,painel,vila,outro:quem?.outro,luta:()=>pe.luta.mundo});mis=missoes({cena,tinta,u,painel,som,vila,po,brinca:()=>cad.brinca(),libera:id=>liberou(id)});gue=guerra({cena,tinta,u,nave,painel,som,po,bolas,leve,low,sente,estac,eu:guerreiro});gue.pronta(f);bor=bordo({tinta,u,leve,low,nave,painel,som,sente,ui,estac,sombra,eu:tripulante});if(palavra)addEventListener('pagehide',()=>tri?.larga());if(palavra)bor.rede=tri=tripulacao({palavra,nome,sobre:()=>({h:quem?.id??null,r:quem?.roupa??null,w:pe.jogo.suit?.id??null,t:veste.salvo.traje,k:veste.salvo.capacete?1:0}),nave,gue,painel,som,casas,eu:capitao});voltas=trafego({cena,frota,po,som,leve})}
         terra.grao(uni.u.grao.value);pronto=true
@@ -726,6 +727,9 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     return false
   }
   function frame(dt){
+    // Its hero is at the stick of something, or away: so is the little friend.
+    if(pe?.bicho&&!pe.jogo.actor.root.visible)pe.bicho.some()
+
     if(!on)return;dt=min(.1,dt);t+=dt;const d=parado&&!tri?.on?0:dt
     // (The line is only listened to where there is somewhere to go with it.)
     if(tri&&(ouvindo-=dt)<0){ouvindo=1.5;if(bor.on||dono?.id==='porto')tri.ouve();else tri.cala()}

@@ -139,3 +139,10 @@ test('a code changed somewhere else shows as old here, until the new one is type
   assert.equal((await a.entra(novo.codigo)).ok,true);await espera();assert.deepEqual([a.codigoVelho,a.codigo],[false,novo.codigo])
   await a.novoCodigo();await espera();assert.equal(a.codigoVelho,false)
 })
+
+test('looked at with nothing to say, it still tells what is earned after that, and the shop believes it',async()=>{
+  const w=nuvem(),a=celular(w).abre();await a.monta(TIME);await a.sobe();await a.sobe();await a.sobe()
+  for(let i=0;i<4;i++)a.fez('missao');assert.equal(a.g,1900)
+  const r=await a.compra('mascote','cachorro');assert.equal(r.ok,true,r.erro);assert.deepEqual([a.g,a.tem('mascote','cachorro'),a.tem('mascote','gato')],[1000,true,false])
+  assert.equal((await a.compra('mascote','dragao')).erro,'pedido');await a.compra('mascote','cachorro');assert.equal(a.g,1000,'bought once')
+})

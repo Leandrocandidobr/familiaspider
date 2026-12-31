@@ -11,6 +11,8 @@ import {mandaAntes} from '../../render/aosPoucos.js'
 import {linha} from './linha.js'
 import {tela} from '../../tela.js'
 import {luta} from './luta.js'
+import {bicho} from '../bicho/index.js'
+import {BICHOS} from '../bicho/lista.js'
 import {nick,pronto,ouve} from '../../nick.js'
 import './junto.css'
 
@@ -35,7 +37,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     const m=game.motor,a=m.action,act=[]
     for(const f of FIELDS){const v=a[f];act.push(typeof v==='number'?Number.isFinite(v)?r3(v):null:v===true?1:v===false?0:v??null)}
     const b=game.actor.blow??game.fight.pose()
-    return {i:me,n:++seq,h:game.playing,w:game.suit.id,d:wear.now(),k:game.actor.mask?.on?1:0,
+    return {i:me,n:++seq,h:game.playing,w:game.suit.id,d:wear.now(),k:game.actor.mask?.on?1:0,t:ctx.bicho?.id??undefined,
       p:vec(m.position),v:vec(m.velocity),y:r3(m.yaw),s:r2(m.runSpeed??0),a:act,l:vec(a.anchor),x:vec(a.runWall),q:vec(a.wall),
       // Lines in both hands, and the bar they hang from.
       z:a.linhas?[vec(a.linhas[0]),vec(a.linhas[1]),r2(a.sling?.k??0)]:0,j:a.barra?[vec(a.barra.at),vec(a.barra.eixo),r3(a.barra.ang),r2(a.barra.w),a.barra.ponta?1:0]:0,
@@ -92,7 +94,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
   }
   function lose(o){
     if(o.actor){scene.remove(o.actor.root);o.actor.play?.hold?.()}
-    o.fiber?.reset();o.actor=null;o.built=null
+    o.fiber?.reset();o.actor=null;o.built=null;o.bicho?.fora();o.bicho=null
   }
   function tell(){const n=[...others.values()].filter(o=>performance.now()-o.heard<GONE).length;if(n!==count){count=n}onchange()}
 
@@ -161,6 +163,12 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
     return m
   }
   const c=new Vector3()
+  // Their little friend, which goes along with them here as on their own phone.
+  function amigo(o,m,perto,dt){
+    const id=perto&&BICHOS.some(b=>b.id===m.t)?m.t:null
+    if((o.bicho?.id??null)!==id){o.bicho?.fora();o.bicho=id&&bicho(ctx,{id,chao:(x,y,z,d)=>game.motor.below(x,y,z,d)?.y??null,dono:()=>{const a=o.motor.action;return o.actor?{p:o.motor.position,yaw:o.motor.yaw,noAr:!!a.wall||a.mode!=='ground'&&a.mode!=='land',corre:o.motor.runSpeed??0,actor:o.actor,some:!o.actor.root.visible}:null}})}
+    if(dt>0)o.bicho?.passo(dt)
+  }
 
   // --- Every frame ------------------------------------------------------------
   let clock=0
@@ -187,6 +195,7 @@ export function junto({ctx,game,word,people,model,who,wear,map,say,travel,houses
           if(o.fresh||far<45||(n+Math.round(t*60))%2===0){actor.update(clock,o.owed,o.motor.runSpeed,o.fresh,o.motor.action);o.owed=0}
           o.fiber.step(clock,step,o.motor,actor,cam)
         }
+        amigo(o,m,see&&far<90,step)
       }
       o.fresh=false
       // Their name, seen through walls, so that they can be found.

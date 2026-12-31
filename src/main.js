@@ -743,6 +743,8 @@ function realtime(ctx,game,wardrobe){
   const salvo=mundoSalvo({heroes,suits:game.suit.list,still,palavra,porta:chave,quem:()=>game.playing,poder:()=>game.suit.id,troca:become,veste:trocar,arruma,abreNick:()=>chama.open(),diz:text=>game.fight.tell(text,2.8),
     som:n=>ctx.brawlSound?.(sons[{ok:'pronto',compra:'refaz',nao:'vazio'}[n]]()),
     roupas:h=>roupasDe(h).map(r=>({id:r.id,name:r.name,aberta:podeUsar(h,r),usando:h===game.playing&&roupaDe(h).id===r.id,premio:aberta(r)?'':PREMIOS[r.premio],falta:aberta(r)&&!comPoder(r)?'Precisa do poder '+nomePoder(r.poder):''}))})
+  // The little friend that goes along, bought in the shop (game/bicho).
+  if(!proof)setTimeout(()=>import('./game/bicho/leva.js').then(m=>{ctx.bicho=m.levaBicho(ctx,game);if(params.has('debug'))globalThis.BICHO=ctx.bicho}).catch(e=>console.warn('Bichinho',e)),low?1800:700)
   // A later version is here: said once, and marked on the way to it.
   let avisado=false
   ouveApp(e=>{

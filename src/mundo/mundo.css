@@ -38,6 +38,8 @@
 .mundo .cartas.roupas{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
 .mundo .cartas.roupas img{aspect-ratio:15/19}
 .mundo .cartas b{font-weight:800}
+.mundo .cartas.bichos{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+.mundo .cartas em{margin-top:-4px;color:#6d5f49;font:600 15px/1.1 'Barlow',system-ui,sans-serif}
 .mundo .cartas [aria-pressed=true]{border-color:#ef6161;background:#ffe1c2}
 .mundo .cartas i.ok{position:absolute;top:12px;right:12px;width:18px;height:18px;padding:6px;border-radius:50%;background:#14754f;color:#fff}
 .mundo .falta>img{filter:grayscale(.9) brightness(.72)}
@@ -128,3 +130,4 @@
 .loja .caras [aria-pressed=true]{border-color:#ef6161}
 @media(orientation:portrait){.mundo{width:100vw}.cla .oficina{display:block}.cla .mastro{top:72px;margin:0 -18px;padding:8px 18px 12px;background:#fff3dc;box-shadow:0 8px 10px -8px #1d173055}.cla .mastro .bandeira{width:172px;margin:0 auto}.comeco .cartas,.comeco .poderes{gap:6px}.comeco .poderes button{font-size:13px}.comeco .cartas>*{padding:3px 3px 7px;font-size:16px}}
 @media(max-height:480px){.comeco .cartas img{aspect-ratio:1.25}.comeco .poderes button{min-height:62px}.comeco .poderes{margin-top:8px}.mundo p{margin:2px 0 8px}}
+.mundo .cartas.bichos .falta>img{filter:none}
