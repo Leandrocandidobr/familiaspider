@@ -21,7 +21,8 @@ import { barra } from './motion/barra.js'
 // leaderboard row records the version it was set on; boards carry over.
 export const PHYSICS_VERSION = '2.8'
 
-export const G = 23.5
+const GRAVIDADE = 23.5
+export const G = GRAVIDADE
 const { clamp } = MathUtils
 const home = new Vector3(-1.5,0,13.5)
 const flat = v => Math.hypot(v.x,v.z)
@@ -56,6 +57,8 @@ const TOQUE = .24, CURTO = .36, ALCANCE = 66, EMBALO = .42, CEDO = .9
 const wrap = angle => Math.atan2(Math.sin(angle),Math.cos(angle))
 
 export function createMotor(ctx) {
+  // How hard things fall: as on Earth, but for another world (cosmos/).
+  let G = GRAVIDADE*(ctx.gravidade ?? 1)
   const geo = geometry(ctx,home)
   // What the suit of the moment changes (powers/): null for the rope's.
   let power = null, leaping = false, asked = false
@@ -80,8 +83,8 @@ export function createMotor(ctx) {
   // `geo` answers what stands where, for whatever asks without moving (courses/place.js).
   const motor = {position:p, velocity:v, yaw:Math.PI, runSpeed:0, action, reset, step, cast:geo.cast, geo, street:feet.street, below:feet.below, clear:feet.clear, fling,
     get power() { return power }, set power(next) { if (power !== next) { asas?.sai(); soltaTudo() } power = next; walls.hurry(next?.climb ?? 1); if (next) { rope.release(); endLine() } },
-    limits:limits(geo), salto, get descanso() { return descanso }, lento:1}
-  const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond)
+    limits:limits(geo), pesa(k) { G = GRAVIDADE*k }, salto, get descanso() { return descanso }, lento:1}
+  const river = waterAt && water(waterAt,feet,p,v,action,ctx.pond,geo.nivel?.agua)
   const canopy = awning(geo,p,v)
   const rope = strand(geo,feet,p,v,action)
   const ascent = wallRide(geo,feet,p,v,action,rope)
@@ -1390,7 +1393,7 @@ export function createMotor(ctx) {
     if (walls.mount(result.side,intent)) {
       mode('vault')
       motor.yaw = Math.atan2(-action.wall.x,-action.wall.z)
-    } else if (result.support && result.support.y > (action.water ?? -22.2)) {
+    } else if (result.support && result.support.y > (action.water ?? geo.nivel.agua)) {
       support = result.support
       mode('ground')
     } else {
@@ -1420,7 +1423,7 @@ export function createMotor(ctx) {
     apex = p.y
     action.drop = 0
     const near = feet.below(p.x,p.y+.03,p.z,151)
-    action.clearance = clamp(p.y-(near?.y ?? -22.2),0,150)
+    action.clearance = clamp(p.y-(near?.y ?? geo.nivel.agua),0,150)
     if (flat(v) > 3) face(v.x,v.z,dt); else face(-Math.sin(viewYaw),-Math.cos(viewYaw),dt)
     lastYaw = viewYaw; lastPitch = viewPitch; lastView = viewYaw; lastJump = !!input.jump
     return true
@@ -1438,7 +1441,8 @@ export function createMotor(ctx) {
     action.dive = action.windup = action.boundary = false
     action.touchdown = Infinity
     let segue = r.passo(dt,input,p,v,viewYaw)
-    if (p.y < feet.street(p.x,p.z)+1) { p.y = feet.street(p.x,p.z)+1; segue = false }
+    // Up from the street itself, the first ticks are still this low.
+    if (p.y < feet.street(p.x,p.z)+1) { p.y = feet.street(p.x,p.z)+1; if (v.y <= 0) segue = false }
     action.age += dt; action.speed = v.length(); action.drop = 0; action.clearance = 150
     motor.runSpeed = 0; apex = p.y
     if (flat(v) > 5) face(v.x,v.z,dt); else face(-Math.sin(viewYaw),-Math.cos(viewYaw),dt)
@@ -1512,7 +1516,7 @@ export function createMotor(ctx) {
       apex = v.y > 0 ? p.y : Math.max(apex,p.y)
       const near = feet.below(p.x,p.y+.03,p.z,151)
       const lead = v.y < 0 ? feet.below(p.x+v.x*.22,p.y+.03,p.z+v.z*.22,151) : null
-      action.clearance = clamp(p.y-Math.max(near?.y ?? -22.2,lead?.y ?? -22.2),0,150)
+      action.clearance = clamp(p.y-Math.max(near?.y ?? geo.nivel.agua,lead?.y ?? geo.nivel.agua),0,150)
     }
     // A visual cue only. Keep the jump and the first stride immediate.
     action.windup = !!input.run && !input.x && !input.y && !input.walk && !input.dive && !input.grip &&

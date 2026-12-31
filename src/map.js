@@ -73,8 +73,9 @@ export function chooseMap(name) {
 }
 
 // To a place or back, by a reload like any change of city. `back`: where the
-// player comes out on return, {position,yaw}.
-export function travelTo(name,back = null) {
+// player comes out on return, {position,yaw}. `href`: the game's own address,
+// for a page of it that is another (nave.html).
+export function travelTo(name,back = null,href = location.href) {
   try {
     if (places.some(p=>p.name === name)) sessionStorage.setItem(visit,name)
     else { sessionStorage.removeItem(visit); if (names.includes(name)) remember(name) }
@@ -82,7 +83,7 @@ export function travelTo(name,back = null) {
     // The opening (abertura.js) is for coming in, not for every trip.
     sessionStorage.setItem('abertura','pula')
   } catch {}
-  const next = new URL(cityAddress(names.includes(name) ? name : 'manhattan'))
+  const next = new URL(cityAddress(names.includes(name) ? name : 'manhattan',href))
   if (next.href === location.href) location.reload()
   else location.replace(next.href)
 }

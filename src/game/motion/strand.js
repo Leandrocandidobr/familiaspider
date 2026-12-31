@@ -182,7 +182,7 @@ export function strand(geo,body,p,v,action) {
       const x = p.x+t*v.x*scale, z = p.z+t*v.z*scale
       const y = p.y+t*(rise-11.75*t)
       const floor = body.below(x,y+9,z,24,1.35)
-      const gap = y-(floor?.y ?? -22.2)
+      const gap = y-(floor?.y ?? geo.nivel?.agua ?? -22.2)
       if (gap < 15 && !(t < .55 && rise > 15 && gap > 3)) {
         const early = Math.max(.135,t-.5)
         wait = Math.min(wait,early+(free-early)*smoothstep(gap,4,15))

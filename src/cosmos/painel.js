@@ -1,0 +1,86 @@
+// What is written over the picture: the buttons of a ship, what can be done
+// here and now, where things are, and what they are called.
+import './painel.css'
+import '../game/ui/ui.css'
+import * as T from 'three'
+import {icone} from '../game/ui/icones.js'
+
+const {max,min,abs,round,atan2,sin,cos}=Math
+export const longe=m=>m<950?round(m/10)*10+' m':m<9500?(m/1000).toFixed(1).replace('.',',')+' km':m<1e6?round(m/1000)+' km':(m/1e6).toFixed(1).replace('.',',')+' mil km'
+
+export function painel({ui,tocar=()=>{},pausa=null}){
+  const el=document.createElement('div');el.id='cosmos';el.hidden=true
+  const b=(papel,classe,ic,nome)=>`<button type="button" class="${classe}" data-papel="${papel}" aria-label="${nome}">${icone(ic)}<i>${nome}</i></button>`
+  el.innerHTML=`<svg class="mira" viewBox="0 0 54 54" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="27" cy="27" r="17" stroke-dasharray="19 7.700" stroke-dashoffset="9.500"/><circle cx="27" cy="27" r="1.600" fill="#fff3dc"/></svg>
+    <div class="marcas"></div><div class="barras"><span>Escudo</span><u><i class="escudo"></i></u></div>
+    <div class="letreiro" role="status"><b></b><br><span></span></div><div class="objetivo" hidden><em></em><span></span><u><i></i></u></div><div class="recado" role="status"></div>
+    <div class="manejo">${b('grip','m-turbo','correr','Turbo')}${b('hit','m-tiro','raio','Atirar')}${b('dive','m-freio','mergulho','Freio')}${b('vista','m-vista','imagem','Câmera')}${b('pulso','m-pulso','planeta','Pulso')}</div>
+    <div class="aPe"><button type="button" class="p-tiro" aria-label="Atirar">${icone('raio')}</button><button type="button" class="p-troca" aria-label="Trocar de arma"><i></i></button><div class="jato"><i></i></div></div>
+    <div class="fazer"></div><button type="button" class="pausa" aria-label="Menu">${icone('pontos')}</button><div class="menu" hidden><div></div></div>`
+  document.body.append(el)
+  const $=q=>el.querySelector(q),letreiro=$('.letreiro'),objetivo=$('.objetivo'),recado=$('.recado'),fazer=$('.fazer'),marcasEl=$('.marcas'),menu=$('.menu')
+  const toque=matchMedia('(pointer: coarse)');el.classList.toggle('touch',toque.matches)
+  // --- What is held ------------------------------------------------------------------
+  // The finger may be gone already: then there is nothing to hold on to.
+  const segura=(t,e)=>{try{t.setPointerCapture(e.pointerId)}catch{/* Gone. */}}
+  const preso={vista:0,pulso:false,tiro:false};let clicou=0,trocou=0
+  for(const t of el.querySelectorAll('.manejo button')){
+    const k=t.dataset.papel,poe=v=>{t.classList.toggle('down',v);if(k==='vista'){if(v)clicou++}else if(k==='pulso')preso.pulso=v;else ui.hold?.(k,v)}
+    t.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();segura(t,e);poe(true);tocar('toque')});for(const x of ['pointerup','pointercancel','lostpointercapture'])t.addEventListener(x,()=>poe(false))
+    t.addEventListener('contextmenu',e=>e.preventDefault())
+  }
+  {const t=$('.p-tiro'),r=$('.p-troca'),poe=v=>{t.classList.toggle('down',v);preso.tiro=v}
+    t.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();segura(t,e);poe(true)});for(const x of ['pointerup','pointercancel','lostpointercapture'])t.addEventListener(x,()=>poe(false));t.addEventListener('contextmenu',e=>e.preventDefault())
+    r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trocou++;tocar('toque')})}
+  // --- What can be done -------------------------------------------------------------------
+  let acoes=[],chave=''
+  function faz(i=0){const a=acoes[i];if(a){tocar('toque');a.vai()}}
+  function podem(l){l=l.filter(Boolean);acoes=l;const k=l.map(a=>a.texto).join('|');if(k===chave)return;chave=k;fazer.replaceChildren(...l.map((a,i)=>{const t=document.createElement('button');t.type='button';t.className=i?'leve':'';t.innerHTML=icone(a.icone??'ir')+'<span></span><kbd>'+(i?'G':'F')+'</kbd>';t.querySelector('span').textContent=a.texto;t.addEventListener('pointerdown',e=>e.stopPropagation());t.addEventListener('click',()=>faz(i));return t}))}
+  // Keys that the game would take for something else go here first.
+  let ligado=false,antesB=[]
+  const tecla=e=>{if(!ligado||e.repeat||e.target.matches?.('input,textarea'))return;const c=e.code;if(!menu.hidden){if(c==='Escape'){fechaMenu();e.stopPropagation();e.preventDefault()}return}
+    if(c==='KeyF'||c==='Enter')faz(0);else if(c==='KeyG')faz(1);else if(c==='KeyV'||c==='KeyC'&&el.dataset.modo==='nave')clicou++;else if(c==='KeyX'&&el.dataset.modo==='nave')preso.pulso=true;else if(c==='KeyR'&&el.dataset.modo==='pe')preso.tiro=true;else if(c==='KeyT'&&el.dataset.modo==='pe')trocou++;else return;e.stopPropagation();e.preventDefault()}
+  const solta=e=>{if(e.code==='KeyX')preso.pulso=false;if(e.code==='KeyR')preso.tiro=false}
+  addEventListener('keydown',tecla,{capture:true});addEventListener('keyup',solta,{capture:true})
+  function controle(){
+    // On a gamepad: Y does it, the left bumper changes the view, B holds back.
+    const g=[...(navigator.getGamepads?.()??[])].find(x=>x?.connected);if(!g){return}const q=[3,4,2,14].map(i=>!!g.buttons[i]?.pressed);if(q[0]&&!antesB[0])faz(0);if(el.dataset.modo==='pe'){if(q[1]!==antesB[1])preso.tiro=q[1];if(q[3]&&!antesB[3])trocou++}else if(q[1]&&!antesB[1])clicou++;if(q[2]!==antesB[2]&&el.dataset.modo==='nave')preso.pulso=q[2];antesB=q
+  }
+  // --- Where things are -----------------------------------------------------------------------
+  const postas=new Map(),v=new T.Vector3()
+  // Each: {id,nome,icone,cor,x,y,z (before the eye: x right, y up, z back), d metres, mal, alvo}.
+  function marcas(l,fov,asp,dentro=false){
+    const W=innerWidth,H=innerHeight,k=1/Math.tan(fov*Math.PI/360),vistas=new Set()
+    for(const m of l){
+      let o=postas.get(m.id);if(!o){const e=document.createElement('div');e.className='marca';e.innerHTML='<i></i><b></b><s></s>';marcasEl.append(e);postas.set(m.id,o={e,i:e.children[0],b:e.children[1],s:e.children[2],ic:'',t:'',d:''})}
+      vistas.add(m.id);if(o.ic!==m.icone){o.ic=m.icone;o.i.innerHTML=icone(m.icone)}if(o.t!==m.nome){o.t=m.nome;o.b.textContent=m.nome}
+      const d=m.d==null?'':longe(m.d);if(o.d!==d){o.d=d;o.s.textContent=d}
+      const z=-m.z,atras=z<=1e-6;let x=m.x*k/asp/(abs(z)||1e-6),y=m.y*k/(abs(z)||1e-6);const mx=1-46/W,my=1-90/H,my0=dentro?W<H?.20:.10:1-(el.dataset.modo==='nave'?210:150)/H
+      let fora=atras||abs(x)>mx||y>my||y<-my0;if(fora){if(atras){x=-x*0+m.x;y=m.y}const e=max(abs(x)/mx,y>0?y/my:-y/my0,1e-6);x/=e;y/=e}
+      o.e.classList.toggle('fora',fora);o.e.classList.toggle('mal',!!m.mal);o.e.classList.toggle('alvo',!!m.alvo);o.e.style.setProperty('--c',m.cor??'#fff3dc');o.e.style.transform=`translate(${((x*.5+.5)*W).toFixed(1)}px,${((.5-y*.5)*H).toFixed(1)}px) translateX(-50%)`
+    }
+    for(const [id,o] of postas)if(!vistas.has(id)){o.e.remove();postas.delete(id)}
+  }
+  // --- Words ---------------------------------------------------------------------------------
+  let ate=0,ateR=0,t=0,filaL=[]
+  const poeL=()=>{const [titulo,sub,s]=filaL.shift();letreiro.querySelector('b').textContent=titulo;letreiro.querySelector('span').textContent=sub??'';letreiro.classList.add('on');ate=t+s}
+  function fechaMenu(){if(menu.hidden)return;menu.hidden=true;aoFechar?.();aoFechar=null}
+  let aoFechar=null
+  menu.addEventListener('click',e=>{if(e.target===menu)fechaMenu()});menu.addEventListener('pointerdown',e=>e.stopPropagation())
+  $('.pausa').addEventListener('click',()=>{tocar('toque');pausa?.()});$('.pausa').addEventListener('pointerdown',e=>e.stopPropagation())
+  return {el,podem,marcas,faz,
+    get vista(){const c=clicou;clicou=0;return c},get pulso(){return preso.pulso},get tiro(){return preso.tiro},get troca(){const c=trocou;trocou=0;return c},
+    // What is shot with, and how much there is left to fly on.
+    arma(a){const r=$('.p-troca');r.style.setProperty('--c','#'+a.cor.toString(16).padStart(6,'0'));r.firstChild.textContent=a.nome},jato(v){const j=$('.jato');j.classList.toggle('on',v<.995);j.firstChild.style.transform=`scaleX(${max(0,v).toFixed(3)})`;j.classList.toggle('pouco',v<.22)},temPulso(v){$('.m-pulso').hidden=!v},
+    liga(v){ligado=v;el.hidden=!v;document.body.classList.toggle('no-cosmos',v);if(v)document.body.classList.toggle('na-nave',el.dataset.modo==='nave');else{document.body.classList.remove('na-nave');marcas([],60,1);podem([]);objetivo.hidden=true}},
+    modo(m){if(el.dataset.modo===m)return;el.dataset.modo=m;document.body.classList.toggle('na-nave',m==='nave'||m==='filme');for(const k of ['grip','hit','dive'])ui.hold?.(k,false)},
+    letreiro(titulo,sub='',s=3){filaL=[[titulo,sub,s]];if(!letreiro.classList.contains('on'))poeL();else ate=min(ate,t+.05)},
+    diz(texto,s=2.6){recado.textContent=texto;recado.classList.add('on');ateR=t+s},
+    objetivo(titulo,texto,parte=null){objetivo.hidden=!texto;if(!texto)return;const [e,s,u]=objetivo.children;if(e.textContent!==titulo)e.textContent=titulo;if(s.textContent!==texto)s.textContent=texto;u.style.display=parte==null?'none':'block';if(parte!=null)u.firstChild.style.transform=`scaleX(${max(0,min(1,parte)).toFixed(3)})`},
+    escudo(v){const e=$('.barras');e.classList.toggle('on',v!=null);if(v!=null)e.querySelector('.escudo').style.transform=`scaleX(${max(0,v).toFixed(3)})`},
+    // A card to choose from: [{texto, sub, icone, vai, claro, apagado}].
+    menu(titulo,texto,itens,fechou=null){const d=menu.firstChild;d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=titulo;if(texto)d.children[1].textContent=texto;else d.children[1].remove();for(const o of itens){const t=document.createElement('button');t.type='button';t.disabled=!!o.apagado;t.className=o.claro?'claro':'';t.innerHTML=(o.icone?icone(o.icone):'')+'<span></span>';const s=t.querySelector('span');s.textContent=o.texto;if(o.sub){const m=document.createElement('small');m.textContent=o.sub;s.append(m)}t.addEventListener('click',()=>{tocar('toque');aoFechar=null;menu.hidden=true;fechou?.();o.vai?.()});d.append(t)}aoFechar=fechou;menu.hidden=false;d.scrollTop=0},
+    get aberto(){return !menu.hidden},fechaMenu,
+    passo(dt){t+=dt;controle();if(letreiro.classList.contains('on')&&t>ate)letreiro.classList.remove('on');else if(filaL.length&&t>ate+.45)poeL();if(ateR&&t>ateR){recado.classList.remove('on');ateR=0}},
+    solta(){removeEventListener('keydown',tecla,{capture:true});removeEventListener('keyup',solta,{capture:true});el.remove()}}
+}

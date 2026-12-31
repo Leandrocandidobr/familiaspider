@@ -369,6 +369,8 @@ function standing(ctx) {
 }
 
 export function geometry(ctx,initialPosition) {
+  // Where the street and the water are: another world (cosmos/) has its own.
+  const nivel = ctx.nivel ?? {rua:-19.2,agua:-22.2}
   const place = !ctx.shapes.length && ctx.standing || (ctx.standing = standing(ctx))
   const {fixed,grid,wide,floors} = place, moving = []
 
@@ -562,5 +564,10 @@ export function geometry(ctx,initialPosition) {
   }
 
   update(0,initialPosition)
-  return Object.assign(estado,{update,query,top,grade,bottom,overlap,sweep,cast,occluded,fachada,laje:floors?.acha,pousa:floors?.pousa})
+  // Ground that is no solid but has a shape of its own (cosmos/relevo.js) stops
+  // the view and the ropes too: `raio`, how far along it is met, 1 where it is not.
+  const chao = floors?.raio
+  const visto = chao ? (a,b,r=.2,lens=true,seconds=0) => Math.min(cast(a,b,r,lens,seconds),chao(a,b,r)*Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)) : cast
+  const tapado = chao ? (a,b,id) => chao(a,b,0) < .985 || occluded(a,b,id) : occluded
+  return Object.assign(estado,{nivel,update,query,top,grade,bottom,overlap,sweep,cast:visto,occluded:tapado,fachada,laje:floors?.acha,pousa:floors?.pousa})
 }

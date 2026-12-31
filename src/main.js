@@ -45,6 +45,7 @@ import {sounds as sons} from './game/brawl/sounds.js'
 import {desceu,doCeu} from './game/espaco/chegada.js'
 import {ceu} from './game/espaco/ceu.js'
 import {sobe} from './game/espaco/trilho.js'
+import {chegaDescendo} from './cosmos/cidades.js'
 import {chave} from './senha.js'
 import {online as quemOnline} from './game/ui/online.js'
 import {vestir,roupaDe,roupasDe,escolher,aberta,PREMIOS} from './game/roupas.js'
@@ -253,7 +254,7 @@ function castOf(game,wardrobe){
 }
 
 function realtime(ctx,game,wardrobe){
-  let fora=null
+  let fora=null,naveDaqui=null
   const assist=cameraAssist(),pulse=haptics(),sense=lookSettings()
   // Sound and the radio are on by default. Browsers let them start on the first key or tap.
   for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,()=>{sound.start()},{capture:true})
@@ -645,6 +646,20 @@ function realtime(ctx,game,wardrobe){
       await (await espaco()).entra({voando})
     }catch(e){console.warn('Espaço',e)}
   }
+  // The family's ship (cosmos/): called from the three dots, flown over the
+  // roofs, and out to the moon and the other worlds. Where there is no sky there is no ship.
+  const temNave=()=>!proof&&!!ctx.ceu,daNave=()=>naveDaqui??=import('./cosmos/cidade.js').then(m=>ctx.nave=m.naveDaCidade({ctx,game,ui,leve,mapa:mapName,viaja:id=>travelTo(id),
+    toca:play=>{if(sound.enabled)sound.effect(play)},sente:forte=>ui.rumble?.(forte?.8:.35,forte?.6:.3,forte?160:60),
+    async quem(){const w=wardrobe.person,j=w.look?await join(w):null;return {id:w.id,asset:j?.asset??ctx.corpo0,look:j?.look,vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(wardrobe.web)}}}}))
+  ctx.chamaNave=async()=>{if(!temNave()||fora?.fase)return;try{await (await daNave()).chama()}catch(e){naveDaqui=null;console.warn('Nave',e);game.fight.tell('A nave não veio. Tenta de novo!',2.6)}}
+  if(temNave()&&mapName!=='bistro'&&!params.has('debug'))import('./cosmos/convite.js').then(m=>m.convite({ctx,game})).catch(()=>{})
+  if(params.has('debug'))globalThis.MAOS=ui
+  // Come here by ship, they are in the clouds until it is there to be flown.
+  if(temNave()&&chegaDescendo()===mapName){
+    const nuvem=document.createElement('div');nuvem.style.cssText='position:fixed;inset:0;z-index:39;background:#eaf2fb;transition:opacity 1.1s ease-in';document.body.append(nuvem);const abre=()=>{nuvem.style.opacity=0;setTimeout(()=>nuvem.remove(),1200)}
+    daNave().then(n=>n.chega()).catch(e=>console.warn('Nave',e)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(abre)))
+  }
+  actions.desvia=a=>{const n=ctx.nave;if(!n||!n.la&&!n.dentro)return false;if(a==='togglePause'||a==='menu')n.pausa();return !['fullscreen','toggleSound'].includes(a)}
   if(ctx.casas&&!proof)import('./game/casa/index.js').then(m=>{ctx.casa=m.casa({ctx,game});if(params.has('debug'))globalThis.CASA=ctx.casa}).catch(e=>console.warn('Casa',e))
   if(place&&!proof)import('./game/missao/index.js').then(m=>{ctx.missao=m.missoes({ctx,game,map:mapName});ctx.tick(ctx.missao.tick);if(params.has('debug'))globalThis.MISSAO=ctx.missao}).catch(e=>console.warn('Missão',e))
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
@@ -684,8 +699,8 @@ function realtime(ctx,game,wardrobe){
     if(u.href===antes)location.reload();else location.replace(u.href)
   }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
+    state:()=>({...vestido(),nave:temNave()&&'Chamar a nave',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{nave:()=>ctx.chamaNave(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()
@@ -942,6 +957,15 @@ function realtime(ctx,game,wardrobe){
     // is changed there to be seen.
     if(halted&&now-stilled>220){stilled=now;refresh=true}
     if((state.paused||halted||!elapsed)&&!refresh&&!resize)return
+    // Out among the worlds with the ship, the same.
+    if(ctx.nave?.la){
+      if(resize){fit();ctx.nave.tamanho()}
+      refresh=false
+      if(!ctx.parado)ctx.nave.frame(elapsed)
+      if(!ctx.nave.la)refresh=true
+      heard()
+      return
+    }
     // Out in space, that draws the frame.
     if(fora?.on){
       if(resize){fit();fora.tamanho()}
@@ -1282,6 +1306,7 @@ async function start(){
   mark=perf.now()
   const first=await joining
   if(!first&&wardrobe.person.look)wardrobe.cast('rook')
+  ctx.corpo0=asset
   const game=play(ctx,asset,first)
   if(params.has('debug'))globalThis.ESTUDIO={parar(on=true){ctx.parado=on},ctx,passo(n=1,input={}){for(let i=0;i<n;i++)game.step({x:0,y:0,...input,...(typeof input.f==='function'?input.f(i):{})},{dx:0,dy:0,zoom:0,span:1})},pinta(){game.render(1/60,true);game.render(1/60,true)}}
   if(params.has('debug')){globalThis.game=game;game.sound=()=>sound;game.fleet=ctx.cars}

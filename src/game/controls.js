@@ -67,6 +67,8 @@ export function controls(canvas, config) {
   ui.rumbles = pad.haptic
 
   function invoke(action, event) {
+    // Out in the ship (cosmos/) a press is for what is there.
+    if (config.desvia?.(action)) return
     if (action === 'hide') return sync({hide:!state.hide})
     if (action === 'fullscreen') return ui.fullscreen()
     // Escape, B or Resume from a panel the menu opened goes back to the menu.

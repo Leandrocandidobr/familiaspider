@@ -22,11 +22,11 @@ export function planeta(u,low){
   const nada=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);nada.needsUpdate=true
   const uni={...u,alto:{value:640},cam:{value:new T.Matrix3()},geo:{value:new T.Matrix3()},tela:{value:new T.Vector2(1,1)},casa:{value:new T.Vector2()},aqui:{value:new T.Matrix3()},eixo:{value:new T.Vector4(1,0,0,-1)},
     c1:{value:nada},c2:{value:nada},c3:{value:nada},c4:{value:nada},onde1:{value:new T.Vector3(0,0,1)},onde2:{value:new T.Vector3(0,0,1)},tem:{value:new T.Vector4()},grao:{value:nada},noite:{value:0},tarde:{value:0},
-    claro:{value:new T.Vector3(1,1,1)},escuro:{value:new T.Vector3(.6,.73,.9)}}
+    zenite:{value:new T.Vector4(0,0,0,0)},claro:{value:new T.Vector3(1,1,1)},escuro:{value:new T.Vector3(.6,.73,.9)}}
   const mat=new T.ShaderMaterial({name:'Planeta',defines:{FOLHAS:low?2:3},transparent:true,depthTest:false,depthWrite:false,uniforms:uni,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
     vertexShader:'varying vec2 s;void main(){s=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`
-      uniform sampler2D terra,nuvens,regioes,c1,c2,c3,c4,grao;uniform float alto,time,sel,noite,tarde;uniform vec3 luz,claro,escuro,onde1,onde2;uniform mat3 cam,geo,aqui;uniform vec2 tela,casa;uniform vec4 eixo,tem;varying vec2 s;
+      uniform sampler2D terra,nuvens,regioes,c1,c2,c3,c4,grao;uniform float alto,time,sel,noite,tarde;uniform vec3 luz,claro,escuro,onde1,onde2;uniform mat3 cam,geo,aqui;uniform vec2 tela,casa;uniform vec4 eixo,tem,zenite;varying vec2 s;
       const float R=${R.toFixed(1)};
       ${DENSO}
       // Where a line of sight first meets a sphere h over the ground; -1 past it.
@@ -50,6 +50,8 @@ export function planeta(u,low){
           float k=clamp(ang/faixa,0.,1.),a=pow(1.-k,mix(3.2,1.7,perto));
           vec3 c=mix(mix(vec3(.74,.88,.98),vec3(1.05,.62,.42),tarde),vec3(.26,.58,1.),smoothstep(0.,.16+.10*tarde,k));c=mix(c,vec3(.05,.16,.52),smoothstep(.12,.72,k));
           a*=claroB*mix(1.,.30,noite);cor=c*a;cobre=a*.96;
+          // Overhead, for whoever looks up on their way out (cosmos/): the last of the sky.
+          float z=zenite.w*exp(-max(0.,alto-.54)*.27);if(z>.002){float m=max(a,z);cor=mix(zenite.rgb,c*claroB*mix(1.,.30,noite),clamp(a*1.15,0.,1.))*m;cobre=max(cobre,m);}
         }
         if(t>0.){
           vec3 P=r*t,N=normalize(vec3(P.xy,P.z+dD)),Q=daqui(P);vec2 q=Q.xy;float ca=smoothstep(0.,40.,Q.z);

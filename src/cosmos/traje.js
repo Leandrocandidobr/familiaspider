@@ -1,0 +1,90 @@
+// What is worn out there: a whole suit, with its helmet and a pack with two
+// jets (armadura.js), and what is held to shoot with. Nothing of the clothes is
+// touched: these are things of their own, on the bones of whoever plays, made
+// to their measure, and what they had on is there again when it comes off.
+import * as T from 'three'
+import {em,junta,forma,tora,bola,argola,caixa} from './feitio.js'
+import {armadura,medidas,visor,soCabeca} from './armadura.js'
+import {DE_LONGE} from './frota.js'
+import {marca} from './sombra.js'
+
+const V=(...a)=>new T.Vector3(...a),um=v=>({value:v}),{sin,cos,PI,max,exp}=Math,CHAVE='familia-traje'
+// t: the cloth, a and d: the shells, b: the trims, c: what is lit; visor: how the
+// window is cut; vidro: its colours, above and below, and how much of it is glass alone.
+const abs=Math.abs
+export const TRAJES=[
+  {id:'viajante',nome:'Viajante',frase:'Feito pra cruzar a galáxia',t:0x2b3350,a:0xf4efe4,d:0xff8a2a,b:0xff8a2a,c:0x62e8ff,visor:'panorama',vidro:[0xffb03a,0xff5a22,.97],crista:'placas',emblema:'hexa'},
+  {id:'cometa',nome:'Cometa',frase:'Azul que corta o espaço',t:0x18213f,a:0x2f62d8,d:0xf2f5fb,b:0xf2f5fb,c:0x5ff2ff,visor:'gota',vidro:[0x2fa8ff,0x0a1636,.97],fio:true,crista:'trilho',emblema:'barra'},
+  {id:'nebulosa',nome:'Nebulosa',frase:'Pintado com poeira de estrela',t:0x2c1a44,a:0x8a3fd8,d:0xff5fb0,b:0xffc46a,c:0xff8af0,visor:'asa',vidro:[0xff7ac8,0x4a1aa0,.97],crista:'barbatana',emblema:'triplo'},
+  {id:'cerrado',nome:'Cerrado',frase:'Verde e amarelo até em Marte',t:0x20382c,a:0xf2c22e,d:0x2f9a5a,b:0x2f9a5a,c:0xc8ff6a,visor:'bolha',vidro:[0x7fe8c0,0x0f5f6a,.95],crista:'antena',emblema:''},
+  {id:'titanio',nome:'Titânio',frase:'Casca grossa pra lugar bravo',t:0x1c1f2a,a:0x8e97aa,d:0x3a4154,b:0xe23a34,c:0xff6a3a,brilho:85,visor:'hexa',vidro:[0xff5a2a,0x2a0c14,.97],fio:true,crista:'placas',emblema:'barra'},
+  {id:'solar',nome:'Solar',frase:'Dourado que nem o amanhecer',t:0x4a3a2c,a:0xfbf6ea,d:0xe8b23a,b:0xe8b23a,c:0xfff0a0,brilho:50,visor:'panorama',vidro:[0xffd65a,0xe8821a,.97],crista:'aro',emblema:'triplo'},
+  {id:'bolha',nome:'Clássico',frase:'Visor de bolha, dá pra ver a cara',t:0xd9dce6,t2:0xb9bece,a:0xffffff,d:0xe23a34,b:0xe23a34,c:0x6fe3ff,visor:'bolha',vidro:[0xbfe6ff,0x9fd0f0,.12],crista:'antena',par:true,emblema:'triplo'},
+  {id:'neon',nome:'Neon',frase:'Pra ser visto de outro planeta',t:0x14151f,a:0x23263a,d:0x2f3350,b:0xff4fd8,c:0x3ff0ff,visor:'gota',vidro:[0x7a2ad0,0x0a0a18,.97],fio:true,crista:'trilho',emblema:'hexa'},
+  {id:'capivara',nome:'Capivara Espacial',frase:'Calma até no meio do nada',t:0x4a3222,a:0xa8703f,d:0x7c5232,b:0xffb52e,c:0xffe066,visor:'bolha',vidro:[0xffe0b0,0xc89a5a,.16],emblema:'',
+    mais({O,M,r,o,casco,seg}){const [x,y,z]=M.cab;for(const s of [-1,1]){O.peca(tora(r*.24,r*.17,r*.30,casco[0],20,12),em(x+s*r*.60,y+r*.80,z-r*.10,0,1,-.1,-s*.35),o);O.peca(bola(r*.13,seg[0],0,10),em(x+s*r*.66,y+r*1.04,z-r*.03,0,[1,1,.5]),o)}}},
+  {id:'dino',nome:'Dino do Espaço',frase:'Rugido não faz som no vácuo',t:0x25402c,a:0x4fae5a,d:0xffd23f,b:0xffd23f,c:0xff7a3a,visor:'bolha',vidro:[0xffd08a,0xc87a3a,.30],emblema:'',
+    mais({O,M,r,o,vivo,luz}){const [x,y,z]=M.cab;for(let i=0;i<6;i++){const w=.55+i*.40,k=1-.09*abs(i-2);O.peca(forma(new T.ConeGeometry(r*.17*k,r*.44*k,5),i%2?vivo[0]:luz[0],20),em(x,y+cos(w-.55)*r*1.16,z-sin(w-.55)*r*1.16,0,1,-(w-.55)),o)}}},
+  {id:'tubarao',nome:'Tubarão',frase:'Bom de espaço, melhor de mar',t:0x2f3f54,a:0x5f86a8,d:0xf6f8fa,b:0xf6f8fa,c:0x7ff0ff,visor:'bolha',vidro:[0xbfeaff,0x5fa0c0,.20],emblema:'barra',
+    mais({O,M,r,o,casco}){const [x,y,z]=M.cab,f=new T.ConeGeometry(r*.42,r*.95,4);f.scale(.22,1,1);O.peca(forma(f,casco[0],20),em(x,y+r*1.22,z-r*.28,0,1,-.42),o);for(let i=0;i<9;i++){const w=-1.05+i*.2625;O.peca(forma(new T.ConeGeometry(r*.07,r*.17,4),0xffffff,20),em(x+sin(w)*r*.86,y+r*.44+cos(w)*r*.34,z+r*.80*cos(w*.8),0,1,PI),o)}}},
+  {id:'nada',nome:'Minha roupa',frase:'Só o capacete e a mochila, por cima da sua',t:0x2b3350,a:0xf4efe4,d:0xff8a2a,b:0xff8a2a,c:0x62e8ff,visor:'bolha',vidro:[0xbfe6ff,0x9fd0f0,.12],crista:'antena',emblema:'',so:true}
+]
+export const ARMAS=[
+  {id:'laser',nome:'Laser',frase:'Rápido e certeiro',cor:0x5fe8ff,ritmo:.17,v:70,dano:1,raio:.35,larg:.075,longo:1.5},
+  {id:'bolhao',nome:'Bolhão',frase:'Devagar, mas explode em volta',cor:0xff8ad8,ritmo:.62,v:24,dano:3.2,raio:1.1,larg:.42,longo:.46,estoura:3.6},
+  {id:'gelo',nome:'Raio de Gelo',frase:'Congela o bicho no lugar',cor:0xc8f4ff,ritmo:.34,v:52,dano:.6,raio:.6,larg:.13,longo:.9,gela:2.6}
+]
+// The glass: two colours that run into each other, the sky and the ground of
+// where they are bent over it, stars that slide along, and the sun in it.
+const vidroMat=(u,[alto,baixo,op])=>new T.ShaderMaterial({name:'Visor',transparent:op<.9,depthWrite:op>=.9,uniforms:{sol:u.sol,luzSol:u.luzSol,luzCeu:u.luzCeu,luzChao:u.luzChao,alto:um(new T.Color().setHex(alto,T.LinearSRGBColorSpace)),baixo:um(new T.Color().setHex(baixo,T.LinearSRGBColorSpace)),op:um(op)},
+  vertexShader:'varying vec3 n,p;varying vec2 q;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;q=uv;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform vec3 sol,luzSol,luzCeu,luzChao,alto,baixo;uniform float op;varying vec3 n,p;varying vec2 q;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    void main(){vec3 N=normalize(n),V=normalize(cameraPosition-p),R=reflect(-V,N);float f=pow(1.-max(0.,dot(N,V)),2.4),a=op+(1.-op)*f*.72;
+      float k=smoothstep(.06,.94,q.y+.10*sin(q.x*7.));vec3 c=mix(baixo,alto,k)*(.52+.42*max(0.,dot(N,sol)));
+      // A horizon in it: the ground dark, a bright line, the sky.
+      float y=R.y+.045*sin(R.x*2.6+1.)+.02*sin(R.z*5.);c=mix(c*mix(vec3(.42),luzChao*.9+.2,.4),c+luzCeu*.20,smoothstep(-.03,.03,y));c+=alto*.55*smoothstep(.05,.0,abs(y-.035));
+      vec2 g=floor(R.xz*24.+R.y*9.);float e=step(.965,h(g))*smoothstep(.10,.4,y);c+=e*.45*smoothstep(.5,.1,length(fract(R.xz*24.+R.y*9.)-.5));
+      float s=max(0.,dot(R,sol)),b=smoothstep(.950,.972,s)+.40*smoothstep(.78,.82,s)*(1.-smoothstep(.86,.90,s));c+=luzSol*b;c+=mix(vec3(.5),alto,.6)*f*.55;a=max(a,b*.9);
+      gl_FragColor=vec4(c,a);}`})
+const jatoMat=(time,forca)=>new T.ShaderMaterial({name:'Jato',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{time,forca},vertexShader:'varying vec2 q;uniform float time,forca;void main(){q=uv;vec3 p=position;p.y*=forca*(1.+.18*sin(time*53.+position.x*90.)+.1*sin(time*91.));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader:'varying vec2 q;uniform float forca;void main(){float t=q.y;vec3 c=mix(vec3(.35,.75,1.6),vec3(1.5,1.4,1.2),smoothstep(.45,1.,t));gl_FragColor=vec4(c*smoothstep(0.,.7,t)*min(1.,forca*2.),1.);}'})
+
+// What is shot with, its barrel along -x, as a right hand points it.
+function arma(id,k){
+  const l=[];const p=(g,...m)=>l.push([g,em(...m)])
+  if(id==='laser'){p(caixa(.16,.045,.040,0xf6f3ec,30),-.115,.018,0);p(caixa(.075,.030,.048,0xff8a2f,40),-.075,.052,0);p(tora(.017,.013,.10,0x3a4058,85,12),-.19,.041,0,0,1,0,PI/2);p(argola(.021,.0075,0x5fe8ff,255,16),-.262,.041,0,PI/2);p(argola(.021,.0075,0x5fe8ff,255,16),-.232,.041,0,PI/2);p(caixa(.030,.075,.030,0x3a4058,40),-.052,-.052,0,0,1,0,.22);p(bola(.013,0x5fe8ff,255,8),-.06,.088,0)}
+  else if(id==='bolhao'){p(bola(.062,0xff8ad8,170,16),-.11,.045,0);p(argola(.062,.009,0xfff3dc,40,22),-.11,.045,0);p(tora(.026,.052,.10,0x8a4fd0,60,16),-.155,.045,0,0,1,0,PI/2);p(argola(.052,.010,0xffd23f,60,20),-.258,.045,0,PI/2);p(caixa(.032,.08,.032,0x4a2f7a,40),-.05,-.05,0,0,1,0,.22)}
+  else{p(caixa(.13,.040,.036,0x2f5f9a,60),-.10,.020,0);for(let i=0;i<4;i++){const w=i*PI/2;p(forma(new T.ConeGeometry(.014,.115,4),0xc8f4ff,200),-.20,.040+sin(w)*.018,cos(w)*.018,0,1,0,PI/2)}p(argola(.030,.009,0xfff3dc,60,18),-.155,.040,0,PI/2);p(bola(.022,0x7fe8ff,255,10),-.09,.066,0);p(caixa(.030,.078,.030,0x24405f,40),-.05,-.05,0,0,1,0,.22)}
+  const g=junta(l);g.scale(k,k,k);return g
+}
+
+export function traje({tinta,u,leve=false}){
+  let salvo={traje:'viajante',arma:'laser',capacete:true};try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
+  const guarda=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(salvo))}catch{/* Not kept. */}}
+  let corpo=null,posto=[],id='',M=null,jatos=null,mao=null,naMao='',ligado=false,armado=false,k=1,coberto=null;const mat=tinta.comum({nome:'Traje',lado:T.DoubleSide}),forca=um(0),boca=V()
+  // What is on now can be put away, and what was under it is seen again.
+  function tira(){for(const m of posto){m.removeFromParent();m.geometry.dispose()}posto=[];jatos=null;mao=null;naMao='';if(coberto){coberto.m.geometry=coberto.g;coberto=null}}
+  const marcaDe=()=>salvo.traje+(salvo.capacete?'':'-')
+  function veste(c){
+    tira();corpo=c;id=marcaDe();if(!c)return;const E=TRAJES.find(t=>t.id===salvo.traje)??TRAJES[0],osso=n=>c.b.ossos.find(o=>o.name===n);M=medidas(c);const A=armadura(M,E,{capacete:salvo.capacete,leve,so:E.so}),pai=c.b.malha.parent;k=M.box('spine_03').w/.12
+    const s=new T.SkinnedMesh(A.geo,mat);s.name='Traje';s.bind(c.b.malha.skeleton,new T.Matrix4());s.customDepthMaterial=DE_LONGE;s.frustumCulled=false;s.userData.dynamic=true;marca(s);pai.add(s);posto.push(s)
+    const m=c.b.malha,elmo=salvo.capacete;if(!E.so||elmo){coberto={m,g:m.geometry};m.geometry=soCabeca(M,{so:!E.so,elmo,nada:!E.so&&elmo&&E.vidro[2]>=.9})}
+    if(salvo.capacete){const v=new T.Mesh(visor(M,E),vidroMat(u,E.vidro));v.frustumCulled=false;v.renderOrder=22;osso('head')?.add(v);posto.push(v)}
+    const e=M.j('spine_03'),r=.030*M.E;jatos=new T.Group();for(const [x,y,z] of A.jatos){const g=new T.ConeGeometry(r,1,12,1,true).translate(0,-.5,0).scale(1,-1,1).rotateX(PI).toNonIndexed(),m=new T.Mesh(g,jatoMat(u.time,forca));m.position.set(x-e[0],y-e[1],z-e[2]);m.scale.y=.36*M.E;m.frustumCulled=false;m.renderOrder=25;jatos.add(m);posto.push(m)}jatos.visible=false;osso('spine_03')?.add(jatos)
+    mao=osso('hand_r')
+  }
+  function empunha(){
+    if(naMao===salvo.arma)return;const velha=posto.findIndex(m=>m.name==='Arma');if(velha>=0){posto[velha].removeFromParent();posto[velha].geometry.dispose();posto.splice(velha,1)}naMao=salvo.arma;const m=new T.Mesh(arma(salvo.arma,k*1.12),mat);m.name='Arma';m.customDepthMaterial=DE_LONGE;m.frustumCulled=false;marca(m);m.position.set(-.028*k,-.012*k,0);mao?.add(m);posto.push(m)
+  }
+  return {get salvo(){return salvo},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
+    escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return TRAJES.find(t=>t.id===salvo.traje)??TRAJES[0]},
+    // `jato`: how hard the pack pushes, 0 to 1.
+    passo(dt,actor,jato=0){
+      if(!ligado)return;const c=actor?.corpo;if(c&&(c!==corpo||id!==marcaDe()))veste(c);if(!corpo)return
+      forca.value+=(jato-forca.value)*(1-exp(-dt*(jato>forca.value?18:9)));jatos.visible=forca.value>.03;if(armado)empunha();const m=posto.find(m=>m.name==='Arma');if(m)m.visible=armado
+    },
+    // Where the shot comes out, and where the two jets are.
+    bocal(out=boca){if(!mao)return null;return out.set(-.30*k*1.12,.034*k,0).applyMatrix4(mao.matrixWorld)},
+    tubos(){if(!jatos)return [];jatos.updateWorldMatrix(true,false);return jatos.children.map(m=>m.position.clone().applyMatrix4(jatos.matrixWorld))},solta:tira}
+}

@@ -25,7 +25,7 @@ import {tela,medida} from '../../tela.js'
 import {icone,poderes} from '../ui/icones.js'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const up=V(0,1,0),G=23.5,MOST=10,COILS=4
+const up=V(0,1,0),PESO=23.5,MOST=10,COILS=4
 const paint=[[0x8fa09c,0x6f8f94],[0xb87a4e,0xa8643c],[0x8494b0,0x5f7396],[0xb5a56c,0x98864a]]
 // How long each blow takes, how hard it hits, and where it sends them.
 const BLOWS={
@@ -77,13 +77,17 @@ export function brawl(ctx,motor,options={}){
   // A second hero fights the same robots: the first one's fight (`host`)
   // keeps them, moves them and draws them, and this one only strikes.
   const host=options.host??null
+  // How hard things fall: another world (cosmos/) has its own.
+  let G=PESO*(ctx.gravidade??1)
   // Who there may be to draw, a crew to each kind. In the city all of them
   // stand ready; in the arena each is got ready by the challenge it is in.
   const TURMAS={sucata:()=>turma(ctx,'robo',MOST,'robo',()=>puppets(ctx,'robot',MOST)),voador:()=>puppets(ctx,'drone',6),blindado:()=>turma(ctx,'tanque',4,'robo',()=>puppets(ctx,'tank',4)),noel:()=>turma(ctx,'noel',12,'noel',()=>puppets(ctx,'noel',16)),
     salta:()=>puppets(ctx,'mola',6),bomba:()=>puppets(ctx,'bomba',8),ima:()=>puppets(ctx,'ima',4),verde:()=>puppets(ctx,'verde',8),polvo:()=>puppets(ctx,'polvo',6),bruto:()=>puppets(ctx,'bruto',3),
     apagao:()=>puppets(ctx,'apagao',1),vespa:()=>puppets(ctx,'vespa',1),fantasma:()=>puppets(ctx,'fantasma',4),magnetao:()=>puppets(ctx,'magnetao',1),nevasca:()=>puppets(ctx,'nevasca',1),rei:()=>puppets(ctx,'rei',1)}
+  // Those of another world bring their own (cosmos/), made as they turn up.
+  if(ctx.turmas)Object.assign(TURMAS,ctx.turmas(ctx))
   const crews={},equipe=k=>crews[k]??=TURMAS[k]()
-  if(!host&&!ctx.arena)for(const k in TURMAS)if(k!=='noel'&&k!=='rei')equipe(k)
+  if(!host&&!ctx.arena&&!ctx.mundo)for(const k in TURMAS)if(k!=='noel'&&k!=='rei')equipe(k)
   const street=host?.street??walkers(ctx,motor), massa=host||!ctx.povo||!ctx.pavements?null:multidao(ctx,motor), foes=host?.foes??[]
   const guests=[]
   // Friends on other phones (junto/luta.js): their heroes, whom the robots
@@ -384,6 +388,8 @@ export function brawl(ctx,motor,options={}){
   function finish(f){
     if(f.mode==='gone')return
     if(f.kind==='bomba'&&!f.foi){estouro(f);return}
+    // Somebody else's, who says what becomes of it (cosmos/bando.js).
+    if(f.fim){f.mode='gone';state.score+=f.boss?1000:f.big?300:100;f.fim(f);return}
     if(f.vilao){state.score+=1000;inva.derrota(f);return}
     if(ESPACO.has(f.kind)){f.mode='gone';scatter(f);middle(f,a);play('squelch');play('pluf');pop(a,'PLUFT!');suit.ring(a,2.4,.3,[1,2,.5],false,V(0,0,1));flash(a,.8);state.score+=f.big?300:120;return}
     f.mode='gone';scatter(f);if(f.kind==='noel'){play('neve');middle(f,a);suit.ring(a,2.2,.35,[1.6,1.8,2.2],false,V(0,0,1))}else if(f.kind!=='sucata'){middle(f,a);play('boom',.5);suit.ring(a,2.6,.3,[2.2,1.2,.4],false,V(0,0,1))};play('scrap');state.score+=f.big?300:100
@@ -1390,7 +1396,8 @@ export function brawl(ctx,motor,options={}){
       if(state.enabled&&!state.paz&&!state.resgate&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
     }else calm=0
     const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
-    street.step(dt,fight);massa?.step(dt,fight)
+    // Out from under a ship that is coming down (cosmos/cidade.js), too.
+    const susto=ctx.nave?.susto??fight;street.step(dt,susto);massa?.step(dt,susto)
     }
     for(const o of flashes)o.age+=dt
     while(flashes[0]?.age>.24)flashes.shift()
@@ -1635,5 +1642,5 @@ export function brawl(ctx,motor,options={}){
   function toggle(on=!state.enabled){state.enabled=on;if(!on){inva?.reset();foes.length=0;held=null}tell(on?'Robôs ligados':'Robôs desligados',1.6);return on}
   function dispose(){page?.remove();enfeite?.dispose();for(const mesh of [lines,coils,bits,star,shield,orbs]){ctx.scene.remove(mesh);mesh.dispose?.()}ctx.scene.remove(raios)}
   const ganchos={flash,pop,bar:mostraBarra,heroes:()=>[self,...guests.map(g=>g.self),...rede.amigos]}
-  return {massa,ganchos,foco,devagar(s){if(!host)lento=Math.max(lento,s)},get ritmo(){return ritmo},self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,inva,get heat(){return heat},get chefao(){return rua_},get fighting(){return !!state.chefao||state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone},get mirado(){return mirado},get tiros(){return tiros}}
+  return {massa,ganchos,mundo:{slide,middle,flash,pop,strike,play:(...x)=>play(...x),barra:mostraBarra},foco,devagar(s){if(!host)lento=Math.max(lento,s)},get ritmo(){return ritmo},self,guests,rede,deFora,finish,alive,kinds:BLOWS,dispose,tell,step,draw,pose,turn,reset,toggle,state,foes,street,page,gather,cars,sparks,recruit,arena,inva,get heat(){return heat},get chefao(){return rua_},get fighting(){return !!state.chefao||state.enabled&&!arena?.over&&foes.some(f=>alive(f)&&f.p.distanceToSquared(motor.position)<900)},get clash(){return t-clashed},get busy(){return !!blow||!!held||!!stone},get mirado(){return mirado},get tiros(){return tiros}}
 }

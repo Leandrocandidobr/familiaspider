@@ -6,11 +6,12 @@ import {Vector3} from 'three'
 
 const R=.45,H=1.7,RAM=30
 // The street, and where the sky ends (espaco/ceu.js).
-const SOLO=-19.2,TOPO=2600
+const TOPO=2600
 const WALLS=new Set(['building','parapet','casa','bridgewall','trim','casing','skylight','piso','parede','platform'])
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
 export function voo(ctx,geo,feet,p,v,action,waterAt){
+  const SOLO=geo.nivel?.rua??-19.2,AGUA=(geo.nivel?.agua??-22.2)+1
   let empurra=0,quer=false,alto=0,arranca=0,avisou=false,on=false,held=0,turbo=0,bank=0,last=0,passa=null,depois=0,folga=0
   const wish=new Vector3(),to=new Vector3(),dir=new Vector3(),near=[],at=new Vector3()
   const estado={get on(){return on},get turbo(){return turbo},get bank(){return bank},get passando(){return !!passa},impulso:0,saltou:false,caiu:0,ar:null,reset,sai,entra}
@@ -91,7 +92,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
     if(wish.length()>1)wish.normalize()
     // Up there everything is far apart, and they go accordingly: the higher
     // the faster, on the way up and on the way down. Held, the climb gathers.
-    const livre=!!ctx.ceu&&!!ctx.subiu&&!ctx.juntos?.(),teto=livre?TOPO+SOLO:k.teto,h=p.y-SOLO,alem=livre?clamp((h-120)/88,0,28):0
+    const livre=!!ctx.ceu&&!!ctx.subiu&&!ctx.juntos?.(),teto=livre?TOPO+SOLO:ctx.teto?ctx.teto(p):k.teto,h=p.y-SOLO,alem=livre?clamp((h-120)/88,0,28):0
     arranca=input.jump||input.dive?Math.min(1,arranca+dt*.9):Math.max(0,arranca-dt*3)
     const base=k.go+(k.fast-k.go)*turbo,top=livre&&h>30?Math.max(base,k.go+(k.fast*.90-k.go)*arranca):base
     wish.x*=top*(1+.22*Math.min(alem,9));wish.z*=top*(1+.22*Math.min(alem,9));wish.y*=top*(1+alem)
@@ -118,7 +119,7 @@ export function voo(ctx,geo,feet,p,v,action,waterAt){
       if(folga<=0&&(input.dive||v.length()<3&&!input.voa)){on=false;turbo=0;v.y=Math.min(v.y,-3);return false}
       v.y=Math.max(0,v.y)
     }
-    if(waterAt?.(p.x,p.z)&&p.y<-21.2){p.y=-21.2;v.y=Math.max(0,v.y);action.rente=true}else action.rente=false
+    if(waterAt?.(p.x,p.z)&&p.y<AGUA){p.y=AGUA;v.y=Math.max(0,v.y);action.rente=true}else action.rente=false
     {const q=clamp((p.y-SOLO-70)/70,0,1)*clamp((-v.y-14)/20,0,1)*clamp(1-Math.hypot(v.x,v.z)/Math.max(1,-v.y*.7),0,1);deita+=(q-deita)*Math.min(1,dt*5);if(deita>.01){plana.set(fx*44,-5,fz*44).lerp(at.copy(v).clampLength(0,60),1-deita);estado.ar=plana}else estado.ar=null}
     const going=Math.atan2(v.x,v.z);let turn=going-last;turn=Math.atan2(Math.sin(turn),Math.cos(turn));last=going
     const fast=Math.hypot(v.x,v.z)

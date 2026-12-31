@@ -1,0 +1,33 @@
+// The ship on a page of its own, without the city.
+import '../senha.js'
+import * as T from 'three'
+import {makeRenderer} from '../render/index.js'
+import {leve} from '../leve.js'
+import {cosmos} from './index.js'
+import {canal} from './som.js'
+import {controls} from '../game/controls.js'
+import {closet} from '../game/closet.js'
+import {person} from '../load.js'
+import {roupaDe,vestir} from '../game/roupas.js'
+import {veioSubindo,deixaDescer} from './cidades.js'
+import {travelTo} from '../map.js'
+
+const canvas=document.getElementById('nave'),q=new URLSearchParams(location.search),debug=q.has('debug'),renderer=makeRenderer(canvas)
+renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.info.autoReset=false
+const low=q.get('quality')==='low'||leve,som=canal(),armario=closet({best:()=>null})
+const ui=controls(canvas,{sound:{get on(){return som.on},music:false},assist:{on:false},haptics:{on:true},multiplayer:{on:false},togglePause(){jogo?.painel.el.querySelector('.pausa').click()},toggleSound(){som.muda()}})
+// Who goes, as dressed in the city.
+async function quem(){const w=armario.person,[asset,look]=await Promise.all([w.novo?null:person(w.id),w.look(roupaDe(w.id).corpo)]);return {id:w.id,asset,look,vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(armario.web)}}}
+let jogo=null
+const fit=()=>{const r=Math.min(leve?.62:low?1.1:1.5,devicePixelRatio||1);renderer.setSize(Math.round(innerWidth*r),Math.round(innerHeight*r),false);if(jogo?.on)jogo.tamanho()}
+fit();addEventListener('resize',fit)
+let antes=performance.now()
+quem().then(async w=>{
+  const teste={x:0,y:0},olhar={dx:0,dy:0},maos=debug&&!q.has('maos')?{...ui,read:()=>({...teste}),look:()=>({...olhar})}:ui
+  jogo=cosmos({renderer,canvas,low,leve,toca:p=>som.toca(p),quem:w,ui:maos,casa:{nome:'Voltar pra cidade',volta(){location.href='./'+location.search},desce(o){deixaDescer(o.id);travelTo(o.id,null,new URL('./'+location.search,location.href).href);return false}}})
+  if(debug)Object.assign(globalThis,{JOGO:jogo,ENTRADA:teste,OLHAR:olhar,T,RENDERER:renderer,ARMARIO:armario})
+  // From a city's clouds, on a weak phone (cidade.js): on from there. Else in orbit.
+  const veio=veioSubindo();if(veio){await jogo.prepara();const n=jogo.nave;n.q.fromArray(veio.q);n.v.fromArray(veio.v);n.rapido=veio.rapido;jogo.vemDaCidade(veio)}else await jogo.entra()
+  document.body.classList.add('pronta')
+  if(q.get('ir'))await jogo.aoLugar(q.get('ir'),null,{pe:q.has('pe')})
+  globalThis.PRONTO=true;const roda=n=>{requestAnimationFrame(roda);const dt=(n-antes)/1000;antes=n;if(!globalThis.PARADO&&!document.hidden)jogo.frame(dt)};requestAnimationFrame(roda)})

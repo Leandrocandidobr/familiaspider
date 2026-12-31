@@ -1,13 +1,13 @@
 import { Vector3 } from 'three'
 
 const R = .35, H = 1.69, STEP = .235, SKIN = .0001
-const STREET = -19.2, WATER = -22.2
-const ground = {s:null, y:STREET, vx:0, vz:0}
 const stride = s => s?.tag === 'parapet' ? .54 : s?.tag === 'pier' ? .41 :
   s?.tag === 'crane' ? .47 : s?.tag === 'skylight' || s?.tag === 'prop' ? .43 : STEP
 const pitched = s => s?.slope && (s.tag === 'building' || s.tag === 'skylight') && Math.abs(s.slope) <= 1.9
 
 export function body(geo,waterAt=null,leaving=null,pond=null) {
+  const STREET = geo.nivel?.rua ?? -19.2, WATER = geo.nivel?.agua ?? -22.2
+  const ground = {s:null, y:STREET, vx:0, vz:0}
   const to = new Vector3(), from = new Vector3()
   const near = [], occupied = [], swept = []
   let departing = null

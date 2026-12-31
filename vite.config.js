@@ -117,7 +117,7 @@ async function icons(out){
 // checked with the host first, which answers in a word where the browser's own
 // copy is still the right one. The Android app has its own way (atualiza.js).
 function installable(out){
-  const page=['index.html','ps.html'].map(f=>{
+  const page=['index.html','ps.html','nave.html'].map(f=>{
     const p=readFileSync(out+'/'+f,'utf8').replaceAll('href="/','href="./').replace(/<link rel="canonical"[^>]*>\s*/,'')
       .replace('</head>','<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>')
       .replace('</body>',"<script>if('serviceWorker' in navigator&&!/[?&]app=/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script></body>")
@@ -311,8 +311,9 @@ export default defineConfig(({command,mode})=>{
     // The people's portraits stay files, fetched when the Character panel shows them.
     build:{target:'es2022',outDir:'out/'+target,chunkSizeWarningLimit:6000,
       // A dot in a chunk's name is not one the Worker serves.
-      // The game, and President Strike, a page of its own (src/ps).
-      rollupOptions:{input:{main:'index.html',ps:'ps.html'},output:{chunkFileNames:c=>'assets/'+c.name.replace(/[^\w-]/g,'-')+'-[hash].js'}},
+      // The game; President Strike, a page of its own (src/ps); and the ship
+      // among the worlds, for the phones that cannot keep the city beside it (src/cosmos/pagina.js).
+      rollupOptions:{input:{main:'index.html',ps:'ps.html',nave:'nave.html'},output:{chunkFileNames:c=>'assets/'+c.name.replace(/[^\w-]/g,'-')+'-[hash].js'}},
       assetsInlineLimit:file=>file.includes('/art/people/') ? false : undefined},
     plugins:[threeLeve(),{
       name:'share',

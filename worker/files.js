@@ -21,7 +21,8 @@ export const fixed={
   '/share.jpg':['/share.jpg','image/jpeg','public,max-age=2592000'],
   '/ps-share.jpg':['/ps-share.jpg','image/jpeg','public,max-age=2592000'],
   // President Strike, a page of its own: read afresh, as the main one is.
-  '/ps.html':['/ps.html','text/html; charset=utf-8','no-cache']
+  '/ps.html':['/ps.html','text/html; charset=utf-8','no-cache'],
+  '/nave.html':['/nave.html','text/html; charset=utf-8','no-cache']
 }
 // What the build writes under /assets/, by extension, with the type each is
 // sent as: scripts, styles, fonts, music and the people's faces. Nothing

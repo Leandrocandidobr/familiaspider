@@ -72,7 +72,7 @@ export function play(ctx,asset,first){
   let actor=build(playing,first?.asset||asset,first?.look)
   scene.add(actor.root)
   // The great ones wait at their own places (brawl/chefoes.js).
-  if(mapName==='manhattan')ctx.chefes??=[{id:'sucata',at:[2094.5,12,1868],raio:30}]
+  if(mapName==='manhattan'&&!ctx.mundo)ctx.chefes??=[{id:'sucata',at:[2094.5,12,1868],raio:30}]
   const motor=createMotor(ctx)
   ctx.actor=actor
   ctx.action=motor.action
@@ -83,7 +83,8 @@ export function play(ctx,asset,first){
   let routes=own
   // The hour and the rain. Off in a capture build, whose pictures are of the
   // sunset, until it asks for them.
-  const sky=weather(ctx,{sound:play=>ctx.brawlSound?.(play)})
+  // Another world (cosmos/) has an air of its own, and nothing there comes down.
+  const sky=ctx.clima??weather(ctx,{sound:play=>ctx.brawlSound?.(play)})
   if(typeof __CAPTURE__!=='undefined'&&__CAPTURE__){sky.set({sky:'tarde',rain:'nao'});globalThis.sky=sky}
   // What each suit can do (powers/).
   const suit=powers(ctx,motor,{actor:()=>actor})
@@ -95,10 +96,10 @@ export function play(ctx,asset,first){
   const herois=()=>[game_(motor),...(second?[game_(second.motor)]:[])]
   const game_=m=>({p:m.position,solta(){if(m.action.mode==='ground'||m.action.wall)m.fling(m.velocity.x*.3,2,m.velocity.z*.3)},
     fora(P){for(let r=1;r<9;r++){const x=P.x+Math.sin(P.yaw)*(P.d/2+r),z=P.z+Math.cos(P.yaw)*(P.d/2+r);if(m.clear(x,-19.1,z)){m.position.set(x,-19.1,z);return}}m.position.y=-19.2+P.alto+1}})
-  const obras=ctx.arena?null:quebra({ctx,motor,mapa:mapName,toca:play=>ctx.brawlSound?.(play),sente:h=>ctx.brawlFeel?.(h),lenta:s=>fight.devagar(s),raios:(at,dir,size)=>{if(dir)for(let i=0;i<3;i++)suit.ring(at.clone().addScaledVector(dir,i*2.4),2.2+i,.35+.08*i,[1.6,1.4,1.1],false,dir);else suit.ring(at,size,1.6,[1.8,1.4,.4])}})
+  const obras=ctx.arena||ctx.mundo?null:quebra({ctx,motor,mapa:mapName,toca:play=>ctx.brawlSound?.(play),sente:h=>ctx.brawlFeel?.(h),lenta:s=>fight.devagar(s),raios:(at,dir,size)=>{if(dir)for(let i=0;i<3;i++)suit.ring(at.clone().addScaledVector(dir,i*2.4),2.2+i,.35+.08*i,[1.6,1.4,1.1],false,dir);else suit.ring(at,size,1.6,[1.8,1.4,.4])}})
   // Out of Manhattan to the smaller places, and back out of the same door.
-  const ways=island&&typeof document!=='undefined'?doors(ctx,motor):null
-  let came=island?arrival():null
+  const ways=island&&!ctx.mundo&&typeof document!=='undefined'?doors(ctx,motor):null
+  let came=island&&!ctx.mundo?arrival():null
   let bum=false
   const shade=canyon(ctx.towers??ctx.shapes,ctx.canyon)
   const standoff=onSigns(ctx)
@@ -158,6 +159,8 @@ export function play(ctx,asset,first){
   function step(input,look){
     if(state.paused)return
     t=origin+(++frame)*beat
+    // At the stick of the ship (cosmos/cidade.js) the look goes round its seat.
+    if(ctx.nave?.dentro){ctx.nave.olha(look);look={dx:0,dy:0,zoom:0,span:look?.span??1}}
     lens.look(look)
     if(look?.locked)input.locked=true
     // Something great going on in the city (game/maremoto): it moves first, for
@@ -177,6 +180,7 @@ export function play(ctx,asset,first){
     const quieto=ctx.casa?.step(beat,input)
     if(quieto)input={...input,x:0,y:0,hit:false,cord:false,quiet:true}
     else motor.step(t,beat,input,lens.yaw,lens.pitch)
+    if(ctx.nave?.dentro)input=ctx.nave.quieto
     // A thrown corner swing asks the view to come round with it.
     if(motor.action.swivel)lens.look({dx:motor.action.swivel,locked:look?.locked})
     fight.step(beat,state.summit&&ctx.summit&&motor.position.y>ctx.summit.position[1]-6?{...input,quiet:true}:input,lens.yaw)
@@ -217,13 +221,13 @@ export function play(ctx,asset,first){
     u.paint.value=+state.paint
     ctx.evento?.draw(dt,camera)
     if(second)return second.render(t,dt,hide)
-    const volta=ctx.evento?.filma(camera,dt)
+    const volta=ctx.evento?.filma(camera,dt),deLa=ctx.nave?.filma(camera,dt)
     routes.draw(camera,{paused:state.paused,hide})
     fight.draw(dt,camera,actor,state.paused||hide)
     suit.draw(dt,camera,actor);obras?.draw()
     sky.draw(motor.velocity)
     ctx.render(t,dt,motor.position,actor)
-    volta?.()
+    volta?.();deLa?.()
     routes.painted(dt,ctx.canvas)
   }
 

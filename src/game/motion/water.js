@@ -1,14 +1,13 @@
 import { MathUtils, Vector3 } from 'three'
 
 const { clamp } = MathUtils
-const RIVER = -22.2
 const REST = .72
 
 // The collision root stays below the surface while treading. A damped
 // vertical response carries the entry impulse into a short plunge.
 // `pond` is a second water at a height of its own, over ground that can be
 // walked underneath: {level, floor, at(x,z)}.
-export function water(at,body,p,v,action,pond) {
+export function water(at,body,p,v,action,pond,RIVER=-22.2) {
   const target = new Vector3()
   let level = RIVER
   let initial, plunge, time

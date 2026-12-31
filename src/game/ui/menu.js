@@ -23,6 +23,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
         ${tile('online','online',s.online?'Online: '+s.online:'Online',s.online?'class="tem"':'')}
         ${tile('dois','dois',s.duo?'Só 1 jogador':'2 jogadores',`aria-pressed="${s.duo}"`)}
         ${tile('guia','ajuda','O que é?')}
+        ${s.nave?tile('nave','nave',s.nave,'class="tem"'):''}
         ${tile('mapa','mapa','Mapas')}
         ${tile('missoes','missao','Missões')}
         ${tile('tocar','musica',s.music?'Música ligada':'Música desligada',`aria-pressed="${s.music}"`)}
@@ -47,7 +48,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide}){
     if(ui==='fechar')return close()
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
-    if(['elenco','mascara','roupa','online','nick','imagem'].includes(ui)){close();return act[ui]()}
+    if(['elenco','mascara','roupa','online','nick','imagem','nave'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })

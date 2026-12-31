@@ -236,7 +236,7 @@ export function createLens(camera,motor,ctx={}){
     spread=max(1,spread-1)
     const swim=a.mode==='swim'
     const aerial=a.mode!=='ground'&&a.mode!=='land'&&!swim
-    const water=a.water??(ctx.crossing?-22.2:null)
+    const water=a.water??(ctx.crossing?ctx.nivel?.agua??-22.2:null)
     const surface=water==null?-Infinity:water+.277
     const planar=Math.hypot(v.x,v.z)
     const speed=v.length()
