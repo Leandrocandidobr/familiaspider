@@ -111,6 +111,22 @@
 #cosmos .marca.fora>b,#cosmos .marca.fora>s{display:none}
 #cosmos .marca.fora>i{width:26px;height:26px;margin:-13px 0 0}
 #cosmos .marca.alvo>i{box-shadow:0 0 0 4px #ffd23f}
+#cosmos .marca.destino>i{box-shadow:0 0 0 4px #ffd23f}
+#cosmos .marca.destino.fora>b,#cosmos .marca.destino.fora>s{display:block}
+#cosmos .rumo{position:absolute;left:50%;top:calc(8px + var(--t));width:min(420px,calc(100vw - 170px));height:46px;transform:translateX(-50%);pointer-events:auto;border-radius:23px;background:linear-gradient(90deg,#1d173000,#1d1730b0 16%,#1d1730b0 84%,#1d173000);transition:opacity .3s}
+#cosmos .rumo[hidden],#cosmos:not([data-modo=nave]) .rumo{display:none}
+#cosmos .letreiro.on~.rumo{opacity:0}
+#cosmos .rumo>u{position:absolute;left:50%;top:2px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:#fff3dc;opacity:.75}
+#cosmos .rumo .ponto{position:absolute;left:50%;top:8px;width:0;display:flex;flex-direction:column;align-items:center;will-change:transform}
+#cosmos .rumo .ponto>i{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #1d1730;background:var(--c,#fff3dc);color:#1d1730}
+#cosmos .rumo .ponto>i svg{width:68%;height:68%}
+#cosmos .rumo .ponto.fora>i{width:20px;height:20px;margin-top:3px;opacity:.62}
+#cosmos .rumo .ponto.alvo>i{box-shadow:0 0 0 3px #ffd23f;opacity:1}
+#cosmos .rumo .ponto>s{margin-top:3px;font:800 12px/1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;text-shadow:0 0 3px #1d1730,0 1px 0 #1d1730,0 0 5px #1d1730}
+#cosmos .menu .desenho{margin:0 0 4px;border-radius:16px;background:#1d1730;overflow:hidden}
+#cosmos .menu .desenho svg{display:block;width:100%;height:auto}
+#cosmos .menu .desenho [data-i]{cursor:pointer}
+#cosmos .menu .desenho text{font:800 12.5px 'Barlow Condensed',system-ui,sans-serif;fill:#fff3dc;paint-order:stroke;stroke:#1d1730;stroke-width:3px}
 #cosmos .marca.mal>i{background:#ff5a4a;color:#fff}
 #cosmos .marca>u{display:block;width:52px;height:7px;margin-top:3px;border:2px solid #1d1730;border-radius:4px;background:#1d1730b0;overflow:hidden;text-decoration:none}
 #cosmos .marca>u[hidden],#cosmos .marca.fora>u{display:none}

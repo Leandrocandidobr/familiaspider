@@ -13,7 +13,7 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   const b=(papel,classe,ic,nome)=>`<button type="button" class="${classe}" data-papel="${papel}" aria-label="${nome}">${icone(ic)}<i>${nome}</i></button>`
   el.innerHTML=`<svg class="mira" viewBox="0 0 54 54" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="27" cy="27" r="17" stroke-dasharray="19 7.700" stroke-dashoffset="9.500"/><circle cx="27" cy="27" r="1.600" fill="#fff3dc"/></svg>
     <div class="marcas"></div><div class="barras"><span>Escudo</span><u><i class="escudo"></i></u></div>
-    <div class="prof" hidden></div><div class="letreiro" role="status"><b></b><br><span></span></div><div class="objetivo" hidden><em></em><span></span><u><i></i></u></div><div class="recado" role="status"></div>
+    <div class="prof" hidden></div><div class="letreiro" role="status"><b></b><br><span></span></div><div class="objetivo" hidden><em></em><span></span><u><i></i></u></div><div class="recado" role="status"></div><div class="rumo" hidden><u></u></div>
     <div class="manejo">${b('grip','m-turbo','correr','Turbo')}${b('hit','m-tiro','raio','Atirar')}${b('dive','m-freio','mergulho','Freio')}${b('vista','m-vista','imagem','Câmera')}${b('pulso','m-pulso','planeta','Pulso')}${b('jump','m-pulo','pulo','Pulo')}${b('buzina','m-buzina','som','Buzina')}${b('vira','m-vira','robo','Robô')}${b('sai','m-sai','crianca','Sair')}</div>
     <div class="aPe"><button type="button" class="p-tiro" aria-label="Atirar">${icone('raio')}</button><button type="button" class="p-troca" aria-label="Trocar de arma"><i></i></button><button type="button" class="p-carro" aria-label="Chamar um veículo">${icone('carro')}</button><div class="jato"><i></i></div></div>
     <div class="fazer"></div><button type="button" class="pausa" aria-label="Menu">${icone('pontos')}</button><div class="menu" hidden><div></div></div>`
@@ -53,16 +53,36 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   function marcas(l,fov,asp,dentro=false){
     const W=innerWidth,H=innerHeight,k=1/Math.tan(fov*Math.PI/360),vistas=new Set()
     for(const m of l){
+      if(m.soRumo)continue
       let o=postas.get(m.id);if(!o){const e=document.createElement('div');e.className='marca';e.innerHTML='<i></i><b></b><s></s><u hidden><i></i></u>';marcasEl.append(e);postas.set(m.id,o={e,i:e.children[0],b:e.children[1],s:e.children[2],u:e.children[3],ic:'',t:'',d:''})}
       vistas.add(m.id);if(o.ic!==m.icone){o.ic=m.icone;o.i.innerHTML=icone(m.icone)}if(o.t!==m.nome){o.t=m.nome;o.b.textContent=m.nome}
       const d=m.d==null?'':longe(m.d);if(o.d!==d){o.d=d;o.s.textContent=d}
-      const z=-m.z,atras=z<=1e-6;let x=m.x*k/asp/(abs(z)||1e-6),y=m.y*k/(abs(z)||1e-6);const mx=1-46/W,my=1-90/H,my0=dentro?W<H?.20:.10:1-(el.dataset.modo==='nave'?210:150)/H
+      const z=-m.z,atras=z<=1e-6;let x=m.x*k/asp/(abs(z)||1e-6),y=m.y*k/(abs(z)||1e-6);const mx=1-(m.rumo?170:46)/W,my=1-90/H,my0=dentro?W<H?m.rumo?.13:.20:.10:1-(el.dataset.modo==='nave'?210:150)/H
       let fora=atras||abs(x)>mx||y>my||y<-my0;if(fora){if(atras){x=-x*0+m.x;y=m.y}const e=max(abs(x)/mx,y>0?y/my:-y/my0,1e-6);x/=e;y/=e}
-      o.x=(x*.5+.5)*W;o.y=(.5-y*.5)*H;o.longe=fora;o.vale=m.vida!=null||m.frente?-1:m.alvo?(m.d??0)*.5:m.d??1e12;if(o.u.hidden!==(m.vida==null))o.u.hidden=m.vida==null;if(m.vida!=null)o.u.firstChild.style.transform=`scaleX(${max(0,min(1,m.vida)).toFixed(3)})`;o.e.classList.toggle('fora',fora);o.e.classList.toggle('mal',!!m.mal);o.e.classList.toggle('alvo',!!m.alvo);o.e.style.setProperty('--c',m.cor??'#fff3dc');o.e.style.transform=`translate(${((x*.5+.5)*W).toFixed(1)}px,${((.5-y*.5)*H).toFixed(1)}px) translate(-50%,${m.sobre&&!fora?'-100%':'0'})`
+      o.x=(x*.5+.5)*W;o.y=(.5-y*.5)*H;o.longe=fora;o.vale=m.rumo?-2:m.vida!=null||m.frente?-1:m.alvo?(m.d??0)*.5:m.d??1e12;if(o.u.hidden!==(m.vida==null))o.u.hidden=m.vida==null;if(m.vida!=null)o.u.firstChild.style.transform=`scaleX(${max(0,min(1,m.vida)).toFixed(3)})`;o.e.classList.toggle('fora',fora);o.e.classList.toggle('mal',!!m.mal);o.e.classList.toggle('alvo',!!m.alvo);if(o.rumo!==!!m.rumo){o.rumo=!!m.rumo;o.e.classList.toggle('destino',o.rumo)}o.e.style.setProperty('--c',m.cor??'#fff3dc');o.e.style.transform=`translate(${((x*.5+.5)*W).toFixed(1)}px,${((.5-y*.5)*H).toFixed(1)}px) translate(-50%,${m.sobre&&!fora?'-100%':'0'})`
     }
     for(const [id,o] of postas)if(!vistas.has(id)){o.e.remove();postas.delete(id)}
     // Two that would be written one over the other: the farther of them says nothing.
-    const q=[...postas.values()].filter(o=>!o.longe).sort((a,b)=>a.vale-b.vale);for(const [i,o] of q.entries()){let cala=false;for(let j=0;j<i&&!cala;j++){const p=q[j];cala=!p.cala&&abs(p.x-o.x)<(p.t.length>9?88:66)&&abs(p.y-o.y)<58}if(o.cala!==cala){o.cala=cala;o.e.classList.toggle('calada',cala)}}
+    const q=[...postas.values()].filter(o=>!o.longe||o.rumo).sort((a,b)=>a.vale-b.vale);for(const [i,o] of q.entries()){let cala=false;for(let j=0;j<i&&!cala;j++){const p=q[j];cala=!p.cala&&abs(p.x-o.x)<(p.t.length>9?88:66)&&abs(p.y-o.y)<58}if(o.cala!==cala){o.cala=cala;o.e.classList.toggle('calada',cala)}}
+    rumo(l)
+  }
+  // --- The compass of a ship: which way the nearest of them lie, and where one is bound -----------
+  // The same marks, by how far round from straight ahead they are (what is right overhead or underfoot
+  // has no side to be on). A touch on it opens the map.
+  const rumoEl=$('.rumo'),noRumo=new Map(),ABRE=2.3;let larg=0,aoRumo=null
+  addEventListener('resize',()=>{larg=0});rumoEl.addEventListener('pointerdown',e=>e.stopPropagation());rumoEl.addEventListener('click',()=>{if(aoRumo){tocar('toque');aoRumo()}})
+  function rumo(l){
+    const q=el.dataset.modo==='nave'?l.filter(m=>m.d!=null&&m.vida==null&&(m.rumo||!m.mal)&&m.x*m.x+m.z*m.z>.03*(m.x*m.x+m.y*m.y+m.z*m.z)).sort((a,b)=>(b.rumo?1:0)-(a.rumo?1:0)||a.d-b.d).slice(0,5):[],vistos=new Set()
+    if(rumoEl.hidden!==!q.length)rumoEl.hidden=!q.length;if(!q.length){if(noRumo.size){for(const o of noRumo.values())o.e.remove();noRumo.clear()}return}
+    larg||=rumoEl.clientWidth||300
+    for(const m of q){
+      let o=noRumo.get(m.id);if(!o){const e=document.createElement('div');e.className='ponto';e.dataset.id=m.id;e.innerHTML='<i></i><s></s>';rumoEl.append(e);noRumo.set(m.id,o={e,ic:'',d:'',k:''})}
+      vistos.add(m.id);if(o.ic!==m.icone){o.ic=m.icone;o.e.firstChild.innerHTML=icone(m.icone)}
+      const a=atan2(m.x,-m.z),lim=ABRE/2-.12,fora=abs(a)>lim,x=round(max(-lim,min(lim,a))/ABRE*larg),d=m.rumo?longe(m.d):'',k=x+(fora?'f':'')+(m.rumo?'a':'')+(m.cor??'')
+      if(o.d!==d){o.d=d;o.e.lastChild.textContent=d}
+      if(o.k!==k){o.k=k;o.e.classList.toggle('fora',fora);o.e.classList.toggle('alvo',!!m.rumo);o.e.style.setProperty('--c',m.cor??'#fff3dc');o.e.style.transform=`translateX(${x}px)`}
+    }
+    for(const [id,o] of noRumo)if(!vistos.has(id)){o.e.remove();noRumo.delete(id)}
   }
   // --- Words ---------------------------------------------------------------------------------
   let ate=0,ateR=0,t=0,filaL=[]
@@ -88,8 +108,10 @@ export function painel({ui,tocar=()=>{},pausa=null}){
     naMira(v){const e=$('.mira');if(e.classList.contains('firme')!==v)e.classList.toggle('firme',v)},
     escudo(v){const e=$('.barras');e.classList.toggle('on',v!=null);if(v!=null)e.querySelector('.escudo').style.transform=`scaleX(${max(0,v).toFixed(3)})`},
     // A card to choose from: [{texto, sub, icone, vai, claro, apagado}].
-    menu(titulo,texto,itens,fechou=null){const d=menu.firstChild;d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=titulo;if(texto)d.children[1].textContent=texto;else d.children[1].remove();for(const o of itens){const t=document.createElement('button');t.type='button';t.disabled=!!o.apagado;t.className=o.claro?'claro':'';t.innerHTML=(o.icone?icone(o.icone):'')+'<span></span>';const s=t.querySelector('span');s.textContent=o.texto;if(o.sub){const m=document.createElement('small');m.textContent=o.sub;s.append(m)}t.addEventListener('click',()=>{tocar('toque');aoFechar=null;menu.hidden=true;fechou?.();o.vai?.()});d.append(t)}aoFechar=fechou;menu.hidden=false;d.scrollTop=0},
+    menu(titulo,texto,itens,fechou=null,desenho=''){const d=menu.firstChild;d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=titulo;if(texto)d.children[1].textContent=texto;else d.children[1].remove();const g=desenho?document.createElement('div'):null;if(g){g.className='desenho';g.innerHTML=desenho;d.append(g);g.addEventListener('click',e=>{const k=e.target.closest?.('[data-i]')?.dataset.i;if(k!=null)d.querySelectorAll('button')[+k]?.click()})}for(const o of itens){const t=document.createElement('button');t.type='button';t.disabled=!!o.apagado;t.className=o.claro?'claro':'';t.innerHTML=(o.icone?icone(o.icone):'')+'<span></span>';const s=t.querySelector('span');s.textContent=o.texto;if(o.sub){const m=document.createElement('small');m.textContent=o.sub;s.append(m)}t.addEventListener('click',()=>{tocar('toque');aoFechar=null;menu.hidden=true;fechou?.();o.vai?.()});d.append(t)}aoFechar=fechou;menu.hidden=false;d.scrollTop=0},
     get aberto(){return !menu.hidden},fechaMenu,
+    // What a touch on the compass does.
+    noRumo(f){aoRumo=f},
     passo(dt){t+=dt;controle();if(letreiro.classList.contains('on')&&t>ate)letreiro.classList.remove('on');else if(filaL.length&&t>ate+.45)poeL();if(ateR&&t>ateR){recado.classList.remove('on');ateR=0}},
     solta(){removeEventListener('keydown',tecla,{capture:true});removeEventListener('keyup',solta,{capture:true});el.remove()}}
 }
