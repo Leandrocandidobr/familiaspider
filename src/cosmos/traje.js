@@ -69,10 +69,14 @@ function arma(id,k){
   const g=junta(l);g.scale(k,k,k);return g
 }
 
-export function traje({tinta,u,leve=false}){
+// Until they choose one, each has one of their own: aboard a ship together (bordo.js) nobody is taken for another.
+const DE_CADA={jose:'cometa',bruna:'nebulosa',leandro:'titanio',miguel:'cerrado',hicaro:'neon',rafael:'solar',valdeir:'viajante'}
+// `fixo`: what somebody else has on, that is not for this phone to keep; `de`: who it is that wears it.
+export function traje({tinta,u,leve=false,fixo=null,de=null}){
   // One suit for up there and one for the sea; `noMar`: which of them it is now.
-  let salvo={traje:'viajante',mar:'mergulhador',arma:'laser',capacete:true},noMar=false;try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
-  const guarda=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(salvo))}catch{/* Not kept. */}}
+  let salvo={traje:'viajante',mar:'mergulhador',arma:'laser',capacete:true},noMar=false;if(fixo)salvo={...salvo,...fixo};else try{salvo={...salvo,...JSON.parse(localStorage.getItem(CHAVE)??'{}')}}catch{/* The first of each. */}
+  if(!fixo){salvo.quis??=salvo.traje!=='viajante';if(!salvo.quis)salvo.traje=DE_CADA[de]??'viajante'}
+  const guarda=()=>{if(!fixo)try{localStorage.setItem(CHAVE,JSON.stringify(salvo))}catch{/* Not kept. */}}
   let corpo=null,posto=[],id='',M=null,jatos=null,mao=null,naMao='',ligado=false,armado=false,k=1,coberto=null;const mat=tinta.comum({nome:'Traje',lado:T.DoubleSide}),forca=um(0),boca=V()
   // What is on now can be put away, and what was under it is seen again.
   function tira(){for(const m of posto){m.removeFromParent();m.geometry.dispose()}posto=[];jatos=null;mao=null;naMao='';if(coberto){coberto.m.geometry=coberto.g;coberto=null}}
@@ -91,7 +95,7 @@ export function traje({tinta,u,leve=false}){
   return {get salvo(){return salvo},get ligado(){return ligado},set ligado(v){ligado=v;if(!v){tira();corpo=null}},get armado(){return armado},set armado(v){armado=v},
     escolhe(o){Object.assign(salvo,o);guarda();corpo=null},get arma(){return ARMAS.find(a=>a.id===salvo.arma)??ARMAS[0]},get estilo(){return estilo()},get noMar(){return noMar},set noMar(v){noMar=!!v},
     // Those there are to choose from here.
-    get lista(){return TRAJES.filter(t=>t.so||!!t.mar===noMar)},veste(id){Object.assign(salvo,noMar?{mar:id}:{traje:id});guarda();corpo=null},
+    get lista(){return TRAJES.filter(t=>t.so||!!t.mar===noMar)},veste(id){Object.assign(salvo,noMar?{mar:id}:{traje:id,quis:true});guarda();corpo=null},
     // `jato`: how hard the pack pushes, 0 to 1.
     passo(dt,actor,jato=0){
       if(!ligado)return;const c=actor?.corpo;if(c&&(c!==corpo||id!==marcaDe()))veste(c);if(!corpo)return

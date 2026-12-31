@@ -54,7 +54,7 @@ export function placa(texto,{cor='#fff3dc',brilho='#ff5ad0',larg=9,alto=larg*.2,
   const o=new T.Mesh(new T.PlaneGeometry(larg,alto),m);o.renderOrder=22;o.userData.solto=true;return o
 }
 // A world made of light, that turns.
-const luzDeMapa=u=>new T.ShaderMaterial({name:'Holograma',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{time:u.time},
+export const luzDeMapa=u=>new T.ShaderMaterial({name:'Holograma',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{time:u.time},
   vertexShader:'varying vec3 n,v,o;void main(){o=position;vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);v=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:'uniform float time;varying vec3 n,v,o;void main(){vec3 p=normalize(o);float f=1.-abs(dot(normalize(n),v)),a=atan(p.z,p.x)*12./6.2832,b=asin(clamp(p.y,-1.,1.))*12./3.1416,l=max(smoothstep(.07,.0,abs(fract(a)-.5)/max(.15,cos(b*.2618))),smoothstep(.06,.0,abs(fract(b)-.5))),t=smoothstep(.02,.10,sin(p.x*4.+sin(p.z*5.)*1.3)*sin(p.y*5.+p.x*2.)*.6);vec3 c=vec3(.25,.85,1.)*(l*.55+f*f*.8+.05)+vec3(.35,1.,.55)*t*.42;gl_FragColor=vec4(c*(.82+.12*sin(o.y*26.-time*7.)),1.);}'})
 
@@ -87,7 +87,12 @@ Object.assign(MONTA,{
     // Eight pads round it, the family's the widest.
     for(let i=0;i<8;i++){const w=(i+.5)/8*PI*2,x=round(sin(w)*80),z=round(cos(w)*80),t=i===3?2.1:1.8;p('pouso',x,z,w*G,t,-1.55*t);k.pouso(x,z,{r:5*t,y:t*.53,meu:i===3,g:w*G,sai:w});for(const s of [-1,1]){const a=w+s*.135;f(tora(.10,.08,1.4,ACO,60,6),sin(a)*80,cos(a)*80);f(bola(.26,i===3?0xffd23f:0x8affc0,255,8),sin(a)*80,cos(a)*80,1.5)}}
     // The rail holds; nobody falls off by walking.
-    for(let i=0;i<40;i++){const w=i/40*PI*2;k.solido(sin(w)*CONVES,cos(w)*CONVES,{w:18,d:.5,h:1.55,g:w*G})}
+    for(let i=0;i<40;i++){const w=i/40*PI*2;if(i!==20)k.solido(sin(w)*CONVES,cos(w)*CONVES,{w:18,d:.5,h:1.55,g:w*G})}for(const s of [-1,1])k.solido(s*5.9,-CONVES,{w:6.6,d:.5,h:1.55})
+    // The gangway to the great ship, that lies beyond the rail (bordo.js).
+    f(junta([[caixa(5.2,.3,16.5,ACO),em(0,-.28,0)],[caixa(4.6,.08,16.4,0x8c98b0),em(0,0,0)],...[-1,1].flatMap(s=>[[caixa(.14,.10,16.4,LARANJA,255),em(s*2.45,.06,0)],[caixa(.12,.12,16.4,BRANCO,60),em(s*2.5,1.3,0)],...[-7.6,-3.8,0,3.8,7.6].map(z=>[tora(.09,.08,1.35,ACO,60,6),em(s*2.5,0,z)])]),[caixa(4.2,.05,.5,OURO),em(0,.08,-7.4)]]),0,-120.4,0,{nivel:0});k.solido(0,-120.4,{w:5.2,d:17,h:1,y:-1,nivel:0});for(const s of [-1,1])k.solido(s*2.6,-120.4,{w:.3,d:17,h:1.4,nivel:0});k.solido(0,-128.6,{w:5.4,d:.4,h:3.4,nivel:0})
+    for(const s of [-1,1]){f(tora(.7,.55,6.6,0xb87a45,20,12),s*4.6,-106);k.solido(s*4.6,-106,{w:1.3,d:1.3,r:.65,h:6.6})}f(forma(new T.TorusGeometry(4.6,.5,10,26,PI),0xffb52e),0,-106,6.5);f(junta([[bola(1.0,0xb87a45,0,16),em()],[bola(.62,0x8a5a34,0,14),em(0,-.2,.78,0,[1,.8,.9])],[bola(.3,0x8a5a34,0,10),em(.68,.82,-.1)],[bola(.3,0x8a5a34,0,10),em(-.68,.82,-.1)],[bola(.13,0x201410,0,8),em(.36,.28,.88)],[bola(.13,0x201410,0,8),em(-.36,.28,.88)]]),0,-106,12.2);{const o=placa('CAPIVARA',{larg:8.4,brilho:'#ffb52e'}),[a,b]=k.onde(0,-105.3);o.position.set(a,8.4,b);k.malha(o)}
+    // (And she herself, for whoever walks up to her side.)
+    k.solido(0,-147.4,{w:62,d:34,h:16,y:-4,nivel:0})
     k.solido(0,0,{w:5.4,d:5.4,r:2.7,h:42});k.solido(0,0,{w:30,d:30,r:15,h:9,y:40});for(let i=0;i<4;i++){const w=i*PI/2+PI/4;for(let j=0;j<4;j++){const q=10.2-j*1.9;k.solido(sin(w)*q,cos(w)*q,{w:2.2,d:2.2,r:1.1,h:8,y:j*7.4})}}
     k.teleporte(13,-15,0x6fe3ff);const letra=(t,x,z,y,g,larg,cor)=>{const o=placa(t,{larg,brilho:cor}),[a,b]=k.onde(x,z);o.position.set(a,k.altura(x,z)+y,b);o.rotation.y=g*PI/180;k.malha(o)}
     // The map of all there is to go to, turning over the square.
@@ -113,6 +118,6 @@ Object.assign(MONTA,{
     for(const [x,z,g] of [[-14,-30,0],[14,-30,90],[-26,28,30],[26,34,80],[-58,-10,0],[58,2,0]])p('poste',x,z,g,1.2)
     for(const [x,z] of [[-60,30],[60,-26],[-56,-32],[-64,-6],[62,28]]){k.peca('caixas',x,z,x*3,.7);k.peca('caixa',x+3.4,z+1,40,.8)}
     k.halo(0,0,46,26,0xffe0a0);k.halo(0,0,-88,60,0x6ff0ff);k.halo(-42,8,3.6,7,0x8a4a7a);k.luz(-42,8,3.6,16,[1,.7,.9]);k.luz(0,28,6,16,[1,.86,.6]);k.luz(38,10,5,15,[1,.8,.5])
-    k.ponto('praca',0,24)
+    k.gente('panda',3.4,-101.6,0,{quem:'bolotaP',nome:'Imediato Bolota',falas:['Essa é a Capivara, a nave grande da família. Cabem quatro na tripulação!','Um pilota e os outros vão nos canhões. Se faltar gente, os robôs ajudam.','Lá dentro tem cozinha. Só isso já vale a viagem.'],ato:'acena'});k.ponto('praca',0,24)
   }
 })

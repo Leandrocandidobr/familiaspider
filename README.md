@@ -103,6 +103,17 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 - A mira ajuda quem está perto do centro. A nave tem escudo que volta sozinho; se acabar, o guincho leva ao porto e a missão recomeça.
 - Longe de tudo, às vezes aparece uma emboscada. Dá para aceitar ou recusar, e sem resposta ela vai embora.
 
+### Capivara, a nave grande da família
+
+Uma nave com coisa dentro, para até quatro jogadores: um pilota e os outros vão nos canhões. Está atracada no Porto Estrela, na rampa com o arco, e abre direto pelos três pontinhos, em **Nave pra 4**.
+
+- **Por dentro** se anda a pé enquanto ela voa: a ponte com as janelas, a mesa das missões, o rádio, a cozinha do pão de queijo, o sofá, os beliches, o aquário, as máquinas, o teleporte e as escadas dos três canhões. A porta só abre atracada.
+- **Quem não tem gente tem robô:** canhão vazio atira sozinho, sem tanta pontaria, e sem ninguém no leme ela mesma dá a volta na briga, vai até a Fortaleza e volta para o porto. Dá para jogar sozinho em qualquer lugar da nave.
+- **Missões:** as de nave do porto, com mais piratas, e mais duas: **O cerco dos piratas**, onda atrás de onda até a nave não aguentar, com recorde guardado, e **Assalto à Fortaleza**, só com os canhões.
+- **Chamar a família:** no rádio, **Chamar a família** abre a nave e manda o link (`nave.html?nave=CÓDIGO`) pelo WhatsApp. Quem está no porto vê as naves abertas na rampa e no rádio. No aplicativo, o link abre o jogo direto a bordo.
+- Cada um aparece para os outros com o herói, a roupa e o traje que escolheu, com o nick em cima. Na Baixa, os outros aparecem de mascote, para não pesar.
+- Quem chamou é o capitão: a nave, os piratas e os tiros são contados no celular dele. Se ele fechar, todos voltam para o porto; se um celular ficar um tempo no bolso, entra de novo sozinho.
+
 ### Fundo do mar
 
 Quem nada no rio de Nova York, no mar ou nos lagos de Goiânia tem o botão **Mergulhar** (segurar **Descer** faz o mesmo). Chega-se no recife, a poucos metros da luz, e dali o fundo vai descendo até **Atlântida**, a 118 m, e a fossa, mais funda ainda. Subir até a superfície leva de volta ao mesmo lugar da cidade.
@@ -120,6 +131,7 @@ Tudo está em `src/cosmos/`:
 - `floresta.js` são as matas (de longe, cartões com o retrato de cada árvore; de perto, os modelos de `arvores.js`), `relva.js` a grama e `mato.js` as pedras e as plantas miúdas. As contas da mata são as mesmas aqui e na placa (`ruido.js`, `SORTE`).
 - `fauna.js` diz o que os bichos fazem e `bichario.js` desenha cada um; `veiculos.js` é como se dirige e `maquinas.js` as peças dos carros, cada uma com um lugar no carro e outro no robô; `sorteio.js` mobilia os planetas sorteados.
 - `estacao.js` desenha o que foi construído no espaço e diz onde a nave bate; `porto.js` e `forte.js` são o porto e a fortaleza (cada um é um mundo com folha própria, mas sem bola), `guerra.js` são os piratas, os tiros e as missões de nave, e `encouracado.js` o navio grande.
+- `capivara.js` é a nave grande por dentro, com as missões só dela, e `bordo.js` o que se faz a bordo: andar, sentar, os canhões, os robôs e o piloto automático. O que está dentro é uma cena parada; o que está fora é que gira em volta. `tripulacao.js` é a mesma nave em vários celulares, `colegas.js` como os outros são vistos e `chamada.js` o convite. A sala em si, que serve para qualquer jogo, é `src/game/junto/sala.js`, sobre os relês cifrados (`linha.js`) e a ligação direta entre os aparelhos (`cano.js`).
 - `oceano.js` é o fundo do mar da Terra: o relevo, os lugares e as missões. `mar.js` é como ele se vê, `nado.js` como se nada, `bichos-do-mar.js` e `marinhos.js` os bichos e os corais, e `mergulho.js` a entrada pela cidade.
 - `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js` e `armadura.js`, os trajes; `bando.js`, os inimigos.
 - Os modelos ficam em `art/cosmos/`, feitos por `scripts/cosmos/`.

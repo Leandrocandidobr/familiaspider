@@ -650,8 +650,10 @@ function realtime(ctx,game,wardrobe){
   // roofs, and out to the moon and the other worlds. Where there is no sky there is no ship.
   const temNave=()=>!proof&&!!ctx.ceu,daNave=()=>naveDaqui??=import('./cosmos/cidade.js').then(m=>ctx.nave=m.naveDaCidade({ctx,game,ui,leve,mapa:mapName,viaja:id=>travelTo(id),
     toca:play=>{if(sound.enabled)sound.effect(play)},sente:forte=>ui.rumble?.(forte?.8:.35,forte?.6:.3,forte?160:60),
-    async quem(){const w=wardrobe.person,j=w.look?await join(w):null;return {id:w.id,asset:j?.asset??ctx.corpo0,look:j?.look,vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(wardrobe.web)}}}}))
+    async quem(){const w=wardrobe.person,j=w.look?await join(w):null;return {id:w.id,asset:j?.asset??ctx.corpo0,look:j?.look,roupa:roupaDe(w.id).id,outro:async id=>(await import('./cosmos/colegas.js')).corpos(heroes,person,vestir)(id),vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(wardrobe.web)}}}}))
   ctx.chamaNave=async()=>{if(!temNave()||fora?.fase)return;try{await (await daNave()).chama()}catch(e){naveDaqui=null;console.warn('Nave',e);game.fight.tell('A nave não veio. Tenta de novo!',2.6)}}
+  // The great ship of the family (cosmos/bordo.js), for up to four of them: on a page of its own.
+  ctx.vaiCapivara=()=>{const u=new URL('nave.html'+location.search,location.href);u.searchParams.set('bordo','1');location.href=u.href}
   if(temNave()&&mapName!=='bistro'&&!params.has('debug'))import('./cosmos/convite.js').then(m=>m.convite({ctx,game})).catch(()=>{})
   // And down, wherever they swim (cosmos/mergulho.js).
   ctx.mergulha=async()=>(await daNave()).mergulha()
@@ -680,8 +682,8 @@ function realtime(ctx,game,wardrobe){
     if(!ctx.chamados)return game.fight.tell('Calma! A cidade ainda está chegando...',2.6)
     if(ctx.missao?.state&&ctx.missao.state!=='livre')ctx.missao.stop?.()
     ctx.chamados.pede('heroi',id);game.fight.tell('Procurando onde prenderam ele...',2.4)}}})
-  // An invitation to President Strike, with the game already open in the app.
-  globalThis.casaConvite=q=>{if(/(^|&)ps=[A-Z0-9]{5}(&|$)/.test(q))location.href='ps.html?app=android&'+q}
+  // An invitation to President Strike, or to somebody's ship, with the game already open in the app.
+  globalThis.casaConvite=q=>{const m=/(^|&)(ps|nave)=[A-Z0-9]{5}(&|$)/.exec(q);if(m)location.href=m[2]+'.html?app=android&'+q}
   // The family, on their own phones (game/junto): only behind the door, whose
   // word opens the line between them.
   let familia=null
@@ -703,8 +705,8 @@ function realtime(ctx,game,wardrobe){
     if(u.href===antes)location.reload();else location.replace(u.href)
   }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
-    state:()=>({...vestido(),nave:temNave()&&'Chamar a nave',mar:temNave()&&!!ctx.mar&&'Fundo do mar',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{nave:()=>ctx.chamaNave(),mar:()=>ctx.mar?.desce(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
+    state:()=>({...vestido(),nave:temNave()&&'Chamar a nave',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',nick:nick(),app:botao(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
+    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>cast.open(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>cast.open('roupas'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()

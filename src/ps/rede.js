@@ -6,11 +6,13 @@
 // can be (WebRTC), and through the family's line (junto/linha.js) where not;
 // that line is also how the phones find each other.
 import {linha as abreLinha} from '../game/junto/linha.js'
+import {cano} from '../game/junto/cano.js'
 import {ARMAS} from './armas.js'
 import {doTime,porId} from './elenco.js'
 import {ALTO,BAIXO} from './fisica.js'
 import {OLHO,OLHO_BAIXO,TEMPO,GANHO} from './jogo.js'
 import {pronto as limpaNome} from '../nick.js'
+export {cano}
 const {min,max,abs,hypot,exp,PI}=Math
 export const FALA=3 // what this one speaks: another number does not understand it
 const CASA='ps',MAOS=[...Object.keys(ARMAS),'bomba'],FASES=['espera','compra','joga','fim','acabou'],ONDE=[null,'mao','chao','plantada','limpa','estourou']
@@ -19,30 +21,6 @@ const d1=x=>Math.round(x*10)/10,d2=x=>Math.round(x*100)/100,d3=x=>Math.round(x*1
 const LETRAS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',codigo=()=>Array.from({length:5},()=>LETRAS[Math.floor(Math.random()*LETRAS.length)]).join('')
 export const eCodigo=s=>/^[A-HJ-NP-Z2-9]{5}$/.test(s??'')
 const num=(x,ruim=0)=>Number.isFinite(x)?x:ruim
-
-// --- Straight from one phone to another ----------------------------------------------------
-// Two pipes: one where all arrives, in order, and one for what is soon old.
-// Whoever came in calls; both ends are told through the line, each once.
-const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]
-export function cano({chama,diz,ouve,mudou}){
-  if(typeof RTCPeerConnection==='undefined')return null
-  let pc;try{pc=new RTCPeerConnection({iceServers:ICE})}catch{return null}
-  let certo=null,leve=null,vivo=false,morto=false
-  const v=()=>{const q=!morto&&certo?.readyState==='open';if(q!==vivo){vivo=q;mudou(q)}}
-  const arma=c=>{c.onmessage=e=>{try{ouve(JSON.parse(e.data))}catch{/* Not ours. */}};c.onopen=c.onclose=v;return c}
-  // All that is known of the ways here, in one message.
-  const junta=()=>new Promise(f=>{if(pc.iceGatheringState==='complete')return f();const t=setTimeout(f,1400);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);f()}})})
-  const conta=async()=>{await junta();if(!morto)diz({t:pc.localDescription.type,s:pc.localDescription.sdp})}
-  if(chama){certo=arma(pc.createDataChannel('c'));leve=arma(pc.createDataChannel('l',{ordered:false,maxRetransmits:0}));pc.createOffer().then(o=>pc.setLocalDescription(o)).then(conta).catch(()=>{})}
-  else pc.ondatachannel=e=>{const c=arma(e.channel);if(c.label==='c')certo=c;else leve=c;v()}
-  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){if(vivo){vivo=false;mudou(false)}}}
-  return {
-    get vivo(){return vivo},
-    async sinal(d){try{await pc.setRemoteDescription({type:d.t,sdp:d.s});if(d.t==='offer'){await pc.setLocalDescription(await pc.createAnswer());await conta()}}catch{/* By the line, then. */}},
-    manda(m,solto){const c=solto&&leve?.readyState==='open'?leve:certo;if(c?.readyState!=='open'||solto&&c.bufferedAmount>40000)return false;try{c.send(JSON.stringify(m));return true}catch{return false}},
-    fecha(){morto=true;vivo=false;try{pc.close()}catch{/* Gone. */}}
-  }
-}
 
 // `ao`: {salas(), sala(), comeca(escolha), caiu(why), sinal(on), fala(p,tipo,i), aviso(text)}
 export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
@@ -134,8 +112,9 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
   // --- The room, by who came into it ------------------------------------------------------------------
   function comoVisita(m){
     const seu=m.de===mestre
+    // (Of the lists of who is there, one that comes late says less than what is known.)
     if(m.q==='sala'){
-      mestre=m.de;escolha=m.e;gente.clear();for(const [id,a,t,h] of m.g??[])if(porId[h])gente.set(id,{id,nome:limpaNome(a)||'Alguém',time:t?1:0,heroi:h});jogando=m.f==='jogo';if(!gente.has(eu)){if(fase!=='batendo')cai('Você caiu da sala.',true);return}if(fase==='batendo'){fase='sala';resposta?.(true);resposta=null;ligaCano()}
+      if(m.de===mestre&&m.n<lista)return;lista=m.n;mestre=m.de;escolha=m.e;gente.clear();for(const [id,a,t,h] of m.g??[])if(porId[h])gente.set(id,{id,nome:limpaNome(a)||'Alguém',time:t?1:0,heroi:h});jogando=m.f==='jogo';if(!gente.has(eu)){if(fase!=='batendo')cai('Você caiu da sala.',true);return}if(fase==='batendo'){fase='sala';resposta?.(true);resposta=null;ligaCano()}
       ao.sala?.();return
     }
     if(!seu&&!(G&&FEITOS[m.q]&&!DELE.has(m.q)))return
@@ -148,7 +127,7 @@ export function rede({palavra,nome,casas,ao={},linha=abreLinha,faz=cano}){
     else if(m.q==='e'){if(G){for(const s of m.p??[])recebe(s);if(m.g)acerta(m.g)}}
     else if(G&&FEITOS[m.q])aplica(m)
   }
-  let resposta=null,jogando=false
+  let resposta=null,jogando=false,lista=0
   function novoCano(id,chama){const c=faz({chama,diz:d=>pra(id,{q:'liga',d}),ouve:m=>{if(canos.get(id)===c&&(!m.pra||m.pra===eu))chega(m,id)},mudou:v=>{ao.sala?.();if(!v&&!dono&&fase!=='fora')depois(4000,ligaCano)}});if(c)canos.set(id,c);return c}
   let tentou=0
   function ligaCano(){if(dono||fechada||fase==='fora'||!mestre||canos.get(mestre)?.vivo||tentou>4)return;tentou++;canos.get(mestre)?.fecha();novoCano(mestre,true);depois(9000,()=>{if(!canos.get(mestre)?.vivo)ligaCano()})}

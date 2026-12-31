@@ -47,9 +47,21 @@
 #cosmos .m-pulso[hidden]{display:none}
 #cosmos:not(.touch) .manejo button{width:46px!important;height:46px!important;opacity:.82}
 #cosmos:not(.touch) .m-turbo{right:20px;bottom:30px}#cosmos:not(.touch) .m-tiro{right:78px;bottom:30px}#cosmos:not(.touch) .m-freio{right:136px;bottom:30px}#cosmos:not(.touch) .m-vista,#cosmos:not(.touch) .m-buzina{right:194px;bottom:30px}#cosmos:not(.touch) .m-pulo{right:136px;bottom:30px}#cosmos:not(.touch) .p-carro{left:20px;bottom:30px;width:48px;height:48px}#cosmos:not(.touch) .m-pulso{right:252px;bottom:30px}#cosmos:not(.touch):is([data-modo=nado],[data-modo=sub]) .m-freio{right:136px}#cosmos:not(.touch):is([data-modo=nado],[data-modo=sub]) .m-pulo{right:194px;bottom:30px}#cosmos:not(.touch)[data-modo=sub] .m-buzina{right:252px;bottom:30px}#cosmos:not(.touch)[data-modo=nado] .p-tiro{right:252px}#cosmos:not(.touch)[data-modo=nado] .p-troca{right:312px}
+/* At one of the guns of the great ship: only what it is shot with, and a way out. */
+#cosmos[data-modo=canhao] .manejo{display:block}
+#cosmos[data-modo=canhao] :is(.m-turbo,.m-freio,.m-vista,.m-pulso,.m-pulo,.m-buzina,.m-vira){display:none!important}
+#cosmos[data-modo=canhao] .m-tiro{right:calc(34px + var(--r));bottom:calc(74px + var(--b));width:112px!important;height:112px!important;background:#ffb53cf0!important}
+#cosmos.touch:is([data-modo=canhao],[data-bordo][data-modo=nave]) .m-sai:not([hidden]){display:grid!important;left:calc(26px + var(--l));bottom:auto;top:calc(92px + var(--t))}
+#cosmos.touch[data-bordo] .fazer [data-papel=sai]{display:none}
+#cosmos.touch[data-modo=canhao] .fazer{display:none}
+#cosmos[data-modo=canhao] .mira{opacity:.9;transition:transform .15s}
+#cosmos[data-modo=canhao] .barras.on{display:flex}
+#cosmos:not(.touch)[data-modo=canhao] .m-tiro{width:46px!important;height:46px!important;right:20px;bottom:30px}
 /* On foot: the gun, which of them, and the tank of the pack. */
 #cosmos .aPe{display:none}
 #cosmos[data-modo=pe] .aPe{display:block}
+/* Aboard the great ship there is nothing to shoot at, and no road. */
+#cosmos[data-bordo] .aPe{display:none!important}
 #cosmos .p-tiro{position:absolute;right:calc(112px + var(--r));bottom:calc(228px + var(--b));display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:3px solid #1d1730!important;background:#8fe3ffe6!important;color:#1d1730!important}
 #cosmos .p-tiro svg{width:54%;height:54%}
 #cosmos .p-tiro.down{background:#fff!important;transform:scale(.93)}

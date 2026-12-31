@@ -102,7 +102,7 @@ globalThis.Casa?.comecou?.();globalThis.Casa?.roda?.()
 if(debug)globalThis.PS={C,R,op,sons,vozes,comeca,solta,pinta,T}
 addEventListener('pagehide',()=>R.larga())
 // An invitation that comes with the game already open in the app.
-globalThis.casaConvite=c=>{const id=new URLSearchParams(c).get('ps');if(eCodigo(id)&&id!==R.sala){ultima=null;solta();bate(id)}}
+globalThis.casaConvite=c=>{const o=new URLSearchParams(c),id=o.get('ps');if(eCodigo(o.get('nave'))){location.href='nave.html?app=android&'+c;return}if(eCodigo(id)&&id!==R.sala){ultima=null;solta();bate(id)}}
 if(debug&&q.has('mapa'))comeca({mapa:q.get('mapa'),modo:q.get('modo')??'bomba',nivel:q.get('nivel')??'boas',time:+(q.get('time')??0),heroi:q.get('heroi')??(q.get('time')==='1'?'taok':'molusco')})
 else if(eCodigo(q.get('ps')))bate(q.get('ps')).then(()=>{document.body.dataset.pronto='1'})
 else{C.mostra('menu');R.ouveSalas();document.body.dataset.pronto='1'}

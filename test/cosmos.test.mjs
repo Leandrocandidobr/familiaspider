@@ -166,3 +166,14 @@ test('every mission of the port can be done, and every fight can be won',()=>{
   for(const [x,o] of [['defesa'],['escolta'],['encouracado'],['forte',{onde:'forte'}]]){const j=jogo(x,o);assert.ok(j.fim,`${x}: ${j.t.toFixed(0)} s, ${j.titulo}`);assert.ok(j.t>14,x+' is a fight: '+j.t);assert.ok(j.reboques<4,x+' is not too hard: '+j.reboques);assert.ok(j.som.includes('venceu'));assert.equal(j.sobra,0)}
 })
 test('a ship that goes on for ever does not go faster for ever',()=>{const n=pilotagem();n.p.set(0,3e6,0);for(let i=0;i<60*600;i++)n.passo(1/60,{x:0,y:0,turbo:true,pulso:true},{alt:n.p.length()-RT,liga:0});assert.ok(n.p.length()<1e11&&Number.isFinite(n.p.y),n.p.length())})
+test('aboard the great ship there is a way to every seat and to all there is to do, and its missions make sense',async()=>{
+  const fake=()=>new Proxy(()=>{},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?1:fake(),apply:()=>fake(),set:()=>true});globalThis.document??={createElement:()=>({getContext:()=>fake(),style:{}})}
+  const {LUGARES,PONTOS,CANHOES,CRUZEIRO,geoDentro}=await import('../src/cosmos/capivara.js'),{MONTA}=await import('../src/cosmos/conteudo.js'),S=[],gente=[],o3=()=>({position:V(),rotation:new T.Euler(),scale:V(1,1,1),userData:{}})
+  MONTA.capivara({forma(){},malha(){},peca(){},halo(){},luz(){},anima(){},solto:o3,teleporte(){},rgb:()=>[1,1,1],onde:(x,z)=>[x,z],tinta:{comum:()=>({})},u:{sol:{value:V(0,1,0)},time:{value:0}},gente:(tipo,x,z,g,o)=>gente.push([o.quem,x,z,o]),solido:(x,z,o)=>S.push({x,z,...o})})
+  assert.ok(geoDentro().index.count/3<9000);assert.ok(S.length>30)
+  // Whoever walks (.38 to each side, up on what is no higher than a step) from where they come in.
+  const livre=(x,z)=>!S.some(s=>(s.y??0)<1.7&&(s.y??0)+s.h>.45&&(s.r?Math.hypot(x-s.x,z-s.z)<s.r+.38:Math.abs(x-s.x)<s.w/2+.38&&Math.abs(z-s.z)<s.d/2+.38)),k=(i,j)=>i*1000+j,Q=.3,fila=[[5,Math.round(11/Q)]],vi=new Set([k(...fila[0])]);assert.ok(livre(1.5,11),'where they come in')
+  for(const [i,j] of fila)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=[i+a,j+b],q=k(...n);if(!vi.has(q)&&Math.abs(n[0]*Q)<9&&n[1]*Q>-27&&n[1]*Q<23&&livre(n[0]*Q,n[1]*Q)){vi.add(q);fila.push(n)}}
+  const chega=(x,z,r)=>fila.some(([i,j])=>Math.hypot(i*Q-x,j*Q-z)<r-.1);for(const [id,L] of [...Object.entries(LUGARES),...Object.entries(PONTOS)])assert.ok(chega(L.em[0],L.em[2],L.r),id);for(const [q,x,z,o] of gente){assert.ok(chega(x,z,2.1),q);assert.ok(o.falas?.length>=2,q)}
+  assert.deepEqual(Object.keys(CANHOES),Object.keys(LUGARES).filter(x=>x!=='piloto'));for(const m of CRUZEIRO){assert.ok(m.nome&&m.conta&&m.fim?.length&&m.icone,m.id);assert.equal(m.passos[0].tipo,'voa');for(const p of m.passos)assert.ok(['voa','vai','cerco','geradores','torres','explode'].includes(p.tipo),p.tipo)}
+})

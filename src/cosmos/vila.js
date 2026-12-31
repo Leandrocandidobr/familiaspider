@@ -44,7 +44,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
     const quer=async p=>{M[p]??=await abre(p);return M[p]}
     await Promise.all((l.de??['base','mato']).map(quer));if(v.minha!==vez)return
     const acha=n=>{for(const p in M)if(M[p][n])return M[p][n];console.warn('Falta',n);return null}
-    const k={l,v,r,u,mundo,onde,acha,junta,em,rgb,S,
+    const k={l,v,r,u,tinta,mundo,onde,acha,junta,em,rgb,S,
       altura(x,z){const [a,b]=onde(x,z);return terra.altura(a,b)},
       // A model, `g` degrees round, `t` as large, `y` over the ground.
       peca(n,x,z,g=0,t=1,y=0,{solido=true,tom=tomM,tomba=0,vira=0}={}){
