@@ -3,7 +3,7 @@
 // drawn on sheets one round the other, each with squares twice as wide as the
 // one within, that go with the eye; and it is stood on where it is drawn.
 import * as T from 'three'
-import {n2,fbm2,crista2,crateras2,sorte} from './ruido.js'
+import {n2,fbm2,crista2,crateras2,sorte,SORTE} from './ruido.js'
 import {CURVA,LUZ,cor} from './tinta.js'
 import {PALETA} from './esfera.js'
 import {prepare} from '../game/motion/geometry.js'
@@ -13,9 +13,36 @@ const V=(...a)=>new T.Vector3(...a),{floor,round,max,min,abs,hypot,sqrt,sin,cos,
 // Ranges of mountains with valleys between, `e` metres from one to the next and
 // `a` high, in some parts and not in others (`q`: how much of it, -1 to 1); none
 // where the sheet begins, which is where people live (index.js, ancoraDe).
-function serra(x,z,s,e,a,q=0,perto=650,longe=3300){
+function serra(x,z,s,e,a,q=0,perto=420,longe=1900){
   const d=hypot(x,z);if(d<perto)return 0;const w=e*3.1,m=passo(-.16,.26,n2(x/w,z/w,s+60)*.7+n2(x/(w*.41),z/(w*.41),s+61)*.3+q)*passo(perto,longe,d);if(m<=0)return 0
-  const c=crista2(x/e,z/e,s+70,5);return m*c**1.45*a
+  // (Turned and bent, that nothing of the grid it is made on is to be seen.)
+  const k=n2(z/(e*.8),x/(e*.8),s+62)*.30,u=x/e+k,v=z/e-k,c=crista2(u*.86-v*.51,u*.51+v*.86,s+70,5);return m*c**1.45*a
+}
+// The spot turned and pushed about by things `e` metres wide: for what is made on
+// a grid not to look it.
+const dobra=(x,z,s,e)=>{const g=n2(z/e,x/e,s+63)*e*.25;return [x*.83-z*.56+g,x*.56+z*.83-g*.7]}
+// Round hills, `e` metres from one to the next and `a` high, with level ground
+// between them to walk on; from a stone's throw off where people live.
+function morros(x,z,s,e,a,q=0,perto=84,longe=330){
+  const d=hypot(x,z);if(d<perto)return 0;const k=n2(z/(e*1.7),x/(e*1.7),s+84)*.5,u=x/e+k,v=z/e-k,X=u*.8-v*.6,Z=u*.6+v*.8
+  const h=n2(X,Z,s+86)*.64+n2(X*2.1+5,Z*2.1,s+87)*.27+n2(x/(e*2.7),z/(e*2.7),s+85)*.38+q+.08;return h<=0?0:a*h*h/(h+.20)*passo(perto,longe,d)
+}
+// Tables of rock with steep sides, in two steps, one at most to a square of `e` metres.
+function mesas(x,z,s,e,a,quantas=.55,perto=150){
+  let y=0;const i0=floor(x/e-.5),j0=floor(z/e-.5);for(let j=j0;j<j0+2;j++)for(let i=i0;i<i0+2;i++){
+    if(sorte(i,j,s+90)>quantas)continue;const X=(i+.28+.44*sorte(i,j,s+91))*e,Z=(j+.28+.44*sorte(i,j,s+92))*e,R=e*(.12+.17*sorte(i,j,s+93));if(hypot(X,Z)<R+perto)continue
+    const w=atan2(z-Z,x-X),r=hypot(x-X,z-Z)/(R*(1+.16*sin(w*3+i)+.09*sin(w*7+j*2)+.10*n2(x/70,z/70,s+94)));if(r>1.5)continue
+    y=max(y,a*(.55+.45*sorte(i,j,s+95))*(.12*passo(1.5,1.02,r)+.42*passo(1.04,.96,r)+.46*passo(.80,.71,r)))
+  }
+  return y
+}
+// Cones that spat fire once, with a bowl at the top.
+function vulcoes(x,z,s,e,a,quantos=.6){
+  let y=0;const i0=floor(x/e-.5),j0=floor(z/e-.5);for(let j=j0;j<j0+2;j++)for(let i=i0;i<i0+2;i++){
+    if(sorte(i,j,s+96)>quantos)continue;const X=(i+.3+.4*sorte(i,j,s+97))*e,Z=(j+.3+.4*sorte(i,j,s+98))*e,R=e*(.24+.16*sorte(i,j,s+99));if(hypot(X,Z)<R+260)continue
+    const r=hypot(x-X,z-Z)/R;if(r>1)continue;const c=(1-r)**1.9;y=max(y,a*(R/(e*.4))*(c-max(0,.72-r*6.4)*.34)*(1+.10*n2(x/90,z/90,s+100)))
+  }
+  return y
 }
 // A gorge that winds along, `a` deep, with a flat floor.
 function vale(x,z,s,e,a,perto=300,longe=1100){
@@ -23,16 +50,23 @@ function vale(x,z,s,e,a,perto=300,longe=1100){
 }
 // What is too small for the map, by the kind of its face: metres, for a spot
 // of the sheet. `h`: the map's height there, `k`: what kind of ground (0 to 1).
-const FINO={
-  lua:(x,z,h,k,s)=>serra(x,z,s,2700,1650,.02)+vale(x,z,s,5200,190)+fbm2(x/1500,z/1500,s,4)*70+crateras2(x/9000,z/9000,s+5,.8)*3300+crateras2(x/3300,z/3300,s+8,.75)*1300+crateras2(x/1400,z/1400,s+11)*620+crateras2(x/420,z/420,s+21)*180+crateras2(x/120,z/120,s+31,.72)*52+crateras2(x/41,z/41,s+41,.60)*17+fbm2(x/46,z/46,s+51,3)*1.5,
-  vivo:(x,z,h,k,s,mar)=>{const t=passo(mar,mar+.03,h),m=crista2(x/2300,z/2300,s,5);let y=(m*m*250+serra(x,z,s,2300,1100,.06)+vale(x,z,s,4200,120)+fbm2(x/420,z/420,s+9,4)*34)*t+fbm2(x/60,z/60,s+19,3)*2.4*t;
+export const FINO={
+  lua:(x,z,h,k,s)=>serra(x,z,s,2700,1500,-.02,700,3000)+morros(x,z,s,520,64,-.04,120,520)+vale(x,z,s,5200,190)+fbm2(x/1500,z/1500,s,4)*70+crateras2(x/9000,z/9000,s+5,.8)*3300+crateras2(x/3300,z/3300,s+8,.75)*1300+crateras2(x/1400,z/1400,s+11)*620+crateras2(x/420,z/420,s+21)*180+crateras2(x/120,z/120,s+31,.72)*52+crateras2(x/41,z/41,s+41,.60)*17+fbm2(x/46,z/46,s+51,3)*1.5,
+  // (Hills come nearer to the water than mountains do.)
+  vivo:(x,z,h,k,s,mar)=>{const t=passo(mar+.0004,mar+.006,h),b=passo(mar-.0006,mar+.0022,h),g=dobra(x,z,s,1700),m=crista2(g[0]/2300,g[1]/2300,s,5);let y=(m*m*250+serra(x,z,s,2000,1350,.34)+vale(x,z,s,4200,120)+fbm2(x/420,z/420,s+9,4)*26)*t+(morros(x,z,s,300,118,.10)+fbm2(x/60,z/60,s+19,3)*2.4)*b;
     // Shelves, as cut by hand.
     const e=26,q=y/e,f=floor(q),r=q-f;y=y+((f+passo(.25,.75,r))*e-y)*.62*t*passo(.45,.62,k+.2*n2(x/900,z/900,s+3));return y},
-  mar:(x,z,h,k,s,mar)=>{const t=passo(mar-.004,mar+.03,h);return (crista2(x/900,z/900,s,5)**1.6*210+serra(x,z,s,1500,480,-.04,300,1500)+fbm2(x/210,z/210,s+9,4)*16)*t+fbm2(x/50,z/50,s+19,3)*1.8},
-  areia:(x,z,h,k,s)=>{const w=fbm2(x/3000,z/3000,s+4,3),a=n2(x/760+w*2,z/2300,s),d=1-abs(n2(x/210+z/520+w*3,z/900-x/1900,s+6)),f=1-abs(n2(x/46+z/130+w*9,z/210,s+7)),mesa=passo(.12,.20,fbm2(x/1500,z/1500,s+12,3))*passo(.45,.60,h);return serra(x,z,s,3000,1150,-.06)+vale(x,z,s,3600,230)+a*36+d*d*d*30*(1-mesa)+f*f*3*(1-mesa)+mesa*(120+fbm2(x/90,z/90,s+14,3)*9)},
-  gelo:(x,z,h,k,s)=>{const c=crista2(x/1300,z/1300,s,4),r=1-abs(n2(x/520,z/520,s+8));return c*c*170+serra(x,z,s,2500,1100,.04)+fbm2(x/300,z/300,s+9,3)*18-passo(.93,.985,r)*46+fbm2(x/40,z/40,s+19,2)*1.1},
-  fogo:(x,z,h,k,s)=>{const c=crista2(x/1500,z/1500,s,5),r=1-abs(fbm2(x/640,z/640,s+8,2));return c*c*250+serra(x,z,s,2200,1000,.05)+fbm2(x/260,z/260,s+9,4)*26-passo(.90,.97,r)*24+fbm2(x/36,z/36,s+19,3)*1.8}
+  mar:(x,z,h,k,s,mar)=>{const t=passo(mar-.004,mar+.022,h),b=passo(mar-.001,mar+.004,h),g=dobra(x,z,s,900);return (crista2(g[0]/900,g[1]/900,s,5)**1.6*210+serra(x,z,s,1500,820,.14,260,1200)+fbm2(x/210,z/210,s+9,4)*16)*t+morros(x,z,s,250,96,.06)*b+fbm2(x/50,z/50,s+19,3)*1.8},
+  areia:(x,z,h,k,s)=>{const w=fbm2(x/3000,z/3000,s+4,3),a=n2(x/760+w*2,z/2300,s),d=1-abs(n2(x/210+z/520+w*3,z/900-x/1900,s+6)),f=1-abs(n2(x/46+z/130+w*9,z/210,s+7)),alta=passo(.12,.20,fbm2(x/1500,z/1500,s+12,3))*passo(.45,.60,h),me=mesas(x,z,s,760,205),livre=(1-alta)*(1-passo(4,30,me));return serra(x,z,s,2600,1250,.08,700,2500)+vale(x,z,s,3600,230)+a*36+(d*d*d*30+f*f*3)*livre+alta*(120+fbm2(x/90,z/90,s+14,3)*9)+me},
+  gelo:(x,z,h,k,s)=>{const g=dobra(x,z,s,1100),c=crista2(g[0]/1300,g[1]/1300,s,4),u=n2(x/330,z/330,s+12)*.55,r=1-abs(n2(g[0]/620+u,g[1]/620-u,s+8));return c*c*170+serra(x,z,s,1900,1400,.30)+morros(x,z,s,340,92,.02)+fbm2(x/300,z/300,s+9,3)*14-passo(.945,.988,r)*40*passo(60,170,hypot(x,z))+fbm2(x/40,z/40,s+19,2)*1.1},
+  fogo:(x,z,h,k,s)=>{const g=dobra(x,z,s,1300),c=crista2(g[0]/1500,g[1]/1500,s,5),r=1-abs(fbm2(x/640,z/640,s+8,2));return c*c*220+serra(x,z,s,2200,1000,.05)+vulcoes(x,z,s,2600,620)+morros(x,z,s,310,74,-.02)+fbm2(x/260,z/260,s+9,4)*20-passo(.90,.97,r)*24+fbm2(x/36,z/36,s+19,3)*1.8}
 }
+// Where nothing grows: round the places people live in (floresta.js, relva.js).
+export const CLAREIRAS=10
+// How thick the wood is about a spot, 0 to 1; the same sum here and on the card.
+export const mataEm=(x,z,s,onda,q)=>clamp((n2(x/onda,z/onda,s+200)*.62+n2(x/(onda*.31),z/(onda*.31),s+201)*.30+q)*3.2+.5,0,1)
+export const MATA=/* glsl */`uniform vec4 mata;float mataEm(vec2 w){return clamp((n2(w/mata.x,int(mata.z)+200)*.62+n2(w/(mata.x*.31),int(mata.z)+201)*.30+mata.y)*3.2+.5,0.,1.);}
+`
 // How many metres the whole of the map's height is.
 export const ALTURA={lua:15000,vivo:6500,mar:5200,areia:7000,gelo:6000,fogo:7000}
 
@@ -42,7 +76,8 @@ export function relevo(renderer,u,{low,leve,sombra}){
   const quadros=oco=>{const g=new T.BufferGeometry(),p=new Float32Array(3*(N+1)**2),I=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)p.set([i,0,j],3*(j*(N+1)+i))
     const r=oco?N/4-2:0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(oco&&i>=N/2-r&&i<N/2+r&&j>=N/2-r&&j<N/2+r)continue;const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;I.push(a,c,b,b,c,d)}g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(I);g.boundingSphere=new T.Sphere(V(),1e9);return g}
   const cheia=quadros(false),oca=quadros(true),um=v=>({value:v}),nada=new T.DataTexture(new Uint8Array([128,128,128,128]),1,1);nada.needsUpdate=true
-  const comum={...u,foto:um(nada),grao:um(nada),pal:um(Array.from({length:8},()=>V())),lim:um(new T.Vector4()),agua:um([V(),V()]),ancoraP:um(V(0,1,0)),lesteP:um(V(1,0,0)),sulP:um(V(0,0,1)),raio:um(1),nivelMar:um(-1e6),temMar:um(0),escalaH:um(new T.Vector2(1,0)),tom:um(1)}
+  const todas=new Float32Array(B*B*NIVEIS),alturas=new T.DataArrayTexture(todas,B,B,NIVEIS);alturas.format=T.RedFormat;alturas.type=T.FloatType;alturas.minFilter=alturas.magFilter=T.NearestFilter;alturas.generateMipmaps=false;alturas.unpackAlignment=4;alturas.needsUpdate=true
+  const comum={...u,alturas:um(alturas),folhas:um(Array.from({length:NIVEIS},()=>new T.Vector4())),mata:um(new T.Vector4(300,0,0,0)),mataY:um(new T.Vector4(2,300,.8,900)),mataC:um(V(.3,.5,.3)),neve:um(new T.Vector2(0,0)),neveC:um(V(1,1,1)),clareiras:um(Array.from({length:CLAREIRAS},()=>V(0,0,-1))),foto:um(nada),grao:um(nada),pal:um(Array.from({length:8},()=>V())),lim:um(new T.Vector4()),agua:um([V(),V()]),ancoraP:um(V(0,1,0)),lesteP:um(V(1,0,0)),sulP:um(V(0,0,1)),raio:um(1),nivelMar:um(-1e6),temMar:um(0),escalaH:um(new T.Vector2(1,0)),tom:um(1)}
   // A grain that keeps its size in the picture: twice as coarse each time it is
   // twice as far (t: its size in metres, for what is nearer than `perto`).
   const GRAO=/* glsl */`
@@ -53,9 +88,9 @@ export function relevo(renderer,u,{low,leve,sombra}){
       #endif
       return a;}`
   const cab=/* glsl */`
-    uniform highp sampler2D alturas;uniform vec3 origem;uniform vec4 furo;uniform vec3 ancoraP,lesteP,sulP;uniform float raio;
+    uniform highp sampler2DArray alturas;uniform int camada;uniform vec3 origem;uniform vec4 furo;uniform vec3 ancoraP,lesteP,sulP;uniform float raio;
     ${CURVA}
-    float A(ivec2 p){return texelFetch(alturas,p+1,0).r;}
+    float A(ivec2 p){return texelFetch(alturas,ivec3(p+1,camada),0).r;}
     varying vec3 vP,vN,vG;varying float vF;
     // The corner's height, given over to the wider sheet's by its edge.
     float alto(ivec2 p,vec2 w,out vec3 n){
@@ -65,10 +100,25 @@ export function relevo(renderer,u,{low,leve,sombra}){
       n=vec3(A(p-X)-A(p+X),2.*s,A(p-Z)-A(p+Z));return mix(h,hc,k);
     }
     vec3 naBola(vec2 w){float d=length(w),t=d/raio;return d<1.?ancoraP:ancoraP*cos(t)+(lesteP*w.x+sulP*w.y)/d*sin(t);}`
-  const vertT=cab+`void main(){ivec2 p=ivec2(position.xz);vec2 w=origem.xy+position.xz*origem.z;vec3 n;float h=alto(p,w,n);vP=vec3(w.x,h,w.y);vN=n;vG=naBola(w);vF=h;gl_Position=projectionMatrix*viewMatrix*vec4(curvar(vP),1.);}`
+  const vertT=cab+SORTE+MATA+`varying float vM;void main(){ivec2 p=ivec2(position.xz);vec2 w=origem.xy+position.xz*origem.z;vec3 n;float h=alto(p,w,n);vP=vec3(w.x,h,w.y);vN=n;vG=naBola(w);vF=h;vM=mata.w>0.?mataEm(w):0.;gl_Position=projectionMatrix*viewMatrix*vec4(curvar(vP),1.);}`
+  // The height of what is drawn at a spot, and how it leans (g), for whoever
+  // stands on it without being told by us (floresta.js, relva.js).
+  const CHAO=/* glsl */`
+    uniform highp sampler2DArray alturas;uniform vec4 folhas[${NIVEIS}];
+    float altoEm(int l,vec2 w,out vec2 g){
+      vec4 f=folhas[l];vec2 q=(w-f.xy)/f.z,o=floor(q),a=q-o;ivec2 i=ivec2(o)+1;float h10=texelFetch(alturas,ivec3(i+ivec2(1,0),l),0).r,h01=texelFetch(alturas,ivec3(i+ivec2(0,1),l),0).r;
+      if(a.x+a.y<=1.){float h=texelFetch(alturas,ivec3(i,l),0).r;g=vec2(h10-h,h01-h)/f.z;return h+(h10-h)*a.x+(h01-h)*a.y;}
+      float h=texelFetch(alturas,ivec3(i+1,l),0).r;g=vec2(h-h01,h-h10)/f.z;return h+(h01-h)*(1.-a.x)+(h10-h)*(1.-a.y);}
+    float chaoEm(vec2 w,out vec2 g){
+      vec2 d=abs(w-olho.xz);float m=max(d.x,d.y);g=vec2(0.);
+      for(int l=0;l<${NIVEIS};l++){
+        if(folhas[l].w<.5)continue;float e=m/(folhas[l].z*${(N/2-2).toFixed(1)});if(e>=1.)continue;
+        float h=altoEm(l,w,g),k=smoothstep(.72,1.,e);if(k>0.&&l+1<${NIVEIS}){int j=min(l+1,${NIVEIS-1});if(folhas[j].w>.5){vec2 q;h=mix(h,altoEm(j,w,q),k);}}
+        return h;}
+      return -1e5;}`
   const furou=`if(furo.w>0.){vec2 e=abs(vP.xz-furo.xy);if(max(e.x,e.y)<furo.z)discard;}`
   const fragT=/* glsl */`
-    uniform vec4 furo;uniform sampler2D foto,grao;uniform float nivelMar,temMar,tom;uniform vec2 escalaH;varying vec3 vP,vN,vG;varying float vF;
+    uniform vec4 furo,mata,mataY;uniform vec3 mataC,neveC;uniform vec2 neve;uniform sampler2D foto,grao;uniform float nivelMar,temMar,tom;uniform vec2 escalaH;varying vec3 vP,vN,vG;varying float vF,vM;
     ${LUZ}${PALETA}
     ${GRAO}
     void main(){
@@ -84,7 +134,15 @@ export function relevo(renderer,u,{low,leve,sombra}){
       #else
       float g4=.5;
       #endif
-      float h=f.z+(vF-(f.z-escalaH.y)*escalaH.x)*(1./1900.);vec3 c=chaoDe(h,min(tipo,1.),e*1.9,n*1.5);c=mix(c,pal[7],smoothstep(1.02,1.5,tipo)*.6);vec3 c0=c;c*=tom;
+      float h=f.z+(vF-(f.z-escalaH.y)*escalaH.x)*(1./1900.);vec3 c=chaoDe(h,min(tipo,1.),e*1.9,n*1.5);c=mix(c,pal[7],smoothstep(1.02,1.5,tipo)*.6);
+      if(neve.y>0.)c=mix(c,neveC,smoothstep(neve.x,neve.y,vP.y+n*150.)*(1.-smoothstep(.24,.40,e+n*.12))*(1.-longe));
+      vec3 c0=c;
+      if(mata.w>0.){
+        // Under the trees it is darker and greener; and where they are too far off to be drawn, their tops.
+        float m=vM*smoothstep(mataY.x,mataY.x+5.,vP.y)*(1.-smoothstep(mataY.y-70.,mataY.y,vP.y+n*50.))*(1.-smoothstep(mataY.z*.24,mataY.z*.38,e)),la=smoothstep(mataY.w*.55,mataY.w*.95,D);
+        c=mix(c,mix(mix(c,mataC,.35)*.80,mataC*(.62+.55*smoothstep(.36,.62,g2)),la),m*mix(.60,.94,la));c0=mix(c0,c,.7);
+      }
+      c*=tom;
       // Strokes of the brush: tones of the same colour, with an edge between.
       c*=.90+.12*smoothstep(.49,.53,g2+n*.25)+.08*smoothstep(.60,.64,g1+n*.2);c*=1.-.20*p2*smoothstep(.56,.62,g4);
       if(temMar>1.5){
@@ -133,10 +191,10 @@ export function relevo(renderer,u,{low,leve,sombra}){
       gl_FragColor=vec4(max(aoLonge(r,vP),vec3(0.)),al);
     }`
   for(let l=0;l<NIVEIS;l++){
-    const dado=new Float32Array(B*B),t=new T.DataTexture(dado,B,B,T.RedFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true
-    const uu={...comum,alturas:um(t),origem:um(V(0,0,S0*2**l)),furo:um(new T.Vector4(0,0,0,0))},def={};if(sombra&&l<4)def.SOMBRA=1;if(leve)def.LEVE=1
+    const dado=todas.subarray(l*B*B,(l+1)*B*B)
+    const uu={...comum,camada:um(l),origem:um(V(0,0,S0*2**l)),furo:um(new T.Vector4(0,0,0,0))},def={};if(sombra&&l<4)def.SOMBRA=1;if(leve)def.LEVE=1
     const terra=new T.Mesh(l?oca:cheia,new T.ShaderMaterial({name:'Relevo',defines:def,uniforms:uu,vertexShader:vertT,fragmentShader:fragT})),mar=new T.Mesh(l?oca:cheia,new T.ShaderMaterial({name:'Mar',side:T.DoubleSide,transparent:true,uniforms:uu,vertexShader:vertA,fragmentShader:fragA}))
-    terra.frustumCulled=mar.frustumCulled=false;mar.renderOrder=5;mar.visible=false;grupo.add(terra,mar);niveis.push({l,s:S0*2**l,dado,t,uu,terra,mar,ox:NaN,oz:NaN,pronto:false})
+    terra.frustumCulled=mar.frustumCulled=false;mar.renderOrder=5;mar.visible=false;grupo.add(terra,mar);niveis.push({l,s:S0*2**l,dado,uu,terra,mar,ox:NaN,oz:NaN,pronto:false})
   }
 
   // --- How high it is -------------------------------------------------------------
@@ -166,7 +224,7 @@ export function relevo(renderer,u,{low,leve,sombra}){
     }
     // Far squares take the height at their corners as it is; there is no more to see.
     for(let j=0;j<B;j++)for(let i=0;i<B;i++)if(tudo||dado[j*B+i]!==dado[j*B+i])dado[j*B+i]=n.l?altura(ox+(i-1)*s,oz+(j-1)*s):canto(round(ox/s)+i-1,round(oz/s)+j-1)
-    n.ox=ox;n.oz=oz;n.pronto=true;n.uu.origem.value.set(ox,oz,s);n.t.needsUpdate=true
+    n.ox=ox;n.oz=oz;n.pronto=true;n.uu.origem.value.set(ox,oz,s);alturas.addLayerUpdate(n.l);alturas.needsUpdate=true
   }
   function segue(p,alt,tudo=false){
     if(!ativo)return
@@ -183,7 +241,7 @@ export function relevo(renderer,u,{low,leve,sombra}){
     // Each lets the finer one be seen through a hole of its very size.
     for(let l=0;l<NIVEIS;l++){const n=niveis[l],f=niveis[l-1],tem=f&&f.terra.visible&&n.terra.visible;if(tem)n.uu.furo.value.set(f.ox+N/2*f.s,f.oz+N/2*f.s,N/2*f.s*.9995,1);else n.uu.furo.value.w=0
       // The finest there is has no other in its middle: it is whole.
-      n.terra.geometry=n.mar.geometry=tem?oca:cheia}
+      n.terra.geometry=n.mar.geometry=tem?oca:cheia;comum.folhas.value[l].set(n.ox,n.oz,n.s,n.terra.visible?1:0)}
   }
 
   // --- What the feet, and the view, ask of it (game/motion) ---------------------------
@@ -195,8 +253,10 @@ export function relevo(renderer,u,{low,leve,sombra}){
   const vista=V()
   // How far along from a to b the ground is met, 1 if it is not.
   function raio(a,b,r=.25){const L=hypot(b.x-a.x,b.y-a.y,b.z-a.z);if(!ativo||L<.01)return 1;const n=min(40,max(2,Math.ceil(L/1.6)));for(let i=1;i<=n;i++){const t=i/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,z=a.z+(b.z-a.z)*t;if(y-r<chao(x,z)){let lo=(i-1)/n,hi=t;for(let k=0;k<5;k++){const m=(lo+hi)/2;if(a.y+(b.y-a.y)*m-r<chao(a.x+(b.x-a.x)*m,a.z+(b.z-a.z)*m))hi=m;else lo=m}return lo}}return 1}
+  // (It stops the view, and ropes: game/motion/geometry.js.)
+  pisos.raio=raio
 
-  return {grupo,comum,altura,chao,g,pisos,raio,segue,get ativo(){return ativo},get base(){return base},
+  return {grupo,comum,CHAO,altura,chao,g,pisos,raio,segue,get ativo(){return ativo},get base(){return base},
     // `c`: the world, with its map made (universo.js, assa); `carta`: how the
     // sheet lies on it; `nivel`: what height of the map is y = 0 (the sea's, where there is one).
     poe(c,carta_,{nivel,lugares=[],molda=null}){
@@ -208,5 +268,5 @@ export function relevo(renderer,u,{low,leve,sombra}){
       grupo.visible=true
     },
     grao(t){comum.grao.value=t},
-    some(){ativo=false;grupo.visible=false},solta(){for(const n of niveis){n.t.dispose();n.terra.material.dispose();n.mar.material.dispose()}cheia.dispose();oca.dispose()}}
+    some(){ativo=false;grupo.visible=false},solta(){alturas.dispose();for(const n of niveis){n.terra.material.dispose();n.mar.material.dispose()}cheia.dispose();oca.dispose()}}
 }

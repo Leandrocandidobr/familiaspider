@@ -89,6 +89,7 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 
 - **Lua:** gravidade baixa, base da família, ninho de Pulões e uma nave caída.
 - **Fuzuê**, a feira colorida; **Mil Ilhas**, quase só mar; **Poeirão**, o deserto; **Picolé**, o gelo. Cada um tem um povoado, gente para conversar e quatro missões. Mais longe há sempre outro planeta, sorteado, o mesmo para todo mundo: tem plantas, bichos, um posto com alguém dentro e missões.
+- **Paisagem:** morros a poucos passos do povoado, montanhas com neve no alto, mesas de pedra e vulcões, floresta até onde a vista alcança e grama que balança com o vento e abre caminho para quem passa. É tudo procedural: cada árvore é pensada pela placa de vídeo a partir do número do quadrado de chão em que está, então não ocupa memória, e está sempre no mesmo lugar para todo mundo. De perto a mesma árvore vira um modelo de verdade, com tronco para escalar; o jipe e os robôs derrubam as que estiverem no caminho.
 - **Bichos:** capivaras que brilham, coelhos na Lua, pinguins, camelos de três corcovas, baleias que saltam do mar e das dunas. Ninguém machuca nenhum: dá para dar petisco, fazer amizade e fazer carinho. Cada um que se vê entra no álbum, no menu.
 - **Veículos:** o botão do carro chama, e ele desce do céu. **Brasa**, o jipe vermelho e azul, vira um robô bombeiro; **Canarinho**, o bugue amarelo e verde, vira um robô passarinho, que plana. Onde tem mar há a lancha **Lambari**. Os robôs dão soco, atiram e fazem as missões também.
 - **Trajes:** doze trajes de astronauta de corpo inteiro, com capacete e mochila a jato, e três armas (Laser, Bolhão e Raio de Gelo). São postos por cima do corpo de quem joga, na medida de cada um; as roupas da cidade ficam como estavam.
@@ -109,6 +110,7 @@ Tudo está em `src/cosmos/`:
 
 - `cidade.js` é a nave na cidade, e `index.js` o voo e os mundos; `universo.js` é o espaço, `carta.js` a folha plana em que se joga perto do chão, `relevo.js` o chão, `mapa.js` o mapa de cada mundo.
 - `mundos.js` diz que mundos há e `conteudo.js` o que há em cada um: lugares, gente, plantas, inimigos e missões. `povoados.js` monta as vilas.
+- `floresta.js` são as matas (de longe, cartões com o retrato de cada árvore; de perto, os modelos de `arvores.js`), `relva.js` a grama e `mato.js` as pedras e as plantas miúdas. As contas da mata são as mesmas aqui e na placa (`ruido.js`, `SORTE`).
 - `fauna.js` diz o que os bichos fazem e `bichario.js` desenha cada um; `veiculos.js` é como se dirige e `maquinas.js` as peças dos carros, cada uma com um lugar no carro e outro no robô; `sorteio.js` mobilia os planetas sorteados.
 - `oceano.js` é o fundo do mar da Terra: o relevo, os lugares e as missões. `mar.js` é como ele se vê, `nado.js` como se nada, `bichos-do-mar.js` e `marinhos.js` os bichos e os corais, e `mergulho.js` a entrada pela cidade.
 - `cabine.js`, `painel.js` e `telas.js` são a cabine e os botões; `traje.js` e `armadura.js`, os trajes; `bando.js`, os inimigos.

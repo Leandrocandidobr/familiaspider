@@ -29,12 +29,10 @@ const PLANTAS={
   vivo:(r,t)=>[
     {n:['capim','samambaia','flor'],cela:3.8,raio:46,chance:.55,k:[.5,1.2],pe:.02,inclina:.8,balanca:true,moita:60,falha:-.2},
     {n:['cogumelo','caracol','gelatina','polvinho'].filter((_,i)=>(r()*4|0)!==i),cela:16,raio:130,chance:.5,k:[.6,1.8],pe:.04,inclina:.7,solido:.4,moita:130,falha:-.1,tons:t},
-    {n:[['pirulito','pirulitoB'],['polvao','mola'],['nuvem','trancada']][r()*3|0],cela:34,raio:420,chance:.56,k:[1.2,2.8],pe:.03,inclina:.55,solido:.22,moita:320,falha:-.12},
-    {n:['cogumelao'],de:'feitos',cela:96,raio:640,chance:.4,k:[.8,2.8],pe:.04,inclina:.5,solido:.25,moita:460,falha:0,tons:t}],
+    ...(void r(),[])],
   mar:(r,t)=>[
     {n:['capim','samambaia','flor'],cela:3.8,raio:46,chance:.5,k:[.5,1.2],pe:.02,inclina:.8,faixa:[4,400],balanca:true,moita:70,falha:-.2},
-    {n:['palmeira','palmeiraB'],de:'feitos',cela:16,raio:330,chance:.42,k:[.9,1.6],pe:.03,inclina:.55,faixa:[1.6,70],solido:.10,moita:150,falha:-.05},
-    {n:['pirulito','trancada','polvinho'],cela:30,raio:380,chance:.5,k:[1.1,2.4],pe:.03,inclina:.7,faixa:[12,420],solido:.2,moita:260,falha:-.1}],
+    {n:['trancada','polvinho'],cela:30,raio:200,chance:.5,k:[1.1,2.4],pe:.03,inclina:.7,faixa:[12,420],solido:.2,moita:260,falha:-.1}],
   areia:(r,t)=>[
     {n:['espinho','garra'],cela:9,raio:80,chance:.26,k:[.5,1.2],pe:.04,inclina:.8,moita:90,falha:.1},
     {n:['cacto','cactoB'],de:'feitos',cela:26,raio:330,chance:.4,k:[.8,1.7],pe:.03,inclina:.6,solido:.3,moita:260,falha:.05},
@@ -51,6 +49,17 @@ const PLANTAS={
     {n:['cristaisB','cristais'],de:'feitos',cela:34,raio:230,chance:.5,k:[.4,1.9],pe:.05,inclina:.7,solido:.5,moita:240,falha:.25,tons:t},
     {n:['luminaria','abajur'],cela:52,raio:300,chance:.3,k:[1,2.4],pe:.03,inclina:.5,solido:.2,moita:300,falha:.05}]
 }
+// The woods and the grass of each (floresta.js, relva.js): `f` throws dice of their own.
+const tons=h=>[h,gira(h,.03),gira(h,-.035),claro(gira(h,.01),1.12)],um=(f,...q)=>q[floor(f()*q.length)],MATAS={
+  vivo:(f,t,p)=>{const a=um(f,['copa','copaB'],['larga','copa'],['chorao','copaB'],['alta','altaB'],['copa','alta']),b=um(f,['larga','alta'],['chorao','larga'],['copaB','altaB'],['copa','chorao']),e=um(f,['pirulito','pirulitoB'],['polvao','mola'],['nuvem','trancada']);return {floresta:{onda:210+150*f(),q:-.02+.24*f(),ralo:.045,denso:.86,alto:[2.4,400],inclina:.95,tipos:[...a.map((n,i)=>({n,peso:2.4-i,k:[.75,1.5],tons:tons(t[0])})),...b.map((n,i)=>({n,peso:1.3-i*.4,k:[.75,1.5],tons:tons(t[1+i])})),...e.map(n=>({n,de:'mato',peso:.3,k:[1.1,2.3],tronco:.4})),{n:'cogumelao',de:'feitos',peso:.4,k:[.8,2.3],tronco:.9,tons:t}]},
+    relva:{cobre:.9+.15*f(),de:1.2,ate:430,inclina:1.1,alto:[.28,.60+.2*f()],ponta:claro(p[4],1.25),mistura:.3,flores:[t[2],0xffffff,t[3]]},neve:[410,570,claro(p[5],1.12)]}},
+  mar:(f,t,p)=>({floresta:{onda:200+120*f(),q:.06+.18*f(),ralo:.06,denso:.88,alto:[1.8,560],inclina:1,tipos:[{n:'palmeira',de:'feitos',peso:2,k:[.9,1.6],alto:[1.6,15],tronco:.2},{n:'palmeiraB',de:'feitos',peso:2,k:[.9,1.7],alto:[1.6,15],tronco:.2},{n:um(f,'copa','larga','chorao'),peso:3,k:[.75,1.5],alto:[8,480],tons:tons(gira(p[1],0))},{n:'alta',peso:1.5,k:[.8,1.5],alto:[30,560],tons:tons(gira(p[2],0))},{n:'copaB',peso:.6,k:[.8,1.4],alto:[8,320],tons:tons(t[2])}]},
+    relva:{cobre:1,de:3.2,ate:560,inclina:1.1,alto:[.28,.72],ponta:claro(p[1],1.2),mistura:.3,flores:[0xffe060,0xffffff,t[3]]}}),
+  areia:(f,t,p)=>({floresta:{cela:12,onda:300+100*f(),q:-.12+.14*f(),ralo:.02,denso:.5,alto:[-500,360],inclina:.62,tipos:[{n:'acacia',peso:3,k:[.8,1.5],tons:tons(gira(p[4],0))},{n:'acaciaB',peso:2,k:[.8,1.5],tons:tons(gira(p[2],0))},{n:'baoba',peso:.9,k:[.9,1.5],tronco:1.3,tons:tons(t[0])}]},relva:{cobre:.55,de:-500,ate:380,inclina:.7,alto:[.24,.58],ponta:claro(p[5],1.05),mistura:.45}}),
+  gelo:(f,t,p)=>({floresta:{onda:260+80*f(),q:.02+.14*f(),ralo:.035,denso:.82,alto:[-500,440],inclina:.95,tipos:[{n:'nevado',peso:3,k:[.75,1.4],tons:tons(gira(p[0],0))},{n:'nevadoB',peso:2,k:[.8,1.5],tons:tons(gira(p[3],0))}]},relva:{cobre:.36,de:-500,ate:220,inclina:.7,alto:[.16,.42],ponta:0xffffff,mistura:.5}}),
+  fogo:(f,t)=>({floresta:{cela:11,onda:260,q:-.02,ralo:.03,denso:.6,alto:[-500,420],inclina:.8,cor:0x3a2a30,tipos:[{n:'seca',peso:2,k:[.8,1.5],tons:[0xff8a3a,0xffc04a,0xff5a3a]},{n:'secaB',peso:2,k:[.8,1.6],tons:[0xffa83a,0xff6a2a]}]}}),
+  lua:(f,t)=>f()<.55?{floresta:{cela:12,onda:300,q:-.06,ralo:.02,denso:.55,alto:[-900,300],inclina:.6,tipos:[{n:'cogumelao',de:'feitos',peso:2,k:[.5,1.6],tronco:.8,tons:t},{n:'cogumelo',de:'feitos',peso:3,k:[.8,2],tronco:.4,tons:t}]}}:{}
+}
 const BICHOS={vivo:['capivara','pernalta','arraia','borboleta','tatu','coelho'],mar:['siri','arara','baleia','peixe','capivara','arraia'],areia:['corcova','tatu','calango','dunas','arraia'],gelo:['pinguim','peludo','arraia','coelho'],fogo:['tatu','calango','pernalta','arraia'],lua:['coelho','peludo','arraia','tatu']}
 const PARTES={capivara:'Capi',pernalta:'Pern',arraia:'Arraia',borboleta:'Borbo',tatu:'Tatu',coelho:'Coelho',siri:'Siri',arara:'Arara',baleia:'Baleia',peixe:'Peixe',corcova:'Corcova',calango:'Calango',pinguim:'Pingui',peludo:'Pelu'},FINAIS=['zeca','mbu','tuba','lino','xará','nhoca','zão','goiaba','rico','lume']
 
@@ -60,6 +69,7 @@ export function recheia(m){
   const r=dado(semente('recheio'+m.n)),T_=m.pal,vivo=[T_[1],T_[2],T_[4]].map(h=>gira(h,0)),t=[gira(T_[4],.08),gira(T_[1],-.06),gira(T_[2],.4),gira(T_[4],.55)],cara=m.cara
   Object.assign(m,{pedra:claro(T_[6],1.25),bicho:Array.from({length:3},()=>{const c=new T.Color().setHSL(r(),.75,.68);return [c.r,c.g,c.b]}),frase:'Ninguém passou por aqui ainda',poCor:claro(T_[2],1.05),
     mato:[...(PLANTAS[cara]??PLANTAS.lua)(r,t),{n:['pedra1','pedra2','pedra3'],cela:11,raio:70,chance:.30,k:[.12,.5],pe:.12,inclina:1,tons:[claro(T_[6],1.2),claro(T_[3],1.1)]},{n:['rocha1','rocha2','rocha3'],cela:74,raio:620,chance:.34,k:[.9,3.6],pe:.12,inclina:1.1,solido:.80,tons:[claro(T_[6],1.15),claro(T_[0],1.2)]},...(r()<.6&&cara!=='mar'?[{n:['arco','arcoB'],de:'feitos',cela:300,raio:1300,chance:.42,k:[1.6,5.2],pe:.08,inclina:.6,tons:[claro(T_[6],1.2),claro(T_[1],1)]}]:[])]})
+  Object.assign(m,(MATAS[cara]??MATAS.lua)(dado(semente('mata'+m.n)),t,T_))
   // Three or four kinds of animals, each of a colour and a name of here.
   const L=[...(BICHOS[cara]??BICHOS.lua)],n=3+(r()<.5?1:0),l=[];for(let i=0;i<n&&L.length;i++){const b=L.splice(floor(r()*L.length),1)[0],q=b==='dunas'?'baleia':b,tom=r()<.5?gira(T_[2+3*(i%2)],r()*.5):new T.Color().setHSL(r(),.55,.70).getHex(),w=r()*6.283,d=78+r()*34;l.push({b:q,tom,nome:PARTES[q]+(q==='arraia'||q==='baleia'||q==='arara'||q==='corcova'||q==='coelho'||q==='peixe'||q==='siri'||q==='calango'||q==='tatu'?'-':'')+FINAIS[floor(r()*FINAIS.length)],chance:.4+.3*r(),...(b==='dunas'&&{areia:true}),...(!['baleia','peixe','siri'].includes(q)&&i<2&&{perto:[round(cos(w)*d),round(sin(w)*d)]})})}
   m.fauna=l

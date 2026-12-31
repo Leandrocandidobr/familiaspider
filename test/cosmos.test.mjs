@@ -106,3 +106,20 @@ test('who dives has something to wear, and breathes in it',async()=>{
   const {TRAJES}=await import('../src/cosmos/traje.js'),l=TRAJES.filter(t=>t.mar);assert.ok(l.length>=5);assert.ok(l.filter(t=>!t.trava).length>=4,'most of them from the start');assert.equal(new Set(TRAJES.map(t=>t.id)).size,TRAJES.length)
   for(const t of l)if(t.trava){const [mundo_,missao]=t.trava;assert.ok(MUNDOS[mundo_].missoes.some(x=>x.id===missao),'what opens '+t.id)}
 })
+test('there are hills a walk from where people live, mountains to be seen beyond, and level ground at home',async()=>{
+  const {FINO,ALTURA}=await import('../src/cosmos/relevo.js'),{terraDe}={terraDe:m=>{const g=assa(m,256);let r=g.next();while(!r.done)r=g.next();const H=alturaDo(r.value),C=carta(),d=new T.Vector3();C.poe(new T.Vector3(),m.R,new T.Vector3(...m.centro),0);const h0=H(...m.centro.map(x=>x/Math.hypot(...m.centro)));return (x,z)=>{C.dir(x,z,d);const h=H(d.x,d.y,d.z);return (h-(m.mar??h0))*ALTURA[m.cara]+FINO[m.cara](x,z,h,0,m.sem,m.mar??-1)}}}
+  for(const id of ['fuzue','mil','poeirao','picole']){
+    const y=terraDe(MUNDOS[id]),faixa=(a,b,n=900)=>{let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const w=i*2.39996,r=a+(b-a)*Math.sqrt(i/n),h=y(Math.cos(w)*r,Math.sin(w)*r);lo=Math.min(lo,h);hi=Math.max(hi,h)}return [lo,hi]}
+    const casa=faixa(0,45),perto_=faixa(120,520),longe=faixa(600,3200,3000);assert.ok(casa[1]-casa[0]<40,id+' home '+casa);assert.ok(perto_[1]-Math.max(perto_[0],MUNDOS[id].mar?0:-1e9)>42,id+' hills '+perto_);assert.ok(longe[1]>240,id+' mountains '+longe)
+  }
+})
+test('a wood is the same for the game and for the card, and is made of trees there are',async()=>{
+  const {SORTE}=await import('../src/cosmos/ruido.js'),{mataEm}=await import('../src/cosmos/relevo.js');for(const k of [374761393,668265263,1274126177,-2048144789])assert.ok(SORTE.includes((k>>>0)+'u'),'the same number '+k)
+  await import('../src/cosmos/arvores.js');await import('../src/cosmos/feitos.js');const {abre}=await import('../src/cosmos/coisas.js'),M={arvores:await abre('arvores'),feitos:await abre('feitos')},lista=readFileSync(new URL('../scripts/cosmos/lista.mjs',import.meta.url),'utf8')
+  for(const [n,{geo,tam}] of Object.entries(M.arvores)){const t=geo.index.count/3;assert.ok(t>90&&t<1000,n+' '+t);assert.ok(tam.y>5&&tam.y<17,n+' '+tam.y);assert.ok(geo.boundingBox.min.y<-.4&&geo.boundingBox.min.y>-1.2,n+' has a root');for(const v of geo.attributes.position.array)assert.ok(Number.isFinite(v),n)}
+  let com=0;for(const m of [...mundos(),...sorteados]){const f=m.floresta;if(!f)continue;com++
+    assert.ok(f.tipos.length>=2&&f.tipos.length<=10,m.id);assert.ok(f.denso<=1&&f.ralo<f.denso&&f.alto[0]<f.alto[1]);for(const o of f.tipos){assert.ok(o.peso>0&&o.k[0]<=o.k[1],o.n);if(o.de==='mato')assert.ok(new RegExp('\\b'+o.n+'\\b').test(lista),o.n);else assert.ok(M[o.de??'arvores'][o.n],m.id+' '+o.n)}
+    let n=0;for(let i=0;i<900;i++)n+=mataEm((i%30)*70,(i/30|0)*70,m.sem%997,f.onda,f.q);n/=900;assert.ok(n>.12&&n<.96,m.id+' how much of it is wood '+n)
+  }
+  assert.ok(com>=4+sorteados.length*.7,'most worlds have woods: '+com)
+})

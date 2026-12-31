@@ -85,10 +85,8 @@ Object.assign(MUNDOS.fuzue,{
   pedra:0xd0a8e0,centro:[-.85,.321,.417],bicho:[[1,.55,.85],[.55,.95,.85],[1,.85,.4]],frase:'Tudo é colorido, até a grama',poCor:0xf0b8e0,
   fauna:[{b:'capivara',tom:0xb48ad6,perto:[80,-26],chance:.6},{b:'borboleta',perto:[-30,48]},{b:'pernalta',tom:0xe8a0d0,perto:[-190,150]},{b:'arraia',tom:0xc88af4,perto:[40,30]}],
   mato:[
-    {n:['capim','blocos','flor'],cela:3.6,raio:46,chance:.60,k:[.5,1.2],pe:.02,inclina:.8,faixa:[1.4,300],balanca:true,moita:60,falha:-.25},
+    {n:['capim','blocos','flor'],cela:4.6,raio:36,chance:.60,k:[.5,1.2],pe:.02,inclina:.8,faixa:[1.4,300],balanca:true,moita:60,falha:-.25},
     {n:['cogumelo','caracol','gelatina','samambaia'],de:'mato',cela:15,raio:130,chance:.52,k:[.6,1.6],pe:.04,inclina:.7,faixa:[1.6,340],solido:.4,moita:120,falha:-.1,tons:[0xff7ac0,0xffb04a,0x7ad8ff,0xc98aff]},
-    {n:['pirulito','pirulitoB','polvao','mola','nuvem'],cela:36,raio:420,chance:.56,k:[1.1,2.4],pe:.03,inclina:.55,faixa:[2.4,260],solido:.22,moita:330,falha:-.12},
-    {n:['cogumelao'],de:'feitos',cela:88,raio:640,chance:.46,k:[1.0,2.6],pe:.04,inclina:.5,faixa:[2.6,240],solido:.25,moita:460,falha:0,tons:[0xff6ab0,0xff9a4a,0x9a6aff,0x4ad0c0]},
     {n:['arco','arcoB'],de:'feitos',cela:260,raio:1300,chance:.42,k:[1.6,4.6],pe:.08,inclina:.6,faixa:[2,400],tons:[0xd08ae0,0xe0a080,0x90b0e0]},
     ...pedras([0xc88ad8,0x9a6ac0,0xe0a8c8])
   ]
@@ -98,8 +96,7 @@ Object.assign(MUNDOS.mil,{
   fauna:[{b:'siri',tom:0xff7a4a,perto:[44,92],chance:.7},{b:'arara',perto:[-20,-10]},{b:'peixe',perto:[6,196],chance:.6},{b:'baleia',tom:0x4478b4,chance:.6},{b:'capivara',tom:0xb07a48,nome:'Capivara-de-praia',chance:.3}],
   mato:[
     {n:['capim','samambaia','flor'],cela:3.8,raio:46,chance:.55,k:[.5,1.15],pe:.02,inclina:.8,faixa:[5,400],balanca:true,moita:70,falha:-.2},
-    {n:['palmeira','palmeiraB'],de:'feitos',cela:15,raio:330,chance:.46,k:[.9,1.6],pe:.03,inclina:.55,faixa:[1.6,70],solido:.10,moita:150,falha:-.05},
-    {n:['trancada','polvinho','samambaia'],cela:30,raio:380,chance:.55,k:[1.2,2.6],pe:.03,inclina:.7,faixa:[14,420],solido:.2,moita:260,falha:-.1},
+    {n:['trancada','polvinho','samambaia'],cela:30,raio:200,chance:.55,k:[1.2,2.6],pe:.03,inclina:.7,faixa:[14,420],solido:.2,moita:260,falha:-.1},
     ...pedras([0xb8a888,0x988a72,0xd8ccb0])
   ]
 })
@@ -123,6 +120,35 @@ Object.assign(MUNDOS.picole,{
     {n:['luminaria','abajur'],cela:44,raio:300,chance:.36,k:[1,2],pe:.03,inclina:.5,solido:.2,moita:300,falha:.05},
     ...pedras([0xb0d8f0,0x88b8e0,0xe8f6ff],1.1)
   ]
+})
+
+// --- Woods, grass and snow (floresta.js, relva.js, relevo.js) ---
+// floresta: `onda` how wide a wood is, `q` how much of the land has any, `ralo` and `denso` how many
+// squares have a tree out of a wood and in it, `alto` between what heights; tipos: how many of each
+// (peso), how large (k), and in what colours. relva: `cobre` how much of the ground, `alto` the blade.
+Object.assign(MUNDOS.fuzue,{
+  floresta:{onda:280,q:.14,ralo:.05,denso:.86,alto:[2.8,380],inclina:.95,cor:0xd873b4,tipos:[
+    {n:'copa',peso:3,k:[.75,1.45],tons:[0xff8cc6,0xffa9d6,0xf276b4,0xffbcae]},{n:'larga',peso:1.4,k:[.8,1.5],tons:[0xffb060,0xff9a70,0xffc65a]},
+    {n:'chorao',peso:1.2,k:[.8,1.5],tons:[0xc08aff,0xa070f0,0xd8a0ff]},{n:'alta',peso:1.6,k:[.8,1.4],tons:[0x5fe0c8,0x7af0b8,0x48c8d8]},{n:'altaB',peso:1,k:[.8,1.5],alto:[60,400],tons:[0x8f7af0,0x6fb0ff]},
+    {n:'pirulito',de:'mato',peso:.35,k:[1.1,2.2],tronco:.3},{n:'polvao',de:'mato',peso:.35,k:[1.1,2.2],tronco:.6},{n:'mola',de:'mato',peso:.35,k:[1.1,2.2],tronco:.3},{n:'cogumelao',de:'feitos',peso:.5,k:[.8,2.2],tronco:.9,tons:[0xff6ab0,0xff9a4a,0x9a6aff,0x4ad0c0]}]},
+  relva:{cobre:1.05,de:.6,ate:430,inclina:1.1,alto:[.30,.72],ponta:0x9ff0d0,mistura:.28,flores:[0xffe060,0xff8ad0,0xffffff]},neve:[400,560,0xfff0fa]
+})
+Object.assign(MUNDOS.mil,{
+  floresta:{onda:240,q:.20,ralo:.06,denso:.88,alto:[2.2,560],inclina:1,cor:0x4f9a4c,tipos:[
+    {n:'palmeira',de:'feitos',peso:2,k:[.9,1.6],alto:[1.6,15],tronco:.2},{n:'palmeiraB',de:'feitos',peso:2,k:[.9,1.7],alto:[1.6,15],tronco:.2},
+    {n:'copa',peso:3,k:[.75,1.5],alto:[8,460],tons:[0x5fae4c,0x74c25a,0x4c9a50,0x8fd05e]},{n:'larga',peso:1.4,k:[.8,1.6],alto:[8,460],tons:[0x6fb84e,0x58a64e]},
+    {n:'alta',peso:1.6,k:[.8,1.5],alto:[40,560],tons:[0x3f8f56,0x4fa060,0x66b45c]},{n:'copaB',peso:.45,k:[.8,1.3],alto:[8,300],tons:[0xffd23f,0xff8ac0,0xc080f0,0xffb03f]}]},
+  relva:{cobre:1.05,de:3.4,ate:560,inclina:1.1,alto:[.30,.74],ponta:0xc8ee7a,mistura:.34,flores:[0xffe060,0xffffff,0xff7a9a]}
+})
+Object.assign(MUNDOS.poeirao,{
+  floresta:{cela:12,onda:330,q:-.03,ralo:.022,denso:.52,alto:[-80,330],inclina:.62,cor:0xa89a4a,tipos:[
+    {n:'acacia',peso:3,k:[.8,1.4],tons:[0xb8b04a,0x9aa84e,0xd0b850]},{n:'acaciaB',peso:2,k:[.8,1.5],tons:[0xe0a84a,0xc8b04c]},{n:'baoba',peso:.55,k:[.9,1.5],tronco:1.3,tons:[0x9ab052,0xb8c060]}]},
+  relva:{cobre:.60,de:-90,ate:360,inclina:.7,alto:[.24,.56],ponta:0xf4d684,mistura:.5}
+})
+Object.assign(MUNDOS.picole,{
+  floresta:{onda:290,q:.10,ralo:.035,denso:.82,alto:[-60,420],inclina:.95,cor:0xa8cfe0,tipos:[
+    {n:'nevado',peso:3,k:[.75,1.4],tons:[0x4a98a8,0x3f86a0,0x5aa8b0]},{n:'nevadoB',peso:2,k:[.8,1.5],tons:[0x3f7f9a,0x4f94b0]}]},
+  relva:{cobre:.34,de:-60,ate:200,inclina:.7,alto:[.16,.40],ponta:0xffffff,mistura:.6}
 })
 
 // Rings all the way round a place, `n` of them, near `R` metres off, for the ship.

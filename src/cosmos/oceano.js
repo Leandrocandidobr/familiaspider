@@ -80,6 +80,8 @@ Object.assign(MUNDOS,{atlantida:{
 
 // The islands of Mil Ilhas have a reef round them too, and who goes with it.
 MUNDOS.mil.turvo=.44
+// And meadows of sea grass on the slopes (relva.js).
+MUNDOS.atlantida.relva={cobre:.62,de:-74,ate:44,inclina:.7,alto:[.34,.95],ponta:0x6fd07a,mistura:.55}
 MUNDOS.mil.mato.push(
   {n:['galhada','mesa','cerebro','tubos','leque','anemona'],de:'marinhos',cela:7.2,raio:62,chance:.62,k:[.6,1.7],pe:.04,inclina:1,faixa:[-46,-2.6],moita:60,falha:-.12,tons:vivos},
   {n:['galhadaB','mesaB','cerebro'],de:'marinhos',cela:34,raio:150,chance:.5,k:[1.8,3.6],pe:.05,inclina:.9,faixa:[-60,-5],moita:140,falha:-.1,tons:vivos,solido:.42},

@@ -46,3 +46,9 @@ float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return
 float rn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float rf3(vec3 p){return rn3(p)*.5+rn3(p*2.03+7.1)*.27+rn3(p*4.1+3.3)*.15+rn3(p*8.3+1.7)*.08;}
 `
+// And the very same numbers as `sorte` and `n2` give here (whole numbers, not
+// broken ones): so that a tree the card thinks of is where the game knows it to be.
+export const SORTE=/* glsl */`
+float sorte(ivec2 p,int s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+uint(s)*1274126177u;h=(h^(h>>13u))*1274126177u;h=(h^(h>>15u))*2246822507u;return float(h^(h>>13u))*(1./4294967296.);}
+float n2(vec2 p,int s){vec2 f=floor(p);ivec2 i=ivec2(f);vec2 q=p-f;q=q*q*q*(q*(q*6.-15.)+10.);float a=sorte(i,s),b=sorte(i+ivec2(1,0),s),c=sorte(i+ivec2(0,1),s),d=sorte(i+ivec2(1,1),s);return 2.*(a+(b-a)*q.x+(c-a)*q.y+(a-b-c+d)*q.x*q.y)-1.;}
+`

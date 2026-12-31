@@ -179,7 +179,11 @@ uniform float coverage,claro;uniform vec3 toque;
 ${LUZ}
 /* mais */
 void main(){
-  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 base=vC,V=normalize(cameraPosition-vP),eye=V,n=N,p=vP;float k=vB,ao=vA,a=coverage;
+  vec3 N=normalize(vN);
+  #ifndef SEMVIRA
+  if(!gl_FrontFacing)N=-N;
+  #endif
+  vec3 base=vC,V=normalize(cameraPosition-vP),eye=V,n=N,p=vP;float k=vB,ao=vA,a=coverage;
   #ifdef CARTAO
   vec4 t=texture2D(card,vUv);if(t.a<cutoff)discard;base*=t.rgb;a*=t.a;
   #endif

@@ -6,7 +6,7 @@ export function po(cena,u,{leve}={}){
   const N=leve?48:140,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3])
   const A=new T.InstancedBufferAttribute(new Float32Array(4*N),4),B=new T.InstancedBufferAttribute(new Float32Array(4*N),4),C=new T.InstancedBufferAttribute(new Float32Array(4*N),4);for(const x of [A,B,C])x.setUsage(T.DynamicDrawUsage);g.setAttribute('a',A);g.setAttribute('b',B);g.setAttribute('c',C);g.instanceCount=0
   const m=new T.Mesh(g,new T.ShaderMaterial({name:'Poeira',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{sol:u.sol,luzSol:u.luzSol,luzCeu:u.luzCeu},
-    vertexShader:'attribute vec4 a,b,c;varying vec2 q;varying vec4 k,l;void main(){q=position.xy;k=b;l=c;vec4 p=viewMatrix*vec4(a.xyz,1.);float s=sin(b.w),d=cos(b.w);p.xy+=mat2(d,s,-s,d)*position.xy*a.w;p.z+=a.w*.3;gl_Position=projectionMatrix*p;}',
+    vertexShader:'attribute vec4 a,b,c;varying vec2 q;varying vec4 k,l;void main(){q=position.xy;k=b;l=c;vec4 p=viewMatrix*vec4(a.xyz,1.);float s=sin(b.w),d=cos(b.w);p.xy+=mat2(d,s,-s,d)*position.xy*a.w*smoothstep(.5,3.4,-p.z);p.z+=a.w*.3;gl_Position=projectionMatrix*p;}',
     fragmentShader:`uniform vec3 sol,luzSol,luzCeu;varying vec2 q;varying vec4 k,l;
       void main(){float s=sin(k.w),d=cos(k.w),an=atan(q.y,q.x),r=length(q)+.10*sin(an*3.+k.w*7.)+.06*sin(an*7.-k.w*3.),v=l.w;
         // Lit (v over nought): a spark, bright in the middle. Else a puff that comes apart from within.

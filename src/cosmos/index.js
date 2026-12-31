@@ -10,6 +10,7 @@
 import * as T from 'three'
 import './feitos.js'
 import './marinhos.js'
+import './arvores.js'
 import {abre} from './coisas.js'
 import './conteudo.js'
 import './povoados.js'
@@ -29,6 +30,8 @@ import {sombras,marca} from './sombra.js'
 import {frota as frotaDe} from './frota.js'
 import {po as poDe} from './po.js'
 import {mato as matoDe} from './mato.js'
+import {floresta as florestaDe} from './floresta.js'
+import {relva as relvaDe} from './relva.js'
 import {fauna as faunaDe,ESPECIES} from './fauna.js'
 import {vilas} from './vila.js'
 import {MONTA} from './conteudo.js'
@@ -54,7 +57,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   const u=luzes(),sombra=leve?null:sombras(renderer,u,{lado:low?1024:1536}),uni=universo(renderer,{low,leve}),{cab,nave,painel,snd}=posto,C=carta(),casaC=carta(),tinta=tintas(u,{sombra:!leve}),terra=relevo(renderer,u,{low,leve,sombra:!leve}),som=(n,...x)=>snd.toca(n,...x)
   // What stands near: the land and all that is on it.
   const cena=new T.Scene(),camera=new T.PerspectiveCamera(60,1,reverso?.1:.4,reverso?4e5:1.2e5);cena.add(terra.grupo)
-  const po=poDe(cena,u,{leve}),bolas=tiros(cena),veste=trajeDe({tinta,u,leve}),mar=marDe({cena,u,leve})
+  const relva=relvaDe({cena,u,terra,low,leve}),po=poDe(cena,u,{leve}),bolas=tiros(cena),veste=trajeDe({tinta,u,leve}),mar=marDe({cena,u,leve})
   // --- The last sheet: what is too bright is brought in, and the edges fall away --------------
   const plana=new T.OrthographicCamera(-1,1,1,-1,0,1),folha=new T.Scene(),uf={cor:{value:alvo.texture},tempo:{value:0},branco:{value:0},preto:{value:0}}
   {const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({name:'Revelar o cosmos',depthTest:false,depthWrite:false,uniforms:uf,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -66,16 +69,16 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   const olho=V(),qo=new T.Quaternion(),olhoS=V(),qS=new T.Quaternion(),a=V(),b=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),qi=new T.Quaternion(),e1=new T.Euler(0,0,0,'YXZ'),acima=V(0,1,0),solL=V(),solC=V(),qCam=new T.Quaternion(),origem=V()
   let pe=null,sobra=0,olharX=0,olharY=0,solto=0,frota=null,minha=null,voltas=null,alvoP=null,tf=0,dormeS=null,ultimo='',cadencia=0,ladoTiro=1
   // Solid things are kept by the session on foot; until there is one, here.
-  let vila=null,mato=null,fauna=null,mis=null,veic=null,nado=null
+  let vila=null,mato=null,mata=null,fauna=null,mis=null,veic=null,nado=null
   // The pack on the back, how much is left in it; and the gun.
   let tanque=1,noAr=0,jato=0,saque=0,gatilho=0;const mira=V(),gesto={kind:'cast',u:.45,side:-1,aim:V(),w:1}
   let preparo=null,pronto=false,rumoT=null
-  const eu={get on(){return on},pausa:()=>pausa(),get pe(){return pe},desce:desembarca,embarca,pousa,decola,get modo(){return modo},get fase(){return fase},nave,uni,cab,terra,C,u,cena,camera,painel,po,snd,bolas,get mis(){return mis},get vila(){return vila},get mato(){return mato},get fauna(){return fauna},get veic(){return veic},get nado(){return nado},get minha(){return minha},veste,get dono(){return dono},get alt(){return altChao},get vista(){return vista},set vista(v){vista=v},
+  const eu={get on(){return on},pausa:()=>pausa(),get pe(){return pe},desce:desembarca,embarca,pousa,decola,get modo(){return modo},get fase(){return fase},nave,uni,cab,terra,C,u,cena,camera,painel,po,snd,bolas,get mis(){return mis},get vila(){return vila},get mato(){return mato},get mata(){return mata},relva,get fauna(){return fauna},get veic(){return veic},get nado(){return nado},get minha(){return minha},veste,get dono(){return dono},get alt(){return altChao},get vista(){return vista},set vista(v){vista=v},
     // All of it made and at hand, before anybody leaves.
     prepara(){
       return preparo??=(async()=>{
         const [f]=await Promise.all([frotaDe(tinta,u),uni.pronto]);frota=f;if(!minha){minha=frota.faz('jabuticaba',quem?.id??'outra');cena.add(minha.g)}
-        if(!pe){pe=sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca,sente,som,po});quem?.vestir?.(pe.jogo);pe.jogo.actor.root.visible=false;vila=vilas({cena,tinta,u,terra,S:pe.S,low,leve,monta:MONTA,som});pe.secos=()=>vila.secos;mato=matoDe({cena,tinta,u,terra,S:pe.S,low,leve});fauna=faunaDe({cena,tinta,u,terra,low,leve,po,som});veic=veiculos({cena,tinta,terra,S:pe.S,po,som,sente,leve,jogo:pe.jogo,luta:pe.luta,fere,dispara,aspecto:()=>W/H,secos:()=>vila.secos,topo:aoTopo});nado=nadoDe({jogo:pe.jogo,luta:pe.luta,terra,S:pe.S,po,som,sente,leve,fere,aspecto:()=>W/H,secos:()=>vila.secos,nivel:pe.ctx.nivel,topo:aoTopo});veic.comando=i=>({...i,laser:painel.tiro});
+        if(!pe){pe=sessao({renderer,cena,u,tinta,terra,low,leve,quem,toca,sente,som,po});quem?.vestir?.(pe.jogo);pe.jogo.actor.root.visible=false;vila=vilas({cena,tinta,u,terra,S:pe.S,low,leve,monta:MONTA,som});pe.secos=()=>vila.secos;mato=matoDe({cena,tinta,u,terra,S:pe.S,low,leve});mata=florestaDe({renderer,cena,tinta,u,terra,S:pe.S,low,leve,caiu});fauna=faunaDe({cena,tinta,u,terra,low,leve,po,som});veic=veiculos({cena,tinta,terra,S:pe.S,po,som,sente,leve,jogo:pe.jogo,luta:pe.luta,fere,dispara,aspecto:()=>W/H,secos:()=>vila.secos,topo:aoTopo,tomba:(o,x,z)=>mata.tomba(o,x,z)});nado=nadoDe({jogo:pe.jogo,luta:pe.luta,terra,S:pe.S,po,som,sente,leve,fere,aspecto:()=>W/H,secos:()=>vila.secos,nivel:pe.ctx.nivel,topo:aoTopo});veic.comando=i=>({...i,laser:painel.tiro});
           // Whichever has them in hand: something they drive, or the water.
           pe.ctx.veic={get dentro(){return veic.dentro||nado.on},passo:(dt,i)=>nado.on?nado.passo(dt,i):veic.passo(dt,veic.comando(i)),olha:l=>nado.on?nado.olha(l):veic.olha(l),filma:(c,dt)=>nado.on?nado.filma(c,dt):veic.filma(c,dt)};mis=missoes({cena,tinta,u,painel,som,vila,po});voltas=trafego({cena,frota,po,som,leve})}
         terra.grao(uni.u.grao.value);pronto=true
@@ -139,11 +142,13 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     casaC.poe(V(),c.R,centroDe(m),0);for(const x of voltas?.naves??[])x;voltas?.limpa();po.limpa();bolas.limpa();mis?.atual?.mundo!==m&&mis?.larga()
     const planos=vila.poe(m,C,l=>casaC.dir(l.x,l.z));terra.poe(c,C,{nivel:m.mar??h,lugares:planos,molda:m.molda??null});vila.assenta();if(pe)pe.mundo=m;pe?.jogo.motor.pesa(m.g);if(pe){pe.jogo.motor.g=23.5*(m.gBichos??m.g);pe.ctx.nivel.agua=-1e6}
     mato.poe(m,m.mato,{pula:(x,z,l)=>{for(const v of vila.lista)if(hypot(x-v.x,z-v.z)<v.r*(l.cela>60?1.25:.98))return true;return false}})
+    // (Some worlds have their people high above the sea: what grows where is told from there.)
+    const alem=m.mar?max(0,terra.altura(0,0)-40):0;mata.poe(m,m.floresta,vila.lista.map(v=>[v.x,v.z,v.r*(v.l.mal?.92:1)]),alem);relva.poe(m,m.relva,alem);terra.comum.neve.value.set((m.neve?.[0]??0)+(m.neve?alem:0),(m.neve?.[1]??0)+(m.neve?alem:0));if(m.neve)terra.comum.neveC.value.copy(cor(m.neve[2]??0xffffff))
     veic.poe(m);estacionou=false;fauna.poe(m,m.fauna,{ar:()=>vila.secos,fora:(x,z)=>vila.lista.some(v=>hypot(x-v.x,z-v.z)<v.r*(v.l.mal?1.2:.85))})
     C.entra(nave.p,b);C.giroEntra(b.x,b.z,q1);nave.v.applyQuaternion(q1);nave.q.premultiply(q1);qCam.premultiply(q1);nave.p.copy(b);modo='perto';fase='voo';dono=c;ambiente();terra.segue(nave.p,nave.p.y,true)
     if(ultimo!==c.id){ultimo=c.id;const novo=m.n!=null&&!guardado.mundos?.includes(c.id);painel.letreiro(m.nome,novo?'Planeta descoberto por você! +2 estrelas':m.frase??'',novo?4.4:3.6);if(novo){(guardado.mundos??=[]).push(c.id);guardado.estrelas+=2;guarda();som('descobre')}}
   }
-  function paraEspaco(){nado.larga();mar.desliga();C.giroSai(nave.p.x,nave.p.z,q1);C.sai(nave.p,b);nave.v.applyQuaternion(q1);nave.q.premultiply(q1);qCam.premultiply(q1);nave.p.copy(b);modo='espaco';ultimo='';terra.some();vila.limpa();mato.limpa();fauna.limpa();veic.limpa();voltas.limpa();po.limpa();mis.larga()}
+  function paraEspaco(){nado.larga();mar.desliga();C.giroSai(nave.p.x,nave.p.z,q1);C.sai(nave.p,b);nave.v.applyQuaternion(q1);nave.q.premultiply(q1);qCam.premultiply(q1);nave.p.copy(b);modo='espaco';ultimo='';terra.some();vila.limpa();mato.limpa();mata.limpa();relva.limpa();fauna.limpa();veic.limpa();voltas.limpa();po.limpa();mis.larga()}
 
   // --- Down on the ground, and up again ---------------------------------------------------------
   const pisoEm=(x,z)=>max(terra.chao(x,z),dono.m.mar?0:-1e9),meio=()=>minha.tam.y*.5+.55
@@ -419,6 +424,16 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     }
     painel.marcas(marcas,fov,W/H,modo!=='pe'&&vista==='dentro')
   }
+  // A tree goes over: leaves, of its own colour.
+  const caiu=o=>{som('tranco');for(let i=0;i<(leve?4:10);i++)po.solta(a.set(o.x+(Math.random()-.5)*3.4*o.k,o.y+(2.4+Math.random()*4)*o.k,o.z+(Math.random()-.5)*3.4*o.k),b.set((Math.random()-.5)*5,1+Math.random()*2,(Math.random()-.5)*5),.5+.5*Math.random(),1+Math.random()*.6,o.tom===0xffffff?0x8fc05a:o.tom,{peso:3})}
+  // The woods and the grass, round the eye; and who treads on it.
+  const pisam=[],limpos=[]
+  function verde(dt){
+    const p=modo==='pe'?pe.jogo.motor.position:null,o=veic?.atual;const baixa=alvoP??(fase==='chao'&&!p?nave.p:null);if(baixa&&mata&&!baixa.pad)mata.clareira(baixa.x,baixa.z,8.5);mata?.segue(olho,altChao,p,camera,dt,p&&(o?[o.p.x,o.p.y+(o.robo?2.6:1.2),o.p.z,o.robo?3.4:2.6]:[p.x,p.y+1,p.z,1.7]));pisam.length=limpos.length=0;if(hypot(nave.p.x-olho.x,nave.p.z-olho.z)<60&&modo==='pe')limpos.push([nave.p.x,nave.p.z,4.4])
+    if(p){if(!veic?.dentro)pisam.push([p.x,p.y,p.z,.95]);if(o)pisam.push([o.p.x,o.p.y,o.p.z,o.robo?2.0:2.4]);for(const f of pe.luta.foes){if(pisam.length>3)break;if(hypot(f.p.x-p.x,f.p.z-p.z)<20)pisam.push([f.p.x,f.p.y,f.p.z,.9*f.size])}
+      for(const v of vila.lista)if(hypot(v.x-p.x,v.z-p.z)<v.r+40)for(const q of [...v.pousos,...v.pisos??[]])if(limpos.length<12&&q.r)limpos.push([q.x,q.z,q.r])}
+    relva.segue(olho,altChao,camera,pisam,limpos)
+  }
   function desenha(dt){
     const era=renderer.getRenderTarget(),au=renderer.autoClear;renderer.autoClear=false
     const dePe=modo==='pe',deFora=!dePe&&vista==='fora';let fov
@@ -439,7 +454,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // By day the air hides the stars; where there is none they are always there.
     if(dentro_)uni.u.time.value+=dt;else uni.desenha(olhoS,qS,fov,W/H,H,dt,{dono,rumo:modo==='espaco'?a.copy(nave.v).normalize():null,risco:.42*nave.pulso});u.time.value=uni.u.time.value
     if(camera.fov!==fov||camera.aspect!==W/H){camera.fov=fov;camera.aspect=W/H;camera.updateProjectionMatrix()}
-    camera.position.copy(olho);camera.quaternion.copy(qo);camera.updateMatrixWorld(true);if(modo!=='espaco')terra.segue(olho,altChao);renderer.clearDepth();renderer.render(cena,camera)
+    camera.position.copy(olho);camera.quaternion.copy(qo);camera.updateMatrixWorld(true);if(modo!=='espaco'){terra.segue(olho,altChao);verde(dt)}renderer.clearDepth();renderer.render(cena,camera)
     uf.preto.value=preto;renderer.setRenderTarget(null);renderer.render(folha,plana);if(!fora&&!dePe&&!deFora)cab.desenha(null,1-preto)
     renderer.setRenderTarget(era);renderer.autoClear=au;mostra(fov)
   }

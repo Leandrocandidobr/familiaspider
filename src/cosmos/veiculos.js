@@ -18,7 +18,7 @@ export const VEICULOS={
   boto:{nome:'Boto',frase:'Submarino cor-de-rosa que solta torpedo',icone:'mergulho',top:14,turbo:27,pega:9,sub:true}
 }
 
-export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false}){
+export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false,tomba=()=>{}}){
   const E1=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),a=V(),b=V(),n=V(),quieto={x:0,y:0,quiet:true},pose={kind:'cadeira',u:.5,side:1,aim:V(),w:1,t:0}
   const todos=new Map();let mundo=null,atual=null,t=0,cam={yaw:0,pitch:.2,solto:0,p:V(),fov:0,d:9,novo:true},antesFov=0,jumpAntes=false,hitAntes=false
   const novo=id=>{const M=maquina(id,tinta);cena.add(M.raiz);const o={id,D:VEICULOS[id],M,p:V(),yaw:0,pitch:0,roll:0,vel:V(),vy:0,noChao:true,base:0,robo:false,muda:0,estado:'parado',tt:0,ritmo:0,vira:0,fase:0,soco:0,bateu:false,cala:0,hop:0,passoF:0};todos.set(id,o);return o}
@@ -30,12 +30,14 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     let h=terra.chao(x,z);if(mundo?.mar)h=max(h,-.62);S.query(x,z,x,z,c=>{for(const s of c){if(s.maxY>y+sobe||s.maxY<=h||x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ)continue;if(s.r?hypot(x-s.x,z-s.z)<s.r:(()=>{const [u,v]=local(s,x,z);return abs(u)<s.w/2&&abs(v)<s.d/2})())h=s.maxY}});return h
   }
   // Out of the walls, a round body of radius r; tells how hard it met them.
+  // (A tree, when it goes at any speed, is what gives way.)
+  const tombam=[]
   function encosta(o,r,alt,sobe){
-    let bate=0;S.query(o.p.x-r,o.p.z-r,o.p.x+r,o.p.z+r,c=>{for(const s of c){
+    let bate=0;tombam.length=0;S.query(o.p.x-r,o.p.z-r,o.p.x+r,o.p.z+r,c=>{for(const s of c){
       if(s.maxY<o.p.y+sobe||s.minY>o.p.y+alt||s===o.solido||s.tag==='hero')continue;let nx,nz,d
       if(s.r){const dx=o.p.x-s.x,dz=o.p.z-s.z,l=hypot(dx,dz)||1e-4;d=s.r+r-l;nx=dx/l;nz=dz/l}else{const [u,v]=local(s,o.p.x,o.p.z),cu=clamp(u,-s.w/2,s.w/2),cv=clamp(v,-s.d/2,s.d/2);let du=u-cu,dv=v-cv,l=hypot(du,dv);if(l<1e-4){const pu=s.w/2-abs(u),pv=s.d/2-abs(v);if(pu<pv){du=Math.sign(u)||1;dv=0;d=pu+r}else{du=0;dv=Math.sign(v)||1;d=pv+r}l=1}else d=r-l;du/=l;dv/=l;nx=du*s.cos+dv*s.sin;nz=-du*s.sin+dv*s.cos}
-      if(d<=0)continue;o.p.x+=nx*d;o.p.z+=nz*d;const k=o.vel.x*nx+o.vel.z*nz;if(k<0){bate=max(bate,-k);o.vel.x-=nx*k*1.35;o.vel.z-=nz*k*1.35}
-    }});return bate
+      if(d<=0)continue;if(s.arvore&&hypot(o.vel.x,o.vel.z)>5.5){tombam.push(s.arvore);continue}o.p.x+=nx*d;o.p.z+=nz*d;const k=o.vel.x*nx+o.vel.z*nz;if(k<0){bate=max(bate,-k);o.vel.x-=nx*k*1.35;o.vel.z-=nz*k*1.35}
+    }});for(const q of tombam){tomba(q,o.vel.x,o.vel.z);const k=o.robo?.96:.88;o.vel.x*=k;o.vel.z*=k;o.treme=max(o.treme??0,.35);sente(false)}return bate
   }
   const pancada=(o,k)=>{if(k<5)return;som('tranco');sente(k>14);po.roda(a.copy(o.p).setY(o.p.y+.8),leve?3:7,5,1.1,.5,0xe8e2d8,.8);o.treme=max(o.treme??0,min(1,k/18))}
 

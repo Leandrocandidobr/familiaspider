@@ -15,10 +15,10 @@ export function sombras(renderer,u,{lado=1024,raio=26}={}){
       // By whole dots, so that the edges do not crawl as it goes.
       const p=2*raio/lado,a=Math.round(foco.dot(x)/p)*p,b=Math.round(foco.dot(y)/p)*p,d=foco.dot(z);c.set(0,0,0).addScaledVector(x,a).addScaledVector(y,b).addScaledVector(z,d)
       cam.position.copy(c).addScaledVector(z,120);cam.up.copy(y);cam.lookAt(c);cam.updateMatrixWorld(true);cam.updateProjectionMatrix()
-      troca.length=0;cena.traverseVisible(o=>{if(o.isMesh&&o.customDepthMaterial&&o.layers.isEnabled(1)){troca.push(o,o.material);o.material=o.customDepthMaterial}})
+      troca.length=0;cena.traverseVisible(o=>{if(o.isMesh&&o.customDepthMaterial&&o.layers.isEnabled(1)){troca.push(o,o.material,o.count);o.material=o.customDepthMaterial;if(o.userData.perto!=null)o.count=o.userData.perto}})
       const era=renderer.getRenderTarget(),au=renderer.autoClear,db=renderer.state.buffers.depth;u.sombraS.value=0;u.sombraT.value=null
       if(reverso){db.setReversed(false);db.setClear(1)}
-      try{renderer.autoClear=true;renderer.setRenderTarget(t);renderer.render(cena,cam)}finally{if(reverso)db.setReversed(true);renderer.setRenderTarget(era);renderer.autoClear=au;for(let i=0;i<troca.length;i+=2)troca[i].material=troca[i+1]}
+      try{renderer.autoClear=true;renderer.setRenderTarget(t);renderer.render(cena,cam)}finally{if(reverso)db.setReversed(true);renderer.setRenderTarget(era);renderer.autoClear=au;for(let i=0;i<troca.length;i+=3){troca[i].material=troca[i+1];if(troca[i].userData.perto!=null)troca[i].count=troca[i+2]}}
       u.sombraT.value=t.depthTexture;u.sombraM.value.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse);u.sombraS.value=1/lado
     }}
 }

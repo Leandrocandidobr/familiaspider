@@ -58,7 +58,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},novoBicho=
       gente(n,x,z,g,o={}){const [a,b]=onde(x,z);v.gente.push({k:.60,...o,n,x:a,z:b,y:(o.nivel??terra.altura(a,b))+(o.y??0),yaw:g*G+giro,yaw0:g*G+giro,corpo:null,perto:false})},
       pouso(x,z,o={}){const [a,b]=onde(x,z);v.pousos.push({x:a,z:b,y:terra.altura(a,b)+(o.y??0),r:o.r??6,meu:!!o.meu,quem:null,yaw:(o.g??0)*G+giro})},
       teleporte(x,z,cor=0x6fe3ff,{nivel=null}={}){
-        const [a,b]=onde(x,z),h=nivel??terra.altura(a,b);partes.push([tora(2.1,1.9,.28,0x3a4058,70,24),em(a,h,b)],[argola(1.72,.09,cor,255,36),em(a,h+.32,b,0,1,PI/2)])
+        const [a,b]=onde(x,z),h=nivel??terra.altura(a,b);(v.pisos??=[]).push({x:a,z:b,r:2.3});partes.push([tora(2.1,1.9,.28,0x3a4058,70,24),em(a,h,b)],[argola(1.72,.09,cor,255,36),em(a,h+.32,b,0,1,PI/2)])
         const mat=feixe(cor),o=new T.Mesh(new T.CylinderGeometry(1.55,1.7,5.2,28,1,true).translate(0,2.6,0),mat);o.position.set(a,h+.3,b);o.renderOrder=24;esperas.push(o);v.solidos.push(S.add({x:a,z:b,y:h,w:4,d:4,r:2,h:.28,tag:'building',grip:false}));v.tele={x:a,z:b,y:h+.28,mat}
       },
       // Those who stand guard, or lie in wait: {tipo:how many}, round (x,z).
