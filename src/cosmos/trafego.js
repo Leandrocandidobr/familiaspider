@@ -7,9 +7,20 @@ export function trafego({cena,frota,po,som,leve}){
   const naves=[],e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),a=V();let espera=2,abriu=false,qual=Math.floor(random()*6)
   const larga=n=>{if(n.pouso?.quem===n)n.pouso.quem=null;n.c.solta();naves.splice(naves.indexOf(n),1)}
   function nova(p,ja=false){const [m,cor]=CASCOS[qual++%CASCOS.length],c=frota.faz(m,cor),n={c,pouso:p,ato:ja?'chao':'vem',t:0,dura:ja?8+18*random():14+5*random(),w:p.sai!=null?p.sai+(random()-.5)*1.1:random()*6.283,yaw:0,h:0,lado:(random()-.5)*.8};p.quem=n;cena.add(c.g);naves.push(n);return n}
-  return {naves,limpa(){abriu=false;espera=min(espera,2);for(const n of [...naves])larga(n)},
+  // Those that only go by, over the roofs: one, or three together.
+  let falta=1.5;const passam=[]
+  function cruza(olho,ja,piso_){
+    const w=random()*6.283,r=(random()-.5)*260,h=46+random()*120,v=62+random()*46,n=random()<.4&&!leve?3:1,[m,cor]=CASCOS[qual++%CASCOS.length],s0=ja?-300+600*random():-1500
+    for(let i=0;i<n;i++){const c=frota.faz(m,cor);c.forca.value=.9;cena.add(c.g);passam.push({c,w,piso:piso_,x:olho.x,z:olho.z,r:r+(i?(i*2-3)*13:0),h:h-(i?3:0),v,s:s0-(i?13:0),t:random()*6})}
+  }
+  function voam(dt,olho,quantos,piso){
+    falta-=dt;if(falta<=0&&passam.length<quantos){falta=5+9*random();cruza(olho,passam.jaFoi!==true,piso);passam.jaFoi=true}
+    for(let i=passam.length-1;i>=0;i--){const o=passam[i],S=sin(o.w),C=cos(o.w);o.s+=o.v*dt;o.t+=dt;if(o.s>1700){o.c.solta();passam.splice(i,1);continue}o.c.g.position.set(o.x-S*o.s+C*o.r,o.piso+o.h+2.2*sin(o.t*.7),o.z-C*o.s-S*o.r);e.set(.03*sin(o.t*.9),o.w,.07*sin(o.t*.6));o.c.g.quaternion.setFromEuler(e)}
+  }
+  return {naves,passam,limpa(){falta=1.5;passam.jaFoi=false;for(const o of passam)o.c.solta();passam.length=0;abriu=false;espera=min(espera,2);for(const n of [...naves])larga(n)},
     // `pousos`: the pads there are; `olho`: the eye.
-    passo(dt,pousos,olho,cor=0xd0d0dc,{most=leve?1:4,cheio=0,pare=false}={}){
+    passo(dt,pousos,olho,cor=0xd0d0dc,{most=leve?1:4,cheio=0,pare=false,ceu=0,piso=0}={}){
+      if(ceu||passam.length)voam(dt,olho,pare?0:ceu,piso)
       const livres=pousos.filter(p=>!p.quem&&!p.meu);espera-=dt;if(!pare&&espera<=0&&livres.length&&naves.length<most){const ja=naves.length<cheio&&!abriu;espera=ja?0:(7+9*random())*4/max(4,most);nova(livres[Math.floor(random()*livres.length)],ja||naves.length===0&&random()<.7);if(naves.length>=cheio)abriu=true}
       for(const n of [...naves]){
         const {c,pouso:p}=n,meio=c.tam.y*.5+.55;n.t+=dt;let d=0,h=0,gas=.4,giro=0,tomba=0

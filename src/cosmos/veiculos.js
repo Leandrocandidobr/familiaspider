@@ -17,7 +17,9 @@ export const VEICULOS={
   calango:{nome:'Calango',frase:'Bugue de duna, com rabo e prancha',icone:'carro',top:34,turbo:54,pega:21,sobe:.35},
   lambari:{nome:'Lambari',frase:'Lancha pra voar por cima da onda',icone:'mergulho',top:30,turbo:48,pega:15,mar:true},
   // Under water: it goes any way its driver looks.
-  boto:{nome:'Boto',frase:'Submarino cor-de-rosa que solta torpedo',icone:'mergulho',top:14,turbo:27,pega:9,sub:true}
+  boto:{nome:'Boto',frase:'Submarino cor-de-rosa que solta torpedo',icone:'mergulho',top:14,turbo:27,pega:9,sub:true},
+  // The one for the water that gets up: on its feet it goes over the floor of the sea, and out of it.
+  pirarucu:{nome:'Pirarucu',frase:'Submarino que vira robô mergulhador',icone:'robo',top:15,turbo:30,pega:9,sub:true,robo:true,fechado:true}
 }
 
 export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false,tomba=()=>{}}){
@@ -28,8 +30,8 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
 
   // --- What it stands on, and what it runs into -----------------------------------------------------
   const local=(s,x,z)=>{const dx=x-s.x,dz=z-s.z;return [dx*s.cos-dz*s.sin,dx*s.sin+dz*s.cos]}
-  function piso(x,z,y,sobe=.75){
-    let h=terra.chao(x,z);if(mundo?.mar)h=max(h,-.62);S.query(x,z,x,z,c=>{for(const s of c){if(s.maxY>y+sobe||s.maxY<=h||x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ)continue;if(s.r?hypot(x-s.x,z-s.z)<s.r:(()=>{const [u,v]=local(s,x,z);return abs(u)<s.w/2&&abs(v)<s.d/2})())h=s.maxY}});return h
+  function piso(x,z,y,sobe=.75,fundo=false){
+    let h=terra.chao(x,z);if(mundo?.mar&&!fundo)h=max(h,-.62);S.query(x,z,x,z,c=>{for(const s of c){if(s.maxY>y+sobe||s.maxY<=h||x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ)continue;if(s.r?hypot(x-s.x,z-s.z)<s.r:(()=>{const [u,v]=local(s,x,z);return abs(u)<s.w/2&&abs(v)<s.d/2})())h=s.maxY}});return h
   }
   // Out of the walls, a round body of radius r; tells how hard it met them.
   // (A tree, when it goes at any speed, is what gives way.)
@@ -99,9 +101,13 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     const v=hypot(o.vel.x,o.vel.z);if(l>.08&&o.muda<=0){const d=atan2(sin(atan2(dx,dz)-o.yaw),cos(atan2(dx,dz)-o.yaw));o.yaw+=clamp(d,-dt*6.5,dt*6.5)}
     if(i?.jump&&!jumpAntes&&o.noChao&&o.muda<=0){o.vy=Math.sqrt(2*g()*1.35*(ave?8.5:6.2));o.noChao=false;E.agacha=0;som('pulo');sente(false);po.roda(a.copy(o.p),leve?4:8,5,1.5,.7,mundo.poCor??0xd8d0c4,.5)}
     // A bird's wings hold it, for as long as one asks.
-    const plana=ave&&i?.jump&&!o.noChao&&o.vy<0;o.p.x+=o.vel.x*dt;o.p.z+=o.vel.z*dt;encosta(o,1.25,4.6,1.0);const h=mundo.mar?max(piso(o.p.x,o.p.z,o.p.y,1.05),-1.7):piso(o.p.x,o.p.z,o.p.y,1.05)
+    const plana=ave&&i?.jump&&!o.noChao&&o.vy<0,funda=!!o.D.sub,agua=funda&&mundo.mar&&o.p.y<-1.6
+    // Down there it is held up by the water, and by its own screws while one asks for it.
+    if(agua&&o.muda<=0){o.vy+=(i?.jump?15:0)*dt-(i?.dive?16:0)*dt;o.vy*=exp(-dt*1.4);if(i?.jump&&o.vy>.5)o.noChao=false;o.M.E.gira+=(i?.jump?26:6)*dt;if(random()<dt*(leve?6:i?.jump?26:7)){a.set((random()-.5)*1.4,3.6+random(),-1.3).applyMatrix4(o.M.raiz.matrixWorld);po.solta(a,b.set(0,1.2+random(),0),.08+.18*random()**2,1.2+random(),0xe8fcff,{bolha:true,peso:-2.4,segura:1.7,de:.6})}}
+    o.p.x+=o.vel.x*dt;o.p.z+=o.vel.z*dt;encosta(o,1.25,4.6,1.0);for(const s of funda?secos():[]){n.set(o.p.x-s.x,o.p.y+2.4-s.y,o.p.z-s.z);const d=n.length(),r=s.r+3;if(d<r&&d>.01){o.p.x+=n.x/d*(r-d);o.p.z+=n.z/d*(r-d);if(n.y>s.r*.6)o.p.y+=n.y/d*(r-d)}}
+    const h=funda?piso(o.p.x,o.p.z,o.p.y,1.05,true):mundo.mar?max(piso(o.p.x,o.p.z,o.p.y,1.05),-1.7):piso(o.p.x,o.p.z,o.p.y,1.05)
     if(o.noChao&&o.p.y-h<.8&&o.vy<=.1){o.p.y+=(h-o.p.y)*(1-exp(-dt*16));o.vy=0;o.ar=0}
-    else{o.vy-=g()*1.35*dt*(plana?.16:1);if(plana)o.vy=max(o.vy,-3.2);o.p.y+=o.vy*dt;o.noChao=false;if(o.p.y<=h){const k=-o.vy;o.p.y=h;o.vy=0;o.noChao=true;E.cai=min(1,k/16);som('pisao');sente(k>10);o.treme=min(1,k/18);po.roda(a.copy(o.p),leve?5:14,8,2.2,.9,mundo.poCor??0xd8d0c4,.7);if(k>8)onda(o,5.6,3)}}
+    else{o.vy-=g()*1.35*dt*(plana?.16:agua?.34:1);if(plana)o.vy=max(o.vy,-3.2);o.p.y+=o.vy*dt;o.noChao=false;if(o.p.y<=h){const k=-o.vy;o.p.y=h;o.vy=0;o.noChao=true;E.cai=min(1,k/16);som('pisao');sente(k>10);o.treme=min(1,k/18);if(!agua)po.roda(a.copy(o.p),leve?5:14,8,2.2,.9,mundo.poCor??0xd8d0c4,.7);if(k>8)onda(o,5.6,3)}}
     E.ar+=((o.noChao?0:1)-E.ar)*(1-exp(-dt*8));E.cai*=exp(-dt*5);E.anda+=((o.noChao?min(1,v/11):0)-E.anda)*(1-exp(-dt*9));const antes=floor(E.fase/PI);E.fase+=v*dt/o.M.D.passada*PI*(v>12?.80:1);if(o.noChao&&v>2&&floor(E.fase/PI)!==antes){som('pisada');o.treme=max(o.treme??0,.16);if(!leve)po.roda(a.copy(o.p),4,3,1,.6,mundo.poCor??0xd8d0c4,.35)}
     // Its fists.
     if(o.soco>0){o.soco-=dt/.46;const p=1-o.soco;if(p>.34&&!o.bateu){o.bateu=true;const P=o.M.punho(V());a.set(sin(o.yaw),0,cos(o.yaw));P.addScaledVector(a,.6);jogo.suit.ring(P.clone(),2.6,.28,[2,1.6,.7],false,a.clone());let foi=0;for(const f of [...luta.foes]){if(!luta.alive(f))continue;b.copy(f.p).sub(o.p);const d=hypot(b.x,b.z);if(d<4.6+.5*f.size&&(b.x*a.x+b.z*a.z)/(d||1)>.25&&abs(b.y)<5.5){fere(f,{dano:f.boss?4:8,de:{}},b.clone().setY(0).normalize());f.v&&!f.boss&&(f.v.y=6);foi++;luta.mundo.pop(V(f.p.x,f.p.y+1.6*f.size,f.p.z),['POW!','TUM!','CATAPLOFT!','PLAU!'][floor(random()*4)])}}som(foi?'pancadao':'vupt');if(foi)sente(true)}}
@@ -110,8 +116,11 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
   }
   // The ground jumps under whoever is near.
   function onda(o,R,dano){jogo.suit.ring(V(o.p.x,o.p.y+.3,o.p.z),R*.8,.45,[1.8,1.5,1],false,V(0,1,0));for(const f of [...luta.foes]){if(!luta.alive(f))continue;const d=hypot(f.p.x-o.p.x,f.p.z-o.p.z);if(d<R+.4*f.size&&abs(f.p.y-o.p.y)<4)fere(f,{dano:dano*(1-.4*d/R),de:{}},a.set(f.p.x-o.p.x,0,f.p.z-o.p.z).normalize().clone())}}
+  // (One for the water has to have water about it to go down again.)
+  const cabeSub=o=>!o.D.sub||!!mundo.mar&&terra.chao(o.p.x,o.p.z)<-3.4
   function transforma(o){
-    if(!o.D.robo||o.muda>0)return;o.robo=!o.robo;o.muda=1.35;som('transforma');sente(true);if(o.robo){o.vy=max(o.vy,4.5*Math.sqrt(mundo.g??1)+1);o.noChao=false}for(let k=0;k<(leve?5:18);k++){const w=random()*6.28;po.solta(a.set(o.p.x+cos(w)*1.4,o.p.y+1+random()*2,o.p.z+sin(w)*1.4),b.set(cos(w)*7,3+random()*4,sin(w)*7),.5,.5,k%2?0xffe08a:0x9fe8ff,{brasa:true,peso:9})}cam.solto=0
+    if(!o.D.robo||o.muda>0||o.robo&&!cabeSub(o))return;if(o.D.sub){o.p.y=o.robo?min(-.9,max(o.p.y+2.4,terra.chao(o.p.x,o.p.z)+1.4)):max(terra.chao(o.p.x,o.p.z)+.05,o.p.y-2);o.pitch=o.roll=0}
+    o.robo=!o.robo;o.muda=1.35;som('transforma');sente(true);if(o.robo){o.vy=o.D.sub?1:max(o.vy,4.5*Math.sqrt(mundo.g??1)+1);o.noChao=false}for(let k=0;k<(leve?5:18);k++){const w=random()*6.28;po.solta(a.set(o.p.x+cos(w)*1.4,o.p.y+1+random()*2,o.p.z+sin(w)*1.4),b.set(cos(w)*7,3+random()*4,sin(w)*7),.5,.5,k%2?0xffe08a:0x9fe8ff,{brasa:true,peso:9})}cam.solto=0
     return o.robo
   }
 
@@ -148,7 +157,7 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     i??={x:0,y:0};const E=o.M.E;let r
     // From the one shape to the other, while it goes on.
     if(o.muda>0){const k=1-clamp(o.muda/1.35,0,1);E.t=o.robo?k:1-k}else E.t=o.robo?1:0
-    r=o.D.sub?navega(o,dt,i):o.robo||o.muda>.5&&!o.robo?anda(o,dt,o.muda>0?null:i,cam.yaw):roda(o,dt,o.muda>0?null:i)
+    r=o.D.sub&&!o.robo?navega(o,dt,o.muda>0?null:i):o.robo||o.muda>.5&&!o.robo?anda(o,dt,o.muda>0?null:i,cam.yaw):roda(o,dt,o.muda>0?null:i)
     // Whom it meets on the way.
     if(!o.robo&&r.v>8)for(const f of [...luta.foes]){if(!luta.alive(f)||(f.pisado??-9)>t-.9)continue;b.copy(f.p).sub(o.p);if(hypot(b.x,b.z)<2.3+.4*f.size&&abs(b.y)<2.6){f.pisado=t;fere(f,{dano:3+r.v*.16,de:{}},b.setY(0).normalize().clone());if(!f.boss&&f.v){f.v.x+=o.vel.x*.7;f.v.z+=o.vel.z*.7;f.v.y=7}else o.vel.multiplyScalar(-.3);luta.mundo.pop(V(f.p.x,f.p.y+1.7,f.p.z),['BONK!','STRIKE!','OPA!'][floor(random()*3)]);som('pancadao');sente(true);o.treme=.5}}
     o.cala-=dt;if((o.robo?i.laser:i.hit||i.laser)&&o.cala<=0&&o.muda<=0){o.cala=o.D.sub?.42:o.id==='brasa'?.24:.16;const P=o.M.boca(V());dispara(P,o)}
@@ -170,7 +179,7 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     // Them, as the machine leans; unseen where it is shut.
     const R=jogo.actor.root;R.visible=!o.robo&&o.muda<=0&&!o.D.fechado;if(R.visible){const k=jogo.actor.rig?.find(b=>b.name==='hip');void k;R.position.copy(jogo.motor.position);R.rotation.order='YXZ';R.rotation.set(o.pitch,o.yaw,o.roll);R.updateMatrixWorld(true)}
   }
-  return {passo,filma,olha,entra,sai,chama,deixa,transforma,todos,quieto,pose,novo,cam,get atual(){return atual},get dentro(){return !!atual},get trocando(){return atual?.muda>0},
+  return {passo,filma,olha,entra,sai,chama,deixa,transforma,cabeSub,todos,quieto,pose,novo,cam,get atual(){return atual},get dentro(){return !!atual},get trocando(){return atual?.muda>0},
     poe(m){for(const o of todos.values()){o.solido?.away?.();o.M.solta()}todos.clear();atual=null;mundo=m},
     limpa(){for(const o of todos.values()){o.solido?.away?.();o.M.solta()}todos.clear();atual=null},
     perto(p,r=3.4){let k=null,l=1e9;for(const o of todos.values()){if(o.estado!=='parado')continue;const d=hypot(o.p.x-p.x,o.p.z-p.z)-(o.robo?1.2:1.3);if(d<r&&abs(p.y-o.p.y)<4&&d<l){l=d;k=o}}return k},

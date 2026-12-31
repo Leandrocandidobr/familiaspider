@@ -148,7 +148,45 @@ function calango(){
   }
   return {id:'calango',nome:'Calango',alt:2.4,partes,ossos:{},boca:{carro:V(0,1.0,2.8)},passada:1,largo:1.6,longo:2.3,eixo:[1.32,-1.30],vao:.64,assento:V(-.35,1.12,-.42),buzina:'buzinha',cor:0xc8ff7a}
 }
-const FAZ={brasa,canarinho,calango,lambari,boto},feitas=new Map()
+// The third of those that get up, for the water: a small submarine in the armour of the great red-tailed fish of the
+// Amazon, and when it stands, a diver of the old kind, six metres tall, with a helmet of glass and a trident.
+function pirarucu(){
+  const TE=0x12716b,TC=0x1fa594,TV=0x0b4a4c,CO=0xe5472f,CE=0xa82a24,OU=0xffc23a,BR=0xfff4e0,LU=0x8ff8e6
+  const partes=[],poe=(id,l,carro,osso,robo,t=[0,1],o={})=>partes.push({id,...junta(l),carro,osso,robo,t,...o})
+  // Scales, row upon row, on a plate.
+  const escamas=(w,h,z,n=3,m=4)=>Array.from({length:n*m},(_,i)=>{const a=i%n,b=(i/n)|0;return [cil(.5*w/n,.5*w/n,.05,10),(a+b)%2?CO:CE,34,(a-(n-1)/2)*w/n+(b%2?.04:-.04),(b-(m-1)/2)*h/m,z,90,0,0,[1.05,1,1.15]]})
+  // The head of the fish: wide jaw, gold lamps; standing, that is its chest.
+  poe('frente',[[bisel(1.50,.92,1.10,.20),TE,34],[bisel(1.30,.60,.60,.16),TC,34,0,-.06,.72],[bisel(1.02,.34,.40,.10),TC,34,0,-.12,1.12],[bisel(1.36,.10,1.20,.04),BR,20,0,-.34,.42],[bisel(.96,.08,.30,.03),TV,20,0,-.22,1.24],...pelosDois(s=>[[cil(.21,.21,.12,18),TV,40,s*.60,.16,.74,90,s*30,0],[cil(.165,.15,.15,18),LUZ,255,s*.62,.16,.77,90,s*30,0],[bisel(.12,.50,.80,.05),OU,60,s*.76,.02,-.10],[bisel(.30,.10,.50,.04),OU,60,s*.40,.48,.10]]),[cil(.26,.26,.10,20),OU,60,0,.10,.60,62],[cil(.19,.19,.12,20),LU,255,0,.11,.62,62]],lug(0,0,1.78),'tronco',lug(0,.98,.34,-8,0,0,.98),[.20,.70])
+  poe('dorso',[[bisel(1.34,.86,1.50,.20),TE,34],[bisel(1.02,.12,1.30,.05),TC,34,0,.44,0],...pelosDois(s=>[[bisel(.10,.42,1.10,.04),TV,34,s*.68,.04,0],...[-.36,0,.36].map(z=>[cil(.12,.12,.08,14),LU,255,s*.725,.10,z,0,0,90])]),[bisel(.70,.30,.10,.04),OU,60,0,.06,-.76]],lug(0,.06,.36),'tronco',lug(0,.86,-.62,0,0,0,.88),[.26,.80],{arco:.5})
+  // The helmet: a round one of brass, three panes of glass, and in it a light.
+  poe('cabeca',[[bola(.50,20),OU,60],[bola(.41,16),LU,170,0,.02,.16],[aro(.34,.07,22),0xc98a1e,70,0,.03,.42],[aro(.52,.07,24),0xc98a1e,70,0,-.30,0,90],...pelosDois(s=>[[aro(.17,.05,16),0xc98a1e,70,s*.45,.04,.06,0,90],[cil(.14,.14,.05,14),LU,255,s*.47,.04,.06,0,0,90],[cil(.07,.07,.09,10),0x0d2b2c,60,s*.13,.05,.545,90]]),[bisel(.10,.30,.60,.04),CO,34,0,.50,-.05],[cil(.05,.05,.28,8),CO,34,0,-.17,.52,0,0,90]],lug(0,.46,.72,0,0,0,.72),'cabeca',lug(0,.36,.04,0,0,0,1.12),[.52,.94])
+  poe('quadril',[[bisel(1.16,.50,.90,.10),TV,40],[bisel(.46,.42,.96,.06),OU,60,0,-.02,0],[bisel(1.24,.16,.94,.04),TC,34,0,.18,0]],lug(0,-.24,-.10),'quadril',lug(0,0,0),[.10,.55])
+  poe('barriga',[[bisel(.96,.60,.68,.10),TV,40],...[-.16,.04,.24].map(y=>[bisel(1.02,.10,.74,.03),OU,60,0,y,0])],lug(0,-.10,.20),'tronco',lug(0,.22,.02),[.15,.60])
+  poe('nadadeira',[[bisel(.10,.72,1.10,.04),CO,34,0,.10,0,-16],[bisel(.11,.40,.70,.04),CE,34,0,.46,-.30,-30],...[-.3,0,.3].map(z=>[bisel(.13,.50,.05,.02),OU,60,0,.12,z,-16])],lug(0,.78,-.62),'tronco',lug(0,1.30,-1.06,10,0,0,1.0),[.30,.86],{arco:.9,leme:0})
+  poe('leme',[[bisel(.10,1.30,.60,.04),CO,34,0,.08,-.16,18],[bisel(.10,1.10,.50,.04),CE,34,0,-.16,-.12,-22],[bisel(.13,.90,.08,.03),OU,60,0,0,.12]],lug(0,.02,-2.92),'tronco',lug(0,.34,-1.10,70,0,0,.70),[.34,.90],{arco:1})
+  for(const s of [-1,1]){
+    const e=s<0?'E':'D'
+    // The long tail of it, all red scales, comes apart in two: its shins.
+    poe('canela'+e,[[bisel(.62,1.84,.80,.14),TE,34],...escamas(.52,1.5,.40),[bisel(.10,1.60,.56,.03),TV,34,s*.31,0,0],[bisel(.66,.16,.84,.04),OU,60,0,.78,0]],lug(s*.33,.02,-1.52,90,0,0,.94),'joelho'+e,lug(0,-.42,-.02,0,0,0,1.02),[.10,.66],{arco:.9})
+    // And its flukes are the flippers it stands on.
+    poe('pe'+e,[[bisel(.62,.22,.72,.07),TV,40,0,.04,-.10],[bisel(.80,.12,.90,.05),CO,34,0,-.04,.52],[bisel(1.02,.09,.46,.04),CE,34,0,-.06,1.02],...[-.26,0,.26].map(x=>[bisel(.07,.14,1.0,.02),OU,60,x,0,.62])],lug(s*.62,.0,-2.50,0,180-s*28,0,.74),'pe'+e,lug(0,-.12,.10),[.30,.82])
+    poe('coxa'+e,[[bisel(.52,1.02,.58,.09),TV,40],[bisel(.60,.52,.66,.08),TE,34,0,.14,0],[bisel(.40,.30,.10,.03),CO,34,0,.14,.33],[cil(.28,.28,.66,14),OU,60,0,-.50,0,0,0,90]],lug(s*.30,-.16,-.70,90,0,0,.76),'coxa'+e,lug(0,-.46,0),[.05,.55])
+    // Its tanks are its forearms.
+    poe('ante'+e,[[cil(.40,.36,1.30,18),TC,34],[cil(.42,.42,.14,18),OU,60,0,.42,0],[cil(.40,.40,.12,18),OU,60,0,-.44,0],[bola(.36,16),TE,34,0,-.62,0,0,0,0,[1,.6,1]],[bisel(.16,.80,.20,.04),CO,34,s*.36,0,0]],lug(s*.92,-.18,.72,90,0,0,.84),'cotovelo'+e,lug(0,-.58,0),[.18,.74],{arco:1.1})
+    poe('punho'+e,[[bisel(.52,.44,.56,.12),TV,40],...[-.18,-.06,.06,.18].map(x=>[bisel(.11,.28,.44,.04),OU,60,x,-.20,.10]),[bisel(.16,.32,.24,.05),OU,60,-s*.30,-.02,.16]],lug(s*.92,-.18,.80,90,0,0,.42),'cotovelo'+e,lug(0,-1.38,0),[.55,.92])
+    poe('braco'+e,[[bisel(.46,.92,.50,.09),TV,40],[bola(.52,18),TE,34,s*.08,.44,0,0,0,0,[1,.86,1]],[aro(.46,.07,20),OU,60,s*.08,.34,0,90]],lug(s*.72,.02,-.30,90,0,0,.66),'ombro'+e,lug(s*.12,-.40,0),[.12,.62],{arco:.6})
+    // Fins at its sides, that the diver has at his elbows.
+    poe('aba'+e,[[bisel(.09,.90,.62,.03),CO,34,0,-.30,0,0,0,s*14],[bisel(.08,.50,.44,.03),CE,34,s*.10,-.72,-.12,0,0,s*20],...[-.16,.08].map(z=>[bisel(.12,.74,.05,.02),OU,60,0,-.30,z,0,0,s*14])],lug(s*1.10,-.12,.20,0,0,s*68),'cotovelo'+e,lug(s*.36,-.30,-.26,0,s*-90,s*30,.86),[.24,.80],{arco:.8})
+    // What drives it: a screw in a ring on each side; then, on its back.
+    poe('aro'+e,[[aro(.36,.07,22),OU,60],[bisel(.07,.70,.12,.02),TV,40],[cil(.09,.09,.44,12),TV,40,0,0,0,90]],lug(s*.92,-.10,-1.02),'tronco',lug(s*.52,1.28,-1.16,0,0,0,1.05),[.28,.82],{arco:1})
+    poe('helice'+e,[[cil(.10,.06,.20,12),OU,60,0,0,0,90],...[0,120,240].map(a=>[bisel(.15,.30,.045,.02),BR,60,sin(a*G)*.17,cos(a*G)*.17,0,0,28,-a])],lug(s*.92,-.10,-1.06),'tronco',lug(s*.52,1.28,-1.20,0,0,0,1.05),[.28,.82],{helice:1,arco:1})
+  }
+  // The keel of it is a trident.
+  poe('tridente',[[cil(.065,.065,4.2,10),0xc98a1e,70,0,0,0],[bisel(.74,.10,.12,.03),OU,60,0,2.06,0],...[-.32,0,.32].map(x=>[new T.ConeGeometry(.08,x?.62:.86,8),LU,255,x,2.40+(x?0:.12),0]),[bola(.12,10),CO,60,0,-2.12,0],...[-.5,-.3].map(y=>[cil(.085,.085,.10,10),CO,34,0,y,0])],lug(0,-.66,.10,90,0,0,.86),'cotoveloD',lug(-.02,-1.46,.30,78,0,0,1.0),[.46,.96],{arco:1.6})
+  return {id:'pirarucu',nome:'Pirarucu',alt:6,partes,ossos:{quadril:[null,0,2.66,0],tronco:['quadril',0,.30,0],cabeca:['tronco',0,1.62,.06],...lados(s=>({['ombro'+(s<0?'E':'D')]:['tronco',s*1.16,1.20,0],['cotovelo'+(s<0?'E':'D')]:['ombro'+(s<0?'E':'D'),s*.12,-.92,0],['coxa'+(s<0?'E':'D')]:['quadril',s*.46,-.10,0],['joelho'+(s<0?'E':'D')]:['coxa'+(s<0?'E':'D'),0,-1.0,0],['pe'+(s<0?'E':'D')]:['joelho'+(s<0?'E':'D'),0,-1.24,0]}))},
+    boca:{carro:V(0,-.30,2.9),osso:'tronco',robo:V(.70,1.10,1.10)},passada:3.2,largo:1.3,longo:3.0,eixo:[1.6,-1.6],vao:.62,assento:V(0,.5,.6),buzina:'golfinho',cor:0x7ff8e0}
+}
+const FAZ={brasa,canarinho,calango,lambari,boto,pirarucu},feitas=new Map()
 export const MAQUINAS=Object.keys(FAZ),planta=id=>{let p=feitas.get(id);if(!p)feitas.set(id,p=FAZ[id]());return p}
 
 // One of them, to be drawn: `poe(...)` says how it stands.

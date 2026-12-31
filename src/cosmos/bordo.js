@@ -68,9 +68,14 @@ export function bordo({tinta,u,leve,low,nave,painel,som,sente=()=>{},ui,estac,so
   // By the door on whatever world it stands on: it waits there like any ship, and is entered again by its side.
   function saiAqui(){
     if(rede?.on&&rede.gente>1){painel.diz('Com a tripulação a bordo, a saída é no porto!',2.8);som('alerta');return}
+    if(!eu.pairando)return desceDela(()=>eu.desce())
+    const funda=eu.funda,vai=id=>()=>{eu.parado=false;desceDela(()=>eu.naAgua(id))};eu.parado=true
+    painel.menu('Descer na água','A Capivara espera aqui em cima.',[{texto:'Pular na água',sub:'Tchibum!',icone:'mergulho',vai:vai(null)},{texto:'De lancha',sub:'O Lambari já tá na água',icone:'mergulho',vai:vai('lambari')},...(funda?[{texto:'De submarino',sub:'O Boto, com torpedo',icone:'mergulho',vai:vai('boto')},{texto:'De robô submarino',sub:'O Pirarucu, que vira robô mergulhador',icone:'robo',vai:vai('pirarucu')}]:[]),{texto:'Ficar a bordo',claro:true,icone:'voltar'}],()=>{eu.parado=false})
+  }
+  function desceDela(vai){
     eu.escuro(()=>{
       on=false;estacionada=true;assento=null;delete painel.el.dataset.bordo;rede?.larga();turma_?.limpa();mudaCena(false);casa?.limpa();casa=null;eu.pe.jogo.actor.root.visible=false;casco.fogo.visible=false
-      eu.pesaAqui();som('sai');eu.desce()
+      eu.pesaAqui();som('sai');vai()
     })
   }
   // By the door, on to the gangway of the port.

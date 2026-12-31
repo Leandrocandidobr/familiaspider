@@ -104,7 +104,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
   function daPraIr(v,a,x,z){const d=hypot(x-a.x,z-a.z),n=max(1,Math.ceil(d/1.1));let y0=a.y;for(let i=1;i<=n;i++){const y=livre(v,a.x+(x-a.x)*i/n,a.z+(z-a.z)*i/n);if(y===null||abs(y-y0)>.75)return false;y0=y}return true}
   function destina(v,p){for(let i=0;i<14;i++){const w=Math.random()*PI*2,r=6+Math.random()*(i<7?30:14),x=p.x+sin(w)*r,z=p.z+cos(w)*r;if(hypot(x-v.x,z-v.z)<v.anda&&daPraIr(v,p,x,z)){p.vai={x,z};return true}}p.vai=null;return false}
   function povoa(v){
-    const {l}=v;if(l.mal||mundo.fundo||l.quieto)return;const q=leve?2:(l.casa||l.gira)?7:4;v.anda=l.gira??min(v.r*.9,70)
+    const {l}=v;if(l.mal||mundo.fundo||l.quieto)return;const q=leve?3:(l.casa||l.gira||l.x===0&&l.z===0)?8:5;v.anda=l.gira??min(v.r*.9,70)
     for(let i=0;i<q;i++){let em=null;for(let n=0;n<40&&!em;n++){const w=Math.random()*PI*2,r=Math.sqrt(Math.random())*v.anda,x=v.x+sin(w)*r,z=v.z+cos(w)*r,y=livre(v,x,z);if(y!==null)em={x,y,z}}if(!em)continue
       const n=['sapo','panda','abelha','flamingo'][(i+floor_(v.x+v.z))%4],w=Math.random()*PI*2;v.gente.push({k:.52+.10*Math.random(),n,...em,yaw:w,yaw0:w,corpo:null,perto:false,andante:true,oco:true,vai:null,espera:Math.random()*4,passo:1.25+.6*Math.random(),nome:NOMES[(i*5+floor_(v.x))%12],quem:'morador'+i,falas:PAPO[(i+floor_(v.z))%6]})}
   }

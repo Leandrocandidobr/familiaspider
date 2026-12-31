@@ -50,7 +50,7 @@ function naVolta(k,out){let i=0;while(i<NOS.length-2&&k>NOS[i+1])i++;const f=(k-
 
 MUNDOS.ninho={id:'ninho',nome:'Ninho do Carcará',cara:'lua',sem:77,R,pos:ONDE.clone().addScaledVector(CIMA,-R).toArray(),centro:CIMA.toArray(),onde:ONDE.toArray(),estacao:true,baixa:true,noCeu:true,vista:1.6e6,g:.95,relevo:1,ar:null,pedra:0x8a94a8,poCor:0xe4ecf6,frase:'A base aérea da família, em cima das nuvens',chao:'convés',
   pal:[0x8a94a8,0x9aa4b8,0xc2cad8,0x8a94a8,0xaab4c6,0xe8ecf4,0x5a6478,0xffffff],lim:[.30,.52,.55,.78],molda:(x,z)=>noConves(x,z)?0:-2600,mato:[],fauna:[],bicho:[[1,1,1],[1,1,1],[1,1,1]],
-  lugares:[{id:'ninho',tipo:'ninho',nome:'Ninho do Carcará',icone:'nave',cor:'#ffb347',x:0,z:0,r:104,plano:1,borda:2,casa:true,gira:96,de:['base','ninho']}],
+  lugares:[{id:'ninho',tipo:'aerea',nome:'Ninho do Carcará',icone:'nave',cor:'#ffb347',x:0,z:0,r:104,plano:1,borda:2,casa:true,gira:96,de:['base','ninho']}],
   missoes:[
     {id:'alerta',nome:'Alerta no Ninho',com:'flamingo',icone:'escudo',espaco:true,vale:4,conta:'Três ondas de piratas. Não deixe bombardearem o convés!',falas:['Todo mundo pros caças! Os piratas do Sucata tão subindo por baixo das nuvens!','Decola e segura eles longe daqui. O Barrilzão joga bomba, vai nele primeiro.'],passos:[{tipo:'voa'},{tipo:'ondas',nome:'Piratas',protege:true,ondas:[{ferrao:4},{cacador:2,ferrao:2},{barril:1,cacador:2,martelao:1}]}],fim:['Céu limpo! Pode pousar, piloto. Hoje o pão de queijo é teu.']},
     {id:'invasao',nome:'Invasão no convés',com:'flamingo',icone:'raio',vale:4,conta:'Limpe os robôs da base e derrube o chefe deles.',falas:['Tem robô subindo pelas turbinas! Eles querem desligar tudo e derrubar a base!','Tira eles do convés. O maior de todos chama Rebitão.'],passos:[{tipo:'limpa',onde:'ninho',longe:110,nome:'Robôs',quem:{lata:5,latao:2,zangao:3}},{tipo:'chefe',onde:'ninho',longe:110,quem:'tonel',nome:'Rebitão',ajuda:'lata'}],fim:['A base continua no ar, e a culpa é tua. Culpa boa!']},
@@ -82,7 +82,7 @@ MUNDOS.ninho={id:'ninho',nome:'Ninho do Carcará',cara:'lua',sem:77,R,pos:ONDE.c
   }}
 
 Object.assign(MONTA,{
-  ninho(k){
+  aerea(k){
     const {peca:p,forma:f}=k,S=(x,z,w,d,h,y=0,g=0)=>k.solido(x,z,{w,d,h,y,g,nivel:0})
     for(const [x,z,r,meu] of PISTAS)k.pouso(x,z,{r,y:.05,meu:!!meu,g:0,sai:0})
     // The tower, its foot, neck and cab; the pole of the dish; the great boxes.

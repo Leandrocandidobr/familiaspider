@@ -27,6 +27,7 @@
 #cosmos[data-modo=sub] .m-pulo{right:calc(40px + var(--r));bottom:calc(226px + var(--b));width:62px!important;height:62px!important}
 #cosmos[data-modo=sub] .m-buzina{right:calc(132px + var(--r));bottom:calc(168px + var(--b))}
 #cosmos[data-modo=sub] .m-sai{bottom:calc(262px + var(--b))}
+#cosmos.touch[data-modo=sub] .m-vira:not([hidden]){display:grid!important;bottom:calc(334px + var(--b))}
 #cosmos[data-modo=robo] :is(.p-troca,.p-carro,.jato){display:none}
 #cosmos .m-pulo{right:calc(36px + var(--r));bottom:calc(26px + var(--b));width:66px!important;height:66px!important;background:#8fe3ffe6!important}
 #cosmos .m-pulo i{bottom:-16px!important}

@@ -8,6 +8,10 @@ import {FROTA} from '../src/cosmos/hangar.js'
 import {NAVES} from '../src/cosmos/frota.js'
 
 const N=MUNDOS.ninho
+test('every kind of place is put together by one alone',async()=>{
+  const {readFileSync,readdirSync}=await import('node:fs'),d=new URL('../src/cosmos/',import.meta.url),de={};for(const f of readdirSync(d).filter(f=>f.endsWith('.js'))){const s=readFileSync(new URL(f,d),'utf8');for(const m of s.matchAll(/^  (?:async )?([a-zA-Z]+)\(k\)\{/gm)){assert.ok(!de[m[1]],m[1]+' in '+f+' and '+de[m[1]]);de[m[1]]=f}}
+  assert.equal(de.ninho,'conteudo.js');assert.equal(de[N.lugares[0].tipo],'aerea.js')
+})
 test('its decks hold: the pads, the bridges, and nothing between',()=>{
   for(const [x,z,r] of PISTAS)for(let i=0;i<8;i++)assert.ok(noConves(x+Math.sin(i)*r,z+Math.cos(i)*r),`${x},${z}`)
   for(const [x,z] of [[0,57],[0,-3],[0,-48],[-31,0],[31,0]])assert.equal(N.molda(x,z),0)

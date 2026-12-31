@@ -91,11 +91,11 @@ test('every animal has a skin that holds together',()=>{
   }
 })
 test('a car that gets up has a place for each piece of it, both ways',async()=>{
-  const {planta,MAQUINAS}=await import('../src/cosmos/maquinas.js');assert.deepEqual(MAQUINAS.sort(),['boto','brasa','calango','canarinho','lambari']);const SO=['lambari','boto','calango']
+  const {planta,MAQUINAS}=await import('../src/cosmos/maquinas.js');assert.deepEqual(MAQUINAS.sort(),['boto','brasa','calango','canarinho','lambari','pirarucu']);const SO=['lambari','boto','calango']
   for(const id of MAQUINAS){
-    const D=planta(id),ids=D.partes.map(p=>p.id);assert.equal(new Set(ids).size,ids.length);assert.ok(D.partes.length<256,'a bone to a piece');let n=0;for(const p of D.partes){n+=p.n;assert.ok(p.carro.p.y>-.1&&Math.abs(p.carro.p.x)<1.6&&Math.abs(p.carro.p.z)<3.2,p.id);if(SO.includes(id))continue;assert.ok(D.ossos[p.osso],p.id+' on '+p.osso);assert.ok(p.robo&&p.t[0]<p.t[1]&&p.t[1]<=1.001,p.id)}assert.ok(n<36000,id+' '+n)
+    const D=planta(id),ids=D.partes.map(p=>p.id);assert.equal(new Set(ids).size,ids.length);assert.ok(D.partes.length<256,'a bone to a piece');let n=0;for(const p of D.partes){n+=p.n;assert.ok(p.carro.p.y>(id==='pirarucu'?-1:-.1)&&Math.abs(p.carro.p.x)<1.6&&Math.abs(p.carro.p.z)<3.2,p.id);if(SO.includes(id))continue;assert.ok(D.ossos[p.osso],p.id+' on '+p.osso);assert.ok(p.robo&&p.t[0]<p.t[1]&&p.t[1]<=1.001,p.id)}assert.ok(n<36000,id+' '+n)
     for(const [k,[pai]] of Object.entries(D.ossos))assert.ok(pai===null||D.ossos[pai],k)
-    if(!SO.includes(id))assert.equal(D.partes.filter(p=>p.roda).length,id==='brasa'?6:4)
+    if(!SO.includes(id))assert.equal(D.partes.filter(p=>p.roda).length,{brasa:6,canarinho:4,pirarucu:0}[id])
   }
 })
 test('the bottom of the sea goes down from the reef to the city, and further down to the trench',()=>{
