@@ -6,8 +6,8 @@ export const BICHOS=[
   {id:'cachorro',nome:'Caramelo',o:'Cachorro',fala:'O vira-lata mais corajoso da rua.'},
   {id:'gato',nome:'Farofa',o:'Gato',fala:'Só ajuda quando quer. Quase sempre quer.'},
   {id:'tartaruga',nome:'Rodinha',o:'Tartaruga de rodinha',fala:'Cansou de chegar atrasada.'},
-  {id:'coelho',nome:'Pipoca',o:'Coelho astronauta',fala:'Pula alto até onde não tem ar.'},
-  {id:'calopsita',nome:'Assobio',o:'Calopsita',fala:'Vai no ombro e dá bicada de lá.'}
+  {id:'coelho',nome:'Panqueca',o:'Coelho astronauta',fala:'Pula alto até onde não tem ar.'},
+  {id:'calopsita',nome:'Caloi',o:'Calopsita',fala:'Vai no ombro e dá bicada de lá.'}
 ]
 const CHAVE='familia-bicho',ouvem=new Set()
 const existe=id=>BICHOS.some(b=>b.id===id)
