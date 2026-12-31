@@ -46,7 +46,8 @@ test('how far is said in metres, then in kilometres',()=>{
 test('the compass no longer says how far, and every mission mark is pinned',()=>{
   const b=readFileSync(new URL('../src/game/ui/bussola.js',import.meta.url),'utf8')
   assert.doesNotMatch(b,/' m'/)
-  assert.equal(b.match(/pino:/g).length,4)
+  // The place chosen on the map, the alliances' mission, a call, a mission; and the ship that was called.
+  assert.equal(b.match(/pino:/g).length,5)
 })
 test('while somebody calls for help, only that is pinned; a mission under way keeps its own',async()=>{
   // The marks alone: the rest of the module draws on a page.

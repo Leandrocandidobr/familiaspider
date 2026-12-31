@@ -67,7 +67,24 @@ export function createMotor(ctx) {
   const salto = {on:false, k:0, t:0, dir:new Vector3(0,0,-1), v:new Vector3(), pts:Array.from({length:40},()=>new Vector3()), n:0, at:new Vector3(), normal:new Vector3(0,1,0), hit:false, voando:0}
   let descanso = 0
   const LEAP = {wait:.85, full:1.0}
-  const pace = input => { const k = power?.pace ?? strides; return (input.walk ? k.walk : input.run ? k.run : k.go)*motor.lento }
+  // A jump off the ground, measured by the hand (controls.js, `medido`): the
+  // button held takes it all the way, a hero's jump; let go on the way up it
+  // is a hop, no higher than a wall and no further than the walk would go.
+  // `antes`: how fast they went before the jump threw them forward.
+  let pulo = null, curto = false
+  const HOP = 6.5
+  // By hand (controls.js, `medido`) nobody is flung about: the walk is a walk
+  // whatever the suit, the stick kept at its end is a run only a little
+  // faster, and flat out is for the suit that sprints, when its button asks
+  // (`turbo`). Whatever else moves a motor keeps the paces as they were.
+  const PASSO = 7, CORRIDA = 1.5
+  const pace = input => {
+    const k = power?.pace ?? strides
+    if (input.walk) return k.walk*motor.lento
+    if (!input.medido) return (input.run ? k.run : k.go)*motor.lento
+    const go = Math.min(k.go,PASSO)
+    return (input.turbo ? k.run : input.run ? Math.min(k.run,go*CORRIDA) : go)*motor.lento
+  }
   const waterAt = ctx.crossing ? ctx.waterAt || ((x,z) => z < -135 && z > -662) : null
   const {wind,leaving,boundary} = winds(ctx)
   const feet = body(geo,waterAt,leaving,ctx.pond)
@@ -358,6 +375,22 @@ export function createMotor(ctx) {
     }
     const lift = power?.jump ?? (grip ? (run ? 22 : 18) : go ? (run ? 24.5 : 21) : 18.5)
     takeOff(lift+(support?.s?.vy || 0))
+    pulo = grip ? null : {antes:speed, t:0}
+    curto = false
+  }
+  function hop(input,dt) {
+    // (A hop is steered like a walk all the way down: the air does not make it a sprint.)
+    if (curto && (support || action.wall || action.anchor || action.mode !== 'jump' && action.mode !== 'air')) curto = false
+    if (!pulo) return
+    pulo.t += dt
+    if (support || action.wall || action.anchor || action.mode !== 'jump' && action.mode !== 'air' || v.y <= HOP) { pulo = null; return }
+    // (The quickest touch still leaves the ground: a tenth of a second of rise.)
+    if (!input.medido || input.jump || pulo.t < .1) return
+    const f = Math.hypot(v.x,v.z), want = Math.max(pulo.antes,flat(intent) > .05 ? pace(input) : 0)
+    if (f > want && f > .01) { v.x *= want/f; v.z *= want/f }
+    v.y = HOP
+    pulo = null
+    curto = true
   }
 
   function catchWall(contact,walking=false,planted=false,press=intent,flow=false) {
@@ -910,7 +943,7 @@ export function createMotor(ctx) {
     // Restore free flight immediately at a roof edge or on a fresh cast.
     if (stepDown && (grip || dive || !feet.below(p.x,p.y,p.z,1.5,.02))) stepDown = false
     if (coast && rising && power?.scale && intent.dot(into) > .2) v.y = Math.max(v.y,power.scale)
-    if (!rising) steer(dt,steering,dive,hand,input.run,stepDown ? pace(input) : 12)
+    if (!rising) steer(dt,steering,dive,hand,input.run,stepDown || curto ? pace(input) : 12)
     if (action.anchor && !rope.swing(dt,heading,steering,input.run,pitch,rising,ascent.aiming())) {
       if (rising || ascent.aiming()) rope.release(.12)
       else rope.launch(heading,false)
@@ -1319,6 +1352,7 @@ export function createMotor(ctx) {
       // Over a low ledge, launch in the chosen direction as on foot.
       v.set(0,0,0)
       jump(grip,input.run)
+      pulo = null
       wallWait = .16
     } else if (walls.short() && intent.dot(action.wall) > .2) {
       v.set(0,Math.min(0,v.y),0)
@@ -1385,6 +1419,7 @@ export function createMotor(ctx) {
   function swim(dt,input,grip,cast) {
     if ((buffer > 0 || grip && (cast || action.age >= .18)) && river.launchClear()) {
       jump(grip,input.run)
+      pulo = null
       v.y = Math.max(v.y,16.3)
       face(v.x,v.z,dt)
       return
@@ -1487,9 +1522,10 @@ export function createMotor(ctx) {
           }
         }
       } else salto.on = false
-      input = {...input, run:input.run || !!power.sprint && asked, grip:false, gripDown:false, gripUp:false, whip:0}
+      input = {...input, run:input.run || !!power.sprint && asked, turbo:!!power.sprint && asked, grip:false, gripDown:false, gripUp:false, whip:0}
     }
     advance(t,dt,input,viewYaw,viewPitch)
+    hop(input,dt)
     if (holding) {
       if (action.anchor && (!line || line === 'corner')) caught = true
       // A line lost in a dive, with the body still falling at diving speed
@@ -1720,7 +1756,7 @@ export function createMotor(ctx) {
       if (grip && support?.s?.tag === 'prop') passPier(input,true)
       if (cast && support) daRua = flat(v)
       jump(grip,input.run)
-      if (lip) v.y = Math.max(v.y,canopy.speed)
+      if (lip) { v.y = Math.max(v.y,canopy.speed); pulo = null }
     } else if (support && ctx.movers && (p.y < 0 || support.s?.tag === 'bridge' || support.s?.portal)) {
       const s = support.s
       const pressing = action.mode === 'ground' && !input.dive && !grip && intent.lengthSq() > .36 ? heading : null

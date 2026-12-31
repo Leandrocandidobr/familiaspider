@@ -76,7 +76,7 @@ const spots=new Float32Array(128)
 // `limpa`: what the compass itself shows: the headquarters and who else is
 // playing, and beside them only what was asked for: the place chosen on the
 // map, or the mission or the call that was said yes to.
-export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamados,qgs,marca=null,so=null,limpa=false}){
+export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamados,qgs,marca=null,so=null,limpa=false,nave=null}){
   const out=[],casa=qgs
   if(limpa){portals=casas=chefes=null;foes=[]}
   if(marca)out.push({x:marca.x,y:marca.y,z:marca.z,icon:marca.icon,logo:marca.logo,colour:marca.cor,size:30,say:true,pino:true,principal:true})
@@ -84,6 +84,8 @@ export function marks({eu,foes,portals,mission,friend,online,casas,chefes,chamad
   if(marca||so)portals=casas=chefes=chamados=qgs=null
   if(marca)mission=null
   if(limpa)qgs=casa
+  // The ship that was called, coming or waiting (cosmos/cidade.js): always, since it was asked for.
+  if(nave)out.push({x:nave.x,y:nave.y,z:nave.z,alto:nave.alto??4,icon:'nave',colour:'#7fe8ff',size:28,say:true,pino:true,principal:true})
   // The alliances' own houses.
   for(const q of qgs??[])out.push({x:q.x,z:q.z,icon:'qg',logo:q.id,colour:q.id==='vida'?'#8fe06a':'#f2c53d',size:25,say:true})
   // Somebody calling for help (game/chamados), before all the rest.

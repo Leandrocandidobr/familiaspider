@@ -53,6 +53,16 @@ Os outros vilões da cidade chegam sozinhos, sem missão: veja "Vilões", em Lut
 
 Fica em `src/game/alianca/`: `roteiros.js` diz quais são as missões e quem volta, `apagao.js`, `magnetao.js`, `sementes.js` e `nevasca.js` são as quatro missões, `falantes.js` tem o que cada um fala. Os golpes dos vilões estão em `src/game/brawl/invasores.js` e os corpos em `bichos.js`.
 
+## Andar e pular
+
+No celular o direcional anda; empurrado até o fundo e mantido lá por um instante, o herói passa a correr, só um pouco mais rápido. Assim dá para chegar numa porta sem passar dela. Correr de verdade é só com o Apressadinho, apertando o botão do poder (`PASSO` e `CORRIDA`, em `src/game/motor.js`).
+
+O pulo é do tamanho do aperto: um toque é um pulo curto (uns 3 m de altura), segurar o botão é o super pulo de herói. Vale no teclado e no controle também.
+
+A nave chamada na cidade aparece na bússola e ganha um pino com a distância até ela, e o botão de entrar aparece mesmo no meio de uma luta.
+
+Os robôs, os aliens e os vilões que aparecem sozinhos na rua vêm em grupos menores e deixam um bom tempo de sossego entre um grupo e outro (`SOSSEGO`, em `src/game/brawl/index.js`). Em Ajustes dá para desligar de vez.
+
 ## Luta
 
 Cada um da família luta do seu jeito. Batendo sem parar, a primeira sequência joga o inimigo para cima, continua no alto e desce com ele; a segunda acaba no golpe especial. E dá para chamar o especial na hora: bater duas ou três vezes, esperar um instante e bater de novo.
@@ -220,7 +230,7 @@ Cada jogador tem uma conta, guardada num servidor (`mundo/`), e nada se perde se
 
 - **Conta:** é um nick e um código, como `capivara-foguete-1234`. Ninguém dá nome, e-mail nem idade. O código abre a conta em outro celular, e dá para mandar para si mesmo pelo WhatsApp. Sem internet o jogo abre e paga igual, e acerta as contas quando ela volta.
 - **Time:** cada conta começa com 2 personagens e 1 poder, à escolha. Os outros personagens se compram com grana; Rafael, Valdeir, Noah e Jeremy continuam entrando pelas missões.
-- **Duas moedas, as duas ganhas jogando:** a **grana** sai de missões, chamados, arena, robôs da rua e President Strike; a **medalha** só sai em missão, e compra poderes e os níveis deles, de 1 a 10. Cada nível bate mais forte, anda mais rápido e recarrega antes. O Capitão Sol só abre para quem já tem os outros quatro.
+- **Duas moedas, as duas ganhas jogando:** a **grana** sai de missões, chamados, arena, robôs da rua e President Strike; a **medalha** só sai em missão, e compra poderes e os níveis deles, de 1 a 10. Cada nível bate mais forte e recarrega antes (a velocidade é a mesma em todo nível). O Capitão Sol só abre para quem já tem os outros quatro.
 - **Roupas:** José, Leandro e Bruna têm todas. Os outros vêm com a padrão, e cada roupa a mais tem o mesmo preço. As de prêmio continuam sendo de prêmio.
 - **Clã:** faz parte da Nação Profética ou da Vida Nova, que decide o tipo da bandeira; o desenho, a figura e as cores são do clã. Entra-se por convite, que também serve de porta para um amigo que não tem a senha da família.
 - **Menu:** três abas. Em Herói ficam o personagem, o nick, o poder com o nível, o clã e o bolso; em Jogar, com quem e para onde; em Ajustes, o som e a imagem. Na tela do jogo não aparece dinheiro nenhum.

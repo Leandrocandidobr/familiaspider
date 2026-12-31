@@ -179,6 +179,8 @@ export function controls(canvas, config) {
       run:keys.has('ShiftLeft') || keys.has('ShiftRight') || pointer.run || pad.run,
       hit:hit.tick(), cord:cord.tick(),
       jump:jump.tick(), jumpDown:jump.value && !jumped,
+      // The jump is as high and as far as the button is held (motor.js, `pulo`).
+      medido:true,
       grip:swing, gripDown:swing && !gripped, gripUp:!swing && gripped,
       dive:plunge && !(swing && gripWins),
       // The swing button thrown sideways: -1 left, 1 right.

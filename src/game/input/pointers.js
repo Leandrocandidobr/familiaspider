@@ -18,6 +18,10 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}, latch
   const gripButton = holds.find(button=>button.dataset.hold === 'grip')
   let move, swing, pinch
   let x=0, y=0, run=false, dx=0, dy=0, zoom=0
+  // The walk stick pushed all the way and kept there becomes a run: not at
+  // once, so that a few steps to a door stay a few steps.
+  const RUN_AFTER = .7
+  let edge=false, full=0, drawn=null
   let aimX=0, aimY=0, whip=0
   // What the swing button's stick has turned the view by over the last few
   // ticks, and what of that is being handed back.
@@ -232,6 +236,7 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}, latch
     } else if (!source.unlatch && !move && source.x < innerWidth * .47 && source.y > innerHeight * .53) {
       move = source
       source.role = 'walk'
+      edge = false; full = 0
       ui.stick(source.x,source.y,0,0,false)
     } else {
       if (pinch) return
@@ -271,10 +276,12 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}, latch
         p.ox = p.x - a*(radius+8)/d
         p.oy = p.y - b*(radius+8)/d
       }
-      run = unit > (run ? .72 : .91)
+      edge = unit > (edge ? .80 : .91)
+      if (!edge) { full = 0; run = false }
       x = a*scale
       y = -b*scale
-      ui.stick(p.ox,p.oy,x*radius,-y*radius,run)
+      drawn = [p.ox,p.oy,x*radius,-y*radius]
+      ui.stick(...drawn,run)
     } else {
       // Gentle response near the centre for fine aim on a long swing.
       aimX = a*scale*unit
@@ -333,7 +340,9 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}, latch
     if (p === move) {
       move = null
       x = y = 0
-      run = false
+      run = edge = false
+      full = 0
+      drawn = null
       ui.stick()
     } else if (p.role === 'mouse') {
       canvas.classList.remove('looking')
@@ -375,6 +384,7 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}, latch
 
   function look(dt) {
     for (const p of active.values()) if (p.late && --p.late === 0) held[p.role].set(p.id,true)
+    if (edge && !run && (full += dt) >= RUN_AFTER) { run = true; if (drawn) ui.stick(...drawn,true) }
     // A thumb that slid onto Swing has come to rest once it has kept
     // still for a tenth of a second.
     if (swing?.sliding) {

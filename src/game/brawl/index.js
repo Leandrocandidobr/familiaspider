@@ -89,7 +89,7 @@ export function brawl(ctx,motor,options={}){
   const rede=host?.rede??{amigos:[],golpe(){},laco(){},toma(){}}
   let calado=false,quem=null
   const state={score:0,combo:0,best:0,enabled:options.enabled!==false}
-  let blow=null,queued=0,chain=0,chainAge=9,last='',calm=5,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
+  let blow=null,queued=0,chain=0,chainAge=9,last='',calm=22,still=0,stop=0,hurt=0,cordAge=0,held=null,casting=0,whirl=0,hero=null
   // The rope: seconds since the whirl was let go of, still coming round; and
   // in the air, how long the hero still hangs there, and which blow is next.
   // `serie`: which of the two runs they are on; `pousou`: down on their feet since the last blow from above.
@@ -220,7 +220,9 @@ export function brawl(ctx,motor,options={}){
     foes.at(-1).cor=cor
     return foes.at(-1)
   }
-  // What turns up, one after another: those from the saucer first.
+  // What turns up, one after another: those from the saucer first. Between one lot
+  // and the next, so many seconds of peace and up to so many more.
+  const SOSSEGO=[42,30]
   const CARTAZ=['aliens','robos','vilao','robos','aliens','robos','vilao'],BANDOS=[['verde','verde','polvo'],['verde','polvo','bruto'],['polvo','verde','bruto','verde'],['bruto','polvo','verde','polvo','verde']]
   let quadro=0,qual=Math.floor(Math.random()*RUA.length)
   function gather(){
@@ -233,7 +235,7 @@ export function brawl(ctx,motor,options={}){
         inva.vilao(RUA[qual++%RUA.length],V(x,u.y,z));quadro++;wave++;return 1
       }
     }
-    const q=motor.position,want=Math.min(5,3+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall
+    const q=motor.position,want=Math.min(4,2+Math.floor(wave/2)),wall=motor.action.wall||motor.action.runWall
     let n=0
     if(wall){
       const nx=wall.x,nz=wall.z
@@ -1443,7 +1445,8 @@ export function brawl(ctx,motor,options={}){
     if(arena)arena.step(dt,input)
     else if(state.chefao)calm=6
     else if(!foes.some(alive)){
-      if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=9;if(!(sayUntil>t+1.2)){tell('Tudo limpo!',1.8);play('cheer')}}
+      // A good while of peace before the next ones: the city is for getting about in, too.
+      if(calm<=0&&wave&&state.fighting){state.fighting=false;calm=SOSSEGO[0]+SOSSEGO[1]*Math.random();if(!(sayUntil>t+1.2)){tell('Tudo limpo!',1.8);play('cheer')}}
       calm-=dt
       if(state.enabled&&!state.paz&&!state.resgate&&calm<=0&&still>1.4&&!input.quiet){state.fighting=gather()>0;if(!state.fighting)calm=1.2}
     }else calm=0
@@ -1686,7 +1689,7 @@ export function brawl(ctx,motor,options={}){
       if(!hide){
         // What the compass and the pins show, looked at thirty times a second.
         const agora=performance.now()
-        if(agora-marcado>=33||agora<marcado){marcado=agora;marcas=marks({limpa:true,eu:motor.position,marca:ctx.marcador?.alvo,so:ctx.alianca?.ocupado?ctx.alianca.outros():null,qgs:ctx.casa?.dentro?.qg?null:ctx.qgs,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position})}
+        if(agora-marcado>=33||agora<marcado){marcado=agora;marcas=marks({limpa:true,eu:motor.position,marca:ctx.marcador?.alvo,so:ctx.alianca?.ocupado?ctx.alianca.outros():null,qgs:ctx.casa?.dentro?.qg?null:ctx.qgs,foes,portals:ctx.portals?.list,mission:options.mission?.(),online:ctx.others,casas:ctx.casa?.dentro?null:ctx.casas?.portas,chefes:rua_?.on?null:ctx.chefes,chamados:ctx.chamados?.alvos(),friend:(host??guests[0])?.self.motor.position,nave:ctx.naveLa?.()})}
         way?.(agora,view,motor.position,marcas);alfinetes?.(agora,camera,motor.position,marcas)
       }
       const w=folha.w||tela.w,h=folha.h||tela.h

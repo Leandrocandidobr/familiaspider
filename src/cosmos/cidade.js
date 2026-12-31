@@ -193,6 +193,8 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
     await carrega();if(!minha)nova();P.nave.q.setFromEuler(e1.set(-.62,.4,0));P.nave.rapido=420;P.cab.tamanho(ctx.canvas.width,ctx.canvas.height);chegaVoando({x:0,z:620,alt:1650,tremor:1})
   }
 
+  // Where the ship that was called is, coming or waiting, for the compass and its pin in the city.
+  ctx.naveLa=()=>minha&&!dentro&&!la&&(ato==='vem'||ato==='chao')?{x:vaga.x,y:vaga.y,z:vaga.z,alto:meio()+3}:null
   // --- Each frame of the city ---------------------------------------------------------------------------
   const telas=telasDe(()=>({espaco:false,nome:aqui.nome,v:P.nave.v.length(),h:max(0,alto()-(fase==='chao'?vaga.y+meio()-SOLO:0)),yaw:yaw(),x:P.nave.p.x,z:P.nave.p.z,pontos:pontos()}),900)
   const pontos=()=>[...(ctx.qgs??[]).map(q=>({x:q.x??q.at?.[0]??0,z:q.z??q.at?.[2]??0,cor:'#ffd23f'}))]
@@ -213,7 +215,8 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
       minha.fogo.visible=minha.forca.value>.05;minha.casco.layers.enable(0);g.visible=ato==='vem'||ato==='chao'
     }
     // The way in.
-    const p=motor().position,perto=!dentro&&!escurece&&ato==='chao'&&!motor().trilho&&hypot(p.x-vaga.x,p.z-vaga.z)<minha?.L*.62+(vaga.ar?6:1.8)&&abs(p.y-vaga.y)<6&&!ctx.casa?.perto&&!game.fight.state.fighting;if(botao.hidden===perto)botao.hidden=!perto
+    // (In the middle of a fight too: the ship is a way out of it.)
+    const p=motor().position,perto=!dentro&&!escurece&&ato==='chao'&&!motor().trilho&&hypot(p.x-vaga.x,p.z-vaga.z)<minha?.L*.62+(vaga.ar?7:3.6)&&abs(p.y-vaga.y)<7&&!ctx.casa?.perto;if(botao.hidden===perto)botao.hidden=!perto
     if(quer){quer=false;if(perto)escuro_(entra)}
     if(dentro){P.painel.passo(dt);P.painel.podem(P.painel.aberto||escurece?[]:fase==='chao'?[{texto:'Decolar',icone:'voar',vai:decola},{texto:'Sair da nave',icone:'crianca',vai:()=>escuro_(sai)}]:fase==='voo'&&alto()<420?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[]);marca()}
   })
