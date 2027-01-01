@@ -66,13 +66,13 @@ export function mestre({eu,painel,som,cena,tinta,renderer,u}){
   // Why the flag cannot go up here; or nothing.
   function porqueNao(p){
     const m=eu.dono?.m,l=lado(m?.id);if(!l)return m?.estacao?'Aqui em cima não tem terreno. Desça num planeta!':'Nesse planeta ainda não dá. Tente a Lua, Fuzuê, os outros com nome ou o fundo do mar!'
-    if(hypot(p.x,p.z)>2300)return 'Muito longe de tudo. Chegue mais perto do povoado!';for(const v of eu.vila.lista)if(v.l.id!==ID&&hypot(p.x-v.x,p.z-v.z)<v.r+(l==='mar'?34:52))return 'Muito perto de '+v.l.nome+'. Ande um pouco!'
+    const lg=eu.doCentro?.(p)??p;if(hypot(lg.x,lg.z)>2300)return 'Muito longe de tudo. Chegue mais perto do povoado!';for(const v of eu.vila.lista)if(v.l.id!==ID&&hypot(p.x-v.x,p.z-v.z)<v.r+(l==='mar'?34:52))return 'Muito perto de '+v.l.nome+'. Ande um pouco!'
     const H_=eu.terra.chao,c=H_(p.x,p.z);if(l==='mar')return c>-14.5?'Aqui é raso pro domo. Vá mais pro fundo!':null
     let a=c,b=c;for(let i=0;i<16;i++){const w=i/16*PI*2,r=i%2?26:14,h=H_(p.x+sin(w)*r,p.z+cos(w)*r);a=min(a,h);b=max(b,h)}if(m.mar&&a<1)return 'Muito perto da água!';if(b-a>26)return 'Muito morro aqui. Procure um lugar mais plano!';return null
   }
   function planta(){
-    const p=eu.pe.jogo.motor.position,l=l_(),nao=porqueNao(p);if(nao){painel.diz(nao,3);som('alerta');return}
-    const era=base.de(l),vai=()=>{eu.parado=false;sai();base.funda(l,{m:eu.dono.id,x:p.x,z:p.z});assenta();som('descobre');eu.vaiPra(eu.dono.id);setTimeout(()=>painel.letreiro(nomeDaBase(),'Agora é construir! Quebre pedras pra ter metal e cristal.',4.4),900)}
+    const p=eu.pe.jogo.motor.position,l=l_(),nao=porqueNao(p),c_=eu.doCentro?.(p)??p,onde={x:c_.x,z:c_.z};if(nao){painel.diz(nao,3);som('alerta');return}
+    const era=base.de(l),vai=()=>{eu.parado=false;sai();base.funda(l,{m:eu.dono.id,...onde});assenta();som('descobre');eu.vaiPra(eu.dono.id);setTimeout(()=>painel.letreiro(nomeDaBase(),'Agora é construir! Quebre pedras pra ter metal e cristal.',4.4),900)}
     eu.parado=true;painel.menu(era?'Mudar a base pra cá?':'Fincar a bandeira aqui?',era?'A base antiga é desmontada e metade do material volta.':l==='mar'?'Vem com um domo de ar e material pra começar.':'Vem com material pra começar. Ninguém invade: é só sua.',[{texto:era?'Mudar pra cá':'Fincar a bandeira!',icone:'casa',vai},{texto:'Agora não',claro:true,icone:'voltar'}],()=>{eu.parado=false})
   }
   // --- Life in it ---------------------------------------------------------------------------------------------

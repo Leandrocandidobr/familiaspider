@@ -46,7 +46,7 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
     for(const v of lista)desmonta(v);lista=[];mundo=m;const minha=++vez
     for(const l of m.lugares??[]){
       // Where on this sheet: its place is told from the middle of the world.
-      const p=C.acha(centro(l),V());if(hypot(p.x,p.z)>C.R*.34)continue
+      const p=C.acha(centro(l),V());if(hypot(p.x,p.z)>C.R*3.1)continue
       lista.push({l,x:p.x,z:p.z,y:0,r:l.r??60,feito:false,fazendo:false,gente:[],pousos:[],tele:null,grupo:null,solidos:[],luzes:[],vivos:[],guarda:[],minha})
     }
     return lista.map(v=>({x:v.x,z:v.z,r:v.l.plano??v.r*.95,R:v.l.borda??v.r*2,sobe:v.l.sobe??0}))

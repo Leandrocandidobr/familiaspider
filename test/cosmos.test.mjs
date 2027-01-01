@@ -232,3 +232,12 @@ test('far out there is always another world near, the same for everyone, and non
   assert.deepEqual(sorteado(3).pos.map(Math.round),[13670314,4040079,807969]);assert.equal(sorteado(3).nome,"Canjica")
 })
 
+
+test('a sheet laid close to where they land is never more than a walk away, whichever side of the world it is',()=>{
+  const s=readFileSync(new URL('../src/cosmos/index.js',import.meta.url),'utf8')
+  // The spot handed in and the spot given back are two: once they were one, and every sheet began at the village.
+  assert.ok(/ancoraDe\(m,V\(\)\.copy\(nave\.p\)/.test(s));assert.ok(/pousa\(\)\{[^\n]*LONGE[^\n]*reancora\(\)/.test(s))
+  const R=170e3,S=R/8e3;let longe=0
+  for(let i=0;i<4000;i++){const y=1-2*(i+.5)/4000,r=Math.sqrt(1-y*y),d=[r*Math.cos(i*2.4),y,r*Math.sin(i*2.4)],k=Math.max(...d.map(Math.abs)),q=d.map(v=>Math.abs(v)===k?Math.sign(v):Math.round(v/k*S)/S),l=Math.hypot(...q);longe=Math.max(longe,Math.acos(Math.min(1,q.reduce((a,v,j)=>a+v/l*d[j],0)))*R)}
+  assert.ok(longe<7e3,longe+' m')
+})
