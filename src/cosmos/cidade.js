@@ -24,7 +24,7 @@ const QUIETO={x:0,y:0,quiet:true}
 
 // `quem()`: who goes, {id,asset,look,vestir(jogo)}; `mapa`: which city this is;
 // `viaja(id)`: to another one, whose page finds the ship on its way down.
-export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
+export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente,menu=null}){
   const {scene,renderer}=ctx,low=ctx.low,u=luzes(),tinta=tintas(u,{sombra:false}),aqui=CIDADES.find(c=>c.id===mapa)??CIDADES[0],motor=()=>game.motor
   let ato='',t=0,minha=null,frota=null,po=null,P=null,alem=null,vindo=null,abrindo=null,vaga=null,solido=null,rumo=0,de=null,dentro=false,fase='chao',tf=0,tremor=0,abalo=0,calor=0,vista='dentro',olharX=0,olharY=0,solto=0,la=false,quemE=null,indo=false,cala=0,preto=0,escurece=null
   const a=V(),b=V(),susto=V(),olho=V(),q1=new T.Quaternion(),qo=new T.Quaternion(),qCam=new T.Quaternion(),e1=new T.Euler(0,0,0,'YXZ'),solL=V(),acha=[]
@@ -45,7 +45,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   }
   // The other half of it is got ready while they are still on their way; on a
   // weak phone it is a page of its own (nave.html), with the city put away.
-  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:sala()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o),
+  const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:sala()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{...menu,id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o),
     // Somebody else goes on, there and here.
     async vira(id){await ctx.viraHeroi?.(id);const q=await quem();if(q.id!==id)return null;quemE=q;if(minha)nova();return q}}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
   function nova(){if(minha)scene.remove(minha.g);minha=hangar.faz(frota,quemE.id,CORES);minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g);P.nave.casco=hangar.jeito}
@@ -252,7 +252,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente}){
   // What the pause button does in here.
   function pausa(){
       const k=P.painel;if(k.aberto){k.fechaMenu();return true}
-      k.menu('Pausa','',[{texto:'Continuar',icone:'ir'},{texto:vista==='dentro'?'Ver a nave por fora':'Ver de dentro da nave',icone:'imagem',vai:troca},...(fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>escuro_(sai)}]:fase==='voo'&&alto()<420?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[]),{texto:'Voltar pro chão',sub:'A nave te deixa na rua',icone:'casa',vai:()=>escuro_(largaTudo)}]);return true
+      k.quemJoga=menu?.ficha;k.pausa(()=>({heroi:[],jogar:[{texto:vista==='dentro'?'Ver por fora':'Ver de dentro',icone:'imagem',vai:troca},...(fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>escuro_(sai)}]:fase==='voo'&&alto()<420?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[]),{texto:'Voltar pro chão',icone:'casa',novo:true,vai:()=>escuro_(largaTudo)}],ajustes:menu?.ajustes?.()??[]}));return true
   }
   // Out of it at once, wherever it is.
   function largaTudo(){some();minha.g.visible=false;ato='';vaga=null;game.summit()}

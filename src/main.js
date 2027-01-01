@@ -665,7 +665,10 @@ function realtime(ctx,game,wardrobe){
   }
   // The family's ship (cosmos/): called from the three dots, flown over the
   // roofs, and out to the moon and the other worlds. Where there is no sky there is no ship.
-  const temNave=()=>!proof&&!!ctx.ceu,daNave=()=>naveDaqui??=import('./cosmos/cidade.js').then(m=>ctx.nave=m.naveDaCidade({ctx,game,ui,leve,mapa:mapName,viaja:id=>travelTo(id),
+  // The same menu out there as here (cosmos/pausa.js): who plays, and the sound.
+  const menuLa={ficha(){const h=heroes.find(p=>p.id===game.playing),c=salvo?.resumo(game.suit.id);return {nome:h?.name??'',foto:h?.picture,nick:nick(),codigo:c?.codigo,carteira:c?.carteira,cla:c?.cla,dono:c?.dono,tudo:c?.tudo,versao:quando()}},
+    ajustes:()=>[{texto:sound.on&&sound.music?'Música ligada':'Música desligada',icone:'musica',ligado:sound.on&&sound.music,fica:true,vai(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()}},{texto:sound.on?'Som ligado':'Som desligado',icone:sound.on?'som':'mudo',ligado:sound.on,fica:true,vai:()=>actions.toggleSound()}]}
+  const temNave=()=>!proof&&!!ctx.ceu,daNave=()=>naveDaqui??=import('./cosmos/cidade.js').then(m=>ctx.nave=m.naveDaCidade({ctx,game,ui,leve,menu:menuLa,mapa:mapName,viaja:id=>travelTo(id),
     toca:play=>{if(sound.enabled)sound.effect(play)},sente:forte=>ui.rumble?.(forte?.8:.35,forte?.6:.3,forte?160:60),
     async quem(){const w=wardrobe.person,j=w.look?await join(w):null;return {id:w.id,asset:j?.asset??ctx.corpo0,look:j?.look,roupa:roupaDe(w.id).id,outro:async id=>(await import('./cosmos/colegas.js')).corpos(heroes,person,vestir)(id),vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(wardrobe.web)}}}}))
   // Whoever has joined them up there goes on from here too (cosmos/cidade.js).

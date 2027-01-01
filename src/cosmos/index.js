@@ -477,8 +477,17 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     painel.menu('Teleporte','Pra onde a gente vai?',[...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra||dono?.m?.noCeu?'De volta pra cidade':'De volta pra Terra',icone:'casa',vai:()=>vai(praCasa)}]:[]),...minhas.map(([l,b])=>({texto:'Minha base'+(l==='mar'?' no fundo do mar':''),sub:corpo(b.m).m.nome,icone:'casa',vai:()=>vai(()=>aoLugar(b.m,'minhabase',{pe:true}))})),...ids.filter(i=>(i!==dono.id||bor?.on)&&corpo(i)?.m.lugares?.some(l=>l.casa||l.x===0&&l.z===0)).map(i=>{const m=corpo(i).m,ok=guardado.visitou.includes(i)||m.naTerra||m.noCeu;return {texto:m.nome,sub:ok?m.frase??'':m.estacao?'Vá de nave na primeira vez: fica pertinho da Terra':m.fundo?'Mergulhe no mar da cidade na primeira vez':'Vá de nave na primeira vez',icone:ok?m.fundo?'mergulho':m.naTerra?'cacto':'planeta':'cadeado',apagado:!ok,vai:()=>vai(()=>aoLugar(i,null,{pe:true}))}}),{texto:'Ficar aqui',claro:true,icone:'voltar'}])
   }
   function pausa(){
-    if(painel.aberto)return painel.fechaMenu();parado=true;const v=()=>{parado=false}
-    painel.menu('Pausa','',[{texto:'Continuar',icone:'ir'},{texto:'Mapa do espaço',sub:(D=>D?'Rumo: '+D.nome:'Marque um lugar e siga a marca')(alvoDe()),icone:'mapa',vai:()=>mapa()},...(modo!=='pe'&&(!bor?.on||bor.assento==='piloto')?[{texto:(bor?.on?!bor.fora:vista==='dentro')?'Ver a nave por fora':'Ver de dentro da nave',icone:'imagem',vai:()=>bor?.on?bor.trocaVista():trocaVista()}]:[]),...(!bor?.on&&(modo==='pe'||fase==='chao')&&!dono?.m?.fundo&&FROTA.filter(n=>hangar.tem(n.id)).length>1?[{texto:'Trocar de nave',sub:hangar.qual.nome,icone:'nave',vai:()=>qualNave()}]:[]),{texto:'Traje e armas',sub:veste.estilo.nome+' · '+veste.arma.nome,icone:'roupa',vai:()=>armario()},...(modo==='pe'&&!bor?.on&&!dono?.m?.estacao?[{texto:'Fincar minha bandeira',sub:base.de(dono.m.fundo?'mar':'terra')?'Mudar a base pra este lugar':'Construir a minha base aqui',icone:'casa',vai:()=>setTimeout(()=>obras.planta(),0)}]:[]),{texto:'Álbum de bichos',sub:bichosVistos()+' encontrados · '+guardado.estrelas+' estrelas',icone:'gato',vai:()=>album()},...((mis.atual||gue.atual)&&!tri?.visita?[{texto:'Largar a missão',sub:(gue.atual??mis.atual).m.nome,icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[]),...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra?'Teleporte de volta pra cidade':'Teleporte de volta pra Terra',icone:'casa',vai:()=>{som('teleporte');escuro_(praCasa)}}]:[])],v)
+    if(painel.aberto)return painel.fechaMenu();parado=true
+    const dpois=f=>()=>setTimeout(f,0),fora=bor?.on?bor.fora:vista!=='dentro'
+    painel.pausa(()=>({
+      heroi:[{texto:'Traje e armas',icone:'roupa',vai:dpois(armario)},...(!bor?.on&&(modo==='pe'||fase==='chao')&&!dono?.m?.fundo&&FROTA.filter(n=>hangar.tem(n.id)).length>1?[{texto:'Trocar de nave',icone:'nave',vai:dpois(qualNave)}]:[]),{texto:'Álbum de bichos',icone:'gato',vai:dpois(album)}],
+      jogar:[{texto:'Mapa do espaço',icone:'mapa',vai:dpois(mapa)},
+        ...(modo!=='pe'&&(!bor?.on||bor.assento==='piloto')?[{texto:fora?'Ver de dentro':'Ver por fora',icone:'imagem',vai:()=>bor?.on?bor.trocaVista():trocaVista()}]:[]),
+        ...(modo==='pe'&&!bor?.on&&!dono?.m?.estacao?[{texto:base.de(dono.m.fundo?'mar':'terra')?'Mudar a base pra cá':'Fincar minha bandeira',icone:'cla',novo:true,vai:dpois(()=>obras.planta())}]:[]),
+        ...((mis.atual||gue.atual)&&!tri?.visita?[{texto:'Largar a missão',icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[]),
+        ...(casa?[{texto:casa.nome,icone:'casa',novo:true,vai:()=>{som('teleporte');escuro_(praCasa)}}]:[])],
+      ajustes:casa?.ajustes?.()??[]
+    }),()=>{parado=false})
   }
   // The wardrobe of out here: which suit, whether with its helmet, and which gun.
   function armario(){
@@ -590,7 +599,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     g+=f&&hypot(f.x,f.z)>.2?`<path d="M${MX} ${MY-10}l7 17-7-4-7 4z" fill="#7fe8ff" stroke="#1d1730" stroke-width="2" transform="rotate(${(atan2(f.x,-f.z)*180/PI).toFixed(0)} ${MX} ${MY})"/>`:`<circle cx="${MX}" cy="${MY}" r="6" fill="#7fe8ff" stroke="#1d1730" stroke-width="2"/>`
     itens.push({texto:'Voltar',icone:'voltar',claro:true});painel.menu('Mapa do espaço','Toque num lugar pra marcar o rumo.',itens,v,g+'</svg>')
   }
-  painel.noRumo(()=>{if(on&&!parado&&!painel.aberto&&!escurece)mapa()})
+  painel.quemJoga=casa?.ficha;painel.noRumo(()=>{if(on&&!parado&&!painel.aberto&&!escurece)mapa()})
   // Whose hands are on the stick: theirs, or the ship's own once it was told to go.
   function maos(i,dt){
     hiper=toques(!!i.grip,t)
