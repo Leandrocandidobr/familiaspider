@@ -11,7 +11,7 @@ export function levaBicho(ctx,jogo,{some=()=>false}={}){
   const dono=()=>{
     const a=motor.action,actor=jogo.actor;agora.actor=actor;agora.p=motor.position;agora.yaw=motor.yaw;agora.corre=motor.runSpeed??0
     agora.noAr=!!a.wall||!!motor.voo?.on||!!motor.trilho||!NOCHAO.has(a.mode)
-    agora.some=!actor.root.visible||!!ctx.nave?.dentro||some();return agora
+    agora.some=!actor.root.visible||!!ctx.nave?.dentro||!!ctx.carro?.dentro||some();return agora
   }
   function troca(){
     const id=qual();if(b?.id===id||!b&&!id)return

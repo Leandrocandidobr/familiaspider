@@ -37,13 +37,13 @@ function casaDaqui(J){
   const daConta=(h,r)=>conta.livre||!!r.premio||r.id==='segunda'||conta.veste(h,r.id),comPoder=r=>!r.poder||conta.tem('poder',r.poder),pode=(h,r)=>aberta(r)&&daConta(h,r)&&comPoder(r)
   const meuPoder=()=>{try{const p=localStorage.getItem('pulso-roupa');if(PODERES.some(q=>q.id===p))return p}catch{/* The first. */}return PODERES.find(q=>conta.tem('poder',q.id))?.id??'corda'}
   const chama=mudaNick({hold:nada,diz}),suits=PODERES
-  const salvo=mundo({so:true,heroes:gente,suits,still:nada,palavra:sala(),porta:chave,quem:eu,poder:meuPoder,troca:id=>J().vira(id),arruma:nada,abreNick:()=>chama.open(),diz,som:n=>J()?.bipa(n==='nao'?'alerta':n==='compra'?'descobre':'bip'),
+  const salvo=mundo({so:true,carro:id=>J().chamaVeiculo(id),heroes:gente,suits,still:nada,palavra:sala(),porta:chave,quem:eu,poder:meuPoder,troca:id=>J().vira(id),arruma:nada,abreNick:()=>chama.open(),diz,som:n=>J()?.bipa(n==='nao'?'alerta':n==='compra'?'descobre':'bip'),
     veste(id){const q=roupasDe(eu()).find(r=>r.id===id);if(!q||!pode(eu(),q))return null;const r=escolher(eu(),id);if(r)J().vira(eu());return r},
     roupas:h=>roupasDe(h).map(r=>({id:r.id,name:r.name,aberta:pode(h,r),usando:h===eu()&&roupaDe(h).id===r.id,premio:aberta(r)?'':PREMIOS[r.premio],falta:aberta(r)&&!comPoder(r)?'Precisa do poder '+(suits.find(s=>s.id===r.poder)?.name??''):''}))})
   const cidade=()=>{location.href='./'+location.search}
   const menu=quickMenu({botao:false,heroes:gente,suits,hold:nada,guide:cidade,
     state:()=>({conta:salvo.resumo(meuPoder()),meu:id=>conta.tem('poder',id),nave:'Chamar a nave',capivara:'Nave pra 4',lojas:'Achar lojas',mar:'Fundo do mar',deserto:'Deserto',ninho:'Base aérea',nick:nick(),versao:quando(),online:0,hero:eu(),suit:meuPoder(),poder:suits.find(s=>s.id===meuPoder())?.name,sound:som.on,music:false,imagem:'Auto',robots:true}),
-    act:{suit(id){try{localStorage.setItem('pulso-roupa',id)}catch{/* This page only. */}},elenco:()=>salvo.abreMeu('heroi'),roupa:()=>salvo.abreMeu('roupa'),extra:()=>salvo.abreMeu('extra'),mascote:()=>salvo.abreMeu('mascote'),naves:()=>salvo.abreMeu('nave'),conta:()=>salvo.abreConta?.(),cla:()=>salvo.abreCla?.(),nick:()=>chama.open(),som:()=>som.muda()}})
+    act:{suit(id){try{localStorage.setItem('pulso-roupa',id)}catch{/* This page only. */}},elenco:()=>salvo.abreMeu('heroi'),roupa:()=>salvo.abreMeu('roupa'),extra:()=>salvo.abreMeu('extra'),mascote:()=>salvo.abreMeu('mascote'),naves:()=>salvo.abreMeu('nave'),carros:()=>salvo.abreMeu('veiculo'),conta:()=>salvo.abreConta?.(),cla:()=>salvo.abreCla?.(),nick:()=>chama.open(),som:()=>som.muda()}})
   return {loja:(aba,qual)=>salvo.abreLoja(aba,qual),folha:{abre:(la,fim)=>menu.open({...la,nao:[...(la?.nao??[]),'online','tocar','guia']},fim),fecha:()=>menu.close(),get aberta(){return menu.isOpen}}}
 }
 const fit=()=>{const r=Math.min(leve?.62:low?1.1:1.5,devicePixelRatio||1);renderer.setSize(Math.round(innerWidth*r),Math.round(innerHeight*r),false);if(jogo?.on)jogo.tamanho()}

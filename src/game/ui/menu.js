@@ -40,6 +40,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide,botao=true}){
         ${tile('extra','chapeu','Acessórios')}
         ${tile('mascote','pata','Bichinhos')}
         ${tile('naves','nave','Minhas naves')}
+        ${tile('carros','carro','Meus carros')}
         ${tile('mascara','mascara',s.mascara?'Tirar máscara':'Pôr máscara',`aria-pressed="${s.mascara}" ${s.podeMascara?'':'disabled'}`)}
       </div>`
     // Who with, and where to.
@@ -99,7 +100,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide,botao=true}){
     if(la?.faz?.[ui]){const f=la.faz[ui];close();return f()}
     if(['guia','mapa','missoes'].includes(ui)){close();return guide(ui==='guia'?'icones':ui==='mapa'?'mapas':'missoes')}
     if(['musicas','ajustes'].includes(ui)){close();return act[ui]()}
-    if(['elenco','extra','mascote','naves','lojas','conta','cla','mascara','roupa','online','nick','imagem','nave','capivara','mar','deserto','ninho'].includes(ui)){close();return act[ui]()}
+    if(['elenco','extra','mascote','naves','carros','lojas','conta','cla','mascara','roupa','online','nick','imagem','nave','capivara','mar','deserto','ninho'].includes(ui)){close();return act[ui]()}
     if(ui==='dois'){close();return act.dois()}
     act[ui]();setTimeout(paint,30)
   })

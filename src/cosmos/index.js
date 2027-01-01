@@ -142,7 +142,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // (Or to the base over its clouds: aerea.js.)
     async aoSolo(id){
       await eu.prepara();if(modo==='pe')embarca();tamanho();if(!on){on=true;posto.pausa=pausa;painel.liga(true);painel.temPulso(false)}parado=false;await aoLugar(id,null,{pe:true});if(id==='deserto')veuA=1.5;desenha(0)
-    },vento,vira,bipa:n=>som(n),
+    },vento,vira,bipa:n=>som(n),chamaVeiculo:id=>chamaVeiculo(id),
     tamanho,frame,sai,abre,tinta,testa:(x,nome='Teste')=>comeca(x,{nome}),set fora(v){fora=v},get fora(){return fora},pinta(){desenha(0)},pousaEm,ambiente,
     // For the tests: time that goes by with nothing drawn.
     passa(n,q=1/60){mudo=true;try{for(let i=0;i<n;i++)frame(q)}finally{mudo=false}},
@@ -427,9 +427,13 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   }
   // Called from wherever they are: down it comes, by them.
   function garagem(){
-    if(dono.m.estacao){painel.diz('Aqui em cima é só a pé!',1.8);som('alerta');return}const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw;parado=true;painel.menu('Garagem','Qual você quer aqui?',[...Object.entries(VEICULOS).filter(([id,d])=>meu('veiculo',id)&&(d.sub?dono.m.mar:!dono.m.fundo&&(!d.mar||dono.m.mar))).map(([id,d])=>({texto:d.nome,sub:d.frase,icone:d.icone,vai(){
+    if(dono.m.estacao){painel.diz('Aqui em cima é só a pé!',1.8);som('alerta');return}const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw;parado=true;painel.menu('Garagem','Qual você quer aqui?',[...Object.entries(VEICULOS).filter(([id,d])=>meu('veiculo',id)&&(d.sub?dono.m.mar:!dono.m.fundo&&(!d.mar||dono.m.mar))).map(([id,d])=>({texto:d.nome,sub:d.frase,icone:d.icone,vai:()=>chamaVeiculo(id)})),{texto:'Agora não',claro:true,icone:'voltar'}],()=>{parado=false})
+  }
+  function chamaVeiculo(id){
+      const d=VEICULOS[id],nao=t=>{painel.diz(t,2.4);som('alerta')};if(!on||!d)return;if(modo!=='pe'||bor?.on)return nao('Pouse e saia da nave pra chamar!');if(dono.m.estacao)return nao('Aqui em cima é só a pé!');if(veic.dentro)return nao('Saia desse primeiro!');if(d.sub?!dono.m.mar:dono.m.fundo||d.mar&&!dono.m.mar)return nao(d.sub||d.mar?'Esse só anda onde tem mar!':'Carro não anda no fundo do mar!')
+      const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw
       if(d.sub){const c=veic.vagaNoMar(p,w+PI);if(!c||nado.seco(p.x,p.y+1,p.z)){painel.diz(c?'Saia da bolha pra chamar o '+d.nome+'!':'Aqui é raso. Vá mais pro fundo!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Lá vem o '+d.nome+'!',2);return}
-      const c=veic.vaga(p.x,p.z,{de:d.mar?5:8,ate:d.mar?90:30,mar:!!d.mar,yaw:w+PI,folga:3});if(!c){painel.diz(d.mar?'Chega mais perto da água!':'Aqui não cabe. Vá pra um lugar aberto!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Olha pra cima: lá vem '+d.nome+'!',2)}})),{texto:'Agora não',claro:true,icone:'voltar'}],()=>{parado=false})
+      const c=veic.vaga(p.x,p.z,{de:d.mar?5:8,ate:d.mar?90:30,mar:!!d.mar,yaw:w+PI,folga:3});if(!c){painel.diz(d.mar?'Chega mais perto da água!':'Aqui não cabe. Vá pra um lugar aberto!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Olha pra cima: lá vem '+d.nome+'!',2)
   }
   // --- The animals -----------------------------------------------------------------------------------
   // Stroked, one jumps for joy; given something to eat, all of its herd are friends for a while.

@@ -31,3 +31,7 @@ test('João Reis and Magna keep a shop each at the port, and both have work to g
   for(const [id,d] of Object.entries(DONOS)){assert.ok(LOJAS[d.loja],id);assert.ok(MISSOES.filter(m=>m.com===id).length>=2,id);assert.ok(comando.some(p=>p.id===id));for(const e of ['.bin','-cor.webp','-pele.webp','-relevo.webp'])assert.ok(existsSync(new URL('../art/herois/'+id+e,import.meta.url)),id+e)}
   assert.ok(LOJAS[DONOS.joao.loja].abas.includes('posto')&&LOJAS[DONOS.magna.loja].abas.includes('nave'));assert.ok(Math.hypot(LOJA.x,LOJA.z)<60)
 })
+test('the cars of the other worlds are driven in the cities too, by the same rules',()=>{
+  const le=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),r=le('cosmos/rodas.js');assert.match(r,/veiculos\(\{/);assert.match(r,/meu\('veiculo',id\)/);assert.match(le('game/play.js'),/ctx\.carro\?\.passo/);assert.match(le('game/play.js'),/ctx\.carro\?\.filma/)
+  for(const [id,v] of Object.entries(VEICULOS))if(!v.mar&&!v.sub)assert.ok(v.top<v.turbo,id)
+})

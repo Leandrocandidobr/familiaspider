@@ -27,7 +27,7 @@ const TUDO='Você já tem tudo daqui!',ONDE='<p class="onde">Quer mais? As lojas
 
 // `so`: 'loja', or 'meu' for what is theirs.
 // What a level is worth: how much harder it hits, and how much faster it goes (poder.js).
-export function loja({so='loja',heroes,suits,hold,quem,troca,veste,poder,roupas,som=()=>{}}){
+export function loja({so='loja',heroes,suits,hold,quem,troca,veste,poder,roupas,carro=null,som=()=>{}}){
   const L=TABELA.loja,minha=so==='meu';let certeza='',dequem=null,onde=LOJAS.feira
   const preco=(tipo,id)=>L[tipo].itens?.[id]?.preco??L[tipo].preco,cabe=p=>conta.tudo||['g','m','c'].every(k=>(p?.[k]??0)<=conta[k])
   // A press to ask, a second to be sure.
@@ -75,7 +75,7 @@ export function loja({so='loja',heroes,suits,hold,quem,troca,veste,poder,roupas,
         <li><i>${icone('recarga')}</i><div><b>Completa!</b><span>Enche até a tampa.</span></div>${t>=100?ja('Tanque cheio'):botao('combustivel','cheio',preco('combustivel','cheio'))}</li></ul>
         <h3>Trocar cristal por grana</h3>${conta.tudo?nada('Seu bolso não tem fundo!'):lotes.length?`<div class="lotes">${lotes.map(q=>`<button type="button" class="outro vende" data-faz="cambio" data-id="${q}"><span>${certeza==='cambio'+q?'Trocar mesmo?':numero(q)+' cristais'}</span>${valor({g:q*X},'+')}</button>`).join('')}</div>`:'<p>Quebre pedras nos outros planetas e traga o cristal: cada um vale '+X+' de grana.</p>'}`
     },
-    veiculo:()=>fila(Object.entries(VEICULOS).filter(([id])=>meu('veiculo',id)===minha).map(([id,v])=>carta(desenho(v.icone),v.nome,v.frase,minha?'':botao('veiculo',id,preco('veiculo',id)))),'bichos')+(minha?'<p>Nos outros planetas, chame pelo botão do carro.</p>':''),
+    veiculo:()=>fila(Object.entries(VEICULOS).filter(([id])=>meu('veiculo',id)===minha).map(([id,v])=>carta(desenho(v.icone),v.nome,v.frase,minha?carro?usar('carro',id,'Chamar'):'':botao('veiculo',id,preco('veiculo',id)))),'bichos')+'<p>Os carros rodam nas cidades e nos outros planetas. Barco e submarino, só onde tem mar.</p>',
     arma:()=>fila(ARMAS.filter(a=>meu('arma',a.id)===minha).map(a=>carta(desenho('raio'),a.nome,a.frase,minha?'':botao('arma',a.id,preco('arma',a.id)))),'bichos')+(minha?'<p>Vão com você nos outros planetas. Troque pelo botão da arma.</p>':''),
     poder:()=>`<ul class="poderes-loja">${suits.map(s=>{
       const tem=conta.tem('poder',s.id),n=conta.nivel('poder',s.id),N=L.poder.nivel,o=L.poder.itens[s.id],falta=(o.pede??[]).filter(([t,i])=>!conta.tem(t,i)).map(([,i])=>suits.find(x=>x.id===i)?.name)
@@ -94,6 +94,7 @@ export function loja({so='loja',heroes,suits,hold,quem,troca,veste,poder,roupas,
     if(faz==='voa'){hangar.usa(id);som('ok');certeza='';return P.diz(hangar.qual.nome+' vem quando você chamar!')}
     if(faz==='tinta'){const [k,c]=id.split(':');hangar.pinta(hangar.qual.id,k,+c);som('ok');return P.refaz()}
     if(faz==='leva'||faz==='guarda'){const b=BICHOS.find(x=>x.id===id);leva(faz==='leva'?id:null);som('ok');certeza='';return P.diz(faz==='leva'?b.nome+' vai com você!':b.nome+' ficou em casa.')}
+    if(faz==='carro'){som('ok');P.fecha();return carro(id)}
     if(faz==='joga'){som('ok');P.fecha();return troca(id)}
     if(faz==='veste'){const r=veste(id);if(r)som('ok');return P.refaz()}
     if(certeza!==faz+id){certeza=faz+id;return P.refaz()}

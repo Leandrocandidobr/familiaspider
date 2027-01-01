@@ -12,7 +12,7 @@ export {VEICULOS}
 import {maquina} from './maquinas.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,abs,min,max,hypot,atan2,exp,PI,random,floor}=Math,clamp=(x,a,b)=>max(a,min(b,x)),passo_=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},Y=V(0,1,0)
-export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false,tomba=()=>{}}){
+export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false,tomba=()=>{},chaoDe=null}){
   const E1=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),a=V(),b=V(),n=V(),quieto={x:0,y:0,quiet:true},pose={kind:'cadeira',u:.5,side:1,aim:V(),w:1,t:0}
   const todos=new Map();let mundo=null,atual=null,t=0,cam={yaw:0,pitch:.2,solto:0,p:V(),fov:0,d:9,novo:true},antesFov=0,jumpAntes=false,hitAntes=false
   const novo=id=>{const M=maquina(id,tinta);cena.add(M.raiz);const o={id,D:VEICULOS[id],M,p:V(),yaw:0,pitch:0,roll:0,vel:V(),vy:0,noChao:true,base:0,robo:false,muda:0,estado:'parado',tt:0,ritmo:0,vira:0,fase:0,soco:0,bateu:false,cala:0,hop:0,passoF:0};todos.set(id,o);return o}
@@ -20,7 +20,9 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
 
   // --- What it stands on, and what it runs into -----------------------------------------------------
   const local=(s,x,z)=>{const dx=x-s.x,dz=z-s.z;return [dx*s.cos-dz*s.sin,dx*s.sin+dz*s.cos]}
+  // (`chaoDe`: where what there is to stand on is known by somebody else, as in a city: rodas.js.)
   function piso(x,z,y,sobe=.75,fundo=false){
+    if(chaoDe)return chaoDe(x,z,y,sobe)
     let h=terra.chao(x,z);if(mundo?.mar&&!fundo)h=max(h,-.62);S.query(x,z,x,z,c=>{for(const s of c){if(s.maxY>y+sobe||s.maxY<=h||x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ)continue;if(s.r?hypot(x-s.x,z-s.z)<s.r:(()=>{const [u,v]=local(s,x,z);return abs(u)<s.w/2&&abs(v)<s.d/2})())h=s.maxY}});return h
   }
   // Out of the walls, a round body of radius r; tells how hard it met them.
@@ -43,7 +45,7 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     const top=(turbo?D.turbo:D.top)*(nada&&!D.mar?.42:1);if(o.noChao){
       const quer=gas*top*(gas<0?.36:1),k=gas===0?6:(gas>0)===(fr>=-.5)?D.pega*(turbo?1.55:1):30;fr+=clamp(quer-fr,-k*dt*(abs(quer)<abs(fr)?1.1:1),k*dt);la*=exp(-dt*liso);fr-=g()*.55*(D.sobe??1)*sin(o.pitch)*dt*(abs(fr)<.6&&!gas?0:1)
     }
-    o.vira+=(x-o.vira)*(1-exp(-dt*7));const w=-o.vira*2.05*clamp(abs(fr)/8,0,1)*(1-.50*clamp(abs(fr)/D.turbo,0,1))*(fr<-.5?-1:1)*(o.noChao?1:.35);o.yaw+=w*dt
+    o.vira+=(x-o.vira)*(1-exp(-dt*7));const w=-o.vira*2.05*clamp(abs(fr)/8,chaoDe&&gas>0&&i?.45:0,1)*(1-.50*clamp(abs(fr)/D.turbo,0,1))*(fr<-.5?-1:1)*(o.noChao?1:.35);o.yaw+=w*dt
     // It goes the way it went, and is brought round to where it looks.
     const F2=sin(o.yaw),C2=cos(o.yaw);if(o.noChao){o.vel.x=F*fr+C*la;o.vel.z=C*fr-F*la}
     if(i?.jump&&!jumpAntes&&o.noChao&&o.hop<=0){o.vy=6.2+.10*abs(fr);o.noChao=false;o.hop=.5;som('pulo');for(let k=0;k<(leve?2:6);k++)po.solta(a.set(o.p.x+(random()-.5)*2,o.p.y+.2,o.p.z+(random()-.5)*3),b.set((random()-.5)*4,-2,(random()-.5)*4),1.1,.45,0x9fe8ff,{brasa:true})}o.hop-=dt
@@ -54,7 +56,8 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     const bate=encosta(o,D.fechado?1.55:1.35,2.1,.75);if(bate)pancada(o,bate)
     // The four corners of it.
     const L=M.D.eixo[0]*.95,W=M.D.vao+.45,cx=F2,cz=C2,rx=C2,rz=-F2,onda=D.mar||nada?(X,Z)=>.10*sin(t*1.5+X*.21)+.08*sin(t*1.1+Z*.27):null,H=(f,s)=>{const X=o.p.x+cx*f+rx*s,Z=o.p.z+cz*f+rz*s;return D.mar?onda(X,Z)-.05:piso(X,Z,o.p.y)+(onda&&terra.chao(X,Z)<-.4?onda(X,Z):0)},fe=H(L,-W),fd=H(L,W),te=H(-L,-W),td=H(-L,W),hf=(fe+fd)/2,ht=(te+td)/2,h=max((hf+ht)/2,H(0,0)-.12)
-    const sobeV=clamp((h-o.base)/dt,-22,22-19*ing);o.base=h
+    // (Up a kerb is a bump, not a ramp.)
+    const sobeV=clamp((h-o.base)/dt,-22,chaoDe?2.4:22-19*ing);o.base=h
     if(o.noChao&&o.p.y-h<.55&&o.vy-sobeV<4.2){o.vy=sobeV;o.p.y=h}else{
       o.vy-=g()*(1+.35*clamp(mundo.g??1,.3,1))*dt;o.p.y+=o.vy*dt;if(o.p.y<=h){const k=sobeV-o.vy;o.p.y=h;if(k>6.5){pancada(o,k*.9);if(!mar)po.roda(a.copy(o.p),leve?4:9,6,1.6,.8,mundo.poCor??0xd8d0c4,.5)}o.vy=max(0,sobeV);o.noChao=true}else o.noChao=false
     }
@@ -123,6 +126,8 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     const o=atual;if(!o)return;const r=o.robo?2.6:o.M.D.largo+.5,alt=o.p.y+1.6;let onde=o.D.mar?[o.p.x,o.p.y+1.05,o.p.z]:o.D.sub?[o.p.x+cos(o.yaw)*2.1,max(o.p.y-.4,terra.chao(o.p.x+cos(o.yaw)*2.1,o.p.z-sin(o.yaw)*2.1)+.1),o.p.z-sin(o.yaw)*2.1]:null;if(!onde)for(const w of [PI/2,-PI/2,PI,0]){const x=o.p.x+sin(o.yaw+w)*r*(abs(w)===PI/2?1:1.7),z=o.p.z+cos(o.yaw+w)*r*(abs(w)===PI/2?1:1.7),y=piso(x,z,o.p.y,2.2);let livre=true;S.query(x-.4,z-.4,x+.4,z+.4,c=>{for(const s of c)if(s!==o.solido&&s.maxX>x-.4&&s.minX<x+.4&&s.maxZ>z-.4&&s.minZ<z+.4&&s.maxY>y+.6&&s.minY<y+1.6)livre=false});if(livre&&(!mundo.mar||terra.chao(x,z)>-.6||w===0)){onde=[x,max(y,o.p.y-1)+.1,z];break}}
     atual=null;o.estado='parado';o.vel.set(0,0,0);onde??=[o.p.x,alt+(o.robo?5:1.4),o.p.z];const R=jogo.actor.root;R.rotation.set(0,o.yaw,0);R.visible=true;jogo.leva({position:onde,heading:o.yaw,view:{yaw:cam.yaw,pitch:.14,zoom:6}});firma(o);som('sai');return o
   }
+  // They have been taken somewhere else meanwhile: it stays where it was.
+  function larga(){const o=atual;if(!o)return;atual=null;o.estado='parado';o.vel.set(0,0,0);firma(o);const R=jogo.actor.root;R.visible=true;R.rotation.set(0,o.yaw,0)}
   // `onde`: {x,z}: it falls from up there, and is caught by its own jets.
   function chama(id,onde,yaw=0){let o=todos.get(id);if(o===atual&&o)return o;o??=novo(id);o.solido?.away?.();o.solido=null;o.robo=false;o.M.E.t=0;o.estado='vem';o.tt=0;o.p.set(onde.x,0,onde.z);o.yaw=yaw;o.pitch=o.roll=0;o.vel.set(0,0,0);o.vy=0;o.base=VEICULOS[id].sub?onde.y:VEICULOS[id].mar?0:piso(onde.x,onde.z,1e5);o.p.y=o.base;som('carga');return o}
   function deixa(id,x,z,yaw,y=null){const o=todos.get(id)??novo(id);o.estado='parado';o.robo=false;o.M.E.t=0;o.p.set(x,y??(VEICULOS[id].mar?0:piso(x,z,1e5)),z);o.yaw=yaw;o.pitch=o.roll=0;o.vel.set(0,0,0);o.vy=0;assenta(o);firma(o);return o}
@@ -169,7 +174,7 @@ export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=fal
     // Them, as the machine leans; unseen where it is shut.
     const R=jogo.actor.root;R.visible=!o.robo&&o.muda<=0&&!o.D.fechado;if(R.visible){const k=jogo.actor.rig?.find(b=>b.name==='hip');void k;R.position.copy(jogo.motor.position);R.rotation.order='YXZ';R.rotation.set(o.pitch,o.yaw,o.roll);R.updateMatrixWorld(true)}
   }
-  return {passo,filma,olha,entra,sai,chama,deixa,transforma,cabeSub,todos,quieto,pose,novo,cam,get atual(){return atual},get dentro(){return !!atual},get trocando(){return atual?.muda>0},
+  return {passo,filma,olha,entra,sai,larga,chama,deixa,transforma,cabeSub,todos,quieto,pose,novo,cam,get atual(){return atual},get dentro(){return !!atual},get trocando(){return atual?.muda>0},
     poe(m){for(const o of todos.values()){o.solido?.away?.();o.M.solta()}todos.clear();atual=null;mundo=m},
     limpa(){for(const o of todos.values()){o.solido?.away?.();o.M.solta()}todos.clear();atual=null},
     perto(p,r=3.4){let k=null,l=1e9;for(const o of todos.values()){if(o.estado!=='parado')continue;const d=hypot(o.p.x-p.x,o.p.z-p.z)-(o.robo?1.2:1.3);if(d<r&&abs(p.y-o.p.y)<4&&d<l){l=d;k=o}}return k},

@@ -123,7 +123,7 @@ export function play(ctx,asset,first){
     // The solids the drawn figure may not enter, as the motor sees them now.
     motor.limits.gather(p)
     actor.limits=motor.limits
-    actor.blow=first?null:ctx.casa?.pose()??ctx.alianca?.pose()??fight.pose();fight.foco?.(actor)
+    actor.blow=first?null:ctx.carro?.pose()??ctx.casa?.pose()??ctx.alianca?.pose()??fight.pose();fight.foco?.(actor)
     const ar=motor.trilho?motor.trilho.ar:motor.voo?.on?motor.voo.ar:null
     actor.update(t,first?0:beat,motor.runSpeed,first,ar?{...motor.action,velocity:motor.velocity.clone().copy(ar)}:motor.action)
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)
@@ -163,6 +163,7 @@ export function play(ctx,asset,first){
     ctx.entrada=input
     // At the stick of the ship (cosmos/cidade.js) the look goes round its seat.
     if(ctx.nave?.dentro){ctx.nave.olha(look);look={dx:0,dy:0,zoom:0,span:look?.span??1}}
+    if(ctx.carro?.dentro){ctx.carro.olha(look);look={dx:0,dy:0,zoom:0,span:look?.span??1}}
     lens.look(look)
     if(look?.locked)input.locked=true
     // Something great going on in the city (game/maremoto): it moves first, for
@@ -179,7 +180,8 @@ export function play(ctx,asset,first){
       }
     }
     // Sat down, or in a lift (game/casa), the body stays where it is.
-    const quieto=ctx.casa?.step(beat,input)
+    // At the wheel (cosmos/rodas.js) it goes where the car does, and the look goes round that.
+    const roda=ctx.carro?.passo(beat,input,look,t),quieto=roda||ctx.casa?.step(beat,input)
     if(quieto)input={...input,x:0,y:0,hit:false,cord:false,quiet:true}
     else motor.step(t,beat,input,lens.yaw,lens.pitch)
     if(ctx.nave?.dentro)input=ctx.nave.quieto
@@ -224,7 +226,7 @@ export function play(ctx,asset,first){
     u.paint.value=+state.paint
     ctx.evento?.draw(dt,camera)
     if(second)return second.render(t,dt,hide)
-    const volta=ctx.evento?.filma(camera,dt),deLa=ctx.nave?.filma(camera,dt)
+    const volta=ctx.evento?.filma(camera,dt),deLa=ctx.nave?.filma(camera,dt)??ctx.carro?.filma(camera,dt)
     routes.draw(camera,{paused:state.paused,hide})
     fight.draw(dt,camera,actor,state.paused||hide)
     suit.draw(dt,camera,actor);obras?.draw()

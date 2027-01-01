@@ -16,7 +16,7 @@ export function mundo(d){
   let F=null,loja=null,meus=null,minha=null,cla=null
   const traz=async()=>F??=await Promise.all([import('./loja.js'),import('./minha.js'),import('./cla.js'),import('./comeco.js'),import('./folha.js')]).then(([l,m,q,k,f])=>({...l,...m,...q,...k,...f}))
   const fecha=()=>{for(const p of [loja,meus,minha,cla])p?.fecha()}
-  const deLoja={heroes:d.heroes,suits:d.suits,hold:d.still,quem:d.quem,troca:d.troca,veste:d.veste,roupas:d.roupas,poder:d.arruma,som:d.som}
+  const deLoja={carro:d.carro,heroes:d.heroes,suits:d.suits,hold:d.still,quem:d.quem,troca:d.troca,veste:d.veste,roupas:d.roupas,poder:d.arruma,som:d.som}
   // One of the shops of the world (lojas.js), and what was bought in them.
   async function abreLoja(aba,qual){const f=await traz();fecha();loja??=f.loja(deLoja);loja.abre(aba,qual)}
   async function abreMeu(aba){const f=await traz();fecha();meus??=f.loja({...deLoja,so:'meu'});meus.abre(aba)}

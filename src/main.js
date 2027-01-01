@@ -674,10 +674,14 @@ function realtime(ctx,game,wardrobe){
     async quem(){const w=wardrobe.person,j=w.look?await join(w):null;return {id:w.id,asset:j?.asset??ctx.corpo0,look:j?.look,roupa:roupaDe(w.id).id,outro:async id=>(await import('./cosmos/colegas.js')).corpos(heroes,person,vestir)(id),vestir(jogo){jogo.suit.vestir=vestir;jogo.suit.dress(jogo.actor);jogo.web(wardrobe.web)}}}}))
   // Whoever has joined them up there goes on from here too (cosmos/cidade.js).
   ctx.viraHeroi=id=>become(id)
-  ctx.chamaNave=async()=>{if(!temNave()||fora?.fase)return;try{await (await daNave()).chama()}catch(e){naveDaqui=null;console.warn('Nave',e);game.fight.tell('A nave não veio. Tenta de novo!',2.6)}}
+  ctx.chamaNave=async()=>{if(!temNave()||fora?.fase)return;if(ctx.carro?.dentro)return game.fight.tell('Saia do carro primeiro!',2);try{await (await daNave()).chama()}catch(e){naveDaqui=null;console.warn('Nave',e);game.fight.tell('A nave não veio. Tenta de novo!',2.6)}}
   // The great ship of the family (cosmos/bordo.js), for up to four of them: on a page of its own.
   ctx.vaiCapivara=()=>{const u=new URL('nave.html'+location.search,location.href);u.searchParams.set('bordo','1');location.href=u.href}
   if(temNave()&&mapName!=='bistro'&&!params.has('debug'))import('./cosmos/convite.js').then(m=>m.convite({ctx,game})).catch(()=>{})
+  // What they have to drive goes about the streets too (cosmos/rodas.js).
+  let garagem=null
+  const daGaragem=()=>garagem??=import('./cosmos/rodas.js').then(m=>{ctx.carro=m.rodas({ctx,game,leve,mapa:mapName,toca:play=>{if(sound.enabled)sound.effect(play)},sente:forte=>ui.rumble?.(forte?.8:.35,forte?.6:.3,forte?160:60)});if(params.has('debug'))globalThis.CARRO=ctx.carro;return ctx.carro}).catch(e=>{garagem=null;throw e})
+  const chamaCarro=async id=>{const n=ctx.nave;if(n?.la)return n.alem?.chamaVeiculo(id);if(n?.dentro)return game.fight.tell('Saia da nave primeiro!',2);if(mapName==='bistro')return game.fight.tell('Na arena não cabe carro!',2);try{await (await daGaragem()).chama(id)}catch(e){console.warn('Carro',e);game.fight.tell('O carro não veio. Tenta de novo!',2.4)}}
   // And down, wherever they swim (cosmos/mergulho.js).
   ctx.mergulha=async ir=>(await daNave()).mergulha(ir)
   if(temNave())import('./cosmos/mergulho.js').then(m=>{ctx.mar=m.mergulho({ctx,game,vai:ctx.mergulha})
@@ -734,7 +738,7 @@ function realtime(ctx,game,wardrobe){
   }})
   const three=quickMenu({heroes,suits:game.suit.list,hold:still,guide:at=>book.open(at),
     state:()=>({...vestido(),conta:salvo.resumo(game.suit.id),meu:id=>conta.tem('poder',id),nave:temNave()&&'Chamar a nave',lojas:mapName!=='bistro'&&'Achar lojas',capivara:temNave()&&'Nave pra 4',mar:temNave()&&!!ctx.mar&&'Fundo do mar',deserto:temNave()&&!!ctx.mar&&'Deserto',ninho:temNave()&&!!ctx.mar&&'Base aérea',nick:nick(),app:botao(),versao:quando(),online:familia?.gente.length??0,hero:game.playing,suit:game.suit.id,duo:!!game.second,sound:sound.on,music:sound.on&&sound.music,sky:game.sky.sky,imagem:NIVEIS[escolhida('')],trazidas:!!ctx.trazidas,robots:game.fight.state.enabled}),
-    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),deserto:()=>ctx.mar?.deserto(),ninho:()=>ctx.mar?.ninho(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>salvo.abreMeu('heroi'),extra:()=>salvo.abreMeu('extra'),mascote:()=>salvo.abreMeu('mascote'),naves:()=>salvo.abreMeu('nave'),lojas:()=>ctx.lojas?.marca(),conta:()=>salvo.abreConta(),cla:()=>salvo.abreCla(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>salvo.abreMeu('roupa'),
+    act:{nave:()=>ctx.chamaNave(),capivara:()=>ctx.vaiCapivara(),mar:()=>ctx.mar?.desce(),deserto:()=>ctx.mar?.deserto(),ninho:()=>ctx.mar?.ninho(),online:()=>juntos.open(),nick:()=>chama.open(),imagem:()=>imagem.open(),atualizar:()=>botao()?.vai(),elenco:()=>salvo.abreMeu('heroi'),extra:()=>salvo.abreMeu('extra'),mascote:()=>salvo.abreMeu('mascote'),naves:()=>salvo.abreMeu('nave'),carros:()=>salvo.abreMeu('veiculo'),lojas:()=>ctx.lojas?.marca(),conta:()=>salvo.abreConta(),cla:()=>salvo.abreCla(),mascara:mascarar,suit(id){if(id!==game.suit.id)game.suit.wear(id);refresh=true},roupa:()=>salvo.abreMeu('roupa'),
       dois:()=>actions.duo(),som:()=>actions.toggleSound(),tocar(){if(!sound.on){actions.toggleSound();if(!sound.music)actions.toggleMusic()}else actions.toggleMusic()},ceu(){actions.turnSky();refresh=true},chuva(){actions.turnRain();refresh=true},robos:()=>actions.robots(),
       ajustes:()=>actions.togglePause(),musicas(){actions.togglePause();ui.menu.openPanel('play','songs')}}})
   actions.menu=()=>three.isOpen?three.close():three.open()
@@ -747,7 +751,7 @@ function realtime(ctx,game,wardrobe){
     if(!conta.tem('poder',game.suit.id))game.suit.turn(1);else game.suit.wear(game.suit.id,true)
     game.suit.dress(game.actor);refresh=true;three.refaz()
   }
-  const salvo=mundoSalvo({heroes,suits:game.suit.list,still,palavra,porta:chave,quem:()=>game.playing,poder:()=>game.suit.id,troca:viraEu,veste:id=>{const r=trocar(id);if(r&&(ctx.nave?.la||ctx.nave?.dentro))ctx.nave.vira(game.playing);return r},arruma,abreNick:()=>chama.open(),diz:text=>game.fight.tell(text,2.8),
+  const salvo=mundoSalvo({carro:id=>chamaCarro(id),heroes,suits:game.suit.list,still,palavra,porta:chave,quem:()=>game.playing,poder:()=>game.suit.id,troca:viraEu,veste:id=>{const r=trocar(id);if(r&&(ctx.nave?.la||ctx.nave?.dentro))ctx.nave.vira(game.playing);return r},arruma,abreNick:()=>chama.open(),diz:text=>game.fight.tell(text,2.8),
     som:n=>ctx.brawlSound?.(sons[{ok:'pronto',compra:'refaz',nao:'vazio'}[n]]()),
     roupas:h=>roupasDe(h).map(r=>({id:r.id,name:r.name,aberta:podeUsar(h,r),usando:h===game.playing&&roupaDe(h).id===r.id,premio:aberta(r)?'':PREMIOS[r.premio],falta:aberta(r)&&!comPoder(r)?'Precisa do poder '+nomePoder(r.poder):''}))})
   // The shops of this city (game/lojas), in its squares.

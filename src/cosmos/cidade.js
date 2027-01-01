@@ -18,6 +18,7 @@ import {SOLO,TOPO,MAR,tons} from '../game/espaco/ceu.js'
 import {sala} from '../senha.js'
 import {nick} from '../nick.js'
 import {daqui} from './chamada.js'
+import {luzDaCidade} from './luzdacidade.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,exp,min,max,abs,hypot,atan2,PI,random}=Math,clamp=(x,a,b)=>max(a,min(b,x)),passo=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},Y=V(0,1,0)
 const QUIETO={x:0,y:0,quiet:true}
@@ -202,10 +203,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente,menu=n
   // --- Each frame of the city ---------------------------------------------------------------------------
   const telas=telasDe(()=>({espaco:false,nome:aqui.nome,v:P.nave.v.length(),h:max(0,alto()-(fase==='chao'?vaga.y+meio()-SOLO:0)),yaw:yaw(),x:P.nave.p.x,z:P.nave.p.z,pontos:pontos()}),900)
   const pontos=()=>[...(ctx.qgs??[]).map(q=>({x:q.x??q.at?.[0]??0,z:q.z??q.at?.[2]??0,cor:'#ffd23f'}))]
-  function luz(){
-    const k=ctx.u,m=k.mist.value,noite=(k.dusk??k.night).value,dia=m.z*(1-noite),tarde=max(0,1-dia-noite);u.time.value=k.time.value;u.sol.value.copy(k.sun.value);if(u.sol.value.y<.2){u.sol.value.y=.2;u.sol.value.normalize()}
-    u.luzSol.value.set(1.12,1.05,.95).multiplyScalar(dia).addScaledVector(a.set(1.14,.74,.54),tarde).addScaledVector(a.set(.34,.40,.66),noite);u.luzCeu.value.set(.56,.64,.82).multiplyScalar(dia).addScaledVector(a.set(.56,.46,.62),tarde).addScaledVector(a.set(.13,.15,.32),noite);u.luzChao.value.copy(u.luzCeu.value).multiplyScalar(.74);u.arAlto.value.copy(u.luzCeu.value)
-  }
+  const luz=()=>luzDaCidade(ctx,u)
   ctx.tick((T_,dt)=>{
     dt=min(.1,dt??0);if(!minha||la)return;luz();t+=dt;const c=ctx.camera.position;u.olho.value.copy(c)
     for(let i=raios.length-1;i>=0;i--){const r=raios[i];r.t+=dt;const s=min(r.d,r.t*620),l=min(9,r.d*.5);if(s>=r.d){po?.solta(r.q,V(0,1,0),1.1,.18,0x9ff0ff,{brasa:true});scene.remove(r.o);raios.splice(i,1);continue}a.copy(r.q).sub(r.p).normalize();r.o.position.copy(r.p).addScaledVector(a,s);r.o.quaternion.setFromUnitVectors(b.set(0,0,1),a);r.o.scale.z=l}

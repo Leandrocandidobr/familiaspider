@@ -1453,7 +1453,7 @@ export function brawl(ctx,motor,options={}){
     }else calm=0
     const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
     // Out from under a ship that is coming down (cosmos/cidade.js), too.
-    const susto=ctx.nave?.susto??fight;street.step(dt,susto);massa?.step(dt,susto)
+    const susto=ctx.nave?.susto??ctx.carro?.susto??fight;street.step(dt,susto);massa?.step(dt,susto)
     }
     for(const o of flashes)o.age+=dt
     while(flashes[0]?.age>.24)flashes.shift()
