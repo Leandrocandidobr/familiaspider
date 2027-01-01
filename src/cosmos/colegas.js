@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {makePlayer} from '../player/index.js'
 import {away} from '../player/cut.js'
+import {comando} from '../player/people/comando.js'
 import {mandaAntes} from '../render/aosPoucos.js'
 import {traje} from './traje.js'
 import {abre,vivo} from './coisas.js'
@@ -14,7 +15,7 @@ import {marca} from './sombra.js'
 const V=(...a)=>new T.Vector3(...a),{exp,min,max,sin,cos,atan2}=Math,volta=a=>atan2(sin(a),cos(a))
 // What it takes to make somebody of the family: `gente` as the closet has them, `modelo(id)` their body, `vestir` what they wear.
 export const corpos=(gente,modelo,vestir)=>async id=>{
-  const p=gente.find(x=>x.id===id);if(!p?.look)return null;const [asset,look]=await Promise.all([p.novo?null:modelo(id),p.look(null,true)])
+  const p=gente.find(x=>x.id===id)??comando.find(x=>x.id===id);if(!p?.look)return null;const [asset,look]=await Promise.all([p.novo?null:modelo(id),p.look(null,true)])
   return {id,asset,look:{...look,alheio:true},sewn:look.pacote?null:await away(asset,id),veste(actor,poder,roupa){vestir(actor,poder,roupa)}}
 }
 const CARAS=['abelha','flamingo','sapo','panda'],TONS=[[1,.55,.52],[.55,.72,1],[1,.70,.88],[.62,.92,.62]],ALTURA=1.58

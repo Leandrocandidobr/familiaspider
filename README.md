@@ -163,6 +163,7 @@ Nos três pontinhos, **Chamar a nave**. Ela desce na praça mais próxima (ou es
 ### Porto Estrela e a guerra das naves
 
 - **Porto Estrela**, uma cidade pequena pendurada entre a Terra e a Lua: cantina, oficina, comando, oito pistas e nave de gente chegando, pousando e indo embora o tempo todo. Tem teleporte, oito missões e um raio que puxa de volta quem cai da beirada.
+- **João Reis e Magna**, da Nação Profética, são os donos do Porto Estrela. Na loja deles, na praça do porto, ela vende naves, kits, roupas e o resto, e aceita nave usada na troca; ele é o mecânico, com kits e combustível. Cada um dá duas missões: Teste do motor novo e Cadê minhas peças? (João), Entrega da Magna e O calote dos piratas (Magna).
 - **Clube dos Cadetes**, no convés do porto, com barraca, luneta e um foguete pela metade: é lá que se libera o **Noah** e o **Jeremy** para jogar.
   - **O resgate do Noah:** a cápsula dele ficou sem combustível lá fora. Espantar os piratas, chegar pertinho (o raio da nave engancha sozinho e segura a cápsula na frente do nariz) e puxar até o porto.
   - **Esconde-esconde do Jeremy:** ele se esconde quatro vezes pelo porto, e a barra diz se está quente ou frio. Quem demora ganha uma dica, e depois a marca no mapa.

@@ -55,7 +55,7 @@ export function quickMenu({heroes,suits,state,act,hold,guide,botao=true}){
       <div class="grade tres-col">
         ${s.nave?tile('nave','nave',s.nave):''}
         ${s.capivara?tile('capivara','gente',s.capivara):''}
-        ${s.lojas?tile('lojas','bolsa',s.lojas):''}
+        ${s.lojas?tile('lojas','loja',s.lojas):''}
         ${s.mar?tile('mar','mergulho',s.mar):''}
         ${s.ninho?tile('ninho','voar',s.ninho):''}
         ${s.deserto?tile('deserto','cacto',s.deserto):''}

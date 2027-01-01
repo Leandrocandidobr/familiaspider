@@ -160,7 +160,7 @@ def monta(q,sexo,rosto,prop,musculo,alt,pele,corcab,tons,painel,opc):
         PB=np.concatenate([p['P'] for p in partes]);IB=[];oo=0
         for p in partes:IB.append(p['I']+oo);oo+=len(p['P'])
         IB=np.concatenate(IB);bv=BVHTree.FromPolygons([Vector(p) for p in PB],[tuple(int(x) for x in t_) for t_ in IB]);L=cabelo_bruna(cab,bv,cent,rng,np.array(corcab));P,I,K,E=junta(L);partes.append(dict(P=P,N=normais(P,I),I=I,W=cabecaW(len(P)),C=np.clip(K,0,1),AO=np.clip(.6+.4*np.clip(E*2,0,1),0,1),tipo=2,brilho=.4,cachos=True))
-    if opc.get('cabelo') in('preso','chanel'):
+    if opc.get('cabelo') in('preso','chanel','cachos'):
         L,sol_=getattr(comando,opc['cabelo'])(cab,None,cent,rng,np.array(corcab));P,I,K,E=junta(L);partes.append(dict(P=P,N=normais(P,I),I=I,W=cabecaW(len(P)),C=np.clip(K,0,1),AO=np.clip(.66+.34*np.clip(E*1.6,0,1),0,1),tipo=2,brilho=.36,solto=sol_))
     if opc.get('fonecom'):
         s_=opc['fonecom'];q_=corpo['orig'];dy_=0 if sexo=='m' else -.043;perto_=lambda x_,y_,z_:corpo['P'][np.argmin(((q_-[x_,y_+dy_,z_])**2).sum(1))];z=comando.comunicador(perto_(s_*.0785,1.655,-.010),perto_(s_*.0265,1.6235,.077),np.array([.09,.09,.11]),np.array([.35,.95,1.]),s_);z['N']=normais(z['P'],z['I']);partes.append(z)

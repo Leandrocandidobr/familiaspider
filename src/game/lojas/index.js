@@ -51,7 +51,7 @@ export function lojas({ctx,game,map,abre}){
   }
   const api={lista,
     // The way to one of them, or to the nearest.
-    marca(qual){const p=m.position,l=lista.filter(l=>!qual||l.id===qual).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];if(!l)return game.fight.tell('Nesse mapa não tem loja. Procure em Manhattan, Goiânia ou Shibuya!',3);ctx.marcador?.poe({x:l.x+sin(l.yaw)*3.4,z:l.z+cos(l.yaw)*3.4,y:l.y,nome:l.nome,icon:'bolsa',cor:l.cor})},
+    marca(qual){const p=m.position,l=lista.filter(l=>!qual||l.id===qual).sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];if(!l)return game.fight.tell('Nesse mapa não tem loja. Procure em Manhattan, Goiânia ou Shibuya!',3);ctx.marcador?.poe({x:l.x+sin(l.yaw)*3.4,z:l.z+cos(l.yaw)*3.4,y:l.y,nome:l.nome,icon:'loja',cor:l.cor})},
     tick(t,dt){
       const p=m.position;if((vez-=dt||0)<=0){vez=.4;for(const l of lista){const d=hypot(l.x-p.x,l.z-p.z);if(!l.g&&d<260)monta(l);if(l.g){l.g.visible=d<300;if(d<44&&abs(p.y-l.y)<14)atende(l)}}}
       perto=null;if(!m.trilho&&!ctx.casa?.perto&&!ctx.nave?.dentro&&!ctx.nave?.la)for(const l of lista){if(!l.g||abs(p.y-l.y)>2.4)continue;const dx=p.x-l.x,dz=p.z-l.z,u=dx*cos(l.yaw)-dz*sin(l.yaw),v=dx*sin(l.yaw)+dz*cos(l.yaw);if(abs(u)<LARGO/2+.9&&v>0&&v<FUNDO/2+2.6)perto=l}

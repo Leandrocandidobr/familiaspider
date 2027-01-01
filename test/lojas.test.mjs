@@ -26,3 +26,8 @@ test('the menu is one everywhere, and sells nothing',()=>{
   const m=readFileSync(new URL('../src/game/ui/menu.js',import.meta.url),'utf8');assert.ok(!/tranca|data-ui="loja"/.test(m))
   for(const f of ['cosmos/pagina.js','main.js'])assert.match(readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),/quickMenu\(/)
 })
+test('João Reis and Magna keep a shop each at the port, and both have work to give',async()=>{
+  const {DONOS,MISSOES,LOJA}=await import('../src/cosmos/donos.js'),{comando}=await import('../src/player/people/comando.js'),{existsSync}=await import('node:fs')
+  for(const [id,d] of Object.entries(DONOS)){assert.ok(LOJAS[d.loja],id);assert.ok(MISSOES.filter(m=>m.com===id).length>=2,id);assert.ok(comando.some(p=>p.id===id));for(const e of ['.bin','-cor.webp','-pele.webp','-relevo.webp'])assert.ok(existsSync(new URL('../art/herois/'+id+e,import.meta.url)),id+e)}
+  assert.ok(LOJAS[DONOS.joao.loja].abas.includes('posto')&&LOJAS[DONOS.magna.loja].abas.includes('nave'));assert.ok(Math.hypot(LOJA.x,LOJA.z)<60)
+})

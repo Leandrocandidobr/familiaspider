@@ -8,6 +8,7 @@ import {MONTA} from './conteudo.js'
 import {dado,semente} from './ruido.js'
 import {caixa,tora,bola,argola,cristal,forma,em,junta} from './feitio.js'
 import {CADETES,CLUBE,clube} from './clube.js'
+import {lojaDosReis,MISSOES} from './donos.js'
 
 const {sin,cos,PI,hypot,atan2,round}=Math,G=180/PI,V=(...a)=>new T.Vector3(...a),CIMA=V(-.0151,-.2628,.9648).normalize(),ONDE=V(1.696e6,1.652e6,1.761e6),R=190e3
 // How wide the deck is, to the rail; and the ring that goes round it.
@@ -71,7 +72,9 @@ MUNDOS.porto={id:'porto',nome:'Porto Estrela',cara:'lua',sem:71,R,pos:ONDE.clone
     {id:'caixas',nome:'Caixas fujonas',com:'sapo',icone:'bolsa',conta:'Pegue as oito caixas que saíram flutuando.',falas:['Abri a porta do depósito sem olhar e as caixas saíram voando. Acontece.','Usa a mochila a jato e pega pra mim? São oito. Acho.'],passos:[{tipo:'junta',de:'porto',nome:'Caixas',peca:'caixa',itens:[[0,-56,8],[-70,-22,11],[62,-52,9],[88,8,12],[30,62,10],[-38,62,12],[8,16,16],[-42,8,13.6]]},{tipo:'volta',a:'sapo',texto:'Volte pro Zé Parafuso'}],fim:['Oito! Tinha uma que era minha marmita. Nem conto qual.']},
     // The cadets (cadetes.js): who has done these can play as them (`libera`). The Panda of the radar asks for the first one too, for when Jeremy is not there to.
     {id:'capsula',nome:'O resgate do Noah',com:'jeremy',ou:'panda',icone:'nave',espaco:true,vale:4,libera:'noah',conta:'Espante os piratas e puxe a cápsula do Noah até o porto.',falas:['O Noah tá lá fora, dentro da cápsula, sem um pingo de combustível! E os piratas ouviram o rádio dele também.','Vai de nave, espanta os piratas e chega pertinho da cápsula: o raio da nave engancha sozinho. Aí é só voltar pra cá!'],passos:[{tipo:'voa'},{tipo:'ondas',nome:'Piratas',ondas:[{ferrao:2},{ferrao:3}]},{tipo:'reboca',quem:'noah',nomeNave:'Cápsula do Noah',em:[1420,190,-200]}],fim:['O Noah voltou! Eu falei que ia dar certo. Falei ou não falei?','Ele já quer sair voando de novo. Leva ele com você!']},
-    {id:'esconde',nome:'Esconde-esconde do Jeremy',com:'jeremy',icone:'crianca',vale:4,libera:'jeremy',conta:'Ache o Jeremy quatro vezes. Fique de olho no quente e frio!',falas:['Quer brincar de esconde-esconde? Ninguém nunca me achou. Quer dizer, o Noah achou, mas ele roubou.','Eu me escondo e você procura. Quando tiver perto, fica quente. Quando tiver longe, fica frio. Me acha quatro vezes que eu entro pro seu time!'],passos:[{tipo:'esconde'}],fim:['Tá bom, você é bom nisso! Combinado é combinado: tô no time!']}
+    {id:'esconde',nome:'Esconde-esconde do Jeremy',com:'jeremy',icone:'crianca',vale:4,libera:'jeremy',conta:'Ache o Jeremy quatro vezes. Fique de olho no quente e frio!',falas:['Quer brincar de esconde-esconde? Ninguém nunca me achou. Quer dizer, o Noah achou, mas ele roubou.','Eu me escondo e você procura. Quando tiver perto, fica quente. Quando tiver longe, fica frio. Me acha quatro vezes que eu entro pro seu time!'],passos:[{tipo:'esconde'}],fim:['Tá bom, você é bom nisso! Combinado é combinado: tô no time!']},
+    // João Reis and Magna, whose port it is (donos.js).
+    ...MISSOES
   ],
   // What stops a ship (estacao.js): the body by its height, the ring, the rooms on it, the tower.
   casco:geoPorto,raio:CONVES+2,passam:4,perfil:[[0,CONVES+2],[-5,CONVES+2],[-14,85],[-26,85],[-48,36],[-52,25],[-104,22]],aneis:[[ANEL,-12,6]],bolas:[0,1,2,3].flatMap(i=>{const w=i*PI/2+PI/4;return [[sin(w)*ANEL,-12,cos(w)*ANEL,17]]}),torres:[[0,0,16,-1,54]],
@@ -111,17 +114,17 @@ Object.assign(MONTA,{
       k.gente('sapo',X-6.4,Z+5.2,120,{quem:'freguesA',nome:'Viajante Cansado',falas:['Doze horas de voo. Doze! E ainda esqueceram minha mala em Fuzuê.','Já fui do Picolé ao Poeirão no mesmo dia. Resfriei.'],nivel:0,y:.22});k.gente('panda',X-5.2,Z-7.6,40,{quem:'freguesB',nome:'Turista do Espaço',falas:['Tira uma foto minha com a Terra atrás?','Tudo aqui flutua, até o preço.'],nivel:0,y:.22})}
     // --- The workshop, where the ships are seen to ---
     p('garagem',44,10,268,1.35);letra('OFICINA DO ZÉ',36.6,9.7,7.0,268,10.5,'#ff9a3a');p('moduloB',52,-8,250,1.1);p('torreBaixa',40,26,20,1.0);p('caixas',33,2,14,.6);p('caixaB',35.4,4.6,40,.7);p('tambores',34,14,10,.9);p('tamboresB',36.2,16,70,.9);p('tamboresC',34,18,0,.9);p('caminhao',30,22,130)
-    k.gente('sapo',31.5,8.6,285,{quem:'sapo',nome:'Zé Parafuso',falas:['Tua nave tá com um barulhinho. Já apertei. Agora são dois barulhinhos.','Peça original eu não tenho. Tenho original de outra nave, serve?']})
+    k.gente('sapo',31.5,8.6,285,{quem:'sapo',nome:'Zé Parafuso',falas:['Tua nave tá com um barulhinho. Já apertei. Agora são dois barulhinhos.','O João Reis é o dono da oficina lá da praça. Eu cuido das que já desistiram.','Peça original eu não tenho. Tenho original de outra nave, serve?']})
     // --- The command, by the tower ---
     p('modulo',0,38,180,1.2);letra('COMANDO',0,32.4,6.3,180,8,'#4fd8ff');p('moduloC',-15,40,160);p('modulolunar',15,41,200);p('painel',9,30,200,1.0);p('painel',-9,30,160,1.0);p('depositoB',-30,46,140,.8)
     k.gente('flamingo',2.8,27.6,180,{quem:'flamingo',nome:'Comandante Garoa',falas:['Bem-vindo ao Porto Estrela! Daqui saem as naves pra todo canto.','O Doutor Sucata botou uma fortaleza perto da Lua. Daqui dá pra ver as luzes dela.'],ato:'parado'})
     k.gente('panda',-18,-24,40,{quem:'panda',nome:'Panda Satélite',falas:['Controle de voo! Se três naves pedem pra pousar juntas, eu tampo os olhos.','Aquela bolona azul ali é a Terra. Dá um tchau!'],ato:'acena'})
     // --- The corner of the cadets, who have bodies of their own (cadetes.js) ---
-    clube(k,placa);for(const [id,c] of Object.entries(CADETES))k.gente('cadete',CLUBE.x+c.em[0],CLUBE.z+c.em[1],c.em[2],{quem:id,nome:c.nome,falas:c.falas,nivel:0})
+    lojaDosReis(k,placa);clube(k,placa);for(const [id,c] of Object.entries(CADETES))k.gente('cadete',CLUBE.x+c.em[0],CLUBE.z+c.em[1],c.em[2],{quem:id,nome:c.nome,falas:c.falas,nivel:0})
     // A small garden in tubs, that people sit by; benches that look at the Earth.
     for(let i=0;i<6;i++){const w=i/6*PI*2+.26,x=sin(w)*27,z=cos(w)*27;if(i===0||i===5)continue;f(tora(2.4,2.1,.9,BRANCO,20,14),x,z);f(tora(2.1,2.1,.1,0x5a3a2a,0,14),x,z,.86);k.solido(x,z,{w:4.6,d:4.6,r:2.3,h:.95});k.peca(['copa','chorao','copaB','alta'][i%4],x,z,i*50,.62,.95,{solido:false,tom:k.rgb([0xff8cc6,0xc08aff,0x7ac86a,0x5fe0c8][i%4])})}
-    for(const [x,z,g] of [[-30,-34,40],[45.5,-28.5,316],[-12,-46,10],[12,-46,350]]){f(junta([[caixa(3.4,.14,.9,0xb07a4a),em(0,.55,0)],[caixa(3.4,.7,.12,0xb07a4a),em(0,.7,.42)],[caixa(.14,.55,.8,ACO,50),em(-1.4,0,0)],[caixa(.14,.55,.8,ACO,50),em(1.4,0,0)]]),x,z,0,{g});k.solido(x,z,{w:3.4,d:.9,h:.7,g})}
-    for(const [x,z,g] of [[-14,-30,0],[14,-30,90],[-26,28,30],[26,34,80],[-58,-10,0],[58,2,0]])p('poste',x,z,g,1.2)
+    for(const [x,z,g] of [[45.5,-28.5,316],[-12,-46,10],[12,-46,350]]){f(junta([[caixa(3.4,.14,.9,0xb07a4a),em(0,.55,0)],[caixa(3.4,.7,.12,0xb07a4a),em(0,.7,.42)],[caixa(.14,.55,.8,ACO,50),em(-1.4,0,0)],[caixa(.14,.55,.8,ACO,50),em(1.4,0,0)]]),x,z,0,{g});k.solido(x,z,{w:3.4,d:.9,h:.7,g})}
+    for(const [x,z,g] of [[-10,-34,0],[14,-30,90],[-26,28,30],[26,34,80],[-58,-10,0],[58,2,0]])p('poste',x,z,g,1.2)
     for(const [x,z] of [[-60,30],[60,-26],[-56,-32],[-64,-6],[62,28]]){k.peca('caixas',x,z,x*3,.7);k.peca('caixa',x+3.4,z+1,40,.8)}
     k.halo(0,0,46,26,0xffe0a0);k.halo(0,0,-88,60,0x6ff0ff);k.halo(-42,8,3.6,7,0x8a4a7a);k.luz(-42,8,3.6,16,[1,.7,.9]);k.luz(0,28,6,16,[1,.86,.6]);k.luz(38,10,5,15,[1,.8,.5])
     k.gente('panda',3.4,-101.6,0,{quem:'bolotaP',nome:'Imediato Bolota',falas:['Essa é a Capivara, a nave grande da família. Cabem quatro na tripulação!','Um pilota e os outros vão nos canhões. Se faltar gente, os robôs ajudam.','Lá dentro tem cozinha. Só isso já vale a viagem.'],ato:'acena'});k.ponto('praca',0,24)

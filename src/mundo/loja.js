@@ -23,7 +23,7 @@ const ABAS={poder:['raio','Poderes'],heroi:['gente','Personagens'],roupa:['roupa
 // What there is a page of in the menu, in its order.
 export const MEUS=['heroi','roupa','extra','mascote','nave','veiculo','arma']
 const nada=t=>`<p class="vazio">${icone('certo')}<span>${t}</span></p>`
-const TUDO='Você já tem tudo daqui!',ONDE='<p class="onde">Quer mais? As lojas ficam nos mapas: siga a marca da sacola.</p>'
+const TUDO='Você já tem tudo daqui!',ONDE='<p class="onde">Quer mais? As lojas ficam nos mapas: toque em Achar lojas, no menu.</p>'
 
 // `so`: 'loja', or 'meu' for what is theirs.
 // What a level is worth: how much harder it hits, and how much faster it goes (poder.js).

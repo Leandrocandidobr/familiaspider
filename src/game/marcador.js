@@ -23,7 +23,7 @@ export function lugares(ctx,p){
   for(const q of ctx.casas?.portas??[])if(q.casa==='familia'&&q.feixe)poe(/base/i.test(q.nome)?'Base da família':'Casa da família',q.x,q.z,q.y,'casa',cores.casa)
   for(const q of ctx.portals?.list??[])if(q.isOpen&&!(/^Voltar/.test(q.label)&&hypot(q.at[0]-p.x,q.at[2]-p.z)>300))poe(nomePortal(q.label),q.at[0],q.at[2],q.at[1],'portal',/ARENA/i.test(q.label)?cores.arena:cores.portal)
   for(const q of ctx.chefes??[])poe(CHEFES[q.id]?.nome??'Chefe',q.at[0],q.at[2],q.at[1],'chefe',cores.chefe)
-  for(const q of ctx.lojas?.lista??[])poe(q.nome,q.x,q.z,q.y,'bolsa',q.cor,{venda:true})
+  for(const q of ctx.lojas?.lista??[])poe(q.nome,q.x,q.z,q.y,'loja',q.cor,{venda:true})
   const m=ctx.missao?.alvo?.();if(m)poe(ctx.maremoto?'Maremoto, o gigante':ctx.qgs?'Missão':'Missão da Dona Lúcia',m.x,m.z,m.y??null,'missao',cores.missao)
   for(const q of ctx.casas?.portas??[])if(q.casa!=='familia'&&q.casa!=='qg'&&q.y<300&&!/^(Sair|Descer|Elevador)/i.test(q.nome??''))poe(/casa é sua/i.test(q.nome??'')?'Casinha do bairro':(q.nome??'').split(':')[0].replace(/^Entrar (na|no) /i,''),q.x,q.z,q.y,'casa','#e8d5b4',{loja:true})
   return out.sort((a,b)=>!!a.loja-!!b.loja||a.longe-b.longe)

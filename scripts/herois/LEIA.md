@@ -23,6 +23,7 @@ Precisam de Python 3 com `numpy`, `scipy`, `opencv-python` e `bpy`.
 python3 /tmp/corpo/py/clipes.py      lê os movimentos
 python3 /tmp/corpo/py/herois.py      os heróis, o Shape, o Covid e os inimigos (ou só os nomes que vierem depois)
 python3 /tmp/corpo/py/porto.py       o Noah e o Jeremy, os cadetes do Porto Estrela (roda por cima do herois.py)
+python3 /tmp/corpo/py/reis.py        o João Reis e a Magna, os donos do Porto Estrela (não são de jogar)
 python3 /tmp/corpo/py/povo.py        as pessoas da rua, em /tmp/corpo/sai/povo.bin (copiar para art/herois)
 python3 /tmp/corpo/py/leva.py        leva tudo para art/herois (rodar na pasta do jogo)
 node scripts/herois/retratos.mjs     tira as fotos do menu, com o jogo aberto em ?debug

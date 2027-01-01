@@ -1,11 +1,12 @@
 // Noah and Jeremy themselves, at Porto Estrela: in their corner (clube.js), in a capsule that is adrift (resgate.js),
 // or wherever Jeremy has hidden. They are of the family, with bodies like theirs (heroi/), so each is fetched only when
-// somebody is about to see him. Whoever is being played is not there a second time.
+// somebody is about to see him. João Reis and Magna (donos.js) are fetched and stand there in the same way. Whoever is being played is not there a second time.
 import * as T from 'three'
 import {makePlayer} from '../player/index.js'
 import {mandaAntes} from '../render/aosPoucos.js'
 import {solto as livre} from '../game/libertos.js'
 import {CADETES,CANTOS,CLUBE,esconde} from './clube.js'
+import {DONOS} from './donos.js'
 import {VAGA,cascoDaCapsula} from './resgate.js'
 import {marca} from './sombra.js'
 
@@ -17,7 +18,7 @@ const CADE_O_NOAH=['O Noah foi testar a cápsula nova e não voltou! Eu falei pr
 // by; `luta()`: who writes a word on the air (game/brawl).
 export function cadetes({cena,tinta,u,uh,renderer,leve,po,som,painel,vila,outro,luta}){
   const eles=new Map(),a=V(),b=V(),olhar=V();let t=0,fila=Promise.resolve(),jogo=null,noah=null,casco=null,chamou=4
-  for(const [id,c] of Object.entries(CADETES))eles.set(id,{id,c,ator:null,vindo:false,quer:false,novo:true,p:V(),yaw:0,antes:V(),ato:'',tato:0,oi:false,festa:0,danca:6+6*random(),foge:null,some:false,
+  for(const [id,c] of Object.entries({...CADETES,...DONOS}))eles.set(id,{id,c,ator:null,vindo:false,quer:false,novo:true,p:V(),yaw:0,antes:V(),ato:'',tato:0,oi:false,festa:0,danca:6+6*random(),foge:null,some:false,
     acao:{velocity:V(),anchor:null,runWall:null,wall:null,mode:'ground',age:0,hand:0,touchdown:Infinity,clearance:0,catchAge:Infinity,releaseAge:Infinity},pose:{kind:'lider',u:.5,side:1,aim:V(0,0,1),w:1,phase:random()*5}})
   const casa=id=>vila.acha('porto')?.gente.find(g=>g.quem===id)??null,porto=()=>{const v=vila.acha('porto');return v?.feito?v:null}
   const diz=(o,texto,alto=1.95)=>luta()?.pop(a.copy(o.p).setY(o.p.y+alto*(o.ator?.tall??.9)),texto)
@@ -43,8 +44,8 @@ export function cadetes({cena,tinta,u,uh,renderer,leve,po,som,painel,vila,outro,
     const d=eu?hypot(eu.x-o.p.x,eu.z-o.p.z):1e9;let quer=g.yaw0;if(d<11)quer=atan2(eu.x-o.p.x,eu.z-o.p.z)
     o.yaw+=volta(quer-o.yaw)*(1-exp(-dt*5));if(d>26)o.oi=false
     if(o.festa>0){o.festa-=dt;faz(o,'viva');if(o.festa<=0)faz(o,'');return}
-    if(d<9&&!o.oi){o.oi=true;faz(o,'viva',1.5);diz(o,livre(o.id)?['OI!','E AÍ!','OPA!'][floor(random()*3)]:'OI!');return}
-    if(conversa&&d<4)return faz(o,'conversa');if(o.id==='noah')return faz(o,d<11?'':'lider')
+    if(d<9&&!o.oi){o.oi=true;faz(o,'viva',1.5);diz(o,DONOS[o.id]?['OPA!','CHEGA MAIS!','BEM-VINDO!'][floor(random()*3)]:livre(o.id)?['OI!','E AÍ!','OPA!'][floor(random()*3)]:'OI!');return}
+    if(conversa&&d<4)return faz(o,'conversa');if(o.id==='noah'||DONOS[o.id])return faz(o,d<11?'':'lider')
     o.danca-=dt;if(o.danca<-5)o.danca=10+9*random();faz(o,o.danca<0&&d>5?'danca':'')
   }
   // --- Hide and seek: the rules are in clube.js, this is he who hides -------------------------------------
@@ -73,7 +74,7 @@ export function cadetes({cena,tinta,u,uh,renderer,leve,po,som,painel,vila,outro,
   // --- Each frame --------------------------------------------------------------------------------------------
   // `m`: the world they are at; `eu`: whoever is on foot; `quem`: who that is; `conversa`: somebody is talking.
   function passo(dt,{aqui,eu,quem,camera,conversa}){
-    t+=dt;const v=aqui?porto():null;if(!v){if(eles.get('noah').ator||eles.get('jeremy').ator||casco)solta();return}
+    t+=dt;const v=aqui?porto():null;if(!v){if(casco||[...eles.values()].some(o=>o.ator))solta();return}
     // The capsule that came home stands by their corner for good.
     const estacionada=livre('noah')&&!noah;if(estacionada!==!!casco){if(casco){casco.solta();casco=null}else if(eu){casco=cascoDaCapsula({tinta,u});casco.g.position.set(v.x+VAGA.x,VAGA.y+.26,v.z+VAGA.z);casco.g.rotation.y=-PI/4;cena.add(casco.g)}}
     for(const o of eles.values()){

@@ -486,7 +486,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   // The way to the nearest shop: marked, if it is on this world.
   function ondeCompra(){
     const aqui=modo!=='espaco'&&dono?.m?lojasDaqui():[]
-    if(aqui.length){const p=modo==='pe'?pe.jogo.motor.position:nave.p,q=aqui.sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];lojaMarcada=q;painel.diz(q.nomeLoja+' marcada! Siga a sacola.',2.8);som('bip');return}
+    if(aqui.length){const p=modo==='pe'?pe.jogo.motor.position:nave.p,q=aqui.sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];lojaMarcada=q;painel.diz(q.nomeLoja+' marcada! Siga a marca da loja.',2.8);som('bip');return}
     painel.diz('As lojas ficam nos povoados dos planetas e no Porto Estrela.',3.4)
   }
   let lojaMarcada=null
@@ -754,9 +754,9 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
         if(!alvos.length||modo!=='pe')for(const [d,v] of vila.lista.map(v=>[hypot(v.x-olho.x,v.z-olho.z),v]).filter(([d,v])=>!(modo==='pe'&&d<v.r||d<60||v.l.tipo==='boia')).sort((a,b)=>a[0]-b[0]).slice(0,modo==='pe'?3:99)){a.set(v.x,v.y+16,v.z).sub(olho);poe('v'+v.l.id,v.l.nome,v.l.icone,v.l.cor,a,d,qi,{mal:v.l.mal})}
         if(modo==='pe'&&dono.id==='porto'&&!alvos.length&&CADETES.some(id=>!livre(id)&&quem?.id!==id)){a.set(CLUBE.x,6.4,CLUBE.z).sub(olho);const d=a.length();if(d>19)poe('clube','Clube dos Cadetes','crianca','#5fe0c8',a,d,qi)}
         // The shops: near by, and the one they asked the way to from wherever it is.
-        if(!alvos.length||lojaMarcada)for(const g of lojasDaqui()){a.set(g.x,g.y+4.4,g.z).sub(olho);const d=a.length(),m=g===lojaMarcada;if(m&&d<5){lojaMarcada=null;continue}if(m||modo==='pe'&&d>7&&d<130)poe('l'+g.quem,g.nomeLoja,'bolsa','#ffb52e',a,d,qi,m?{alvo:true}:{})}
+        if(!alvos.length||lojaMarcada)for(const g of lojasDaqui()){a.set(g.x,g.y+4.4,g.z).sub(olho);const d=a.length(),m=g===lojaMarcada;if(m&&d<5){lojaMarcada=null;continue}if(m||modo==='pe'&&d>7&&d<130)poe('l'+g.quem,g.nomeLoja,'loja','#ffb52e',a,d,qi,m?{alvo:true}:{})}
         if(modo==='pe'&&dono.id==='porto'&&bor.naDoca()){a.set(0,9.5,-106).sub(olho);const d=a.length();if(d>16)poe('capi','Capivara','nave','#ffb52e',a,d,qi)}
-        if(modo==='pe'){a.copy(nave.p);a.y+=3.4;a.sub(olho);const d=a.length();if(d>16&&!dono.m.fundo)poe('nave','Nave','nave','#7fe8ff',a,d,qi);if(!mis.atual)for(const v of vila.lista)if(hypot(v.x-olho.x,v.z-olho.z)<v.r*1.6)for(const g of v.gente)if(!g.fora&&(g.missoes||dono.m.missoes?.some(x=>pede(x,g)))){a.set(g.x,g.y+2.5,g.z).sub(olho);if(a.length()<90)poe('g'+g.quem,'','missao','#ffd23f',a,null,qi)}}
+        if(modo==='pe'){a.copy(nave.p);a.y+=3.4;a.sub(olho);const d=a.length();if(d>16&&!dono.m.fundo)poe('nave','Nave','nave','#7fe8ff',a,d,qi);if(!mis.atual)for(const v of vila.lista)if(hypot(v.x-olho.x,v.z-olho.z)<v.r*1.6)for(const g of v.gente)if(!g.fora&&!g.loja&&(g.missoes||dono.m.missoes?.some(x=>pede(x,g)))){a.set(g.x,g.y+2.5,g.z).sub(olho);if(a.length()<90)poe('g'+g.quem,'','missao','#ffd23f',a,null,qi)}}
       }
     }
     // Bound for somewhere else: which way, from inside this world too.

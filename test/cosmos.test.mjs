@@ -9,6 +9,7 @@ import {assa,alturaDo} from '../src/cosmos/mapa.js'
 import {dado,semente,sorte} from '../src/cosmos/ruido.js'
 import {CIDADES} from '../src/cosmos/cidades.js'
 import {CADETES} from '../src/cosmos/clube.js'
+import {DONOS} from '../src/cosmos/donos.js'
 
 const perto=(a,b,e,m)=>assert.ok(Math.abs(a-b)<=e,`${m??''} ${a} ~ ${b}`),mundos=()=>ORDEM.map(id=>MUNDOS[id])
 await import('../src/cosmos/conteudo.js');await import('../src/cosmos/bichos-do-mar.js');const {fundo,RECIFE,FOSSA}=await import('../src/cosmos/oceano.js'),{chaoDoDeserto}=await import('../src/cosmos/deserto.js'),{TIPOS_DO_SERTAO}=await import('../src/cosmos/bando-do-sertao.js')
@@ -150,7 +151,7 @@ test('nobody flies through its walls, and everybody can come down on it',()=>{
 })
 test('every mission of the port can be done, and every fight can be won',()=>{
   const m=MUNDOS.porto,PASSOS=['voa','vai','ondas','escolta','geradores','pousa','explode','chefao','corre','junta','volta','reboca','esconde'],texto=readFileSync(new URL('../src/cosmos/porto.js',import.meta.url),'utf8')
-  assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length);for(const x of m.missoes){assert.ok(x.nome&&x.conta&&x.falas?.length&&x.fim?.length,x.id);assert.ok(texto.includes(`quem:'${x.com}'`)||x.com in CADETES,x.com);assert.equal(!!x.espaco,x.passos.some(p=>p.tipo==='voa'));for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);for(const o of p.ondas??[])for(const k of Object.keys(Array.isArray(o)?o[1]:o))assert.ok(k in MAUS,k)}}
+  assert.equal(new Set(m.missoes.map(x=>x.id)).size,m.missoes.length);for(const x of m.missoes){assert.ok(x.nome&&x.conta&&x.falas?.length&&x.fim?.length,x.id);assert.ok(texto.includes(`quem:'${x.com}'`)||x.com in CADETES||x.com in DONOS,x.com);assert.equal(!!x.espaco,x.passos.some(p=>p.tipo==='voa'));for(const p of x.passos){assert.ok(PASSOS.includes(p.tipo),p.tipo);for(const o of p.ondas??[])for(const k of Object.keys(Array.isArray(o)?o[1]:o))assert.ok(k in MAUS,k)}}
   // Played by a pilot that is not much good at it, with nothing drawn.
   const fake=()=>new Proxy(()=>{},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?1:fake(),apply:()=>fake(),set:()=>true});globalThis.document??={createElement:()=>({getContext:()=>fake(),style:{}})}
   const jogo=(missao,{onde='porto',seg=420}={})=>{
@@ -167,7 +168,7 @@ test('every mission of the port can be done, and every fight can be won',()=>{
     }}finally{Math.random=era}
     return {t,fim:!g.atual,reboques,titulo,som,sobra:g.maus.length+g.coisas.length*0}
   }
-  for(const [x,o] of [['defesa'],['escolta'],['encouracado'],['capsula'],['forte',{onde:'forte'}]]){const j=jogo(x,o);assert.ok(j.fim,`${x}: ${j.t.toFixed(0)} s, ${j.titulo}`);assert.ok(j.t>14,x+' is a fight: '+j.t);assert.ok(j.reboques<4,x+' is not too hard: '+j.reboques);assert.ok(j.som.includes('venceu'));assert.equal(j.sobra,0)}
+  for(const [x,o] of [['defesa'],['escolta'],['encouracado'],['entrega'],['calote'],['capsula'],['forte',{onde:'forte'}]]){const j=jogo(x,o);assert.ok(j.fim,`${x}: ${j.t.toFixed(0)} s, ${j.titulo}`);assert.ok(j.t>14,x+' is a fight: '+j.t);assert.ok(j.reboques<4,x+' is not too hard: '+j.reboques);assert.ok(j.som.includes('venceu'));assert.equal(j.sobra,0)}
 })
 test('a ship that goes on for ever does not go faster for ever',()=>{const n=pilotagem();n.p.set(0,3e6,0);for(let i=0;i<60*600;i++)n.passo(1/60,{x:0,y:0,turbo:true,pulso:true},{alt:n.p.length()-RT,liga:0});assert.ok(n.p.length()<1e11&&Number.isFinite(n.p.y),n.p.length())})
 test('aboard the great ship there is a way to every seat and to all there is to do, and its missions make sense',async()=>{
