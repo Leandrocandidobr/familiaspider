@@ -86,14 +86,17 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
     for(const o of maus)if(o!==f){a.subVectors(f.p,o.p);const g=a.length(),r=f.D.r+o.D.r+6;if(g<r&&g>.01)f.v.addScaledVector(a,(r-g)*3*dt/g)}
     // (The last one or two hold back a little: a great ship is slow to turn after them.)
     if(EU.r>12&&maus.length<3&&!f.partes)v*=.76
-    b.copy(f.frente).multiplyScalar(v);f.v.lerp(b,1-exp(-dt*2.6));f.p.addScaledVector(f.v,dt)
+    // Whoever they are after is never simply outrun: the further behind, the harder they push, and close by they keep pace.
+    if(A.eu&&!f.partes&&!D.bomba){const r=A.v.length(),k=clamp((L-90)/420,0,1);v=max(v,f.ato==='passa'?r*1.25+D.v*.5:r*(.92+.45*k)+D.v*(.25+1.5*k))}
+    b.copy(f.frente).multiplyScalar(v);f.v.lerp(b,1-exp(-dt*(2.6+2*clamp((L-200)/400,0,1))));f.p.addScaledVector(f.v,dt)
+    if(A.eu&&L>2600){f.p.copy(longe(A,520,760));f.v.copy(A.v)}
     if(E){if(estac.barra(E,f.p,f.D.r+2,n))f.v.addScaledVector(n,-1.4*min(0,f.v.dot(n)));if(hypot(f.p.x,f.p.z)<E.raio+20&&f.p.y>-6&&f.p.y<26)f.v.y+=60*dt}
     // They ram; it does neither any good.
     if(!A.eu)return;const g=f.p.distanceTo(nave.p);if(g<f.D.r+EU.r&&!eu.calado){a.subVectors(nave.p,f.p).normalize();nave.v.addScaledVector(a,30);f.v.addScaledVector(a,-60);passa(f);fere(f,12,f.p);apanha(9)}
   }
   function atiraMau(f,A,D,L,de=null){
-    const s=L/D.v;b.copy(A.p).addScaledVector(A.v,s*.85);c.copy(de??f.p);if(!de)c.addScaledVector(f.frente,f.s.L*.5*f.D.k);b.sub(c).normalize();b.x+=(random()-.5)*2*D.erra;b.y+=(random()-.5)*2*D.erra;b.z+=(random()-.5)*2*D.erra;b.normalize();const bomba=f.D?.bomba
-    lanca(bomba?3:2,c,b.multiplyScalar(D.v),{t:bomba?7:3.6,cor:bomba?0xffa030:0xff5a78,larg:bomba?2.2:.5,longo:bomba?3.4:8,dano:D.dano,de:'mau',raio:bomba?3:1.2});if(f.p.distanceTo(nave.p)<700)som('laserMau')
+    const V0=max(D.v,A.eu?A.v.length()*1.15+D.v*.55:0),s=L/V0;b.copy(A.p).addScaledVector(A.v,s*.85);c.copy(de??f.p);if(!de)c.addScaledVector(f.frente,f.s.L*.5*f.D.k);b.sub(c).normalize();b.x+=(random()-.5)*2*D.erra;b.y+=(random()-.5)*2*D.erra;b.z+=(random()-.5)*2*D.erra;b.normalize();const bomba=f.D?.bomba
+    lanca(bomba?3:2,c,b.multiplyScalar(bomba?D.v:V0),{t:bomba?7:3.6,cor:bomba?0xffa030:0xff5a78,larg:bomba?2.2:.5,longo:bomba?3.4:8,dano:D.dano,de:'mau',raio:bomba?3:1.2});if(f.p.distanceTo(nave.p)<700)som('laserMau')
   }
 
   // --- Those that do not move: the lamps and the guns of the fortress -----------------------------------------------
@@ -181,11 +184,13 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
   // Whoever is nearest to where the nose points: his is where the bolts are sent, a little ahead of him.
   const alvosTodos=()=>[...maus.flatMap(f=>f.partes?f.morre!=null?[]:f.partes.filter(o=>o.hp>0&&!o.presa):[f]),...coisas.filter(o=>o.hp>0&&(o.tipo==='gerador'||!geradores().length))]
   function procura(de=nave.p,frente=nave.frente,ate=1100){
-    let m=null,best=.955;for(const f of alvosTodos()){d.subVectors(f.p,de);const L=d.length();if(L>ate)continue;const k=d.dot(frente)/L-L*1.6e-5+(f===mira?.006:0)+(f.tipo==='torre'?-.006:0);if(k>best){best=k;m=f}}return m
+    let m=null,best=.935;for(const f of alvosTodos()){d.subVectors(f.p,de);const L=d.length();if(L>ate)continue;const k=d.dot(frente)/L-L*1.6e-5+(f===mira?.006:0)+(f.tipo==='torre'?-.006:0);if(k>best){best=k;m=f}}return m
   }
   function atira(de,frente,{dano=3,v=640,cor=0x7fe8ff,larg=.34,longo=9,alvo=undefined,tipo=0,de:vem=-1}={}){
-    const f=alvo===undefined?mira:alvo;b.copy(frente);if(f&&f.hp>0){d.subVectors(f.p,de);const L=d.length(),s=L/v;d.addScaledVector(f.v,s).addScaledVector(nave.v,-s*.0).normalize();if(d.dot(frente)>.95)b.copy(d)}
-    lanca(tipo,de,b.multiplyScalar(v).addScaledVector(eu.modo==='espaco'?nave.v:ZERO,1),{t:1.7,cor,larg,longo,dano,de:'nave',raio:2.4,vai:eu.modo==='espaco'?nave.v.clone():null},vem)
+    const f=alvo===undefined?mira:alvo,solto=eu.modo==='espaco';b.copy(frente);if(f&&f.hp>0){
+      // Where he will be when it gets there: the bolt goes along with whoever shot it, out in the open.
+      d.subVectors(f.p,de);n.copy(f.v);if(solto)n.sub(nave.v);const qa=n.lengthSq()-v*v,qb=2*d.dot(n),qc=d.lengthSq(),D_=qb*qb-4*qa*qc,s=qa<0&&D_>0?clamp((-qb-sqrt(D_))/(2*qa),0,1.7):d.length()/v;d.addScaledVector(n,s).normalize();if(d.dot(frente)>.90)b.copy(d)}
+    lanca(tipo,de,b.multiplyScalar(v).addScaledVector(eu.modo==='espaco'?nave.v:ZERO,1),{t:1.7,cor,larg,longo,dano,de:'nave',raio:f&&f.hp>0?7:2.4,vai:eu.modo==='espaco'?nave.v.clone():null},vem)
   }
 
   // --- Missions, and what comes by chance ---------------------------------------------------------------------------------------
@@ -323,7 +328,7 @@ export function guerra({cena,tinta,u,nave,painel:papel,som:soa,po,bolas,leve,low
     if(amigo){amigo.desenha?.(O,eu.fase==='voo'&&eu.modo!=='pe'?nave:null,eu.minha?.L??10);amigo.s.g.position.subVectors(amigo.p,O);amigo.s.g.quaternion.copy(amigo.q);amigo.s.mat.uniforms.claro.value=amigo.claro*.7}
     for(const s of pops){s.t+=dt/.95;const k=s.t;s.g.visible=k<1;if(k>=1)continue;s.g.position.subVectors(s.p,O);const e=s.k*(k<.16?.5+k/.16*.75:1.25-.25*min(1,(k-.16)/.14))*7;s.g.scale.set(e*2.67,e,1);s.g.material.opacity=k<.7?1:(1-k)/.3}
   }
-  return {olha(p,f){olhar=p?{p,f}:null},get alvos(){return maus.length||coisas.length?alvosTodos():[]},passo,atira,acerta,comeca,larga,recomeca,procura,apanha,get mira(){return mira},get atual(){return espelho?nomeDela?{m:{nome:nomeDela},p:{onde:ondeDela}}:null:mi},get brigando(){return espelho?ativo:brigando()},foto,espelha,reflete,get espelho(){return espelho},get nome(){return espelho?nomeDela:mi?.m.nome??''},get perigo(){return maus.length>0},get escudo(){return escudo},get oferta(){return oferta},get maus(){return maus},get coisas(){return coisas},get amigo(){return amigo},get chefao(){return chefao},get pele(){return pele},MAUS,nasce,estoura,embosca,desmonta,
+  return {calma(s=130){calmo=max(calmo,s);oferta=null},olha(p,f){olhar=p?{p,f}:null},get alvos(){return maus.length||coisas.length?alvosTodos():[]},passo,atira,acerta,comeca,larga,recomeca,procura,apanha,get mira(){return mira},get atual(){return espelho?nomeDela?{m:{nome:nomeDela},p:{onde:ondeDela}}:null:mi},get brigando(){return espelho?ativo:brigando()},foto,espelha,reflete,get espelho(){return espelho},get nome(){return espelho?nomeDela:mi?.m.nome??''},get perigo(){return maus.length>0},get escudo(){return escudo},get oferta(){return oferta},get maus(){return maus},get coisas(){return coisas},get amigo(){return amigo},get chefao(){return chefao},get pele(){return pele},MAUS,nasce,estoura,embosca,desmonta,
     // Whether they may come down here: not onto a fortress with its skin on, nor in the middle of a fight.
     get podePousar(){return !(pele&&geradores().length)&&!((brigando()||maus.some(f=>!f.foge))&&est()?.id!=='forte')},
     get frase(){return pele&&geradores().length?'Derrube os geradores primeiro!':'Agora não: tem pirata na área!'},

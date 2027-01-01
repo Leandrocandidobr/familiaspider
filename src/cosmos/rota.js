@@ -7,7 +7,7 @@ const v=new T.Vector3(),q=new T.Quaternion(),d=new T.Vector3(),lado=new T.Vector
 
 // Turbo pressed twice and held: told from one press held, and from two slow ones.
 // Gives a function of (pressed now, the time in seconds): whether the great drive is asked for.
-export function doisToques(janela=.42){
+export function doisToques(janela=.6){
   let antes=false,vez=-9,vale=false
   return (aperta,t)=>{if(aperta&&!antes){vale=t-vez<janela;vez=t}else if(!aperta)vale=false;antes=aperta;return vale}
 }

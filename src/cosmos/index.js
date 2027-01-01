@@ -103,7 +103,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   // Where they are bound, marked on the map of out here ({id, e: something built}), and whether the
   // ship is going there by itself. And Turbo pressed twice and held: the great drive, between the worlds.
   let destino=null,piloto=false,tenta=0,falhou=0,hiper=false,pertos=[],pertosEm=-9
-  const toques=doisToques()
+  const toques=doisToques();let fuga=0,avisouHiper=-99
   const eu={soa:()=>[soa,snd.soam],get on(){return on},pausa:()=>pausa(),get pe(){return pe},desce:desembarca,embarca,pousa,decola,get modo(){return modo},get fase(){return fase},nave,uni,cab,terra,C,u,cena,camera,painel,po,snd,bolas,get mis(){return mis},get obras(){return obras},base,get vila(){return vila},get mato(){return mato},get mata(){return mata},relva,get fauna(){return fauna},get veic(){return veic},get gue(){return gue},get bor(){return bor},get cad(){return cad},get tri(){return tri},estac,missoesDaCapivara:()=>tripulante.missoes(),tripular:id=>vaiPraNave(id),
     // Straight aboard the great ship, and to its radio: who else is coming?
     async aBordo(){await aoLugar('porto');await bor.entra();bor.senta('piloto');painel.letreiro('Capivara','Você tá no comando: solte as amarras e voe!',3.6);tri?.ouve()},get nado(){return nado},get minha(){return minha},veste,get dono(){return dono},get alt(){return altChao},get vista(){return vista},set vista(v){vista=v},
@@ -663,6 +663,8 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // A look round the cockpit, that comes back by itself.
     if(!meu);else if(bor?.on)bor.olha(l,dt);else if(l.dx||l.dy){solto=.9;olharX=clamp(olharX+l.dx,-2.3,2.3);olharY=clamp(olharY-l.dy,-.9,1)}else if((solto-=dt)<0){const k=exp(-dt*3.2);olharX*=k;olharY*=k}
     cab.estado.olharX=olharX;cab.estado.olharY=olharY;if(meu)for(let n=painel.vista;n>0;n--)if(bor?.on){bor.fora=!bor.fora;qCam.copy(nave.q)}else trocaVista()
+    // Two taps and hold, and whoever is after them is left behind: the drive takes a moment to fill up.
+    if(meu&&gue.brigando&&!gue.espelho&&!gue.caiu&&(hiper||painel.pulso)&&hangar.anda){if(!fuga){som('pulso');painel.diz('Carregando o hiperespaço... segura!',1)}if((fuga+=dt)>.9){fuga=0;gue.larga();gue.calma();painel.letreiro('Escapou!','Os piratas ficaram pra trás',2.2)}}else fuga=0
     if(modo==='espaco'&&gue.brigando&&dono){
       // In a fight nobody runs off among the worlds.
       nave.passo(dt,gas,{acima,liga:.6,alt:0,...firme});a.copy(nave.p).sub(dono.estacao?estac.acha(dono.id).onde:dono.centro);alto=altura=altChao=max(10,a.length()-(dono.estacao?0:dono.R));R=dono.R;esp=0;luzEspaco()
@@ -671,10 +673,10 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
       let c=null,m=1e18;for(const o of uni.corpos){const d=nave.p.distanceTo(o.centro)-o.R;if(d<m){m=d;c=o}}
       const E=estac.perto(nave.p);if(E&&E.d<4e5&&(E.d<m||E.m.baixa&&destino?.e&&destino.id===E.id)){
         // Up to what was built: it is slowed down for from afar, and its own up is up.
-        dono=uni.corpo(E.id);altChao=altura=alto=E.d;R=dono.R;esp=0;a.copy(nave.p).sub(E.onde).divideScalar(E.d||1);const perto=1-passo(1.4e4,1.6e5,E.d);acima.copy(Y).lerp(E.cima,perto).normalize();gas.pulso=salta&&E.d>7e4
+        dono=uni.corpo(E.id);altChao=altura=alto=E.d;R=dono.R;esp=0;a.copy(nave.p).sub(E.onde).divideScalar(E.d||1);const perto=1-passo(1.4e4,1.6e5,E.d);acima.copy(Y).lerp(E.cima,perto).normalize();gas.pulso=salta&&(E.d>7e4||E.d>900&&a.dot(nave.frente)>.1)
         nave.passo(dt,gas,{acima,liga:.35+.65*perto,alt:2500+max(0,E.d-PERTO)*.9,fora:a,minimo:55,chega:.42});luzEspaco();if(E.d<PERTO)paraCarta(dono)
       }else{
-      dono=c;a.copy(nave.p).sub(c.centro).normalize();const perto=1-passo(.10,.9,m/c.R);acima.copy(Y).lerp(a,perto).normalize();gas.pulso=salta&&m>c.R*.4
+      dono=c;a.copy(nave.p).sub(c.centro).normalize();const perto=1-passo(.10,.9,m/c.R);acima.copy(Y).lerp(a,perto).normalize();gas.pulso=salta&&(m>c.R*.4||a.dot(nave.frente)>.1)
       // (Its land is still being made: it is waited for, high up.)
       maisMundos(dt);if(!c.terra&&c.m.n!=null&&c.W>=512&&!c.m.centro){c.m.centro=achaCentro(c);a.copy(nave.p).sub(c.centro).normalize()}const cedo=!c.terra&&c.W<512?max(0,m-c.R*.17):m,grosso=c.ar||c.terra?1-passo(.5,1.4,m/(c.R*(c.ar?.espessura??.03))):0;nave.passo(dt,gas,{acima,liga:.35+.65*perto,alt:cedo,fora:a,minimo:cedo<m?0:70,chega:.42+.40*passo(.3,1.6,m/c.R)-.11*grosso,arrasta:grosso});if(c.terra&&m<1500)nave.p.copy(c.centro).addScaledVector(a,c.R+1500)
       if(c.terra){terraFirme(dt,m);if(!on)return}
@@ -685,7 +687,10 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
       const c=dono,est=c.m.estacao,sob=est&&nave.p.y<-5,topo=(x,z)=>max(pisoEm(x,z),altura-1500<9000&&altChao<90?vila.topo(x,z):-1e9)
       if(fase!=='voo')manobra(dt)
       else{
-        altura=nave.p.y;altChao=altDe(nave.p);const D=est?nave.p.length():0;nave.passo(dt,gas,est&&gue.brigando&&D<5000?{acima:Y,liga:1,alt:0,...firme}:est?{acima:Y,liga:1,alt:max(0,D-150)*.5,fora:a.copy(nave.p).divideScalar(D||1),minimo:55,chega:.42}:{acima:Y,liga:1,alt:max(0,min(altChao-12,altura>4000?altura:altChao)),fora:Y,minimo:55})
+        altura=nave.p.y;altChao=altDe(nave.p);const D=est?nave.p.length():0;
+        // (Up and away from a world, or from what was built, it goes at once; down at one, never.)
+        if(salta&&(est?D>420&&nave.p.dot(nave.frente)>D*.1:altChao>900&&nave.frente.y>.12))gas.pulso=true;else if(salta&&meu&&t-avisouHiper>7){avisouHiper=t;painel.diz(est?'Aponte pra fora da base pra entrar no hiperespaço':'Suba e aponte pro céu pra entrar no hiperespaço',2.6)}
+        nave.passo(dt,gas,est&&gue.brigando&&D<5000?{acima:Y,liga:1,alt:0,...firme}:est?{acima:Y,liga:1,alt:max(0,D-150)*.5,fora:a.copy(nave.p).divideScalar(D||1),minimo:55,chega:.42}:{acima:Y,liga:1,alt:max(0,min(altChao-12,altura>4000?altura:altChao)),fora:Y,minimo:55})
         // The walls of what was built.
         if(est&&estac.barra(c.m,nave.p,minha.L*.42,b)){const k=nave.v.dot(b);if(k<0){if(k<-22){abalo=max(abalo,.9);som('tranco');sente(true)}nave.v.addScaledVector(b,-1.35*k);nave.rapido=min(nave.rapido,40)}}
         const f=nave.frente,d=min(60,nave.rapido*.35),piso=max(topo(nave.p.x,nave.p.z),pisoEm(nave.p.x+f.x*d,nave.p.z+f.z*d)-d*.2)+(grande?17:4.6);if(!sob&&nave.p.y<piso){const k=piso-nave.p.y;if(k>.4&&nave.v.y<-9){abalo=max(abalo,.9);som('tranco');sente(true)}nave.p.y+=k*(1-exp(-dt*9));if(nave.v.y<0)nave.v.y*=.3;dq(dt*1.4)}
