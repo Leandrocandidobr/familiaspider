@@ -267,6 +267,7 @@ Os preços e os prêmios estão em `src/mundo/tabela.js`. Como o servidor funcio
 - `src/game/ui/pinos.js` é o pino da missão no cenário, com a distância; `src/nick.js`, o nick de cada um.
 - `src/cadencia.js`, `src/render/` e `src/island/perf/` são o que deixa o jogo leve em celular modesto.
 - `src/game/marcador.js` é o lugar escolhido no mapa: enquanto ele existe, a bússola mostra só ele.
+- `src/game/anonovo/` é a virada do ano: fogos nas cidades das 18h do dia 31 até o fim do dia 1º, a contagem até meia-noite e as cinco caixas de fogos. Em outro dia, `?festa=30` mostra a virada em 30 segundos. Os estouros são do rubberduck, no OpenGameArt (CC0).
 - `src/game/maremoto/` é o evento do gigante; `scripts/people/maremoto.py` esculpe o corpo dele, que é original deste jogo.
 - `src/places/` são os mapas da arena, de Goiânia e de Shibuya; `scripts/places/` prepara a arena e `scripts/cidades/`, as duas cidades.
 

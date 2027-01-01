@@ -690,6 +690,8 @@ function realtime(ctx,game,wardrobe){
   if(!place&&!proof&&mapName==='manhattan')import('./game/maremoto/index.js').then(m=>{ctx.missao=m.maremoto({ctx,game});ctx.maremoto=ctx.missao.evento;ctx.tick(ctx.missao.tick)}).catch(e=>console.warn('Maremoto',e))
   // The city calls for help (game/chamados).
   if(!proof&&mapName!=='bistro')import('./game/chamados/index.js').then(m=>{ctx.chamados=m.chamados({ctx,game,map:mapName,herois:{get lista(){return heroes.filter(p=>solto(p.id)||!CADETES.includes(p.id))},model:id=>heroes.find(p=>p.id===id)?.novo?null:person(id),entrou:p=>setTimeout(()=>chegada.mostra(p),1300)}});ctx.tick(ctx.chamados.tick);if(params.has('debug'))globalThis.CHAMADOS=ctx.chamados}).catch(e=>console.warn('Chamados',e))
+  // New Year's Eve (game/anonovo): `festa` shows it on any day, that many seconds before midnight.
+  if(!proof&&mapName!=='bistro')import('./game/anonovo/index.js').then(m=>{const q=params.has('festa')?+params.get('festa')||0:null,h=new Date();if(q==null&&!(h.getMonth()===11&&h.getDate()>=30||h.getMonth()===0&&h.getDate()<=2))return;ctx.anonovo=m.anoNovo({ctx,game,teste:q==null?null:new Date(h.getFullYear()+(h.getMonth()===11?1:0),0,1).getTime()-q*1000-performance.now()});ctx.tick(ctx.anonovo.tick)}).catch(e=>console.warn('Ano novo',e))
   // The arena's posters, and the strip that says how far along it is.
   if(!proof&&mapName==='bistro')import('./game/arena/painel.js').then(m=>{ctx.arena.painel=o=>m.painelDaArena({...o,hold:still,som:(n,...x)=>game.suit.som?.(n,...x)})}).catch(e=>console.warn('Arena',e))
   // The two alliances (game/alianca): their houses, who leads them, what they ask.

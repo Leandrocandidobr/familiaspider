@@ -7,7 +7,7 @@
 // published beside the page, mundo.json: a price changed here is a price
 // changed there, with nothing to install.
 const FAMILIA=['jose','leandro','bruna','miguel','hicaro']
-const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho','familia-nave','familia-base','familia-extras']
+const mochila=['familia-libertos','familia-premios','familia-missoes','familia-chamados','familia-arena','familia-aliancas','familia-viloes','familia-maremoto','familia-cosmos','familia-roupas','familia-mascaras','familia-bicho','familia-nave','familia-base','familia-extras','familia-anonovo']
 
 export const TABELA={
   inicio:{g:300,m:0,c:0,escolhe:{heroi:[2,FAMILIA],poder:[1,['corda','forte','veloz','covid']]}},
@@ -19,6 +19,8 @@ export const TABELA={
     // The calls of the city, the missions of the squares and of the headquarters, the arena.
     vilao:{g:150,m:1,dia:40},
     chamado:{g:120,m:1,dia:60},
+    // New Year's Eve: the five boxes lit (game/anonovo).
+    anonovo:{g:500,m:5,dia:1},
     missao:{g:400,m:4,dia:20},
     arena:{g:300,m:3,dia:20},
     onda:{g:40,n:40,dia:12},

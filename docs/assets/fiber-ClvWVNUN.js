@@ -1,0 +1,65 @@
+import"./three-module-BrIT1Dad.js";import{V as Oe,e as Ae,S as Ne,D as qe,ag as Ge,a4 as $e,Y as He,ah as Ke,$ as We,M as Ye,l as De}from"./three-core-BwwGhFrM.js";import{p as ve}from"./webs-B-p1KBi9.js";const Ee=`
+uniform vec4 viewport;
+uniform float paint;
+uniform vec3 face;
+attribute vec4 ink;
+attribute vec4 nib;  // side, half-width in metres, optical minimum, keyline (-1 for speed marks)
+attribute vec3 along;
+attribute float fiberAngle;
+varying vec4 colorInk;
+varying vec4 stroke;
+
+void main() {
+  vec3 p=(modelViewMatrix*vec4(position,1.)).xyz;
+  vec3 t=mat3(modelViewMatrix)*along;
+  vec2 delta=p.xy*t.z-t.xy*p.z;
+  vec2 side=vec2(-delta.y,delta.x)*inversesqrt(max(dot(delta,delta),1.e-10));
+  float height=viewport.w;
+  float scale=clamp(height/900.,.83,1.85);
+  float width=nib.y*projectionMatrix[1][1]*.5*height/max(.08,-p.z);
+  float radius=min(4.8*scale,max(scale*nib.z,width));
+  float edge=max(0.,nib.w)*paint*scale;
+  float offset=(radius+edge+1.)*nib.x;
+  stroke=vec4(offset,radius,edge,fiberAngle);
+  colorInk=ink;
+  // Only the binding carries a keyline. Keep the functional filament in
+  // the base-material view, leaving the bristles and speed accents out.
+  if(nib.w>0.) colorInk.rgb=mix(vec3(.78,.81,.89),ink.rgb,paint);
+  else colorInk.a*=paint;
+  // A trailing accent can otherwise cut across her eyes from a low orbit.
+  // Measure in metres on the plane of her face, in this render's camera.
+  if(nib.w<0.){
+    vec3 head=(viewMatrix*vec4(face,1.)).xyz;
+    float gap=length(head.xy*p.z-p.xy*head.z)/max(.08,-p.z);
+    colorInk.a*=smoothstep(.32,.61,gap)*smoothstep(1.6,5.4,-head.z);
+  }
+  colorInk.a*=smoothstep(.2,.94,-p.z);
+  gl_Position=projectionMatrix*vec4(p,1.);
+  gl_Position.xy+=side*(2.*offset*gl_Position.w)/viewport.zw;
+}`,Je=`
+varying vec4 colorInk;
+varying vec4 stroke;
+void main() {
+  // Integrated coverage for highlights narrower than a pixel. One heavier
+  // indigo edge keeps the silver legible against sunlit concrete or sky.
+  float d=abs(stroke.x);
+  float coverage=clamp(stroke.y+.5-d,0.,1.)-clamp(.5-stroke.y-d,0.,1.);
+  float edge=stroke.z*clamp(.68+.6*stroke.x,.24,1.);
+  float outline=max(0.,clamp(stroke.y+edge+.5-d,0.,1.)-clamp(stroke.y+.5-d,0.,1.));
+  float a=coverage+.78*outline;
+  vec3 pigment=colorInk.rgb;
+  // Resolve the rolled edge and a narrow part in the fibres only where
+  // they're wide enough. A single silver line survives in the distance.
+  float relief=smoothstep(1.08,2.78,stroke.y)*smoothstep(.0,.31,stroke.z);
+  if(relief>0.){
+    float x=stroke.x/stroke.y;
+    float part=.56*sin(stroke.w);
+    float ridge=1.-smoothstep(.03,.28,abs(x-part));
+    float key=1.-smoothstep(.0,.33,abs(x+part+.17));
+    float turn=smoothstep(.35,1.,abs(x));
+    pigment-=relief*(vec3(.214,.15,.037)*turn+vec3(.16,.09,.02)*ridge);
+    pigment+=relief*vec3(.22,.27,.17)*key;
+  }
+  pigment=mix(vec3(.105,.065,.218),pigment,coverage/max(a,.001));
+  gl_FragColor=vec4(pigment,a*colorInk.a);
+}`;function Qe(n,k=512){const p=new Oe,C=new Ae,P=new Ne({vertexShader:Ee,fragmentShader:Je,uniforms:{viewport:{value:p},face:{value:C},paint:n.u.paint},depthTest:!0,depthWrite:!1,transparent:!0,side:qe,forceSinglePass:!0}),d=15,t=new Float32Array(2*k*d),g=new Ge(t,d).setUsage($e),A=new He;for(const[f,m,i]of[["position",3,0],["along",3,3],["ink",4,6],["nib",4,10],["fiberAngle",1,14]])A.setAttribute(f,new Ke(g,m,i));const v=new We(new Uint16Array(6*k),1).setUsage($e);A.setIndex(v);const S=new Ye(A,P);S.name="Silverpoint",S.frustumCulled=!1,S.visible=!1,S.renderOrder=12,S.onBeforeRender=f=>f.getCurrentViewport(p),n.scene.add(S);let R=0,h=0,B=0;function V(){B=R}function E(f,m,i,b=1,J=0,H=0,j=0){if(!(R>=k)){for(let T=0,$=R*2*d;T<2;T++,$+=d)t[$]=f.x,t[$+1]=f.y,t[$+2]=f.z,t[$+6]=i[0],t[$+7]=i[1],t[$+8]=i[2],t[$+9]=b,t[$+10]=2*T-1,t[$+11]=m,t[$+12]=J,t[$+13]=H,t[$+14]=j;R++}}function U(){const f=v.array,m=d*2;for(let i=B;i<R;i++){const b=i*m,J=i===B?b:b-m,H=i===R-1?b:b+m;for(let T=0;T<3;T++)t[b+3+T]=t[b+d+3+T]=t[H+T]-t[J+T];if(i===B)continue;const j=i*2;f[h++]=j-2,f[h++]=j-1,f[h++]=j,f[h++]=j,f[h++]=j-1,f[h++]=j+1}}function M(){S.visible=h>0,A.setDrawRange(0,h),S.visible&&(g.clearUpdateRanges(),g.addUpdateRange(0,R*2*d),g.needsUpdate=!0,v.clearUpdateRanges(),v.addUpdateRange(0,h),v.needsUpdate=!0),R=h=B=0}return{begin:V,point:E,end:U,flush:M,face:C,mesh:S}}const{PI:Ve,sin:pe,cos:ze,min:Me,exp:Re,floor:Xe}=Math,K=()=>new Ae,ie=(n,k,p)=>De.smoothstep(p,n,k),Ie=[.11,.05,.19],Ze=[.25,1.04,1.27],et=[1.58,.81,.43],Be=[1.45,1.52,1.42],tt=[1.23,.58,.43],ot=[.89,.84,1.14],nt=[.41,.78,1.17],at=[Be,Ie,Ze,Ie,et,Be,Ie];function st(n){const k=Array.from({length:28},()=>({p:K(),v:K(),dir:K(),age:0,life:0}));let p=0,C="",P=0;const d=K(),t=K(),g=K(),A=K(),v=K();function S(e,l,y,s){const u=s==="catch",c=s==="land",w=s==="cast";t.subVectors(l,e).normalize(),A.set(0,1,0),Math.abs(t.y)>.8&&A.set(1,0,0),g.crossVectors(t,A).normalize(),A.crossVectors(g,t);const I=u?5:c?7:w?4:3,F=u?4.8:c?1.26:1;for(let x=0;x<I;x++){const o=k[p];p=(p+1)%k.length;const a=.5+.5*ze(P+7.13*x),z=x*2.31+a+P;o.p.copy(e),o.dir.copy(t).multiplyScalar(c?.17+a*.39:u?.54:.97).addScaledVector(g,ze(z)).addScaledVector(A,pe(z)).normalize(),o.v.copy(o.dir).multiplyScalar((1.8+2.74*a)*F),!u&&!c&&o.v.addScaledVector(y,.72),o.age=0,o.life=(.1+a*.079)*(c?1.21:1),o.pigment=at[x],o.width=(.008+.006*a)*F,o.length=(x===0?.22:x===2?.145:.036+.036*a)*F}P+=2.4}function R(e,l){const y=e.age/e.life,s=(1-y*y)*(.67+.33*pe(Ve*y)),u=e.length*s;n.begin(),d.copy(e.p).addScaledVector(e.dir,-.72*u),n.point(d,0,e.pigment,0),d.copy(e.p).addScaledVector(e.dir,.07*u),n.point(d,e.width*s,e.pigment,.95,.48*s),d.copy(e.p).addScaledVector(e.dir,.28*u),n.point(d,0,e.pigment,0),n.end(),e.p.addScaledVector(e.v,l),e.v.y-=8*l,e.age+=l}const h=Array.from({length:4},()=>({pos:Array.from({length:7},K),weight:0}));let B=0,V=0;function E(e,l,y,s,u){const c=h[e],w=e>=2;c.pos[V].copy(s);const I=.5+.5*pe(l*6.14+e*1.59+pe(l*2.63));if(c.weight+=(u*ie(.47,.98,I)-c.weight)*(1-Re(-28*y)),c.weight<.03||B<3)return;const F=s.distanceTo(c.pos[(V+6)%7]),x=Me(B-1,(w?2.3:1.9)*(.67+.59*c.weight),1.57/(.001+F)),o=w?tt:nt;n.begin();for(let a=0;a<=8;a++){const z=a/8,Q=x*z,W=Xe(Q),X=(V+7-W)%7,ee=d.copy(c.pos[X]).lerp(c.pos[(X+6)%7],Q-W),te=a<3?o:ot,oe=pe(z*Ve)**.64*(1.55-z)*(1-ie(1.3,1.98,s.distanceTo(ee)));n.point(ee,.0081*oe,te,(w?.55:.43)*oe*c.weight,.41*oe,-1)}n.end()}const U=Array.from({length:26},K);let M=0,f=0,m=0,i=!1;const b=Array.from({length:3},()=>({p:K(),x:K(),y:K(),age:1,power:0}));let J=0;const H=[.14,1.3,1.18],j=[.75,1.6,1.5];function T(e){for(let l=0;l<3;l++)H[l]=e[l],j[l]=e[l]*.75+.6}function $(e,l,y){const{velocity:s,mode:u,anchor:c,dive:w}=l.action,I=s.length(),F=u==="air"||u==="swing"||u==="jump";f=(f+1)%U.length,v.copy(l.position).y+=1.05,M&&v.distanceToSquared(U[(f+U.length-1)%U.length])>16&&(M=0),U[f].copy(v),M=Me(M+1,U.length);const x=F?Math.max(ie(20,42,I)*.75,w||s.y<-16?ie(12,30,I):0):0;if(m+=(x-m)*(1-Re(-7*e)),m>.03&&M>4)for(const[a,z,Q]of[[.17,.16,H],[.05,.42,j]]){n.begin();for(let W=2;W<M;W++){const X=(W-2)/(U.length-3),ee=U[(f+U.length-W)%U.length];n.point(ee,a*(1-X)*(.6+.4*m),Q,z*m*(1-X)*ie(0,.12,X),0,-1)}n.end()}const o=!!c;if(i&&!o&&s.y>3&&I>11){const a=b[J];J=(J+1)%b.length,a.p.copy(v),a.age=0,a.power=ie(9,30,I),t.copy(s).normalize(),a.x.set(0,1,0).cross(t),a.x.lengthSq()<.01&&a.x.set(1,0,0),a.x.normalize(),a.y.crossVectors(t,a.x).normalize()}i=o;for(const a of b)if(a.age<1){const z=1-(1-a.age)**3,Q=.35+(1.5+1.3*a.power)*z,W=(1-a.age)**1.5;for(const[X,ee,te]of[[.12,.26,H],[.026,.95,j]]){n.begin();for(let oe=0;oe<=28;oe++){const he=oe/28*2*Ve;d.copy(a.p).addScaledVector(a.x,Q*ze(he)).addScaledVector(a.y,Q*pe(he)),n.point(d,X*(1.1-a.age),te,ee*W*(.55+.45*a.power),0,0)}n.end()}a.age+=e/.42}}function we(){M=m=0,i=!1;for(const e of b)e.age=1;p=B=V=P=0,C="";for(const e of k)e.life=0;for(const e of h)e.weight=0}function ke(e,l,y,s,u=y.action.hand){const{mode:c,impact:w,velocity:I}=y.action;if(s.eyes?n.face.copy(s.eyes):n.face.copy(y.position).y+=1.51,C!==c&&c==="land"&&w>8){const o=s.feet,a=o&&(o[0].y<o[1].y?o[0]:o[1]);d.copy(a||y.position),d.y=y.position.y+.038;const z=v.copy(d);z.y+=1,S(d,z,I,"land")}C=c;const x=c==="air"||c==="swing"||c==="jump"?ie(15,34,I.length()):0;B=Me(B+1,7),V=(V+1)%7;for(let o=0;o<2;o++)E(o,e,l,s.wrists[o],u===(o?-1:1)?0:x),s.feet&&E(o+2,e,l,s.feet[o],x);for(const o of k)o.age<o.life&&R(o,l);s.energy&&T(s.energy),(s.energy||se.beam)&&$(l,y)}const se={step:ke,flick:S,reset:we,beam:!1};return se}const{PI:ce,sin:_,cos:ge,abs:ct,min:ne,max:ye,exp:ue}=Math,G=()=>new Ae,re=(n,k,p)=>De.smoothstep(p,n,k),me=n=>ye(0,1-n*n)**2,ae=.1,rt=.18,it=[.12,1.25,1.16],lt=[.33,1.12,1.29],dt=[1.22,1.18,1.05];function Te(n,k,p,C){const P=G(),d=G(),t=G(),g=G(),A=G(),v=G(),S=G(),R=G(),h=G(),B=G(),V=[0,0,0],E=[0,0,0],U=[{p:G(),v:G()},{p:G(),v:G()}];let M=!1,f=0,m=0,i=0,b=0,J=0,H=0,j=0;function T(){M=!1,f=0,j=0}function $(se,e,l,y,s){M=!0,m=ae+1,i=0,H=1,f=1,P.copy(l),d.copy(e),J=p*1.73+se*7.1,v.copy(y.velocity),b=y.tension,g.set(p*ge(s),0,-p*_(s));for(const{p:u,v:c}of U)u.setScalar(0),c.setScalar(0)}function we(se,e,l){const y=22+20*b,s=.041*(1-.88*b);R.set(1.4*e,-9,.49*e).addScaledVector(v,-s*y),R.addScaledVector(t,-R.dot(t)),S.addScaledVector(t,-S.dot(t)).clampLength(0,12);for(let u=0;u<2;u++){const{p:c,v:w}=U[u],I=u+1,F=y*I;w.addScaledVector(S,-2/(ce*I));const x=se*.5;for(let o=0;o<2;o++)u||w.addScaledVector(R,x*4/ce),w.addScaledVector(c,-F*F*x).multiplyScalar(ue(-F*.62*x)),c.addScaledVector(w,x);c.addScaledVector(t,-c.dot(t)).clampLength(0,ne(l*.046,.22)/I),w.addScaledVector(t,-w.dot(t))}}function ke(se,e,l,y,s,u,c,w=0,I=1){const F=y&&(!M||P.distanceToSquared(y)>1e-4);if(F){M=!0,m=i=H=0,P.copy(y),d.copy(l),J=p*1.73+se*7.1,v.copy(s.velocity),b=0,j=0,g.set(p*ge(u),0,-p*_(u));for(const{p:r,v:Y}of U)r.setScalar(0),Y.setScalar(0);k.flick(l,P,v,"cast")}else!y&&M&&(M=!1,i=0,k.flick(l,P,v,"release"));if(!M&&!f)return;const x=F?0:e;S.copy(v).negate(),x>0&&v.subVectors(l,d).multiplyScalar(1/x),S.add(v),d.copy(l),t.subVectors(P,d);const o=t.length();if(o<.08)return T();t.multiplyScalar(1/o),g.addScaledVector(t,-g.dot(t)),g.lengthSq()<.002&&g.set(0,1,0).cross(t).multiplyScalar(p),g.normalize(),A.crossVectors(t,g).multiplyScalar(p);const a=m;if(M){m+=e,ct(m-ae)<1e-6&&(m=ae),b+=(s.tension-b)*(1-ue(-29*e)),j+=((s.slack||0)-j)*(1-ue(-12*e));const r=ne(1,m/ae);f=r*(.46+.54*r+.73*r*(1-r)),a<ae&&m>=ae&&k.flick(P,d,v,"catch")}else{const r=i;if(i=ne(1,i+e/rt),f*=((1-i*i)/(1-r*r))**2,i>=1)return T();b*=ue(-21*e)}H+=e,we(e,c.wind.value,o);const z=f*o,Q=1-re(.68,.99,i),W=m/ae,X=ne(3.7,.105*o)*f*(1-re(.45,1.09,W)),ee=_(ce*i)*ne(3.5,.12*o)*(1-i*i),te=ye(0,m-ae),oe=ne(1,o/13)*re(0,.035,te)*ue(-te*14),he=ne(1,z/2.6),le=J+H*3.7,Ue=c.lit.value*(1-c.night.value)*.12,Se=1-b,_e=ne(.3*o,Math.sqrt(.375*o*j));B.set(0,-1,0).addScaledVector(t,t.y);function be(r){const Y=f*r,L=ce*r,D=_(L),O=4*r*(1-r)*X,N=L*(1.12+.81*i)-3.2*i,Z=oe*me((r-1+te*6)/.67),q=.009*Se*D*he;return h.copy(d).addScaledVector(t,z*r).addScaledVector(U[0].p,_(ce*Y)).addScaledVector(U[1].p,_(2*ce*Y)).addScaledVector(g,.91*O+ee*r*_(N)+.39*Z*D+q*_(8*L-le)).addScaledVector(A,.35*O+ee*r*.57*(.43+ge(N))+q*ge(7*L+le)).addScaledVector(B,4*r*(1-r)*_e)}const de=C.tint,je=ye(8,Math.round(40*I)),Pe=ye(16,Math.round(104*I));for(let r=0;r<2;r++){const Y=ne(z,(r?1.41:3.3)+2.2*Se),L=r?dt:lt;E[0]=L[0]*de[0],E[1]=L[1]*de[1],E[2]=L[2]*de[2],n.begin();for(let D=0;D<=je;D++){const O=D/je,N=O*Y,Z=_(le)*.32+N*3.16+r*ce+.32*p,q=_(ce*O),fe=(.025+.061*Se)*(r?.76:1)*he*q*(1.42-O)*(.68+.32*ge(Z));be(N/z).addScaledVector(A,fe*_(Z)).addScaledVector(g,fe*ge(Z)),n.point(h,.0023*q,E,Q*q*(.58+.24*_(le*.65+Z)),.31*q)}n.end()}if(C.beam){const r=ye(10,Math.round(36*I));for(const[Y,L]of[[.085,.13],[.036,.34]]){n.begin();for(let D=0;D<=r;D++){const O=D/r,N=O*(.19+.81*O),Z=me(((z*N*.085-H*2.6)%1+1)%1*2.2-1.1),q=Y*(.8+.9*Z+.5*w)*re(0,.05,O);n.point(be(N),q,it,Q*L*(.8+.9*Z+.6*w),Y>.05?2.2:1.2)}n.end()}}const Ce=(1-re(.08,.22,te))*re(.83,1,W),Fe=1-te/.15;n.begin();for(let r=0;r<=Pe;r++){const Y=r/Pe,L=Y*(.19+.81*Y),D=z*L,O=D*1.34+.37*_(.73*D)+le*.42,N=.5+.34*_(O)+.16*_(O*3+1.7),q=me((N-.92)/.16)*.36+Ce*me((L-Fe)/.135)*.75+.52*me((D-.24)/.16),xe=.59+.29*N;V[0]=(xe+Ue+q*.74+.46*w)*de[0],V[1]=(xe+.136+q+.52*w)*de[1],V[2]=(1.038-Ue*.29+q*1.13+.6*w)*de[2];const fe=M&&m>=ae?1:1-re(.9,1,L),Le=(.0032+.0022*N+.0014*q)*(.45+.55*re(0,.18,D))*fe*(1+.3*w);be(L),n.point(h,Le,V,Q*(.86+.14*N),(.44+.14*N)*fe,.3*fe,9.7*D+le*.79+_(O))}n.end()}return{step:ke,reset:T,hold:$}}function ut(n){const k=Qe(n,1024),p=st(k),C={tint:ve.tint,beam:!!ve.beam};p.beam=C.beam;const P=[Te(k,p,1,C),Te(k,p,-1,C)];function d(){for(const g of P)g.reset();p.reset(),k.flush()}function t(g,A,v,S,R){const{action:h}=v;if(g===0&&d(),A<=0)return;const B=(h.move==="zip"||h.move==="point")&&h.anchor;for(let V=0;V<2;V++){const E=h.linhas?h.linhas[V]:B||h.hand===(V?-1:1)?h.anchor:null;P[V].step(g,A,S.wrists[V],E,h,v.yaw??0,n.u,S.pace?.peak??0)}p.step(g,A,v,S,h.hand),k.flush()}return{step:t,reset:d,dye(g){C.tint=(g||ve).tint,C.beam=p.beam=!!(g||ve).beam}}}export{Qe as a,st as b,ut as c,Te as s};

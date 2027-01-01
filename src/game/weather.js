@@ -52,7 +52,7 @@ export function weather(ctx,{storage=()=>localStorage,sound}={}){
   function step(dt,settle=false){
     clock+=dt
     // `forca`: an hour and a rain of its own, for as long as something goes on.
-    const want=api.forca??(sky==='ciclo'?hour(clock):{night:+(sky==='noite'),day:+(sky==='dia')})
+    const want=api.forca??(sky==='ciclo'?api.festa??hour(clock):{night:+(sky==='noite'),day:+(sky==='dia')})
     const k=settle?1:dt/(api.forca||sky!=='ciclo'?3:1)
     now.night=ease(now.night,want.night,k);now.day=ease(now.day,want.day,k)
     shower-=dt
