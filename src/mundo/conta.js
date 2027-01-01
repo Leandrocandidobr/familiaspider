@@ -163,6 +163,8 @@ export function cria({guarda,pede,livre=false,agora=()=>Date.now(),espera=(f,ms)
     sobe,pede:agoraMesmo,
     async compra(tipo,id){const L=TABELA.loja[tipo];return agoraMesmo({faz:'compra',tipo,id,...L?.conta?{r:novo()}:{de:E()?.itens[tipo]?.[id]?.[0]??0}})},
     vende:(tipo,id)=>agoraMesmo({faz:'vende',tipo,id}),
+    // So much of one kind of money for what it is worth of another (tabela.js, `troca`).
+    cambio:(de,n)=>agoraMesmo({faz:'troca',de,n,r:novo()}),
     async usa(tipo,id,n=1){return agoraMesmo({faz:'usa',tipo,id,n,r:novo()})},
     arruma:(tipo,id,dados)=>agoraMesmo({faz:'arruma',tipo,id,dados}),
     // Into an account that exists, by its code. What this phone had without one goes with it.

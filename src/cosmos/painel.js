@@ -2,7 +2,6 @@
 // here and now, where things are, and what they are called.
 import './painel.css'
 import '../game/ui/ui.css'
-import {folhaDaPausa} from './pausa.js'
 import * as T from 'three'
 import {icone} from '../game/ui/icones.js'
 
@@ -89,9 +88,9 @@ export function painel({ui,tocar=()=>{},pausa=null}){
   // --- Words ---------------------------------------------------------------------------------
   let ate=0,ateR=0,t=0,filaL=[]
   const poeL=()=>{const [titulo,sub,s]=filaL.shift();letreiro.querySelector('b').textContent=titulo;letreiro.querySelector('span').textContent=sub??'';letreiro.classList.add('on');ate=t+s}
-  // Who plays, for the first page of the menu: given by whoever opened all this (`quemJoga`).
-  let quemJoga=()=>null;const folha=folhaDaPausa({tocar,ficha:()=>quemJoga()})
-  function fechaMenu(){if(folha.aberta)return folha.fecha();if(menu.hidden)return;menu.hidden=true;aoFechar?.();aoFechar=null}
+  // The game's own menu (game/ui/menu.js), given by whoever opened all this.
+  let folha=null
+  function fechaMenu(){if(folha?.aberta)return folha.fecha();if(menu.hidden)return;menu.hidden=true;aoFechar?.();aoFechar=null}
   let aoFechar=null
   menu.addEventListener('click',e=>{if(e.target===menu)fechaMenu()});menu.addEventListener('pointerdown',e=>e.stopPropagation())
   $('.pausa').addEventListener('click',()=>{tocar('toque');pausa?.()});$('.pausa').addEventListener('pointerdown',e=>e.stopPropagation())
@@ -115,7 +114,7 @@ export function painel({ui,tocar=()=>{},pausa=null}){
     tanque(v){barra('tanque',v);if(v!=null)$('.tanque').classList.toggle('pouco',v<.25)},
     // A card to choose from: [{texto, sub, icone, vai, claro, apagado}].
     menu(titulo,texto,itens,fechou=null,desenho=''){const d=menu.firstChild;d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=titulo;if(texto)d.children[1].textContent=texto;else d.children[1].remove();const g=desenho?document.createElement('div'):null;if(g){g.className='desenho';g.innerHTML=desenho;d.append(g);g.addEventListener('click',e=>{const k=e.target.closest?.('[data-i]')?.dataset.i;if(k!=null)d.querySelectorAll('button')[+k]?.click()})}for(const o of itens){const t=document.createElement('button');t.type='button';t.disabled=!!o.apagado;t.className=o.claro?'claro':'';t.innerHTML=(o.icone?icone(o.icone):'')+'<span></span>';const s=t.querySelector('span');s.textContent=o.texto;if(o.sub){const m=document.createElement('small');m.textContent=o.sub;s.append(m)}t.addEventListener('click',()=>{tocar('toque');aoFechar=null;menu.hidden=true;fechou?.();o.vai?.()});d.append(t)}aoFechar=fechou;menu.hidden=false;d.scrollTop=0},
-    get aberto(){return !menu.hidden||folha.aberta},fechaMenu,pausa:(itens,fechou)=>folha.abre(itens,fechou),set quemJoga(f){quemJoga=f??(()=>null)},
+    get aberto(){return !menu.hidden||!!folha?.aberta},fechaMenu,pausa(la,fechou){if(folha)folha.abre(la,fechou);else fechou?.()},set folha(f){folha=f??null},
     // What a touch on the compass does.
     noRumo(f){aoRumo=f},
     passo(dt){t+=dt;controle();if(letreiro.classList.contains('on')&&t>ate)letreiro.classList.remove('on');else if(filaL.length&&t>ate+.45)poeL();if(ateR&&t>ateR){recado.classList.remove('on');ateR=0}},

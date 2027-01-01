@@ -56,6 +56,11 @@ export const TABELA={
     nave:{vagas:2,classes:{um:1,capital:1},vende:.5,itens:{besouro:{classe:'um',preco:{g:1200}},marimbondo:{classe:'um',preco:{g:1800}},tatu:{classe:'um',preco:{g:2000}},garca:{classe:'um',preco:{g:2400}},calango:{classe:'um',preco:{g:3000}},carcara:{classe:'um',preco:{g:3600}},sucuri:{classe:'capital',preco:{g:4000}},arraia:{classe:'capital',preco:{g:6000}}}},
     // Their parts, good for whichever of them is flown.
     peca:{preco:{g:200,c:15},nivel:{max:5,precos:[{g:300,c:25},{g:450,c:40},{g:600,c:60},{g:800,c:90}]},itens:{motor:{},escudo:{},canhao:{}}},
+    // Guns for going about on foot up there, and things to drive (cosmos/catalogo.js). The first of each is everybody's.
+    arma:{preco:{g:500},itens:{bolhao:{},gelo:{preco:{g:700}}}},
+    veiculo:{preco:{g:900},itens:{brasa:{},calango:{preco:{g:1200}},pirarucu:{preco:{g:1400}}}},
+    // For the great drive: used up, and bought again.
+    combustivel:{conta:1e6,itens:{galao:{preco:{g:30}},cheio:{preco:{g:60}}}},
     // Who works at somebody's base (cosmos/base), hired once; and what the lot of them, so many, are paid a day.
     recruta:{preco:{g:250},itens:{bento:{},zuleide:{},tiao:{},marlene:{},juca:{},dalva:{},nino:{},cida:{}}},
     salario:{conta:1e6,itens:Object.fromEntries([1,2,3,4,5,6,7,8].map(n=>['t'+n,{preco:{g:25*n}}]))},
@@ -64,6 +69,8 @@ export const TABELA={
     // Whose clothes, and which: `jeremy:skin1`. One price for them all.
     roupa:{preco:{g:300},qualquer:'^[a-z]+:[a-z0-9]+$'}
   },
+  // One kind of money for another, each of it: what was dug out, sold at the port.
+  troca:{c:{g:6}},
   mochila
 }
 // Whose clothes are all theirs already.

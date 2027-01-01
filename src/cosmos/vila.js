@@ -9,6 +9,8 @@ import {marca} from './sombra.js'
 import {dado,semente} from './ruido.js'
 import {bicho} from './bichario.js'
 import {CHAPEUS} from './chapeus.js'
+import {feira} from './barraca.js'
+import {placa} from './porto.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,hypot,atan2,PI,min,max,exp,abs}=Math,G=PI/180
 // What of each model stops a body: r round, else how much of its width; h of its height.
@@ -91,6 +93,8 @@ export function vilas({cena,tinta,u,terra,S,low,leve,monta,som=()=>{},diz=()=>{}
       solto(g,x,z,y,{nivel=null}={}){const [a,b]=onde(x,z),o=new T.Mesh(g,matSolto);o.position.set(a,(nivel??terra.altura(a,b))+y,b);o.userData.y=o.position.y;o.userData.solto=true;o.customDepthMaterial=DE_LONGE;marca(o);esperas.push(o);return o}
     }
     monta[l.tipo]?.(k);if(v.minha!==vez)return
+    // Where people live there is somebody selling (barraca.js).
+    if((l.casa||l.x===0&&l.z===0)&&!l.mal&&!mundo.fundo&&!mundo.estacao&&!v.gente.some(g=>g.loja))feira(k,placa,floor_(semente(mundo.id)))
     const g=new T.Group();g.name='Lugar • '+l.id
     if(partes.length){const geo=junta(partes),m=new T.Mesh(geo,v.mat=tinta.comum({nome:'Lugar '+l.tipo,lado:T.DoubleSide}));m.customDepthMaterial=DE_LONGE;marca(m);g.add(m);v.malha=m}
     // (On a weak phone the widest are left out: they cover the whole picture.)

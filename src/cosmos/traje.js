@@ -3,6 +3,8 @@
 // touched: these are things of their own, on the bones of whoever plays, made
 // to their measure, and what they had on is there again when it comes off.
 import * as T from 'three'
+import {ARMAS} from './catalogo.js'
+export {ARMAS}
 import {em,junta,forma,tora,bola,argola,caixa} from './feitio.js'
 import {armadura,medidas,visor,soCabeca} from './armadura.js'
 import {base} from './chapeus.js'
@@ -47,11 +49,6 @@ export const TRAJES=[
     mais({O,M,r,o,luz}){const [x,y,z]=M.cab,p=[];for(let i=0;i<=9;i++){const t=i/9;p.push([0,.94+.62*sin(t*2.2),-.10+1.55*t*t+.12*t])}for(let i=0;i<9;i++){const a=p[i],b=p[i+1],d=[0,b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[1],d[2]);O.peca(tora(r*.055*(1-i*.05),r*.05*(1-i*.05),r*l*1.08,0x26306a,40,8),em(x,y+a[1]*r,z+a[2]*r,0,1,Math.atan2(d[2],d[1])),o)}const f=p[9];O.peca(bola(r*.17,luz[0],255,12),em(x,y+f[1]*r-r*.10,z+f[2]*r),o)}},
   {id:'guardiao',mar:true,nome:'Guardião de Atlântida',frase:'Presente do Rei Girinão',t:0x123c48,a:0x1eb2a8,d:0xf0c050,b:0xf0c050,c:0xa8fff2,brilho:70,visor:'asa',vidro:[0x8ff4e4,0x0f4a60,.92],crista:'aro',emblema:'triplo',pe:'nadadeira',trava:['atlantida','polvao','Vença o Polvão pra ganhar'],
     mais({O,M,r,o,vivo}){const [x,y,z]=M.cab;for(let i=0;i<5;i++){const w=(i-2)*.42,k=1-abs(i-2)*.22;O.peca(forma(new T.ConeGeometry(r*.13,r*.62*k,5).scale(1,1,.5),vivo[0],85),em(x+sin(w)*r*1.0,y+r*(.72+cos(w)*.50),z+r*.42,0,1,-.15,-w*.7),o)}}}
-]
-export const ARMAS=[
-  {id:'laser',nome:'Laser',frase:'Rápido e certeiro',cor:0x5fe8ff,ritmo:.17,v:70,dano:1,raio:.35,larg:.075,longo:1.5},
-  {id:'bolhao',nome:'Bolhão',frase:'Devagar, mas explode em volta',cor:0xff8ad8,ritmo:.62,v:24,dano:3.2,raio:1.1,larg:.42,longo:.46,estoura:3.6},
-  {id:'gelo',nome:'Raio de Gelo',frase:'Congela o bicho no lugar',cor:0xc8f4ff,ritmo:.34,v:52,dano:.6,raio:.6,larg:.13,longo:.9,gela:2.6}
 ]
 // The glass: two colours that run into each other, the sky and the ground of
 // where they are bent over it, stars that slide along, and the sun in it.

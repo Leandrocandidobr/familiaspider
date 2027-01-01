@@ -100,7 +100,7 @@ Object.assign(MONTA,{
     p('tambores',42,24,10,.9);p('tamboresB',44,21.4,70,.9);p('caixaB',24,-38,30,.7);p('caixas',27,-41,60,.6);p('poste',18.5,48,0,1.1);p('poste',-18.5,-58,0,1.1);p('poste',44.5,54,0,1.1)
     k.gente('flamingo',11.6,57,250,{quem:'flamingo',nome:'Comandante Ventania',chapeu:['quepe',.95,.22],falas:['Bem-vindo ao Ninho do Carcará! Daqui de cima a gente cuida da cidade inteira.','Não olha pra baixo. Quer dizer, olha, que é bonito. Mas segura no corrimão.'],nivel:0})
     k.gente('panda',-6,52.6,200,{quem:'panda',nome:'Radar Zezão',falas:['Tudo que voa aparece na minha tela. Ontem apareceu uma pipa.','Se escutar um bip, sou eu. Se escutar dois, corre.'],nivel:0})
-    k.gente('sapo',38.6,17,250,{quem:'sapo',nome:'Mestre Rebimboca',falas:['Seis turbinas. Se uma parar, as outras cinco reclamam.','Já limpei esse convés hoje. Aí passou uma nuvem.'],nivel:0})
+    k.gente('sapo',38.6,17,250,{quem:'sapo',nome:'Mestre Rebimboca',loja:'feira',nomeLoja:'Hangar do Rebimboca',vende:'Naves, kits, armas e mais',falas:['Seis turbinas. Se uma parar, as outras cinco reclamam.','Já limpei esse convés hoje. Aí passou uma nuvem.'],nivel:0})
     k.gente('abelha',22,64,90,{quem:'abelha',nome:'Capitã Zumbido',chapeu:['quepe',.62,.20],falas:['Meu caça é o amarelo com listra preta. Óbvio.','Decolar é fácil. Pousar é que separa piloto de passageiro.'],nivel:0,ato:'acena'})
     k.halo(0,33,-3,9,0xff5a4a,0);k.halo(0,17,-3,18,0x4a7a9a,0);k.luz(-21,64,3.4,14,[1,.75,.4],0);k.luz(0,8,5,18,[1,.82,.55],0);k.luz(31.5,72,4,16,[1,.9,.6],0);k.ponto('praca',12,57)
   }

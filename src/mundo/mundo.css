@@ -143,3 +143,17 @@
 .mundo .tintas span{width:72px;font-weight:700}
 .mundo .tintas button{width:44px;height:44px;min-height:0;padding:0;border:3px solid #fff3dc;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #cbb084}
 .mundo .tintas button[aria-pressed=true]{box-shadow:0 0 0 4px #1d1730}
+
+/* What there is no picture of: its drawing, on the ground of the pictures. */
+.mundo .cartas .desenho{display:grid;place-items:center;aspect-ratio:1.4;border-radius:11px;background:#3a2f6b;color:#ffcf3f}
+.mundo .cartas .desenho .ic{width:46%;height:46%;max-width:72px}
+.mundo .cartas.roupas .desenho{aspect-ratio:15/19}
+.mundo .vazio{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0;padding:22px 16px;border-radius:16px;background:#f3dfbd;font-weight:600;text-align:center}
+.mundo .vazio .ic{flex:none;width:22px;height:22px;color:#14754f}
+.mundo .onde{margin-top:18px;color:#6d5f49;font-size:15px;text-align:center}
+.mundo .vende{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.mundo .lotes{display:flex;flex-wrap:wrap;gap:10px}
+.mundo .lotes .vende{flex:1;min-width:130px}
+.mundo .tanque{position:relative;height:44px;margin:4px 0 14px;border-radius:14px;background:#3a2f6b;overflow:hidden}
+.mundo .tanque span{position:absolute;inset:0 auto 0 0;background:#1c8a9c}
+.mundo .tanque b{position:relative;display:grid;place-items:center;height:100%;color:#fff;font:800 20px/1 'Barlow Condensed',system-ui,sans-serif}

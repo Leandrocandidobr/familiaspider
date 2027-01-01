@@ -125,7 +125,7 @@ Object.assign(MONTA,{
     f(junta([[tora(6.4,6.0,.5,0x5c6680,40,8),em()],[tora(5.0,5.0,.06,0xe8b23a,0,32),em(0,.5,0)],[tora(4.5,4.5,.07,0x39405a,20,32),em(0,.5,0)],...[0,1,2,3].map(i=>[bola(.3,0x6ff0ff,255,8),em(sin(i*PI/2+PI/4)*5.7,.7,cos(i*PI/2+PI/4)*5.7)])]),0,-30,-.1);k.ponto('doca',0,-30,3.4);k.solido(0,-30,{w:12,d:12,r:6,h:.6,y:-.1})
     k.gente('sapo',2.6,2.4,200,{quem:'sapo',nome:'Capitão Perereca',nivel:y0,y:.25,falas:['Bem-vindo à Base Tatuí! Aqui o sinal de internet é uma bolha de cada vez.','Pra entrar e sair é só atravessar a bolha. Não fura, eu já testei. Com o panda.'],missoes:true})
     k.gente('flamingo',-22,10,120,{quem:'flamingo',nome:'Doutora Camarão',nivel:y0,y:.25,falas:['Cuido dos bichos daqui. Já viu os golfinhos? Dá um petisco que eles te seguem!','Coral é bicho, sabia? Um monte de bichinho morando junto. Que nem prédio.']})
-    k.gente('abelha',24.6,11.6,20,{quem:'abelha',nome:'Zumba da Oficina',nivel:y0,y:.25,falas:['O Boto é meu xodó: vai fundo, solta torpedo e não reclama.','Chama ele no botão de veículo que ele vem sozinho. É rosa pra ninguém pisar.']})
+    k.gente('abelha',24.6,11.6,20,{quem:'abelha',nome:'Zumba da Oficina',loja:'feira',nomeLoja:'Oficina da Zumba',vende:'Naves, submarino, roupas e mais',nivel:y0,y:.25,falas:['O Boto é meu xodó: vai fundo, solta torpedo e não reclama.','Chama ele no botão de veículo que ele vem sozinho. É rosa pra ninguém pisar.']})
   },
   // The city: under a bubble as large as a stadium, all of it still alight.
   atlantida(k){

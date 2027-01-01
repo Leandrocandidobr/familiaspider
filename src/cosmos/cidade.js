@@ -47,7 +47,10 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente,menu=n
   // weak phone it is a page of its own (nave.html), with the city put away.
   const abre=()=>leve?null:abrindo??=import('./index.js').then(m=>{alem=m.cosmos({renderer,canvas:ctx.canvas,ui,low,leve,toca,sente,quem:quemE,posto:P,palavra:sala()??'aberta',nome:()=>nick()||'Alguém',casas:daqui(),casa:{...menu,id:mapa,hora,nome:'Voltar pra '+aqui.nome,volta:()=>volta(),mar:de=>volta({mar:true,de}),desce:o=>desce(o),
     // Somebody else goes on, there and here.
-    async vira(id){await ctx.viraHeroi?.(id);const q=await quem();if(q.id!==id)return null;quemE=q;if(minha)nova();return q}}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
+    vira:outro}});return alem.prepara()}).catch(e=>{abrindo=null;console.warn('Cosmos',e)})
+  // Somebody else goes on, or the same in other clothes.
+  async function outro(id){await ctx.viraHeroi?.(id);const q=await quem();if(q.id!==id)return null;quemE=q;if(minha)nova();return q}
+  async function vira(id){if(la)return alem.vira(id);const q=await outro(id);if(q)alem?.troca(q);if(dentro)game.actor.root.visible=false}
   function nova(){if(minha)scene.remove(minha.g);minha=hangar.faz(frota,quemE.id,CORES);minha.casco.frustumCulled=false;ctx.beam(minha.fogo.material);scene.add(minha.g);P.nave.casco=hangar.jeito}
   const som=(n,...x)=>P?.snd.toca(n,...x),meio=()=>minha.tam.y*.5+.55,diz=(s,q=2.6)=>dentro?P.painel.diz(s,q):game.fight.tell(s,q)
 
@@ -242,7 +245,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente,menu=n
   const pingo=new Uint8Array(4),ceuCor=V(-1,0,0);function cheira(){const gl=renderer.getContext();gl.readPixels(ctx.canvas.width>>1,ctx.canvas.height*.66|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pingo);a.set(pingo[0],pingo[1],pingo[2]).divideScalar(255);if(ceuCor.x<0)ceuCor.copy(a);else ceuCor.lerp(a,.25)}
   function troca(){vista=vista==='dentro'?'fora':'dentro';qCam.copy(P.nave.q);try{localStorage.setItem('familia-nave-vista',vista)}catch{/* Not kept. */}diz(vista==='dentro'?'Vista da cabine':'Vista de fora',1.4)}
 
-  return {chama,filma,chega,mergulha,get dentro(){return dentro&&!la},get la(){return la},get alem(){return alem},get posto(){return P},get ato(){return ato},get fase(){return fase},get minha(){return minha},get vaga(){return vaga},entra,sai,decola,pousa,
+  return {chama,filma,chega,mergulha,vira,get dentro(){return dentro&&!la},get la(){return la},get alem(){return alem},get posto(){return P},get ato(){return ato},get fase(){return fase},get minha(){return minha},get vaga(){return vaga},entra,sai,decola,pousa,
     // Where people had better not be.
     get susto(){return !la&&vaga&&(ato==='vem'||dentro&&(fase==='desce'||fase==='sobe'))?susto.set(vaga.x,vaga.y,vaga.z):null},
     // The look round, asked of the view of the game.
@@ -252,7 +255,7 @@ export function naveDaCidade({ctx,game,ui,leve,mapa,quem,viaja,toca,sente,menu=n
   // What the pause button does in here.
   function pausa(){
       const k=P.painel;if(k.aberto){k.fechaMenu();return true}
-      k.quemJoga=menu?.ficha;k.pausa(()=>({heroi:[],jogar:[{texto:vista==='dentro'?'Ver por fora':'Ver de dentro',icone:'imagem',vai:troca},...(fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>escuro_(sai)}]:fase==='voo'&&alto()<420?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[]),{texto:'Voltar pro chão',icone:'casa',novo:true,vai:()=>escuro_(largaTudo)}],ajustes:menu?.ajustes?.()??[]}));return true
+      k.folha=menu?.folha;k.pausa({nao:['nave','capivara','lojas','mar','ninho','deserto','dois','mascara'],aqui:[{texto:vista==='dentro'?'Ver por fora':'Ver de dentro',icone:'imagem',vai:troca},...(fase==='chao'?[{texto:'Sair da nave',icone:'crianca',vai:()=>escuro_(sai)}]:fase==='voo'&&alto()<420?[{texto:'Pousar',icone:'mergulho',vai:pousa}]:[]),{texto:'Voltar pro chão',icone:'casa',novo:true,vai:()=>escuro_(largaTudo)}]});return true
   }
   // Out of it at once, wherever it is.
   function largaTudo(){some();minha.g.visible=false;ato='';vaga=null;game.summit()}

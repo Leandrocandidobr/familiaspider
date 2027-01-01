@@ -9,13 +9,15 @@ import {limpo} from './valor.js'
 
 // `pinta()` gives what is inside; `clica(botao)` hears its buttons. What was
 // said at the foot stays until the next thing is.
-export function folha({nome,titulo,hold=()=>{},pinta,clica,fechavel=true,abas=null,topo=()=>'',aoFechar}){
+export function folha({nome,titulo,hold=()=>{},pinta,clica,fechavel=true,abas:dadas=null,topo=()=>'',aoFechar}){
   const page=document.createElement('dialog');page.className='guia mundo '+nome;page.setAttribute('aria-labelledby',nome+'-titulo');document.body.append(page)
-  let aviso='',ruim=false,aba=abas?.[0]?.[0],ocupado=false,tempo=0
+  // (The tabs may be others each time it is opened.)
+  const abas_=()=>typeof dadas==='function'?dadas():dadas
+  let abas=abas_(),aviso='',ruim=false,aba=abas?.[0]?.[0],ocupado=false,tempo=0
   function refaz(){
     if(!page.open)return
     const y=page.scrollTop,f=page.contains(document.activeElement)?document.activeElement:null,chave=f&&(f.id?'#'+CSS.escape(f.id):f.dataset.faz?`[data-faz="${CSS.escape(f.dataset.faz)}"]${f.dataset.id?`[data-id="${CSS.escape(f.dataset.id)}"]`:''}`:null),cursor=f?.matches('input')?f.selectionStart:null,escrito=[...page.querySelectorAll('input[id]')].map(i=>[i.id,i.value])
-    const t=typeof titulo==='function'?titulo():titulo
+    const t=typeof titulo==='function'?titulo():titulo;abas=abas_()
     page.innerHTML=`<div class="corpo"><header><h2 id="${nome}-titulo">${t}</h2>${topo()}${fechavel?`<button type="button" class="x" data-faz="fechar" aria-label="Fechar">${icone('fechar')}</button>`:''}</header>${abas?`<div class="abas" role="tablist">${abas.map(([id,ic,n])=>`<button type="button" role="tab" data-faz="aba" data-id="${id}" aria-selected="${id===aba}">${icone(ic)}<span>${n}</span></button>`).join('')}</div>`:''}${pinta(aba)}<p role="status" class="${ruim?'ruim':''}">${aviso}</p></div>`
     // What was being typed is still there.
     for(const [i,v] of escrito){const n=page.querySelector('#'+CSS.escape(i));if(n&&v)n.value=v}

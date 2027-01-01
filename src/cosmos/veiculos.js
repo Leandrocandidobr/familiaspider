@@ -7,21 +7,11 @@
 // slippery, flies off the top of a hill, and swims. A robot walks, jumps and
 // strikes, and whoever is struck by one knows it.
 import * as T from 'three'
+import {VEICULOS} from './catalogo.js'
+export {VEICULOS}
 import {maquina} from './maquinas.js'
 
 const V=(...a)=>new T.Vector3(...a),{sin,cos,abs,min,max,hypot,atan2,exp,PI,random,floor}=Math,clamp=(x,a,b)=>max(a,min(b,x)),passo_=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},Y=V(0,1,0)
-export const VEICULOS={
-  brasa:{nome:'Brasa',frase:'Jipe de resgate que vira robô bombeiro',icone:'carro',top:27,turbo:43,pega:15,robo:true,fechado:true},
-  canarinho:{nome:'Canarinho',frase:'Bugue ligeiro que vira robô passarinho',icone:'carro',top:31,turbo:50,pega:19,robo:true},
-  // (`sobe`: how much a hill holds it back.)
-  calango:{nome:'Calango',frase:'Bugue de duna, com rabo e prancha',icone:'carro',top:34,turbo:54,pega:21,sobe:.35},
-  lambari:{nome:'Lambari',frase:'Lancha pra voar por cima da onda',icone:'mergulho',top:30,turbo:48,pega:15,mar:true},
-  // Under water: it goes any way its driver looks.
-  boto:{nome:'Boto',frase:'Submarino cor-de-rosa que solta torpedo',icone:'mergulho',top:14,turbo:27,pega:9,sub:true},
-  // The one for the water that gets up: on its feet it goes over the floor of the sea, and out of it.
-  pirarucu:{nome:'Pirarucu',frase:'Submarino que vira robô mergulhador',icone:'robo',top:15,turbo:30,pega:9,sub:true,robo:true,fechado:true}
-}
-
 export function veiculos({cena,tinta,terra,S,po,som=()=>{},sente=()=>{},leve=false,jogo,luta,fere,dispara,aspecto=()=>1,secos=()=>[],topo=()=>false,tomba=()=>{}}){
   const E1=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),a=V(),b=V(),n=V(),quieto={x:0,y:0,quiet:true},pose={kind:'cadeira',u:.5,side:1,aim:V(),w:1,t:0}
   const todos=new Map();let mundo=null,atual=null,t=0,cam={yaw:0,pitch:.2,solto:0,p:V(),fov:0,d:9,novo:true},antesFov=0,jumpAntes=false,hitAntes=false

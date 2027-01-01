@@ -62,6 +62,7 @@ import {trafego} from './trafego.js'
 import {tiros} from './tiros.js'
 import {guerra} from './guerra.js'
 import {veiculos,VEICULOS} from './veiculos.js'
+import {meu} from './catalogo.js'
 import {nado as nadoDe} from './nado.js'
 import {mar as marDe} from './mar.js'
 import {traje as trajeDe,ARMAS} from './traje.js'
@@ -141,7 +142,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // (Or to the base over its clouds: aerea.js.)
     async aoSolo(id){
       await eu.prepara();if(modo==='pe')embarca();tamanho();if(!on){on=true;posto.pausa=pausa;painel.liga(true);painel.temPulso(false)}parado=false;await aoLugar(id,null,{pe:true});if(id==='deserto')veuA=1.5;desenha(0)
-    },vento,
+    },vento,vira,bipa:n=>som(n),
     tamanho,frame,sai,abre,tinta,testa:(x,nome='Teste')=>comeca(x,{nome}),set fora(v){fora=v},get fora(){return fora},pinta(){desenha(0)},pousaEm,ambiente,
     // For the tests: time that goes by with nothing drawn.
     passa(n,q=1/60){mudo=true;try{for(let i=0;i<n;i++)frame(q)}finally{mudo=false}},
@@ -153,7 +154,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
       longe(x,y,z){if(modo!=='espaco')paraEspaco();nave.p.set(x,y,z);nave.v.set(0,0,0);nave.rapido=0;olhaLonge=0},get quantos(){return uni.corpos.length},get oferta(){return gue.oferta?{titulo:gue.oferta.titulo,texto:gue.oferta.texto,t:+gue.oferta.t.toFixed(1),vem:!!gue.oferta.vem}:null},get briga(){return {brigando:gue.brigando,atual:gue.atual?.m?.nome??null}},
       get mundos(){return uni.corpos.map(c=>({id:c.id,nome:c.nome,R:Math.round(c.R),d:Math.round(noEspaco(V()).distanceTo(c.centro)-c.R)})).concat(estac.lista.map(E=>({id:E.id,nome:E.m.nome,e:true,d:Math.round(noEspaco(V()).distanceTo(E.onde))})))}}}
   // What the war (guerra.js) has to know of all this, and what it may do to it.
-  let clarao=0
+  let clarao=0,sobre=false
   const guerreiro={get modo(){return modo},get fase(){return fase},get dono(){return dono},get minha(){return minha},get casca(){return jeito().escudo},get acima(){return acima},get calado(){return parado&&!tri?.on||!!escurece&&!tri?.on||modo==='pe'},get gente(){return tri?.gente??1},
     get cadetes(){return cad},libera:id=>liberou(id),fala:(q,l)=>fala(q,l,{colour:'#2f6fe0'}),abala(v){abalo=max(abalo,v)},machuca(){sofreu=1},clarao(v){clarao=max(clarao,v)},podeAcaso:()=>altura>2.6e5&&!painel.aberto&&!(rumoT?.preso)&&nave.pulso<.6&&!piloto,
     aPe(m,fim){comeca(m,null,{festa:fim,calado:true})},get missaoAPe(){return !!mis.atual},
@@ -360,7 +361,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   function dispara(de,o){const sub=!!o.D.sub,agua=o.id==='brasa',v=sub?44:agua?62:84,alvo=procuraAlvo(de,v);a.copy(mira).sub(de);if(a.lengthSq()<1)a.set(sin(o.yaw),0,cos(o.yaw));a.normalize();if(!alvo&&!o.robo&&a.x*sin(o.yaw)+a.z*cos(o.yaw)<.2)a.set(sin(o.yaw),.02,cos(o.yaw));bolas.solta(de,a.multiplyScalar(v),{t:1.6,cor:o.M.D.cor,larg:sub?.30:agua?.20:.12,longo:sub?1.1:agua?1.2:2.2,dano:sub?3.4:1.6,raio:sub?1:.6,de:sub?{estoura:3}:{},alvo});po.solta(de,V(0,0,0),.4,.08,o.M.D.cor,{brasa:true});som(sub?'torpedo':agua?'bolha':'laser');o.M.E.mira=clamp(atan2(sin(atan2(a.x,a.z)-o.yaw),cos(atan2(a.x,a.z)-o.yaw)),-1.4,1.4)}
   // The gun.
   function atiraPe(dt){
-    const g=pe.jogo,m=g.motor,arma=veste.arma;gatilho-=dt;saque-=dt;for(let n=painel.troca;n>0;n--){veste.escolhe({arma:ARMAS[(ARMAS.indexOf(veste.arma)+1)%ARMAS.length].id});painel.arma(veste.arma);painel.diz(veste.arma.nome+': '+veste.arma.frase,1.6);saque=max(saque,1.4)}
+    const g=pe.jogo,m=g.motor,arma=veste.arma;gatilho-=dt;saque-=dt;for(let n=painel.troca;n>0;n--){const L_=ARMAS.filter(x=>meu('arma',x.id));if(L_.length<2){painel.diz('Só tem essa arma. As outras ficam na loja!',2);break}veste.escolhe({arma:L_[(L_.indexOf(veste.arma)+1)%L_.length].id});painel.arma(veste.arma);painel.diz(veste.arma.nome+': '+veste.arma.frase,1.6);saque=max(saque,1.4)}
     if(painel.tiro&&!document.querySelector('.fala')){
       saque=1.1;const alvo=procuraAlvo(m.position,arma.v)
       gesto.aim.copy(mira).sub(m.position);gesto.aim.y-=1.1*(g.actor.tall??1);if(m.action.mode==='ground'&&m.runSpeed<3)m.yaw=atan2(gesto.aim.x,gesto.aim.z);gesto.aim.normalize()
@@ -426,7 +427,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   }
   // Called from wherever they are: down it comes, by them.
   function garagem(){
-    if(dono.m.estacao){painel.diz('Aqui em cima é só a pé!',1.8);som('alerta');return}const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw;parado=true;painel.menu('Garagem','Qual você quer aqui?',[...Object.entries(VEICULOS).filter(([,d])=>d.sub?dono.m.mar:!dono.m.fundo&&(!d.mar||dono.m.mar)).map(([id,d])=>({texto:d.nome,sub:d.frase,icone:d.icone,vai(){
+    if(dono.m.estacao){painel.diz('Aqui em cima é só a pé!',1.8);som('alerta');return}const p=pe.jogo.motor.position,w=pe.jogo.lens.yaw;parado=true;painel.menu('Garagem','Qual você quer aqui?',[...Object.entries(VEICULOS).filter(([id,d])=>meu('veiculo',id)&&(d.sub?dono.m.mar:!dono.m.fundo&&(!d.mar||dono.m.mar))).map(([id,d])=>({texto:d.nome,sub:d.frase,icone:d.icone,vai(){
       if(d.sub){const c=veic.vagaNoMar(p,w+PI);if(!c||nado.seco(p.x,p.y+1,p.z)){painel.diz(c?'Saia da bolha pra chamar o '+d.nome+'!':'Aqui é raso. Vá mais pro fundo!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Lá vem o '+d.nome+'!',2);return}
       const c=veic.vaga(p.x,p.z,{de:d.mar?5:8,ate:d.mar?90:30,mar:!!d.mar,yaw:w+PI,folga:3});if(!c){painel.diz(d.mar?'Chega mais perto da água!':'Aqui não cabe. Vá pra um lugar aberto!');som('alerta');return}veic.chama(id,c,w+PI/2);painel.diz('Olha pra cima: lá vem '+d.nome+'!',2)}})),{texto:'Agora não',claro:true,icone:'voltar'}],()=>{parado=false})
   }
@@ -455,14 +456,15 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
   }
   // And at once, if they like, wherever they stand or fly.
   async function vira(id){
-    if(!casa?.vira||!on)return;if(bor?.on)return void painel.diz('Volte pro porto pra trocar de herói!',2.8);const nome=pessoa(id)?.name??'';painel.diz('Lá vem o '+nome+'...',2)
+    if(!casa?.vira||!on)return;if(bor?.on)return void painel.diz('Volte pro porto pra trocar de herói!',2.8);const mesmo=id===quem?.id,nome=pessoa(id)?.name??'';if(!mesmo)painel.diz('Lá vem '+nome+'...',2)
     const q=await casa.vira(id).catch(e=>{console.warn('Troca',e);return null});if(!q||!on||bor?.on)return
-    escuro_(()=>{const era=minha,aPe=modo==='pe';eu.troca(q);tripulante.outro=q.outro??tripulante.outro;for(const v of vila.lista)for(const p of v.pousos)if(p.quem===era)p.quem=minha;pe.jogo.actor.root.visible=aPe;som('transforma');painel.letreiro(nome,'Agora é você!',2.4);if(tri?.on)tri.renova()})
+    escuro_(()=>{const era=minha,aPe=modo==='pe';eu.troca(q);tripulante.outro=q.outro??tripulante.outro;for(const v of vila.lista)for(const p of v.pousos)if(p.quem===era)p.quem=minha;pe.jogo.actor.root.visible=aPe;som('transforma');if(!mesmo)painel.letreiro(nome,'Agora é você!',2.4);if(tri?.on)tri.renova()})
   }
   // --- Talk, ways home, and the pause ---------------------------------------------------------------
   // Who asks for what: nobody is asked to go and fetch himself.
   const pede=(x,g)=>(x.com===g.quem||x.ou===g.quem)&&x.libera!==quem?.id
   function conversa(q){
+    if(q.loja&&casa?.loja&&!mis.atual&&!gue.atual){const l=(dono.m.missoes??[]).filter(x=>pede(x,q)),feitas=guardado.feitas[dono.m.id]??{};som('radio');return painel.menu(q.nome,q.falas[floor(Math.random()*q.falas.length)],[{texto:'Ver a loja',sub:q.vende??'Só o que você ainda não tem',icone:'loja',vai:()=>{if(lojaMarcada===q)lojaMarcada=null;casa.loja(null,q.loja)}},...l.map(x=>({texto:x.nome,sub:x.conta+(feitas[x.id]?' (já fez, pode repetir)':''),icone:feitas[x.id]?'certo':x.icone,vai:()=>fala(q.nome,x.falas,{colour:'#2f6fe0',then:Object.assign([{label:'Bora!',act:()=>comeca(x,q)},{label:'Agora não'}],{text:x.conta})})})),{texto:'Tchau!',claro:true,icone:'voltar'}])}
     const m=dono.m,lista=(m.missoes??[]).filter(x=>pede(x,q));som('radio')
     const ja_=mis.atual??gue.atual;if(!lista.length||ja_)return void fala(q.nome,ja_&&lista.length?['Você já tá numa missão: '+ja_.m.nome+'!']:q.falas,{colour:'#2f6fe0'})
     const feitas=guardado.feitas[m.id]??{};painel.menu(q.nome,q.falas[floor(Math.random()*q.falas.length)],[...lista.map(x=>({texto:x.nome,sub:x.conta+(feitas[x.id]?' (já fez, pode repetir)':''),icone:feitas[x.id]?'certo':x.icone,vai:()=>fala(q.nome,x.falas,{colour:'#2f6fe0',then:Object.assign([{label:'Bora!',act:()=>comeca(x,q)},{label:'Agora não'}],{text:x.conta})})})),{texto:'Tchau!',claro:true,icone:'voltar'}])
@@ -476,22 +478,36 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     const vai=f=>{som('teleporte');escuro_(()=>{bor?.desliga();return f()})};const minhas=['terra','mar'].map(l=>[l,base.de(l)]).filter(([,b])=>b&&corpo(b.m));const ids=['porto','ninho','deserto','atlantida','lua','fuzue','mil','poeirao','picole',...guardado.visitou.filter(i=>/^n/.test(i))].filter((x,i,l)=>l.indexOf(x)===i);som('toque')
     painel.menu('Teleporte','Pra onde a gente vai?',[...(casa?[{texto:casa.nome,sub:dono?.m?.naTerra||dono?.m?.noCeu?'De volta pra cidade':'De volta pra Terra',icone:'casa',vai:()=>vai(praCasa)}]:[]),...minhas.map(([l,b])=>({texto:'Minha base'+(l==='mar'?' no fundo do mar':''),sub:corpo(b.m).m.nome,icone:'casa',vai:()=>vai(()=>aoLugar(b.m,'minhabase',{pe:true}))})),...ids.filter(i=>(i!==dono.id||bor?.on)&&corpo(i)?.m.lugares?.some(l=>l.casa||l.x===0&&l.z===0)).map(i=>{const m=corpo(i).m,ok=guardado.visitou.includes(i)||m.naTerra||m.noCeu;return {texto:m.nome,sub:ok?m.frase??'':m.estacao?'Vá de nave na primeira vez: fica pertinho da Terra':m.fundo?'Mergulhe no mar da cidade na primeira vez':'Vá de nave na primeira vez',icone:ok?m.fundo?'mergulho':m.naTerra?'cacto':'planeta':'cadeado',apagado:!ok,vai:()=>vai(()=>aoLugar(i,null,{pe:true}))}}),{texto:'Ficar aqui',claro:true,icone:'voltar'}])
   }
+  // What there is to do here, and who asks for it.
+  function daqui_(){
+    const m=dono?.m,l=modo==='espaco'||!m?MUNDOS.porto.missoes:m.missoes??[],ali=modo==='espaco'||!m?MUNDOS.porto:m,feitas=guardado.feitas[ali.id]??{},quem_=id=>vila.lista.flatMap(v=>v.gente).find(g=>g.quem===id)?.nome
+    parado=true;painel.menu('Missões · '+ali.nome,l.length?modo==='espaco'?'Pouse lá e fale com quem pede.':'Fale com quem pede pra começar.':'Aqui ninguém pediu nada ainda.',[...l.map(x=>({texto:x.nome,sub:x.conta+(quem_(x.com)?' · '+quem_(x.com):''),icone:feitas[x.id]?'certo':x.icone,vai(){}})),{texto:'Fechar',claro:true,icone:'voltar'}],()=>{parado=false})
+  }
+  // The way to the nearest shop: marked, if it is on this world.
+  function ondeCompra(){
+    const aqui=modo!=='espaco'&&dono?.m?lojasDaqui():[]
+    if(aqui.length){const p=modo==='pe'?pe.jogo.motor.position:nave.p,q=aqui.sort((a,b)=>hypot(a.x-p.x,a.z-p.z)-hypot(b.x-p.x,b.z-p.z))[0];lojaMarcada=q;painel.diz(q.nomeLoja+' marcada! Siga a sacola.',2.8);som('bip');return}
+    painel.diz('As lojas ficam nos povoados dos planetas e no Porto Estrela.',3.4)
+  }
+  let lojaMarcada=null
+  const lojasDaqui=()=>(vila?.lista??[]).flatMap(v=>v.gente).filter(g=>g.loja&&!g.fora)
   function pausa(){
     if(painel.aberto)return painel.fechaMenu();parado=true
-    const dpois=f=>()=>setTimeout(f,0),fora=bor?.on?bor.fora:vista!=='dentro'
-    painel.pausa(()=>({
-      heroi:[{texto:'Traje e armas',icone:'roupa',vai:dpois(armario)},...(!bor?.on&&(modo==='pe'||fase==='chao')&&!dono?.m?.fundo&&FROTA.filter(n=>hangar.tem(n.id)).length>1?[{texto:'Trocar de nave',icone:'nave',vai:dpois(qualNave)}]:[]),{texto:'Álbum de bichos',icone:'gato',vai:dpois(album)}],
-      jogar:[{texto:'Mapa do espaço',icone:'mapa',vai:dpois(mapa)},
+    // The same menu as in the cities (game/ui/menu.js): what its buttons do out here, and what there is besides.
+    const dpois=f=>()=>setTimeout(f,0),fora=bor?.on?bor.fora:vista!=='dentro',solo=modo==='pe'&&!bor?.on,vaiPra=id=>()=>{if(dono?.id===id&&modo!=='espaco')return painel.diz('Você já tá aqui!',1.8);som('teleporte');escuro_(()=>{bor?.desliga();return aoLugar(id,null,{pe:true})})}
+    painel.pausa({nao:['dois','mascara','musicas','ceu','chuva','robos','ajustes','imagem',...bor?.on?['elenco','roupa','naves']:[],...tri?.visita?['mar','ninho','deserto','nave']:[]],
+      faz:{mapa:dpois(mapa),missoes:dpois(daqui_),nave:()=>modo==='pe'?painel.diz('A sua nave tá no pouso: siga a marca dela!',2.6):painel.diz('Você já tá na nave!',1.8),capivara:casa?.capivara??(()=>{som('teleporte');escuro_(()=>eu.aBordo())}),lojas:dpois(ondeCompra),mar:vaiPra('atlantida'),ninho:vaiPra('ninho'),deserto:vaiPra('deserto')},
+      aqui:[
+        ...(casa?[{texto:casa.nome,icone:'casa',novo:true,vai:()=>{som('teleporte');escuro_(praCasa)}}]:[]),
+        {texto:'Traje espacial',icone:'mascara',vai:dpois(armario)},{texto:'Álbum de bichos',icone:'gato',vai:dpois(album)},
         ...(modo!=='pe'&&(!bor?.on||bor.assento==='piloto')?[{texto:fora?'Ver de dentro':'Ver por fora',icone:'imagem',vai:()=>bor?.on?bor.trocaVista():trocaVista()}]:[]),
-        ...(modo==='pe'&&!bor?.on&&!dono?.m?.estacao?[{texto:base.de(dono.m.fundo?'mar':'terra')?'Mudar a base pra cá':'Fincar minha bandeira',icone:'cla',novo:true,vai:dpois(()=>obras.planta())}]:[]),
-        ...((mis.atual||gue.atual)&&!tri?.visita?[{texto:'Largar a missão',icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[]),
-        ...(casa?[{texto:casa.nome,icone:'casa',novo:true,vai:()=>{som('teleporte');escuro_(praCasa)}}]:[])],
-      ajustes:casa?.ajustes?.()??[]
-    }),()=>{parado=false})
+        ...(solo&&!dono?.m?.estacao?[{texto:base.de(dono.m.fundo?'mar':'terra')?'Mudar a base pra cá':'Fincar minha bandeira',icone:'cla',vai:dpois(()=>obras.planta())}]:[]),
+        ...((mis.atual||gue.atual)&&!tri?.visita?[{texto:'Largar a missão',icone:'fechar',vai:()=>{mis.larga();gue.larga()}}]:[])]
+    },()=>{parado=false})
   }
   // The wardrobe of out here: which suit, whether with its helmet, and which gun.
   function armario(){
-    parado=true;const v=()=>{parado=false;if(tri?.on)tri.renova()},de=()=>armario();painel.menu('Traje e armas','Vai por cima da roupa.',[...veste.lista.map(x=>{const preso=x.trava&&!guardado.feitas[x.trava[0]]?.[x.trava[1]];return {texto:x.nome,sub:preso?x.trava[2]:x.frase,icone:preso?'cadeado':x.id===veste.estilo.id?'certo':'mascara',apagado:preso,vai(){veste.veste(x.id);som('entra');de()}}}),{texto:(veste.salvo.capacete?'Tirar o ':'Botar o ')+(veste.estilo.chapeu?'chapéu':'capacete'),icone:'mascara',claro:true,vai(){veste.escolhe({capacete:!veste.salvo.capacete});de()}},...ARMAS.map(x=>({texto:x.nome,sub:x.frase,icone:x.id===veste.arma.id?'certo':'raio',vai(){veste.escolhe({arma:x.id});painel.arma(x);saque=2;de()}})),{texto:'Pronto!',claro:true,icone:'ir'}],v)
+    parado=true;const v=()=>{parado=false;if(tri?.on)tri.renova()},de=()=>armario();painel.menu('Traje e armas','Vai por cima da roupa.',[...veste.lista.map(x=>{const preso=x.trava&&!guardado.feitas[x.trava[0]]?.[x.trava[1]];return {texto:x.nome,sub:preso?x.trava[2]:x.frase,icone:preso?'cadeado':x.id===veste.estilo.id?'certo':'mascara',apagado:preso,vai(){veste.veste(x.id);som('entra');de()}}}),{texto:(veste.salvo.capacete?'Tirar o ':'Botar o ')+(veste.estilo.chapeu?'chapéu':'capacete'),icone:'mascara',claro:true,vai(){veste.escolhe({capacete:!veste.salvo.capacete});de()}},...ARMAS.filter(x=>meu('arma',x.id)).map(x=>({texto:x.nome,sub:x.frase,icone:x.id===veste.arma.id?'certo':'raio',vai(){veste.escolhe({arma:x.id});painel.arma(x);saque=2;de()}})),{texto:'Pronto!',claro:true,icone:'ir'}],v)
   }
   function trocaVista(){vista=vista==='dentro'?'fora':'dentro';qCam.copy(nave.q);try{localStorage.setItem(VISTA,vista)}catch{/* Not kept. */}painel.diz(vista==='dentro'?'Vista da cabine':'Vista de fora',1.4)}
 
@@ -599,7 +615,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     g+=f&&hypot(f.x,f.z)>.2?`<path d="M${MX} ${MY-10}l7 17-7-4-7 4z" fill="#7fe8ff" stroke="#1d1730" stroke-width="2" transform="rotate(${(atan2(f.x,-f.z)*180/PI).toFixed(0)} ${MX} ${MY})"/>`:`<circle cx="${MX}" cy="${MY}" r="6" fill="#7fe8ff" stroke="#1d1730" stroke-width="2"/>`
     itens.push({texto:'Voltar',icone:'voltar',claro:true});painel.menu('Mapa do espaço','Toque num lugar pra marcar o rumo.',itens,v,g+'</svg>')
   }
-  painel.quemJoga=casa?.ficha;painel.noRumo(()=>{if(on&&!parado&&!painel.aberto&&!escurece)mapa()})
+  painel.folha=casa?.folha;painel.noRumo(()=>{if(on&&!parado&&!painel.aberto&&!escurece)mapa()})
   // Whose hands are on the stick: theirs, or the ship's own once it was told to go.
   function maos(i,dt){
     hiper=toques(!!i.grip,t)
@@ -737,6 +753,8 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
         // Only the three nearest of them, and on foot of the places too, so as not to fill the picture.
         if(!alvos.length||modo!=='pe')for(const [d,v] of vila.lista.map(v=>[hypot(v.x-olho.x,v.z-olho.z),v]).filter(([d,v])=>!(modo==='pe'&&d<v.r||d<60||v.l.tipo==='boia')).sort((a,b)=>a[0]-b[0]).slice(0,modo==='pe'?3:99)){a.set(v.x,v.y+16,v.z).sub(olho);poe('v'+v.l.id,v.l.nome,v.l.icone,v.l.cor,a,d,qi,{mal:v.l.mal})}
         if(modo==='pe'&&dono.id==='porto'&&!alvos.length&&CADETES.some(id=>!livre(id)&&quem?.id!==id)){a.set(CLUBE.x,6.4,CLUBE.z).sub(olho);const d=a.length();if(d>19)poe('clube','Clube dos Cadetes','crianca','#5fe0c8',a,d,qi)}
+        // The shops: near by, and the one they asked the way to from wherever it is.
+        if(!alvos.length||lojaMarcada)for(const g of lojasDaqui()){a.set(g.x,g.y+4.4,g.z).sub(olho);const d=a.length(),m=g===lojaMarcada;if(m&&d<5){lojaMarcada=null;continue}if(m||modo==='pe'&&d>7&&d<130)poe('l'+g.quem,g.nomeLoja,'bolsa','#ffb52e',a,d,qi,m?{alvo:true}:{})}
         if(modo==='pe'&&dono.id==='porto'&&bor.naDoca()){a.set(0,9.5,-106).sub(olho);const d=a.length();if(d>16)poe('capi','Capivara','nave','#ffb52e',a,d,qi)}
         if(modo==='pe'){a.copy(nave.p);a.y+=3.4;a.sub(olho);const d=a.length();if(d>16&&!dono.m.fundo)poe('nave','Nave','nave','#7fe8ff',a,d,qi);if(!mis.atual)for(const v of vila.lista)if(hypot(v.x-olho.x,v.z-olho.z)<v.r*1.6)for(const g of v.gente)if(!g.fora&&(g.missoes||dono.m.missoes?.some(x=>pede(x,g)))){a.set(g.x,g.y+2.5,g.z).sub(olho);if(a.length()<90)poe('g'+g.quem,'','missao','#ffd23f',a,null,qi)}}
       }
@@ -811,7 +829,7 @@ export function cosmos({renderer,canvas,ui,low=false,leve=false,toca=()=>{},sent
     // Its hero is at the stick of something, or away: so is the little friend.
     if(pe?.bicho&&!pe.jogo.actor.root.visible)pe.bicho.some()
 
-    if(!on)return;dt=min(.1,dt);t+=dt;const d=parado&&!tri?.on?0:dt
+    if(!on)return;{const d=!!document.querySelector('dialog.guia[open]');if(d!==sobre){if(d){if(!parado){parado=true;sobre=true}}else{parado=false;sobre=false}}}dt=min(.1,dt);t+=dt;const d=parado&&!tri?.on?0:dt
     // (The line is only listened to where there is somewhere to go with it.)
     if(tri&&(ouvindo-=dt)<0){ouvindo=1.5;if(bor.on||dono?.id==='porto')tri.ouve();else tri.cala()}
     if(escurece){const e=escurece;e.t+=dt;if(e.indo){preto=min(1,e.t/.22);if(preto>=1&&!e.fez){e.fez=true;Promise.resolve(e.faz()).then(()=>{e.indo=false;e.t=0},x=>{console.warn(x);e.indo=false;e.t=0})}}else{preto=max(0,1-e.t/.35);if(preto<=0)escurece=null}}
