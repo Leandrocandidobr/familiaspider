@@ -5,8 +5,12 @@ import {shadowCode} from './shadows.js'
 import {paper} from './paper.js'
 import {frameBlock} from './frame.js'
 import {leve} from '../leve.js'
+import {mapName} from '../map.js'
 import vert from './wash.vert?raw'
-import frag from './wash.frag?raw'
+import tinta from './wash.frag?raw'
+
+// How much lighter the shade is in the two cities of tall buildings (wash.frag).
+const frag=/^(manhattan|sunset)$/.test(mapName)?tinta.replace('CLARO=0.','CLARO=.85'):tinta
 
 export function paintStudio(ctx) {
   const u=ctx.u

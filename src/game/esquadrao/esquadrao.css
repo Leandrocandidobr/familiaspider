@@ -1,0 +1,49 @@
+/* The Esquadrão Dino: what there is to press, in the same round buttons as at
+   the wheel of a car; how the two giants are; the sight of a gun; the film. */
+.dino-botoes{position:fixed;left:calc(20px + env(safe-area-inset-left));top:calc(38% - 40px);z-index:20;display:grid;gap:12px}
+.dino-botoes[hidden],.dino-botoes [hidden],.dino-chama[hidden],.dino-duelo[hidden],.dino-mira[hidden],.dino-visor[hidden],.dino-tela[hidden],.dino-tela [hidden]{display:none!important}
+.dino-botoes button{position:relative;display:grid;place-items:center;align-content:center;gap:1px;width:64px;height:64px;padding:0;border:2.5px solid #1d1730;border-radius:50%;background:#ffcc3d;color:#1d1730;font:800 13px/1 'Barlow',system-ui,sans-serif;touch-action:none}
+.dino-botoes .ic{width:28px;height:28px}
+.dino-botoes button:active{transform:scale(.94)}
+/* It fills as they fight, and only then can be pressed. */
+.dino-botoes .carga{--k:0;background:conic-gradient(#ffcc3d calc(var(--k)*360deg),#3a3350 0);color:#fff}
+.dino-botoes .carga i{position:absolute;inset:6px;border-radius:50%;background:#1d1730}
+.dino-botoes .carga>:not(i){position:relative}
+.dino-botoes .carga:not(.cheia) :is(.ic,span){opacity:.6}
+.dino-botoes .carga.cheia{animation:dino-cheia .7s infinite alternate}
+.dino-botoes .carga.cheia i{background:#ff4a3d}
+@keyframes dino-cheia{to{transform:scale(1.12);box-shadow:0 0 22px #ffcc3dcc}}
+.dino-chama{position:fixed;left:50%;bottom:calc(26% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:12px;padding:14px 26px 15px 20px;border:3px solid #1d1730;border-radius:20px;background:#ffcc3d;color:#1d1730;font:italic 900 24px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;white-space:nowrap;animation:dino-pulo .6s infinite alternate;touch-action:none}
+.dino-chama .ic{width:32px;height:32px}
+@keyframes dino-pulo{to{transform:translateX(-50%) scale(1.07)}}
+.dino-duelo{position:fixed;left:50%;top:calc(104px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(420px,calc(100vw - 40px));pointer-events:none;font:800 15px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 1px 3px #0009}
+.dino-duelo .ele{text-align:right}
+.dino-duelo b{display:block;margin:0 3px 5px}
+.dino-duelo u{display:flex;height:9px;border-radius:6px;background:#120e1fcc;box-shadow:0 0 0 2px #120e1fcc;overflow:hidden}
+.dino-duelo .ele u{justify-content:flex-end}
+.dino-duelo i{display:block;height:100%;border-radius:6px;background:#45e07f;transition:width .18s}
+.dino-duelo .ele i{background:#ff5a3c}
+.dino-duelo.caiu .nos i{background:#ffcc3d;animation:dino-pisca .3s infinite alternate}
+@keyframes dino-pisca{to{opacity:.35}}
+.dino-mira{position:fixed;left:50%;top:50%;z-index:4;width:0;height:0;pointer-events:none}
+.dino-mira i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;box-sizing:border-box;border:3px solid #ffe28a;border-radius:50%;box-shadow:0 0 0 2px #1d173099,inset 0 0 0 2px #1d173099}
+.dino-mira i::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff5a3c}
+/* From within: the edge of the window one looks out of. */
+.dino-visor{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 46%,#0000 74%,#0b1226b3 92%,#0b1226 104%)}
+.dino-visor::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:calc(14px + env(safe-area-inset-bottom));border-radius:60px 60px 0 0;background:#1b2440;box-shadow:0 -3px 0 #66f2ff88}
+.dino-tela{position:fixed;inset:0;z-index:30;pointer-events:none}
+.dino-tela::before,.dino-tela::after{content:"";position:absolute;left:0;right:0;height:calc(6.5vh + env(safe-area-inset-top)*.5);background:#05060c}
+.dino-tela::before{top:0}.dino-tela::after{bottom:0}
+.dino-tela .titulo{--cor:#ffc22e;position:absolute;left:0;right:0;bottom:17%;text-align:center;animation:dino-titulo .35s cubic-bezier(.2,1.5,.4,1)}
+.dino-tela .titulo b{display:block;font:italic 900 clamp(38px,12vw,96px)/.95 'Barlow Condensed','Barlow',system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #1d1730;text-shadow:0 4px 0 var(--cor),0 8px 0 #1d1730}
+.dino-tela .titulo span{display:inline-block;margin-top:10px;padding:5px 16px 7px;background:var(--cor);color:#1d1730;font:800 clamp(16px,4.6vw,26px)/1 'Barlow Condensed','Barlow',system-ui,sans-serif;transform:skewX(-10deg)}
+@keyframes dino-titulo{from{transform:scale(1.8);opacity:0}}
+.dino-tela .pula{position:absolute;right:16px;bottom:calc(6.5vh + 18px + env(safe-area-inset-bottom));pointer-events:auto;padding:11px 20px 12px;border:0;border-radius:14px;background:#1d1730d9;box-shadow:0 0 0 2px #ffffff40;color:#fff;font:800 18px/1 'Barlow Condensed','Barlow',system-ui,sans-serif}
+body.dino-filme :is(.brawl,.ink-controls,.ink-route,.bussola,.tres,.portal-note,.missao-faixa,.junto-nomes,.casa-botao){visibility:hidden!important}
+/* At a gun there is only to look and to shoot. */
+body.no-canhao :is([data-hold=grip],[data-hold=jump],[data-hold=dive],.brawl .b-cord){visibility:hidden}
+body:is(.no-canhao,.no-dinotita) :is(.casa-botao,.carro-entra,.chamado-faixa){display:none!important}
+body.capa :is(.dino-botoes,.dino-chama,.dino-duelo){display:none}
+@media (orientation:landscape) and (max-height:560px){.dino-botoes{top:calc(108px + env(safe-area-inset-top));grid-auto-flow:column}.dino-botoes button{width:56px;height:56px}.dino-duelo{top:calc(50px + env(safe-area-inset-top))}.dino-chama{bottom:calc(14% + env(safe-area-inset-bottom))}.dino-tela .titulo{bottom:13%}.dino-tela .titulo b{font-size:clamp(34px,8vw,80px)}}
+/* (What is said comes under the two bars.) */
+@media (orientation:portrait){body:has(.dino-duelo:not([hidden])) .brawl .say.say{top:calc(148px + env(safe-area-inset-top))!important}}

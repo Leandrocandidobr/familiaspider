@@ -22,7 +22,11 @@ export const MODOS={
   noah:{nome:'CARATÊ',cor:0x2fe0d0,luz:0xd8fffb,grito:['KIAI!','COMETA!','FAIXA PRETA!'],
     ground:['direto','jab','chute','cotovelo','direto','upper','jab','direto','machado','joelho','giratoria','cometa'],air:['direto','kick','jab','slam'],pausa:'cometa'},
   jeremy:{nome:'FOGUETE',cor:0xb8f03a,luz:0xfff2a8,grito:['3, 2, 1...','DECOLAR!','FOGUETE!'],
-    ground:['jab','chute','jab','rasteira','direto','mortal','jab','aubatido','direto','joelho','giratoria','foguete'],air:['jab','giratoria','kick','slam'],pausa:'foguete'}
+    ground:['jab','chute','jab','rasteira','direto','mortal','jab','aubatido','direto','joelho','giratoria','foguete'],air:['jab','giratoria','kick','slam'],pausa:'foguete'},
+  juan:{nome:'PISÃO',cor:0x2b7bff,luz:0xa6ecff,grito:['TREMEU TUDO!','PESCOÇADA!','UBERABATITÃ!'],
+    ground:['direto','chute','giratoria','cotovelo','rasteira','upper','jab','machado','chute','rajada','giratoria','cometa'],air:['direto','giratoria','kick','slam'],pausa:'cometa'},
+  kira:{nome:'RAPTOR',cor:0xffce26,luz:0xfff8b8,grito:['BIP BIP... BUM!','GARRA TURBO!','SANTANARAPTOR!'],
+    ground:['jab','chute','giratoria','rajada','aubatido','mortal','chute','metralha','machado','giratoria','rasteira','furacao'],air:['kick','giratoria','direto','slam'],pausa:'furacao'}
 }
 // What the great powers do; the rope is fought with as above.
 export const PODERES={

@@ -15,7 +15,8 @@ import './missao.css'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export const MISSOES=[{id:'presentes',name:'O resgate dos presentes',where:'goiania',place:'Goiânia',text:'Os robôs roubaram os presentes das crianças. Ache os 5 e derrote o líder!',prize:'Roupa Dourada'},
-  {id:'maremoto',name:'Maremoto, o gigante do mar',where:'manhattan',place:'Manhattan',text:'Um gigante sai do rio e quebra os prédios com laser nos olhos! Quebre os 4 cristais e mande ele de volta pro portal.',prize:'Roupa do Mar'}]
+  {id:'maremoto',name:'Maremoto, o gigante do mar',where:'manhattan',place:'Manhattan',text:'Um gigante sai do rio e quebra os prédios com laser nos olhos! Quebre os 4 cristais e mande ele de volta pro portal.',prize:'Roupa do Mar'},
+  {id:'esquadrao',name:'Esquadrão Dino',where:'sunset',place:'Cidade dos Heróis',text:'O vilão do dia ataca a praça. Encha a energia, vire Dino, e quando ele ficar gigante chame os seis dinos-robô que se juntam no Dinotitã!',prize:'Traje de Dino, Juan e Kira'}]
 const KEY='familia-missoes',GO='familia-missao'
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)??'{}')??{}}catch{return {}}}
 export const feitas=id=>read()[id]??0

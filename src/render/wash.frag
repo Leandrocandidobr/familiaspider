@@ -1,4 +1,5 @@
 uniform float time, wind, paint, night, coverage, cutoff;
+const float CLARO=0.;
 uniform vec3 sun;
 uniform vec4 tone, grade;
 uniform sampler2D strokeSheet;
@@ -183,6 +184,8 @@ void main(){
   float silk= k==10 ? .52:0.;
   base*=1.+strength*((w.r-.5)*.88+wash*paint);
   base+=strength*(w.g-.5)*vec3(.135,.016,-.10)*(.38+.62*base);
+  // (And the lamps in the rooms are hardly seen.)
+  if(CLARO>0.&&k==8)glow*=1.-.72*mist.z;
   float subtle=1.-smoothstep(.35,1.,glow);
   float sunDot=dot(n,sun);
   float face=dot(N,sun);
@@ -206,6 +209,8 @@ void main(){
   // Full day: a high white sky fills the shade and the sun loses its gold.
   irradiance=mix(irradiance,mix(vec3(.60,.62,.66),vec3(.80,.90,1.02),openSky),mist.z);
   irradiance*=1.-.24*mist.w;
+  // Between tall buildings there is hardly any sun to see: there the shade itself is lighter, by day most of all (CLARO, light.js).
+  irradiance*=1.+CLARO*mix(.8*(1.-night),1.,mist.z)*(1.-.4*mist.w)*(1.-clamp(brightness*1.5,0.,1.))*(1.-smoothstep(.25,.85,dot(base,vec3(.3,.59,.11))));
   irradiance*=mix(vec3(.768,.779,.897),vec3(1.),above);
   float bounced=clamp(-sunDot*.35+.38,0.,1.);
   vec3 bounce=mix(vec3(.046,.019,.042),vec3(.013,.098,.158),smoothstep(-6.,7.,p.y)*bounced);

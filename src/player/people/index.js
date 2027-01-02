@@ -25,6 +25,11 @@ export const people = [
     espera:['O Noah está no espaço! A cápsula dele ficou sem combustível perto do Porto Estrela. Busque ele de nave e ele entra pro time.','Buscar o Noah']},
   {id:'jeremy', picture:new URL('../../../art/people/jeremy.webp',import.meta.url).href, name:'Jeremy', outfit:'moss', ...novo('jeremy',.81,[.75,1,.35]),
     espera:['O Jeremy está no espaço! Ele vive escondido no Porto Estrela. Ganhe dele no esconde-esconde e ele entra pro time.','Achar o Jeremy']},
+  // They join whoever wins with the Esquadrão Dino (game/esquadrao). Kira is a robot.
+  {id:'juan', picture:new URL('../../../art/people/juan.webp',import.meta.url).href, name:'Juan', outfit:'tide', ...novo('juan',.99,[.25,.66,1]),
+    espera:['O Juan é o Dino Azul! Vença a missão do Esquadrão Dino, na Cidade dos Heróis, e ele entra pro time.','Ir pra missão']},
+  {id:'kira', picture:new URL('../../../art/people/kira.webp',import.meta.url).href, name:'Kira', outfit:'ouro', ...novo('kira',.97,[1,.82,.25]),
+    espera:['A Kira é a robô do Esquadrão Dino, a Dino Amarela! Vença a missão na Cidade dos Heróis e ela entra pro time.','Ir pra missão']}
 ]
 export const rook = people[0]
 // Who a player starts as, until they pick someone.

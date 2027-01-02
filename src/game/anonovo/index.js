@@ -120,7 +120,7 @@ export function anoNovo({ctx,game,teste=null}){
   function tick(t,dt,camera){
     dt=min(.1,dt||0);const cam=camera??game.lens?.camera;if(!cam)return;F.passo(dt,cam)
     if((ve-=dt)<=0){ve=.1
-      H=hora(agora());if(game.sky)game.sky.festa=H.on&&!ctx.evento?.on?{night:1,day:0}:null
+      H=hora(agora());if(game.sky)game.sky.festa=H.on&&!ctx.evento?.on&&(h=>h>=18||h<6)(new Date(agora()).getHours())?{night:1,day:0}:null
       // The count, by the clock on the wall.
       if(H.on){const s=ceil(H.falta);if(s!==conta_){const de=conta_;conta_=s;if(s===60||s===30)game.fight.tell(`Faltam ${s} segundos!`,2.6);else if(s>0&&s<=10){game.fight.tell(String(s),.95);game.suit.som?.('bipe')}else if(s<=0&&s>-240&&de!==99&&!S.virou||s<=0&&s>-240&&!S.virou){S.virou=true;salva();game.fight.tell(`FELIZ ${H.ano}!`,6);grande(cam)}}}
     }

@@ -23,7 +23,7 @@ test('cada escola usa golpes que a luta conhece e que dá pra desenhar',()=>{
 })
 
 test('os nove da família: uma escola pra cada, que sobe no meio e termina no golpão',()=>{
-  assert.deepEqual(Object.keys(MODOS).sort(),['bruna','hicaro','jeremy','jose','leandro','miguel','noah','rafael','valdeir'])
+  assert.deepEqual(Object.keys(MODOS).sort(),['bruna','hicaro','jeremy','jose','juan','kira','leandro','miguel','noah','rafael','valdeir'])
   const nomes=new Set(),cores=new Set()
   for(const [quem,m] of Object.entries(MODOS)){
     nomes.add(m.nome);cores.add(m.cor)
@@ -35,7 +35,7 @@ test('os nove da família: uma escola pra cada, que sobe no meio e termina no go
     assert.equal(m.air.at(-1),'slam',`${quem}: do alto pro chão`)
     assert.ok(m.grito.length>=2)
   }
-  assert.equal(nomes.size,9);assert.equal(cores.size,9)
+  assert.equal(nomes.size,11);assert.equal(cores.size,11)
   assert.equal(modoDe('miguel','corda').nome,'JUDÔ')
   assert.equal(modoDe('miguel','forte'),PODERES.forte)
   assert.equal(modoDe(undefined,'corda'),MODOS.jose)

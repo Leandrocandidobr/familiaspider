@@ -1,7 +1,7 @@
 // Who of the family is in the game now, where, and the way to their side.
 import {icone} from './icones.js'
 
-const MAPA={manhattan:'Manhattan',goiania:'Goiânia',shibuya:'Shibuya',bistro:'Arena',sunset:'Pôr do Sol'}
+const MAPA={manhattan:'Manhattan',goiania:'Goiânia',shibuya:'Shibuya',bistro:'Arena',sunset:'Cidade dos Heróis'}
 export function online({heroes,state,act,hold}){
   const page=document.createElement('dialog');page.className='guia online';page.setAttribute('aria-labelledby','online-titulo')
   document.body.append(page)

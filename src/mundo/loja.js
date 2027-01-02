@@ -5,6 +5,7 @@
 import {icone,poderes} from '../game/ui/icones.js'
 import {conta} from './conta.js'
 import {TABELA} from './tabela.js'
+import {NOVATOS} from '../game/libertos.js'
 import {LOJAS} from './lojas.js'
 import {folha,valor,carteira,limpo,numero} from './folha.js'
 import {BICHOS,qual,leva} from '../game/bicho/lista.js'
@@ -17,7 +18,7 @@ const DELES=import.meta.glob('../../art/bichos/*.webp',{eager:true,query:'?url',
 const DAS_NAVES=import.meta.glob('../../art/naves/*.webp',{eager:true,query:'?url',import:'default'})
 const DOS_EXTRAS=import.meta.glob('../../art/extras/*.webp',{eager:true,query:'?url',import:'default'})
 const CORES_=[['pintura','Pintura'],['casco','Casco'],['luzes','Luzes']],hexa=n=>'#'+n.toString(16).padStart(6,'0')
-const foto=(h,r)=>FOTOS[`../../art/roupas/${h}-${r}.webp`]??''
+const foto=(h,r)=>FOTOS[`../../art/roupas/${h}-${r}.webp`]??FOTOS[`../../art/roupas/poder-${r}.webp`]??''
 const FALA={corda:'Balança na teia e puxa robô de longe.',forte:'Pulo gigante, escala prédio e levanta carro.',veloz:'Corre em cima da água e bate num piscar.',covid:'Gruda em tudo e se estica na gosma.',voador:'Voa por cima da cidade inteira.'}
 const ABAS={poder:['raio','Poderes'],heroi:['gente','Personagens'],roupa:['roupa','Roupas'],extra:['mascara','Acessórios'],nave:['nave','Naves'],peca:['ajustes','Kits'],posto:['recarga','Combustível'],veiculo:['carro','Veículos'],arma:['raio','Armas'],mascote:['pata','Bichinhos']}
 // What there is a page of in the menu, in its order.
@@ -42,7 +43,7 @@ export function loja({so='loja',heroes,suits,hold,quem,troca,veste,poder,roupas,
 
   const PAGINAS={
     heroi:()=>minha?fila(heroes.filter(h=>conta.tem('heroi',h.id)&&!(h.espera&&!conta.possui('heroi',h.id)&&!conta.livre)).map(h=>carta(imagem(h.picture,112,112),h.name,'',h.id===quem()?ja('Jogando'):usar('joga',h.id,'Jogar'))),'')
-      :fila(heroes.filter(h=>!conta.tem('heroi',h.id)).map(h=>carta(imagem(h.picture,112,112),h.name,'',L.heroi.itens[h.id]?botao('heroi',h.id,preco('heroi',h.id)):ja(h.espera?'Está no espaço':'Salve na cidade','cadeado'))),''),
+      :fila(heroes.filter(h=>!conta.tem('heroi',h.id)).map(h=>carta(imagem(h.picture,112,112),h.name,'',L.heroi.itens[h.id]?botao('heroi',h.id,preco('heroi',h.id)):ja(h.espera?NOVATOS.includes(h.id)?'Vença o Esquadrão Dino':'Está no espaço':'Salve na cidade','cadeado'))),''),
     roupa(){
       const meus=heroes.filter(h=>conta.tem('heroi',h.id)),h=meus.find(x=>x.id===(dequem??quem()))??meus[0];if(!h)return ''
       const caras=`<div class="caras" role="group" aria-label="De quem">${meus.map(x=>`<button type="button" data-faz="dequem" data-id="${x.id}" aria-pressed="${x===h}" aria-label="${x.name}"><img src="${x.picture}" alt="" width="52" height="52"></button>`).join('')}</div>`

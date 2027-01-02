@@ -91,7 +91,11 @@ export async function make(builder,plan){
 export function apply(ctx,parcel){
   const stage=Object.keys(ctx.u)
   for(const key in parcel.uniforms)ctx.u[key]??={value:unpacker()(parcel.uniforms[key])}
-  const unpack=unpacker(new Map([...names(ctx)].map(([object,name])=>[name,object])))
+  // By name: where one uniform goes by several (the lightest tier's one shadow
+  // map, render/shadows.js), each of them finds it.
+  const shared=new Map([['scene',ctx.scene]])
+  for(const key in ctx.u)if(ctx.u[key]){const {value}=ctx.u[key];shared.set('u:'+key,ctx.u[key]);if(value&&typeof value==='object')shared.set('v:'+key,value)}
+  const unpack=unpacker(shared)
   unpack.prepare([parcel.objects,parcel.calls,parcel.extras,parcel.result])
   const objects=parcel.objects.map(unpack)
   for(const o of objects){

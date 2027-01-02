@@ -78,11 +78,11 @@ export function brawl(ctx,motor,options={}){
   const TURMAS={sucata:()=>turma(ctx,'robo',MOST,'robo',()=>puppets(ctx,'robot',MOST)),voador:()=>puppets(ctx,'drone',6),blindado:()=>turma(ctx,'tanque',4,'robo',()=>puppets(ctx,'tank',4)),noel:()=>turma(ctx,'noel',12,'noel',()=>puppets(ctx,'noel',16)),
     salta:()=>puppets(ctx,'mola',6),bomba:()=>puppets(ctx,'bomba',8),ima:()=>puppets(ctx,'ima',4),verde:()=>puppets(ctx,'verde',8),polvo:()=>puppets(ctx,'polvo',6),bruto:()=>puppets(ctx,'bruto',3),
     apagao:()=>puppets(ctx,'apagao',1),vespa:()=>puppets(ctx,'vespa',1),fantasma:()=>puppets(ctx,'fantasma',4),magnetao:()=>puppets(ctx,'magnetao',1),nevasca:()=>puppets(ctx,'nevasca',1),rei:()=>puppets(ctx,'rei',1),
-    rojao:()=>puppets(ctx,'rojao',1),enchente:()=>puppets(ctx,'enchente',1),tatu:()=>puppets(ctx,'tatu',1),carrapicho:()=>puppets(ctx,'carrapicho',1)}
+    rojao:()=>puppets(ctx,'rojao',1),enchente:()=>puppets(ctx,'enchente',1),tatu:()=>puppets(ctx,'tatu',1),carrapicho:()=>puppets(ctx,'carrapicho',1),caco:()=>puppets(ctx,'caco',14)}
   // Those of another world bring their own (cosmos/), made as they turn up.
   if(ctx.turmas)Object.assign(TURMAS,ctx.turmas(ctx))
   const crews={},equipe=k=>crews[k]??=TURMAS[k]()
-  if(!host&&!ctx.arena&&!ctx.mundo)for(const k in TURMAS)if(k!=='noel'&&k!=='rei')equipe(k)
+  if(!host&&!ctx.arena&&!ctx.mundo)for(const k in TURMAS)if(k!=='noel'&&k!=='rei'&&k!=='caco')equipe(k)
   const street=host?.street??walkers(ctx,motor), massa=host||!ctx.povo||!ctx.pavements?null:multidao(ctx,motor), foes=host?.foes??[]
   const guests=[]
   // Friends on other phones (junto/luta.js): their heroes, whom the robots
@@ -215,9 +215,9 @@ export function brawl(ctx,motor,options={}){
     const noel=kind==='noel',k0=paint[Math.floor(Math.random()*paint.length)],k=noel?doente[Math.floor(Math.random()*doente.length)]:k0[0],m=noel?k:k0[1]
     foes.push({p:p.clone(),v:V(),yaw:Math.random()*6.28,turn:new T.Quaternion(),tumble:V(),spin:0,pose:rest(),wall:wall&&wall.clone(),
       kind,fly:kind==='voador',guard:kind==='blindado'?4:0,shot:2+2*Math.random(),orbit:Math.random()*6.28,
-      hp:kind==='salta'?3.6:kind==='bomba'?1.2:kind==='ima'?6.5:kind==='blindado'?10:kind==='voador'?3.4:noel?big?7:3.2:big?9:4.5,size:kind==='salta'?1.08:kind==='bomba'?.82:kind==='ima'?1.2:kind==='blindado'?1.3:kind==='voador'?1.3:noel?big?1.42:.92+.2*Math.random():big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
+      hp:kind==='caco'?big?8:4:kind==='salta'?3.6:kind==='bomba'?1.2:kind==='ima'?6.5:kind==='blindado'?10:kind==='voador'?3.4:noel?big?7:3.2:big?9:4.5,size:kind==='salta'?1.08:kind==='bomba'?.82:kind==='ima'?1.2:kind==='blindado'?1.3:kind==='voador'?1.3:noel?big?1.42:.92+.2*Math.random():big?1.28:1,big:big||kind==='blindado',mode:wall?'cling':'stand',age:0,wait:.6+1.5*Math.random(),phase:Math.random(),wraps:0,free:0,air:false,flip:Math.random()<.5?1:-1,fresh:.5,
       colours:{skin:new T.Color(k),hair:new T.Color(noel?0xffffff:0xc65a3c),top:new T.Color(noel?k:big?0xa8553c:k),legs:new T.Color(m),shoes:new T.Color(0xffffff)}})
-    const cor={salta:0xffc23a,bomba:0x4a5470,ima:0x8fb4d8}[kind];if(cor)for(const c of Object.values(foes.at(-1).colours))c.set(0xffffff)
+    const cor={salta:0xffc23a,bomba:0x4a5470,ima:0x8fb4d8,caco:0xd9733c}[kind];if(cor)for(const c of Object.values(foes.at(-1).colours))c.set(0xffffff)
     foes.at(-1).cor=cor
     return foes.at(-1)
   }
@@ -333,7 +333,7 @@ export function brawl(ctx,motor,options={}){
   }
   // --- Landing blows ------------------------------------------------------
   let clashed=-99
-  function score(n){if(calado)return;clashed=t;state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;if(state.combo>1&&blow?.kind!=='raio')play('nota',state.combo);count()}
+  function score(n){if(calado)return;ctx.esquadrao?.acerto?.(n);clashed=t;state.combo+=n;state.best=Math.max(state.best,state.combo);chainAge=0;if(state.combo>1&&blow?.kind!=='raio')play('nota',state.combo);count()}
   // The great blow that ends a run: a moment to look at it.
   function arremata(kind,at){const M=escola();lento=Math.max(lento,.42);soco=1;stop=.12;fx?.raia(at,M.cor,2.3,.42);fx?.raia(at,M.luz,1.4,.30);fx?.solta(at,blow?.dir,M.luz,18,1.5);suit.ring(at.clone(),2.4,.34,[1.8,1.7,1.5],false,blow?.dir?.clone()??V(0,0,1));pop(at,M.grito[Math.floor(Math.random()*M.grito.length)],cssDe(M.cor));play('arremate');options.feel?.(true)}
   // One kept on another phone falls here at once, and is told of there.
@@ -1393,7 +1393,9 @@ export function brawl(ctx,motor,options={}){
       }
       // The strongman takes hold with his hands, of a robot or of a rock; the
       // runner circles for as long as the button is down.
-      if(strong())lift(cast,cord,loosed,dt)
+      // (A weapon of the Esquadrão Dino shoots where the rope would go: game/esquadrao/armas.js.)
+      if(ctx.armas?.minha){if(cord&&hurt<.4&&!held&&pode('cord')&&ctx.armas.atira(motor.position,motor.yaw))esfria('cord',ctx.armas.ritmo)}
+      else if(strong())lift(cast,cord,loosed,dt)
       else if(solar())olhos(cord,dt)
       else if(quick()){if(cord&&!blow&&hurt<.4){if(!pode('cord')){if(cast)nega('cord')}else{const f=target(12);if(f&&!f.wall){circle(f);esfria('cord',BLOWS.cyclone.span+1.9)}}}}
       // The rope: a tap wraps, a hold keeps them on the line.
@@ -1401,7 +1403,7 @@ export function brawl(ctx,motor,options={}){
         if(!pode('cord')){nega('cord');step.mark=null}
         else{cordAge=0;tiro();esfria('cord',.42)}
       }
-      if(cord&&roped()){
+      if(cord&&roped()&&!ctx.armas?.minha){
         cordAge+=dt
         const f=step.mark
         if(!held&&f&&cordAge>.36&&alive(f)&&f.p.distanceTo(motor.position)<30&&!f.gruda)grab(f)
@@ -1453,7 +1455,7 @@ export function brawl(ctx,motor,options={}){
     }else calm=0
     const fight=foes.length&&foes.some(f=>alive(f)&&!f.wall)?motor.position:null
     // Out from under a ship that is coming down (cosmos/cidade.js), too.
-    const susto=ctx.nave?.susto??ctx.carro?.susto??fight;street.step(dt,susto);massa?.step(dt,susto)
+    const susto=ctx.esquadrao?.susto??ctx.nave?.susto??ctx.carro?.susto??fight;street.step(dt,susto);massa?.step(dt,susto)
     }
     for(const o of flashes)o.age+=dt
     while(flashes[0]?.age>.24)flashes.shift()

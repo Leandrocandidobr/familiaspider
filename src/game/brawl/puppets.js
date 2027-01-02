@@ -112,7 +112,24 @@ const ima=()=>({
   hips:tint(ball(.14,.10,.12),0x34383d),upper:tint(limb(.046,.042,SIZE.upper),0x5a6067),fore:tint(limb(.056,.066,SIZE.fore),0xc8752e),hand:all([tint(new T.TorusGeometry(.075,.030,8,16,4.4).rotateZ(.9).translate(0,-.09,0),0xd8322a),tint(ball(.04,.04,.04,0,-.01,0),0x34383d)]),
   thigh:tint(limb(.060,.052,SIZE.thigh),0x5a6067),shin:tint(limb(.070,.082,SIZE.shin),0xc8752e),shoe:tint(block(.14,.08,.25,0,-.005,.045),0x34383d)
 })
-const builds={robot,person,drone,tank,noel,mola,bomba,ima,...bichos}
+// `caco`: a soldier of baked clay, out of a potter's bin: a pot with a lid for
+// a head and a fire inside it, a jar for a chest, and shards for hands.
+const BARRO=0xf2a06a,BARRO2=0xb4613a,BRASA=0xffb347,FUNDO=0x2a1712
+const torno=(pts,n=14)=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),n)
+const caco=()=>({
+  head:all([tint(torno([[.05,.02],[.11,.05],[.155,.14],[.150,.22],[.110,.28],[.118,.305]]),BARRO),tint(torno([[.128,.30],[.128,.325],[.06,.365],[.022,.375],[.030,.41],[0,.425]]),BARRO2),tint(block(.20,.060,.05,0,.185,.125),FUNDO),
+    ...[-1,1].map(s=>tint(ball(.030,.020,.012,s*.052,.187,.152,8),BRASA,1.3)),tint(block(.10,.018,.03,0,.105,.140),FUNDO),...[-1,1].map(s=>tint(new T.TorusGeometry(.036,.012,6,10).rotateY(Math.PI/2).translate(s*.168,.18,0),BARRO2)),
+    tint(block(.010,.085,.012,.085,.245,.118).rotateZ(-.06),BRASA,.9)]),
+  hair:tint(ball(.001,.001,.001,0,.2,0,4),BARRO),
+  torso:all([tint(torno([[.10,.02],[.165,.08],[.225,.24],[.232,.34],[.19,.43],[.115,.47],[.125,.49]],16).scale(1,1,.84),BARRO),tint(new T.TorusGeometry(.222,.014,6,18).rotateX(Math.PI/2).scale(1,1,.84).translate(0,.38,0),BARRO2),tint(new T.TorusGeometry(.196,.012,6,18).rotateX(Math.PI/2).scale(1,1,.84).translate(0,.15,0),BARRO2),
+    ...[[-.05,.33,.5],[.01,.27,-.6],[-.03,.21,.55],[.03,.16,-.4]].map(([x,y,r])=>tint(block(.014,.085,.02).rotateZ(r).translate(x,y,.186),BRASA,1.1)),...[-1,1].map(s=>tint(ball(.085,.070,.085,s*.235,.42,0,9),BARRO2))]),
+  hips:tint(torno([[.05,-.09],[.12,-.07],[.155,0],[.135,.06]]),BARRO2),
+  upper:tint(limb(.046,.040,SIZE.upper),FUNDO),fore:tint(torno([[.040,0],[.062,-.05],[.084,-.18],[.070,-SIZE.fore]].reverse(),10),BARRO),
+  hand:all([tint(ball(.058,.056,.058,0,-.03,0,8),BARRO2),...[-.5,0,.5].map(r=>tint(new T.ConeGeometry(.026,.17,4).rotateX(Math.PI).translate(0,-.12,0).rotateZ(r*.8),BARRO))]),
+  thigh:tint(limb(.056,.048,SIZE.thigh),FUNDO),shin:tint(torno([[.050,0],[.074,-.08],[.092,-.30],[.080,-SIZE.shin]].reverse(),10),BARRO),
+  shoe:tint(ball(.075,.050,.130,0,-.008,.035,9),BARRO2)
+})
+const builds={robot,person,drone,tank,noel,mola,bomba,ima,caco,...bichos}
 
 const pairs=new Set(['upper','fore','hand','thigh','shin','shoe'])
 const M=()=>new T.Matrix4()

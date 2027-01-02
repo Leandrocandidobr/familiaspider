@@ -6,6 +6,7 @@ import {euler,eixo,mul} from './quat.js'
 import {desenha} from './pose.js'
 import {POSES} from './poses.js'
 import {ACIMA} from './anima.js'
+import {POSES_DINO} from './poses-esquadrao.js'
 const TAU=2*Math.PI,{sin,cos,abs,min,max,PI}=Math
 const passo=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 const sino=(u,a,b,c)=>u<a||u>c?0:u<b?passo(a,b,u):1-passo(b,c,u)
@@ -190,5 +191,6 @@ const MEIO=[-1,1].map(s=>Float32Array.from({length:N},(_,i)=>{const n=Object.key
 // The names the fight has used all along.
 Object.assign(GOLPES,{kick:(o,b,k)=>b.ar?GOLPES.voadora(o,b,k):GOLPES.chute(o,b,k),spin:GOLPES.giratoria,slam:(o,b,k)=>b.side>0?GOLPES.calcanhar(o,b,k):GOLPES.martelo(o,b,k),dive:GOLPES.voadora,swat:GOLPES.gancho2,clap:GOLPES.palmas,quake:GOLPES.martelo,
   bite:GOLPES.morde,burst:GOLPES.estouro,yank:GOLPES.puxa,icar:GOLPES.puxa,whip:GOLPES.chicote,hurl:GOLPES.atira,carry:GOLPES.carrega,cast:GOLPES.tiro,hold:GOLPES.segura,hurt:GOLPES.doeu})
+Object.assign(GOLPES,POSES_DINO)
 // `voo`, `dash` and `escala` only tell the body how it goes: nothing to draw.
 export function golpe(o,b,k){const f=GOLPES[b.kind];return f?f(o,b,k):null}

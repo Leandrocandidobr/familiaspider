@@ -1,1 +1,0 @@
-import{n as a}from"./index-B3JRNCme.js";const e=[{id:"therezinha",name:"TherezinhaX",...a("therezinha",1.02,[1,.55,.35])},{id:"higinex",name:"Higinex",...a("higinex",1,[.5,1,.7])},{id:"joao",name:"João Reis",...a("joao",1.02,[.3,.95,.75])},{id:"magna",name:"Magna",...a("magna",.98,[1,.5,.35])}];export{e as c};

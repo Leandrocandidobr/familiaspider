@@ -19,11 +19,13 @@ const BANDEIRA={
   brasil:'<rect width="60" height="60" fill="#1f9a4c"/><path d="M30 9L56 30 30 51 4 30z" fill="#ffd21f"/><circle cx="30" cy="30" r="11.500" fill="#23408f"/><path d="M19.500 27.500q11-3 21 5" stroke="#fff" stroke-width="3" fill="none"/>',
   eua:'<rect width="60" height="60" fill="#fff"/>'+[0,1,2,3,4,5,6].map(i=>`<rect y="${i*9.23}" width="60" height="4.620" fill="#c9283e"/>`).join('')+'<rect width="32" height="32.300" fill="#2b3f8c"/>'+[[6,6],[16,6],[26,6],[11,12],[21,12],[6,18],[16,18],[26,18],[11,24],[21,24]].map(([x,y])=>`<circle cx="${x}" cy="${y+1}" r="2" fill="#fff"/>`).join(''),
   europa:'<rect width="60" height="60" fill="#22439c"/>'+Array.from({length:12},(_,i)=>`<circle cx="${(30+18*Math.sin(i*Math.PI/6)).toFixed(1)}" cy="${(30-18*Math.cos(i*Math.PI/6)).toFixed(1)}" r="3" fill="#ffd21f"/>`).join(''),
+  australia:'<rect width="60" height="60" fill="#1c2f7c"/><path d="M0 0l30 22M30 0L0 22" stroke="#fff" stroke-width="5"/><path d="M0 0l30 22M30 0L0 22" stroke="#d8263c" stroke-width="2"/><path d="M15 0v22M0 11h30" stroke="#fff" stroke-width="7"/><path d="M15 0v22M0 11h30" stroke="#d8263c" stroke-width="4"/>'+[[15,41,6],[45,13,3.4],[37,27,3.4],[52,25,3.4],[45,47,3.6]].map(([x,y,r])=>`<path fill="#fff" d="M${Array.from({length:14},(_,i)=>{const k=i%2?r*.45:r,a=i*Math.PI/7;return (x+k*Math.sin(a)).toFixed(1)+' '+(y-k*Math.cos(a)).toFixed(1)}).join('L')}z"/>`).join(''),
   japao:'<rect width="60" height="60" fill="#fff"/><circle cx="30" cy="30" r="16" fill="#d8263c"/>'
 }
 export const DESTINOS=[
   {id:'goiania',pais:'Brasil',nome:'Goiânia',lat:-16.68,lon:-49.26,regiao:60,bandeira:'brasil'},
   {id:'manhattan',pais:'Estados Unidos',nome:'Nova York',lat:40.75,lon:-73.98,regiao:120,bandeira:'eua'},
+  {id:'sunset',pais:'Austrália',nome:'Cidade dos Heróis',lat:-33.87,lon:151.21,regiao:180,bandeira:'australia'},
   {id:'bistro',pais:'Europa',nome:'Arena',lat:48.86,lon:2.35,regiao:180,bandeira:'europa'},
   {id:'shibuya',pais:'Japão',nome:'Shibuya',lat:35.66,lon:139.7,regiao:240,bandeira:'japao'}
 ]

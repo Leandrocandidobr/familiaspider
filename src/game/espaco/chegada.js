@@ -6,7 +6,7 @@ import {desce} from './trilho.js'
 const CHAVE='familia-ceu'
 // Over what there is to see in each, how high the fall ends, [x, y, z], and
 // how fast they are still going then.
-export const CEU={goiania:[9,170,42,30],manhattan:[-44,330,0,30],bistro:[34,-3,51,5],shibuya:[12,190,120,30]}
+export const CEU={goiania:[9,170,42,30],manhattan:[-44,330,0,30],sunset:[95,185,295,30],bistro:[34,-3,51,5],shibuya:[12,190,120,30]}
 export const avisa=id=>{try{sessionStorage.setItem(CHAVE,id)}catch{/* It comes out at the usual place. */}}
 // Whether this page was opened so, once.
 export function desceu(){try{const s=sessionStorage.getItem(CHAVE);sessionStorage.removeItem(CHAVE);return s===mapName}catch{return false}}

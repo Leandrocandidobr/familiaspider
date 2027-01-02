@@ -9,7 +9,7 @@ import {anima} from './anima.js'
 import {CORES,corpoDe} from './trajes.js'
 import './cadetes.js'
 import {celular} from './celular.js'
-import {aplicarVisual} from './visuais.js'
+import {aplicar} from './esquadrao.js'
 import {mascara} from './mascara.js'
 import {capa} from '../player/capa.js'
 
@@ -43,7 +43,7 @@ export function heroi(look,compartilha={}){
     const id=corpoDe(quem,forma,roupa),novo=corpo(id)
     if(!novo){quer=id;pacote.busca(id).then(ok=>{if(ok&&quer===id)veste()});return}
     quer=''
-    if(c!==novo){if(c){c.grupo.visible=false;c.manto?.show(false)}c=novo;c.grupo.visible=true;fresco=true;c.mascara?.poe(mask.on,true)}
+    if(c!==novo){if(c){c.grupo.visible=false;c.manto?.show(false)}c=novo;c.grupo.visible=true;fresco=true;if(!c.esquadrao)c.mascara?.poe(mask.on,true)}
     const t=CORES[forma]?.(quem)??CORES[roupa.tons]?.(quem)??c.d.dados.tons
     for(const k of 'abcd')c.mat.uniforms['tom'+k.toUpperCase()].value.setHex(t[k]??c.d.dados.tons[k],T.LinearSRGBColorSpace)
     c.mat.uniforms.troca.value=t===c.d.dados.tons?0:1
@@ -51,11 +51,11 @@ export function heroi(look,compartilha={}){
     player.tall=c.d.dados.alto??look.height??1
     const sol=forma==='voador';if(sol&&!c.manto){const inv=OSSOS.map((_,i)=>new T.Matrix4().makeTranslation(c.b.corpo.J[3*i],c.b.corpo.J[3*i+1],c.b.corpo.J[3*i+2]));c.manto=capa(root,c.b.ossos,inv)}
     c.manto?.show(sol)
-    aplicarVisual(c,forma,roupa,mask)
+    aplicar(c,forma,roupa,mask)
   }
   let fresco=true
   // Their mask: kept, put on and taken off by hand.
-  const mask={get moving(){return !!c?.mascara?.moving},set at(v){c?.mascara?.at(v)},on:false,wear(on,rapido){mask.on=on;if(!look.alheio)look.lembra?.(on);for(const f of feitos.values())f.mascara?.poe(on,rapido||f!==c)},get pose(){return ['forte','covid','voador'].includes(forma)?null:c?.mascara?.pose??null}}
+  const mask={get moving(){return !!c?.mascara?.moving},set at(v){c?.mascara?.at(v)},on:false,wear(on,rapido){mask.on=on;if(!look.alheio)look.lembra?.(on);for(const f of feitos.values())if(!f.esquadrao)f.mascara?.poe(on,rapido||f!==c)},get pose(){return ['forte','covid','voador'].includes(forma)?null:c?.mascara?.pose??null}}
   mask.on=!look.alheio&&!!look.mascarado
   const fone=celular({root})
 

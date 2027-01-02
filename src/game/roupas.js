@@ -32,7 +32,10 @@ const VISUAIS=[
 ]
 ROUPAS.splice(3,0,...VISUAIS)
 const comuns=ROUPAS.filter(r=>r.visual!==12)
-export const roupasDe=quem=>quem==='bruna'?ROUPAS:comuns
+export const roupasDe=quem=>junto(quem,quem==='bruna'?ROUPAS:comuns)
+// What others bring for them to wear (game/esquadrao/quem.js): who, and what there is already, to what there is then.
+let junto=(quem,l)=>l
+export const soma=f=>{junto=f}
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)??'{}')??{}}catch{return {}}}
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{/* This page only. */}}
 let chosen=read('familia-roupas'),won=read('familia-premios')

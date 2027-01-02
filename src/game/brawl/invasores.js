@@ -498,6 +498,8 @@ export function invasores(ctx,o){
     fx?.raia(a,v.cor,3,.6);fx?.solta(a,null,v.cor,18,1.7);if(f.vilao==='rojao')for(let i=0;i<6;i++)setTimeout(()=>novos.estoura(b.copy(f.p).add(c.set(rnd(-3,3),1+rnd(0,3),rnd(-3,3))).clone(),0,0,['PÁ!','PÔU!','TRÁ!'][i%3]),160*i)
     for(const g of foes)if(g.copia||g.kind==='voador'&&f.vilao==='vespa')g.mode='gone',g.age=1
     try{const k='familia-viloes',s=JSON.parse(localStorage.getItem(k)||'{}');s[f.vilao]=(s[f.vilao]??0)+1;localStorage.setItem(k,JSON.stringify(s))}catch{}
+    // In the Cidade dos Heróis whoever loses grows (game/esquadrao).
+    ctx.esquadrao?.caiu(f.vilao,v.nome,f.p,!!f.remote)
   }
 
   // --- The same villain on several phones ------------------------------------------------

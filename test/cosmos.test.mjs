@@ -67,7 +67,7 @@ test('every mission can be done: its places, its people and its foes are there',
   }
 })
 test('the ship comes down at the cities there are',()=>{
-  assert.deepEqual(CIDADES.filter(c=>!c.mundo).map(c=>c.id).sort(),['goiania','manhattan','shibuya']);for(const c of CIDADES)assert.ok(Math.abs(c.lat)<90&&Math.abs(c.lon)<=180&&c.nome)
+  assert.deepEqual(CIDADES.filter(c=>!c.mundo).map(c=>c.id).sort(),['goiania','manhattan','shibuya','sunset']);for(const c of CIDADES)assert.ok(Math.abs(c.lat)<90&&Math.abs(c.lon)<=180&&c.nome)
   // And at a place that is no city, but has a sheet of its own.
   for(const c of CIDADES.filter(c=>c.mundo))assert.ok(MUNDOS[c.mundo].naTerra&&!ORDEM.includes(c.mundo),c.id);assert.ok(CIDADES.some(c=>c.mundo==='deserto'))
 })

@@ -20,7 +20,7 @@ export const NAVES={
   tatu:{so:1,dela:2,longa:12,fogo:[[.085,.045,.46,.035],[.085,-.045,.46,.035]]},arraia:{so:1,dela:1,longa:25,fogo:[[.14,.0,.46,.035]]}
 }
 // Whose colours: what is painted, the body, and the bright parts.
-export const CORES={jose:[0xe23a34,0xffffff,0x4f8bff],bruna:[0xff5fa8,0xffffff,0xffe066],leandro:[0x2f6fe0,0xffffff,0xffc23a],noah:[0x1c8a9c,0xffffff,0xff8a2b],jeremy:[0x3fb35a,0xffffff,0xffd23f],outra:[0xffa92e,0xffffff,0x5fe0ff],feira:[0x2fc7a0,0xffffff,0xffe066],lata:[0x8a3fd0,0xd8d0e6,0xff4a6a]}
+export const CORES={jose:[0xe23a34,0xffffff,0x4f8bff],bruna:[0xff5fa8,0xffffff,0xffe066],leandro:[0x2f6fe0,0xffffff,0xffc23a],juan:[0x1b63d8,0xffffff,0x58d8ff],kira:[0xf4be1e,0xeef2fa,0x5fe0ff],noah:[0x1c8a9c,0xffffff,0xff8a2b],jeremy:[0x3fb35a,0xffffff,0xffd23f],outra:[0xffa92e,0xffffff,0x5fe0ff],feira:[0x2fc7a0,0xffffff,0xffe066],lata:[0x8a3fd0,0xd8d0e6,0xff4a6a]}
 
 const chamaV=/* glsl */`attribute float f,z0;varying vec2 q;varying float k;uniform float time,forca;void main(){q=uv;k=f;vec3 p=position;float t=1.-uv.y;p.z=z0+(p.z-z0)*forca*(1.+.16*sin(time*47.+f*9.)+.10*sin(time*83.+f*5.));p.xy*=1.+.05*sin(time*61.+t*9.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`
 const chamaF=/* glsl */`varying vec2 q;varying float k;uniform vec3 corA;uniform float forca;void main(){float t=1.-q.y;vec3 c=mix(vec3(1.,.97,.86),corA,smoothstep(.0,.35,t));float a=(1.-smoothstep(.25,1.,t))*min(1.,forca*1.6);gl_FragColor=vec4(c*(1.5-.7*t)*a,1.);}`

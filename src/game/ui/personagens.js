@@ -11,7 +11,6 @@ const foto=(who,id)=>fotos["../../../art/roupas/"+who+'-'+id+'.webp']??fotos[`..
 // people/index.js and leaves this list.
 const BLOQUEADOS=[
   {name:'Higor',hair:'M35 47c-3-20 9-31 26-30 17 0 26 12 23 31-3-9-8-14-15-15-11 4-25 3-34 14z'},
-  {name:'Juan',hair:'M34 50c-6-9-3-16 1-19-1-6 5-11 10-10 4-6 14-7 19-2 7-2 14 3 13 9 6 4 7 14 2 22-4-12-11-15-22-15s-19 4-23 15z'},
   {name:'Thiago',hair:'M33 40c0-15 11-24 27-24s27 9 27 24l12 3c1 3-1 5-4 5H34c-1-2-1-5-1-8z'}
 ]
 const vulto=hair=>`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#1a1622"/><g fill="#050408"><path d="M12 120c2-23 17-34 36-36V72h24v12c19 2 34 13 36 36z"/><ellipse cx="60" cy="50" rx="23" ry="29"/><path d="${hair}"/></g></svg>`

@@ -19,9 +19,10 @@ const LEGEND=[
   ['Viagens',[['nave','Chamar a nave','Nos três pontinhos. Ela desce na rua, você entra, sobe até o espaço e pousa na Lua e nos planetas','#7fd0ff'],['gente','Nave pra 4','A Capivara: cabe quatro online, um pilota e os outros vão nos canhões','#ffb52e'],['crianca','Noah e Jeremy','Dois cadetes pra liberar no Porto Estrela, no espaço: um pra resgatar de nave, o outro pra achar no esconde-esconde','#5fe0c8'],['mergulho','Fundo do mar','Cai na água e toca em Mergulhar, ou vai pelos três pontinhos. Lá no fundo tem cidade!','#5fe0f0'],['cacto','Deserto','Pelos três pontinhos: Vila Rapadura, cânion, o templo da Capivara e um bugue que é um calango','#8fe05a'],['portal','Teleporte','A luz no chão de cada lugar leva pros outros e de volta pra cidade',cores.portal]]]
 ]
 const MAPS=[
-  {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Arena',cores.arena],['Goiânia',cores.portal],['Shibuya',cores.portal]]},
-  {id:'goiania',name:'Goiânia',text:'O centro de verdade, da Praça Cívica à Estação Ferroviária: Av. Goiás, Bosque dos Buritis, Teatro Goiânia e a casa da família.',fonte:'Mapa feito com dados abertos: © OpenStreetMap',goes:[['Manhattan',cores.portal],['Arena',cores.arena],['Shibuya',cores.portal]]},
-  {id:'shibuya',name:'Shibuya, Japão',text:'As ruas de Tóquio de verdade: a grande travessia, os trens, os telões da família e o Lagartão.',fonte:'Mapa feito com dados abertos: © OpenStreetMap, PLATEAU (MLIT) e GSI, Japão',goes:[['Manhattan',cores.portal],['Goiânia',cores.portal],['Arena',cores.arena]]},
+  {id:'manhattan',name:'Manhattan',text:'Cidade grande pra balançar.',goes:[['Cidade dos Heróis',cores.portal],['Arena',cores.arena],['Goiânia',cores.portal],['Shibuya',cores.portal]]},
+  {id:'sunset',name:'Cidade dos Heróis, Austrália',text:'Aqui todo vilão que perde fica gigante! A praça do Esquadrão Dino, prédios que caem e os seis dinos-robô que viram o Dinotitã.',goes:[['Manhattan',cores.portal],['Goiânia',cores.portal],['Shibuya',cores.portal],['Arena',cores.arena]],boss:true},
+  {id:'goiania',name:'Goiânia',text:'O centro de verdade, da Praça Cívica à Estação Ferroviária: Av. Goiás, Bosque dos Buritis, Teatro Goiânia e a casa da família.',fonte:'Mapa feito com dados abertos: © OpenStreetMap',goes:[['Manhattan',cores.portal],['Cidade dos Heróis',cores.portal],['Arena',cores.arena],['Shibuya',cores.portal]]},
+  {id:'shibuya',name:'Shibuya, Japão',text:'As ruas de Tóquio de verdade: a grande travessia, os trens, os telões da família e o Lagartão.',fonte:'Mapa feito com dados abertos: © OpenStreetMap, PLATEAU (MLIT) e GSI, Japão',goes:[['Manhattan',cores.portal],['Cidade dos Heróis',cores.portal],['Goiânia',cores.portal],['Arena',cores.arena]]},
   {id:'bistro',name:'Arena',text:'Quatro desafios: Papais Noéis, robôs, vilões e sobrevivência.',goes:[['Manhattan',cores.portal]],boss:true}
 ]
 function plan(canvas,id,others=[]){
@@ -46,6 +47,14 @@ function plan(canvas,id,others=[]){
     c.fillStyle='#cfc7bb';c.fillRect(0,0,w,h);const k=h/760,X=x=>w*.46+x*k,Z=z=>h*.52+z*k,linha=(l,i0,cor,g)=>{c.strokeStyle=cor;c.lineWidth=g;c.beginPath();for(let i=i0;i<l.length;i+=2)i===i0?c.moveTo(X(l[i]),Z(l[i+1])):c.lineTo(X(l[i]),Z(l[i+1]));c.stroke()}
     c.lineCap=c.lineJoin='round';for(const l of RUAS)linha(l,1,'#5b5a63',l[0]===2?5:2.6);linha(EXPRESSA,0,'#8d8f98',7);linha(TRILHO,0,'#3a3440',7);linha(TRILHO,0,'#6fd08a',2.4)
     mark(X(-60),Z(40),'casa',cores.casa,24);mark(X(75),Z(-40),'portal',cores.portal);mark(X(95),Z(75),'portal',cores.arena);sede(X(-6),Z(-62),'vida')
+  }else if(id==='sunset'){
+    c.fillStyle='#2f5b8f';c.fillRect(0,0,w,h);c.fillStyle='#ded3be';c.fillRect(0,36,w,h-36)
+    c.fillStyle='#4a7ab0';c.fillRect(0,18,w,26)
+    c.strokeStyle='#a8977d';c.lineWidth=2;for(let x=14;x<w;x+=22){c.beginPath();c.moveTo(x,38);c.lineTo(x,h);c.stroke()}
+    for(let y=52;y<h;y+=20){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+    c.fillStyle='#8c5c4a';c.fillRect(58,56,48,34);c.fillStyle='#6c9d56';c.fillRect(184,78,52,32)
+    c.strokeStyle='#ffd23a';c.lineWidth=3.5;c.beginPath();c.moveTo(118,12);c.lineTo(156,48);c.stroke()
+    mark(82,73,'missao',cores.missao,24);mark(154,106,'chefe',cores.chefe,26);mark(214,62,'portal',cores.portal,22)
   }else{
     c.fillStyle='#6d5a66';c.fillRect(0,0,w,h);c.fillStyle='#8f8692';c.beginPath();c.ellipse(w/2,h/2,96,62,0,0,7);c.fill();c.fillStyle='#4e7a45';c.beginPath();c.ellipse(w/2,h/2,24,16,0,0,7);c.fill()
     mark(w/2-54,h/2-4,'chefe',cores.chefe,34);mark(w/2+62,h/2+14,'portal',cores.portal)

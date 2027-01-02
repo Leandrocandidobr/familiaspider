@@ -10,7 +10,7 @@ import {mapName} from '../../map.js'
 
 export const SOLO=-19.2,TOPO=2600,MAR=[1180,1400]
 // Where each city's pictures from above are laid: [middle x, z, metres across].
-export const FOTOS={goiania:{1:[0,-640,3200],2:[0,0,12000]},shibuya:{1:[0,-20,1240],2:[0,0,12000]},manhattan:{1:[0,0,9000]},bistro:{2:[0,0,12000]}}
+export const FOTOS={goiania:{1:[0,-640,3200],2:[0,0,12000]},shibuya:{1:[0,-20,1240],2:[0,0,12000]},manhattan:{1:[0,0,9000]},sunset:{2:[0,0,12000]},bistro:{2:[0,0,12000]}}
 // Which way north is on the ground of each.
 export const NORTE={manhattan:[1,0]}
 const url={

@@ -1,6 +1,6 @@
 // The cities of the Earth that the ship knows its way to, on the globe
 // (game/espaco/index.js has the flags of all there are).
-export const CIDADES=[{id:'goiania',nome:'Goiânia',lat:-16.68,lon:-49.26},{id:'manhattan',nome:'Nova York',lat:40.75,lon:-73.98},{id:'shibuya',nome:'Shibuya',lat:35.66,lon:139.7},
+export const CIDADES=[{id:'goiania',nome:'Goiânia',lat:-16.68,lon:-49.26},{id:'manhattan',nome:'Nova York',lat:40.75,lon:-73.98},{id:'sunset',nome:'Cidade dos Heróis',lat:-33.87,lon:151.21},{id:'shibuya',nome:'Shibuya',lat:35.66,lon:139.7},
   // (No city: a place with a world's own sheet, `mundo`: deserto.js.)
   {id:'deserto',nome:'Deserto do Calango',lat:23.4,lon:5.6,mundo:'deserto'}]
 // What one half leaves for the other when they are two pages: which city the

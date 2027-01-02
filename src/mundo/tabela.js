@@ -42,7 +42,9 @@ export const TABELA={
     'salvou:rafael':{g:200,m:2,uma:1,da:[['heroi','rafael']]},
     'salvou:valdeir':{g:200,m:2,uma:1,da:[['heroi','valdeir']]},
     'salvou:noah':{g:200,m:2,uma:1,da:[['heroi','noah']]},
-    'salvou:jeremy':{g:200,m:2,uma:1,da:[['heroi','jeremy']]}
+    'salvou:jeremy':{g:200,m:2,uma:1,da:[['heroi','jeremy']]},
+    'salvou:juan':{g:200,m:2,uma:1,da:[['heroi','juan']]},
+    'salvou:kira':{g:200,m:2,uma:1,da:[['heroi','kira']]}
   },
   loja:{
     // Another of the family: the one thing that is dear.

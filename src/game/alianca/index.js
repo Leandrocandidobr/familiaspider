@@ -140,6 +140,8 @@ export function aliancas({ctx,game,map,herois,hold,viajar,comSom=()=>true,entrou
   function missoes(){
     const b=DELAS[id].filter(aberta).map(m=>{const R=ROTEIROS[m],f=feitas(m)>0;return {id:m,nome:f?R.curto+' de novo':DELAS[id][0]===m?'Começar a missão':R.curto,titulo:R.nome+(f?'':' · nova!'),icon:R.icon,faz:()=>begin(m,{voltou:f})}})
     if(feitas(DELAS[id][0])>0){if(id==='nacao')b.push({nome:'Maremoto',icon:'chefe',faz(){ctx.missao?.begin?.()}});else if(ctx.chefes?.[0])b.push({nome:'Lagartão',icon:'chefe',faz(){const c=ctx.chefes[0].at;ctx.marcador?.poe({x:c[0],z:c[2],y:c[1],nome:'Lagartão',icon:'chefe'});fight.tell('Marquei no mapa! Vai lá!',2.4)}});b.push({nome:'Ajudar a cidade',icon:'socorro',faz(){ctx.chamados?.pede(AJUDAS[Math.floor(random()*AJUDAS.length)]);fight.tell('Procurando quem precisa...',2.4)}})}
+    // O Esquadrão Dino: always on the board, in both headquarters; it is in another city.
+    b.push({id:'esquadrao',nome:'Esquadrão Dino',titulo:'Esquadrão Dino · Cidade dos Heróis'+(feitas('esquadrao')?'':' · nova!'),icon:'pata',faz(){marcar('esquadrao');viajar('sunset')}})
     return b
   }
   const noComputador=(raio=2.8)=>{const l=pc&&qg.lugares.computador,p=motor.position;return !!l&&hypot(p.x-l.x,p.z-l.z)<raio&&abs(p.y-l.y)<1.8}

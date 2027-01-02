@@ -22,6 +22,8 @@ import {corpos} from './colegas.js'
 import {veioSubindo,deixaDescer,veioDoMar,deixaTopo} from './cidades.js'
 import {travelTo} from '../map.js'
 import {eCodigo} from '../game/junto/sala.js'
+import {songs,jukebox} from '../game/tema.js'
+import {own} from '../game/musicas.js'
 
 const canvas=document.getElementById('nave'),q=new URLSearchParams(location.search),debug=q.has('debug'),renderer=makeRenderer(canvas)
 renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.info.autoReset=false
@@ -33,7 +35,7 @@ async function quem(){const w=armario.person,[asset,look]=await Promise.all([w.n
 let jogo=null
 // The same menu and the same shops as in the cities, without the city behind them.
 function casaDaqui(J){
-  const diz=t=>J()?.painel.diz(t,2.8),gente=['jose','bruna','leandro','miguel','hicaro','rafael','valdeir','noah','jeremy'].map(id=>armario.people.find(p=>p.id===id)).filter(Boolean),eu=()=>armario.person.id,nada=()=>{}
+  const diz=t=>J()?.painel.diz(t,2.8),gente=['jose','bruna','leandro','miguel','hicaro','rafael','valdeir','noah','jeremy','juan','kira'].map(id=>armario.people.find(p=>p.id===id)).filter(Boolean),eu=()=>armario.person.id,nada=()=>{}
   const daConta=(h,r)=>conta.livre||!!r.premio||r.id==='segunda'||conta.veste(h,r.id),comPoder=r=>!r.poder||conta.tem('poder',r.poder),pode=(h,r)=>aberta(r)&&daConta(h,r)&&comPoder(r)
   const meuPoder=()=>{try{const p=localStorage.getItem('pulso-roupa');if(PODERES.some(q=>q.id===p))return p}catch{/* The first. */}return PODERES.find(q=>conta.tem('poder',q.id))?.id??'corda'}
   const chama=mudaNick({hold:nada,diz}),suits=PODERES
@@ -48,6 +50,8 @@ function casaDaqui(J){
 }
 const fit=()=>{const r=Math.min(leve?.62:low?1.1:1.5,devicePixelRatio||1);renderer.setSize(Math.round(innerWidth*r),Math.round(innerHeight*r),false);if(jogo?.on)jogo.tamanho()}
 fit();addEventListener('resize',fit)
+// The music of the way up, and of the quiet up there.
+if(!debug||q.has('musica'))songs().then(async l=>{const j=jukebox(l,{sound:{get on(){return som.on},music:true},paused:()=>!jogo?.on,moment:()=>'espaco'});j.change(await own())}).catch(e=>console.warn('Música',e))
 let antes=performance.now()
 quem().then(async w=>{
   const mar=veioDoMar(),teste={x:0,y:0},olhar={dx:0,dy:0},maos=debug&&!q.has('maos')?{...ui,read:()=>({...teste}),look:()=>({...olhar})}:ui

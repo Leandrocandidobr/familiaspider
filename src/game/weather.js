@@ -19,7 +19,8 @@ const {smoothstep}=T.MathUtils
 const next=(list,x)=>list[(list.indexOf(x)+1)%list.length]
 
 // Seconds of each part of the round, and the change between them.
-const PARTS=[['tarde',100],['noite',120],['tarde',55],['dia',170]],CHANGE=16
+// (Mostly day: the sunset is dim already, and a long night was too much of it.)
+const PARTS=[['dia',300],['tarde',70],['noite',85],['tarde',40]],CHANGE=16
 export const ROUND=PARTS.reduce((s,p)=>s+p[1],0)
 // How much night and day there is `t` seconds into the round.
 export function hour(t){

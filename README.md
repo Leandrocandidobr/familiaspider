@@ -1,6 +1,6 @@
 # Família Spider
 
-Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos, e dois cadetes no espaço, Noah e Jeremy, que se liberam no Porto Estrela; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com cinco desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
+Jogo de mundo aberto da família: José, Bruna, Leandro, J. Miguel e Hicaro em Manhattan, em Goiânia e em Shibuya, dois heróis presos na cidade, Rafael e Valdeir, que entram no time quando são salvos, dois cadetes no espaço, Noah e Jeremy, que se liberam no Porto Estrela, e Juan e Kira, do Esquadrão Dino; com cinco roupas (Original, Shape, Apressadinho, Covid e Capitão Sol), robôs, aliens e supervilões, chamados pela cidade (prédio em chamas, andaime quebrado, herói preso, robô ladrão, criança perdida, bichinho no telhado), carros que explodem, barcos, dia e noite, chuva, uma arena com cinco desafios, o Maremoto (um gigante que sai do rio em Manhattan e derruba prédios), duas alianças de heróis com quartel-general, líderes e missões pelo rádio (Nação Profética, em Manhattan, com a TherezinhaX e a Bruna; Vida Nova, em Shibuya, com a Higinex e o Rafael) e o planeta visto do espaço para escolher onde descer. Baseado no [Swingverse](https://github.com/earthtojake/swingverse) (licença MIT, em `LICENSE`).
 
 ## Baixar
 
@@ -52,6 +52,31 @@ Vilão vencido não some para sempre. Depois de alguns minutos de sossego um del
 Os outros vilões da cidade chegam sozinhos, sem missão: veja "Vilões", em Luta.
 
 Fica em `src/game/alianca/`: `roteiros.js` diz quais são as missões e quem volta, `apagao.js`, `magnetao.js`, `sementes.js` e `nevasca.js` são as quatro missões, `falantes.js` tem o que cada um fala. Os golpes dos vilões estão em `src/game/brawl/invasores.js` e os corpos em `bichos.js`.
+
+## Esquadrão Dino, na Cidade dos Heróis
+
+Uma cidade só deles (`sunset`, no mapa do mundo fica em Sydney). Chega-se pelo quadro de missões dos quartéis-generais, pelo portal no alto de um prédio de Manhattan, pelo mapa ou de nave. Ela tem os chamados e os vilões de sempre, com uma diferença: **lá, vilão derrotado vira gigante**.
+
+| Quem | Cor | Arma, e ela atira | Dino-robô |
+| --- | --- | --- | --- |
+| José | Vermelho | Espada-vela, corta o ar | Oxalaia |
+| Juan | Azul | Marreta-trovão | Uberabatitã |
+| Leandro | Verde | Machado-clava | Anquilossauro |
+| Valdeir | Preto | Canhão-chifre | Carnotauro |
+| Bruna | Rosa | Adagas-asa | Tupandactylus, que voa |
+| Kira | Amarelo | Bumerangue-raio | Santanaraptor |
+
+Quatro deles são bichos que viveram no Brasil: Oxalaia, Uberabatitã, Santanaraptor e Tupandactylus, que é pterossauro. O relógio, as armas e os robôs são desenho próprio do jogo.
+
+1. Na praça, os Cacos de barro atacam. Cada golpe enche a energia do relógio; cheia, o botão da pata transforma, com pose.
+2. Aparece **um** vilão por vez, sorteado: o Lorde Escória, o Maremoto ou um dos vilões da rua. Derrotado, ele cresce.
+3. Os seis dinos chegam correndo (um voando) e se juntam no **Dinotitã**, de 31 metros: soco, espada, tiro, escudo, Golpe Titã, e dá para pegar ônibus e jogar.
+4. Online, um pilota e até cinco entram no robozão e atiram, em primeira pessoa. O piloto troca entre primeira e terceira pessoa. Os lugares vazios atiram sozinhos.
+5. Herói do esquadrão sem jogador vira bot e luta junto.
+
+Quem vence pela primeira vez ganha o traje de Dino (a arma funciona em qualquer cidade), o Juan e a Kira. As jaquetas se compram na loja, no preço das roupas.
+
+Fica em `src/game/esquadrao/`: `quem.js` diz quem é quem, `dinos.js` os seis robôs e a união, `gigante.js` a luta dos gigantes, `viloes.js` e `escoria.js` os vilões, `armas.js` os tiros, `index.js` a missão e o online. Os trajes estão em `src/heroi/esquadrao.js` e as poses em `src/heroi/poses-esquadrao.js`.
 
 ## Andar e pular
 
@@ -238,7 +263,7 @@ Entrar na Baixa ou sair dela abre o jogo de novo. Se um celular mais simples nã
 Cada jogador tem uma conta, guardada num servidor (`mundo/`), e nada se perde se o celular for limpo ou trocado.
 
 - **Conta:** é um nick e um código, como `capivara-foguete-1234`. Ninguém dá nome, e-mail nem idade. O código abre a conta em outro celular, e dá para mandar para si mesmo pelo WhatsApp. Sem internet o jogo abre e paga igual, e acerta as contas quando ela volta.
-- **Time:** cada conta começa com 2 personagens e 1 poder, à escolha. Os outros personagens se compram com grana; Rafael, Valdeir, Noah e Jeremy continuam entrando pelas missões.
+- **Time:** cada conta começa com 2 personagens e 1 poder, à escolha. Os outros personagens se compram com grana; Rafael, Valdeir, Noah, Jeremy, Juan e Kira entram pelas missões.
 - **Duas moedas, as duas ganhas jogando:** a **grana** sai de missões, chamados, arena, robôs da rua e President Strike; a **medalha** só sai em missão, e compra poderes e os níveis deles, de 1 a 10. Cada nível bate mais forte e recarrega antes (a velocidade é a mesma em todo nível). O Capitão Sol só abre para quem já tem os outros quatro.
 - **Roupas:** José, Leandro e Bruna têm todas. Os outros vêm com a padrão, e cada roupa a mais tem o mesmo preço. As de prêmio continuam sendo de prêmio.
 - **Lojas nos mapas:** nada se compra pelo menu. Manhattan (no pátio do QG da Nação Profética e na calçada), Goiânia, Shibuya e a Cidade do Pôr do Sol têm quatro barracas: **Ateliê** (roupas e acessórios), **Treino dos Heróis** (poderes, níveis e personagens), **Casa dos Bichinhos** e **Oficina** (naves, kits, combustível, veículos e armas). Cada planeta tem uma feirinha com um pouco de tudo. A loja só mostra o que ainda falta; "Achar lojas", no menu, marca a mais perto.
@@ -279,6 +304,7 @@ Os preços e os prêmios estão em `src/mundo/tabela.js`. Como o servidor funcio
 ## Créditos
 
 - As vozes gravadas, a música e parte dos sons do President Strike foram feitas no [ElevenLabs](https://elevenlabs.io), com vozes prontas de lá.
+- Sete músicas são do Leandro (`voando`, `anoitecer`, `monstros`, `gigantes`, `uniao`, `subindo` e `estrelas`, em `art/music`). Outras sete foram feitas no ElevenLabs (`predios`, `telhados`, `luar`, `briga`, `robos`, `transforma` e `espaco`).
 - Os sons ambiente partem de gravações do [OpenGameArt](https://opengameart.org) em domínio público (CC0), de IgnasD, isaiah658, RandomMind, qubodup, Rango Mango, gmason, rubberduck, Kresiek The Furry, blacklodgegames, wubitog, Some Weirdo, aquinn, TinyWorlds e Spring Spring, misturadas com outras feitas no ElevenLabs.
 - Arena: Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017, licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificada para rodar no navegador.
 - Os heróis, os robôs, as pessoas da rua e os Papais Noéis infectados partem dos corpos, cabelos e movimentos do [Quaternius](https://quaternius.com) (Universal Base Characters e Universal Animation Library 1 e 2, domínio público, CC0). Rostos, roupas, máscaras, golpes e poses foram feitos para este jogo, em `scripts/herois`.

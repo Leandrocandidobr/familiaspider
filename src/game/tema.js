@@ -17,28 +17,45 @@ import jingle from '../../art/music/jingle.mp3?url'
 import noite from '../../art/music/noite.mp3?url'
 import natalluta from '../../art/music/natalluta.mp3?url'
 import natalchefe from '../../art/music/natalchefe.mp3?url'
+// Written by Leandro, each for its moment.
+import voando from '../../art/music/voando.mp3?url'
+import anoitecer from '../../art/music/anoitecer.mp3?url'
+import monstros from '../../art/music/monstros.mp3?url'
+import gigantes from '../../art/music/gigantes.mp3?url'
+import uniao from '../../art/music/uniao.mp3?url'
+import subindo from '../../art/music/subindo.mp3?url'
+import estrelas from '../../art/music/estrelas.mp3?url'
+import predios from '../../art/music/predios.mp3?url'
+import telhados from '../../art/music/telhados.mp3?url'
+import luar from '../../art/music/luar.mp3?url'
+import briga from '../../art/music/briga.mp3?url'
+import robos from '../../art/music/robos.mp3?url'
+import transforma from '../../art/music/transforma.mp3?url'
+import espaco from '../../art/music/espaco.mp3?url'
 
 const MOST=12
 // The game's own songs for going about, Goiânia's first in Goiânia.
-const ours=()=>mapName==='goiania'?[moda,estrada,passeio]:[passeio,estrada,moda]
-// All of them take turns, round and round. The family's first song always
-// opens and the second follows it; each of the others comes after one of the
-// game's.
+const ours=()=>mapName==='goiania'?[moda,voando,telhados,estrada,predios,passeio]:[voando,predios,passeio,telhados,estrada,moda]
+// All of them take turns, each once to a round. The family's first song opens
+// the game; after that it waits for its turn like any other, and the round is
+// dealt anew each time.
 // Christmas comes round now and then, in between: never two together, and
 // drawn anew each time the game is opened.
-const NATAL=new Set([jingle,noite,natalluta,natalchefe]),sorte=Math.random()<.5,giro=Math.floor(Math.random()*3)
+const NATAL=new Set([jingle,noite,natalluta,natalchefe]),sorte=Math.random()<.5,embaralha=l=>{const o=[...l];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 const festivo=list=>{
   const [a,b]=sorte?[jingle,noite]:[noite,jingle],out=[...list]
   // After the two that open; then again farther on.
   out.splice(Math.min(2,out.length),0,a);out.splice(Math.min(6,out.length),0,b)
   return out
 }
-const NOSSAS=mapName==='bistro'?{combate:[natalluta,combate],chefe:[natalchefe]}:{combate:[combate],chefe:[chefe]}
+const NOSSAS=mapName==='bistro'?{combate:[natalluta,monstros,briga,combate],chefe:[natalchefe]}:{combate:[monstros,briga,combate],chefe:[chefe]}
 const mixed=mine=>{
-  const all=ours(),local=mapName==='goiania'?all:all.map((_,i)=>all[(i+giro)%all.length]),list=mine.slice(0,2),rest=[...mine.slice(2),...mine.slice(0,2)]
-  for(let i=0;i<Math.max(rest.length,local.length);i++){if(local[i])list.push(local[i]);if(rest[i])list.push(rest[i])}
+  const dele=embaralha(mine.slice(1)),nosso=mapName==='goiania'?[ours()[0],...embaralha(ours().slice(1))]:embaralha(ours()),list=mine.slice(0,1)
+  for(let i=0;i<Math.max(dele.length,nosso.length);i++){if(nosso[i])list.push(nosso[i]);if(dele[i])list.push(dele[i])}
   return festivo(list)
 }
+// By the moment, beside the city's: the night, the giants, a change of clothes, the way up.
+const MAIS={noite:[anoitecer,luar],robos:[gigantes,robos],transforma:[uniao,transforma],espaco:[subindo,espaco,estrelas]}
 const folder=()=>{
   try{const at=new URL(new URLSearchParams(location.search).get('songs'));if(at.protocol==='https:'&&at.hostname.endsWith('.local'))return at.href}catch{/* The page's own. */}
   return new URL('assets/',document.baseURI).href
@@ -60,7 +77,7 @@ if(chave()){
 export const tocavel=()=>primeira??Promise.resolve()
 export async function songs(){
   const um=await primeira
-  if(um)return {familia:[um],cidade:mixed([um]),combate:NOSSAS.combate,chefe:NOSSAS.chefe,depois:segunda.then(dois=>dois&&{familia:[um,dois],cidade:mixed([um,dois])})}
+  if(um)return {...MAIS,familia:[um],cidade:mixed([um]),combate:NOSSAS.combate,chefe:NOSSAS.chefe,depois:segunda.then(dois=>dois&&{familia:[um,dois],cidade:mixed([um,dois])})}
   const at=folder()
   const has=async name=>{try{const r=await fetch(at+name,{method:'HEAD'});return r.ok&&(/^(audio|application\/octet)/.test(r.headers.get('content-type')??'')||at.includes('.local/')&&Number(r.headers.get('content-length'))>9999)?at+name:null}catch{return null}}
   const city=[]
@@ -70,20 +87,22 @@ export async function songs(){
     for(let i=2;i<=MOST;i++){const next=await has(`tema${i}.mp3`);if(!next)break;city.push(next)}
   }
   const [a,b]=first?await Promise.all([has('combate.mp3'),has('chefe.mp3')]):[]
-  return {familia:city,cidade:mixed(city),combate:a?[a]:NOSSAS.combate,chefe:b?[b]:NOSSAS.chefe}
+  return {...MAIS,familia:city,cidade:mixed(city),combate:a?[a]:NOSSAS.combate,chefe:b?[b]:NOSSAS.chefe}
 }
 // The game's own, for when nothing else will play.
-const OURS={cidade:passeio,combate,chefe}
+const OURS={cidade:passeio,combate,chefe,noite:anoitecer,robos,transforma,espaco}
 // The family's song opens the game loud, for two minutes of play, then
 // comes down to where the game's own sounds are over it.
 const OPENING={level:.74,time:120,down:10}
-const LEVEL={cidade:.32,combate:.34,chefe:.38}
-// moment(): 'cidade', 'combate' or 'chefe'.
+const LEVEL={cidade:.32,combate:.34,chefe:.38,noite:.27,robos:.38,transforma:.46,espaco:.26}
+const CALMAS=new Set(['cidade','noite','espaco']),UMA=new Set(['transforma'])
+// moment(): 'cidade', 'noite', 'combate', 'chefe', 'robos', 'transforma' or 'espaco'.
 // fala(): somebody is speaking over the radio, and the song comes down for them.
+const NOMES=['cidade','combate','chefe','noite','robos','transforma','espaco']
 export function jukebox(lists,{sound,paused,moment,fala=()=>false}){
   const decks={}
-  for(const name of ['cidade','combate','chefe']){
-    const list=lists[name],a=new Audio();a.preload=name==='cidade'?'auto':'none';a.volume=0
+  for(const name of NOMES){
+    const list=lists[name]?.length?lists[name]:[OURS[name]],a=new Audio();a.preload=name==='cidade'?'auto':'none';a.volume=0
     const deck=decks[name]={a,list:[...list],at:0,v:0}
     a.src=list[0];a.loop=list.length===1
     const next=()=>{deck.at=(deck.at+1)%deck.list.length;a.src=deck.list[deck.at];if(deck.v>.01)a.play().catch(()=>{})}
@@ -94,15 +113,18 @@ export function jukebox(lists,{sound,paused,moment,fala=()=>false}){
   }
   // A phone lets a song start only from a touch, each song its own: the
   // first touch opens all three.
-  const wake=()=>{for(const name in decks){const {a}=decks[name];if(a.paused)a.play().then(()=>{if(decks[name].v===0&&name!==now)a.pause()}).catch(()=>{})}}
+  const wake=()=>{for(const name of ['cidade','combate','chefe']){const {a}=decks[name];if(a.paused)a.play().then(()=>{if(decks[name].v===0&&name!==now)a.pause()}).catch(()=>{})}}
   for(const type of ['pointerup','keydown','touchend'])addEventListener(type,wake,{once:true,capture:true})
-  let last=performance.now(),now='cidade',hold=0,played=0
+  let last=performance.now(),now=moment()==='espaco'?'espaco':'cidade',hold=0,played=0
   function step(){
     const t=performance.now(),dt=Math.min(.25,(t-last)/1000);last=t
     const on=sound.on&&sound.music&&!document.hidden,quiet=(paused()?.4:1)*(fala()?.42:1),want=moment()
     // A fight's song stays a moment after the last robot falls.
-    if(want===now)hold=want==='cidade'?0:3.5
-    else if(now==='cidade'||want==='chefe'||(hold-=dt)<=0){now=want;hold=3.5;if(want!=='cidade')decks[want].a.currentTime=0}
+    // (Between two quiet ones there is no hurry: dusk comes and goes.)
+    if(want===now)hold=CALMAS.has(want)?CALMAS.has(now)?6:0:UMA.has(want)?.1:3.5
+    else if(CALMAS.has(now)&&!CALMAS.has(want)||['chefe','robos','transforma'].includes(want)||(hold-=dt)<=0){const d=decks[want];now=want;hold=CALMAS.has(want)?6:UMA.has(want)?.1:3.5;
+      // Another of its songs each time, from the top.
+      if(!CALMAS.has(want)){if(d.list.length>1&&d.v===0&&d.foi){d.at=(d.at+1)%d.list.length;d.a.src=d.list[d.at]}else if(d.a.readyState)d.a.currentTime=0;d.foi=true}}
     if(on&&now==='cidade'&&!decks.cidade.a.paused)played+=dt
     const loud=lists.familia?.length?Math.max(0,Math.min(1,(OPENING.time+OPENING.down-played)/OPENING.down)):0
     for(const name in decks){
@@ -116,7 +138,7 @@ export function jukebox(lists,{sound,paused,moment,fala=()=>false}){
   // Songs picked on this device join the ones already there.
   function change(own){
     for(const name in decks){
-      const d=decks[name],mine=own[name],list=!mine?[...lists[name]]:name==='cidade'?mixed([...lists.familia??[],...mine]):[...mine,...lists[name]]
+      const d=decks[name],mine=own[name],nossas=lists[name]?.length?lists[name]:[OURS[name]],list=!mine?[...nossas]:name==='cidade'?mixed([...lists.familia??[],...mine]):[...mine,...nossas]
       if(list.join()===d.list.join())continue
       const going=!d.a.paused
       d.list.splice(0,d.list.length,...list);d.at=0;d.a.src=list[0];d.a.loop=list.length===1

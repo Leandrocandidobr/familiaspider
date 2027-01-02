@@ -10,13 +10,15 @@ import {STREET} from '../../places/index.js'
 import {sounds} from '../brawl/sounds.js'
 const CIDADES={shibuya:[[-48.6,28.7,16]]}
 
-const FUROS=12,QUEDAS=4,VOLTA=48,LONGE=280
+const FUROS=12,QUEDAS=4,LONGE=280
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const TAGS=new Set(['building','parapet','casa','bridgewall','trim','casing','skylight','piso','parede','platform','movel'])
 // What the missions need and the places that are gone into are left standing:
 // a map says which (ctx.guarda: x, z, how far round).
 
 export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},lenta=()=>{}}){
+  // How long one lies there before it is put up again: less while giants fight (game/esquadrao).
+  let VOLTA=48
   const u=ctx.u,scene=ctx.scene,caidos=ctx.caidos=new Set(),guarda=ctx.guarda??CIDADES[mapa]??[]
   const furos=[],quedas=[],predios=new Map(),lista=[],near=[]
   const a=V(),b=V(),c=V(),q=new T.Quaternion(),e=new T.Euler(),m=new T.Matrix4(),s=V(),up=V(0,1,0),col=new T.Color()
@@ -154,10 +156,21 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     return derruba(P,dir)
   }
   function derruba(P,dir){
-    if(P.queda||quedas.length>=QUEDAS)return false
+    if(P.queda)return false
+    if(quedas.length>=QUEDAS){cede();return false}
     const o={P,age:0,drop:0,v:0,fase:'treme',tomba:dir?Math.atan2(dir.x,dir.z):Math.random()*6.28,lista:[]}
     P.queda=o;quedas.push(o);toca(sounds.desaba(Math.min(1.3,.7+P.alto/80)));sente(true)
     return true
+  }
+  // No room for one more: while giants fight, the one that has lain there longest makes some.
+  const cede=()=>{const o=VOLTA<48&&quedas.find(o=>o.fase==='chao'&&o.age>2.5);if(o)o.age=1e3}
+  // Torn out of the ground, all of it at once, by something very big.
+  function arranca(P){
+    if(P.queda||P.firme)return false
+    if(quedas.length>=QUEDAS){cede();return false}
+    const o={P,age:0,drop:P.alto+1000,v:0,fase:'chao',tomba:0,lista:[]};P.queda=o;quedas.push(o);for(const id of P.ids)caidos.add(id)
+    for(let k=0;k<(ctx.low?12:22);k++){borda(P,Math.random(),a,1);a.y+=Math.random()*Math.min(18,P.alto);c.set(a.x-P.x,0,a.z-P.z).normalize();nuvem(a,3+3*Math.random(),2.4,b.copy(c).multiplyScalar(6+8*Math.random()).setY(3+4*Math.random()),.9);caco(a,b.copy(c).multiplyScalar(5+8*Math.random()).setY(5+7*Math.random()),.4+.8*Math.random()**2,CORES[k%5])}
+    toca(sounds.desaba(1.2));sente(true);return true
   }
   const noPredio=(P,x,z,m=0)=>{const X=x-P.x,Z=z-P.z,co=Math.cos(P.yaw),si=Math.sin(P.yaw);return Math.abs(X*co-Z*si)<P.w/2+m&&Math.abs(X*si+Z*co)<P.d/2+m}
   const borda=(P,k,out,m=0)=>{const per=2*(P.w+P.d);let r=(k%1)*per,X,Z;if(r<P.w){X=r-P.w/2;Z=P.d/2+m}else if((r-=P.w)<P.d){X=P.w/2+m;Z=P.d/2-r}else if((r-=P.d)<P.w){X=P.w/2-r;Z=-P.d/2-m}else{r-=P.w;X=-P.w/2-m;Z=r-P.d/2}const co=Math.cos(P.yaw),si=Math.sin(P.yaw);return out.set(P.x+X*co+Z*si,STREET,P.z-X*si+Z*co)}
@@ -283,5 +296,5 @@ export function quebra({ctx,motor,mapa,toca=()=>{},sente=()=>{},raios=()=>{},len
     poeira.count=n;poeira.visible=n>0;poeira.instanceMatrix.needsUpdate=true;vida.needsUpdate=true
   }
   function limpa(){for(const o of quedas)o.P.queda=null;furos.length=quedas.length=rotas.length=cortes.length=cacos.length=nuvens.length=papeis.length=0;abertas.clear();caidos.clear();predios.clear();u.furos.value=u.quedas.value=u.cortes.value=0;ctx.racha?.(false)}
-  return ctx.quebra={corta,atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,papel,abre,furo,fere,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
+  return ctx.quebra={set volta(s){VOLTA=s},arranca,corta,atravessa,dentro,saiu,parede,golpe,predio,derruba,step,draw,limpa,nuvem,estoura,papel,abre,furo,fere,noPredio,get quedas(){return quedas},get furos(){return furos},guardado}
 }
